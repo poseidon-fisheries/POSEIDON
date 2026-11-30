@@ -36,17 +36,14 @@
     </module>
     <module name="UnusedLocalVariable"/>
 
-    <!-- Known dangling names; contextual judgements are in docs/agents/naming.md -->
-    <module name="IllegalIdentifierName">
-      <property name="format"
-                value="^(?!(given|keyed|shared|filtered)$).+$"/>
-    </module>
-    <!-- These words can name methods, but values need nouns -->
+    <!-- Known dangling names: these words can name methods, which read with
+         their argument, but values need nouns. Contextual judgements are in
+         docs/agents/naming.md -->
     <module name="IllegalIdentifierName">
       <property name="tokens"
                 value="VARIABLE_DEF, PARAMETER_DEF, PATTERN_VARIABLE_DEF, RECORD_COMPONENT_DEF, LAMBDA"/>
       <property name="format"
-                value="^(?!(held|named|created|changed|built|current|previous|kept|remaining)$).+$"/>
+                value="^(?!(given|keyed|shared|filtered|held|named|created|changed|built|current|previous|kept|remaining)$).+$"/>
     </module>
     <!-- A mapping's argument is named for what it is, not as mapped. A bare t is
          left to the manual audit: it also names lambda parameters that are fine. -->
