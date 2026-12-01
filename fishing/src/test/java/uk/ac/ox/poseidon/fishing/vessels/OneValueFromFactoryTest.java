@@ -30,9 +30,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.providers.constant.Constant;
 
 class OneValueFromFactoryTest {
@@ -83,7 +83,7 @@ class OneValueFromFactoryTest {
   /** A value counting how many times it is asked. */
   private static final class CountingFactory
     extends GlobalScopeFactory<Reporter<Object, Object, Integer>>
-    implements ValueFactory<Scope, Object, Integer>
+    implements ReporterFactory<Scope, Object, Object, Integer>
   {
 
     private final transient AtomicInteger counter;

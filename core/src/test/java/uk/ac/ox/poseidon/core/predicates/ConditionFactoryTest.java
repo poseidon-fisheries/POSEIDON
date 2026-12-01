@@ -31,29 +31,14 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
- * A condition on a value is a value, and a condition on a mapping a mapping,
- * both asking what they test under the context they are asked under.
+ * A condition supplies its context and input to the subject reporter.
  */
 class ConditionFactoryTest {
 
   @Test
-  void aConditionOnAValueIsAValue() {
-    final ValueFactory<Scope, String, Double> contextLength = scope ->
-      (context, _) ->
-        (double) context.length();
-    final Reporter<String, Object, Boolean> value = condition(
-      contextLength,
-      greaterThan(2)
-    ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("abc", null)).isTrue();
-    assertThat(value.apply("ab", null)).isFalse();
-  }
-
-  @Test
-  void aConditionOnAMappingIsAMapping() {
+  void aConditionTestsTheReportedSubject() {
     final ReporterFactory<Scope, String, Double, Double> plusLength = scope ->
       (context, x) ->
         x + context.length();

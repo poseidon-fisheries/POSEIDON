@@ -31,7 +31,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
@@ -47,7 +46,7 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 @SuperBuilder(toBuilder = true)
 public class VesselHoldIsFilledToFactory<S extends Scope>
   extends RelativeScopeFactory<S, Reporter<Vessel, Object, Boolean>>
-  implements ValueFactory<S, Vessel, Boolean>
+  implements ReporterFactory<S, Vessel, Object, Boolean>
 {
 
   private final VesselComponent<? extends Hold> hold;

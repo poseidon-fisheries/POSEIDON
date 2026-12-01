@@ -29,7 +29,6 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.providers.constant.Constant;
 
 /**
@@ -52,7 +51,7 @@ import uk.ac.ox.poseidon.core.providers.constant.Constant;
 @SuperBuilder(toBuilder = true)
 public class OneValueFromFactory<R>
   extends VesselComponentScopeFactory<Reporter<Object, Object, R>>
-  implements ValueFactory<VesselComponentScope, Object, R>
+  implements ReporterFactory<VesselComponentScope, Object, Object, R>
 {
 
   private final ReporterFactory<

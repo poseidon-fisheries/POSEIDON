@@ -33,7 +33,6 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
@@ -49,7 +48,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @SuperBuilder(toBuilder = true)
 public class RandomPickerFactory<O>
   extends VesselScopeFactory<Reporter<Vessel, Object, Optional<O>>>
-  implements ValueFactory<VesselScope, Vessel, Optional<O>>
+  implements ReporterFactory<VesselScope, Vessel, Object, Optional<O>>
 {
 
   private final ReporterFactory<

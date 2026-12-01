@@ -38,7 +38,6 @@ import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class TableMappingsTest {
 
@@ -158,25 +157,13 @@ class TableMappingsTest {
   }
 
   @Test
-  void lookupOverloadsReadLiveKeysAndDistinguishMissingKeysFromZero() {
+  void lookupsReadLiveKeysAndDistinguishMissingKeysFromZero() {
     final var table = tableFromCsvString("key,value\nA,0.0\nB,2.5\n");
     final var rowKey = multiStringKeyFromRow("key");
     final var rowValue = doubleFromRow("value");
-    final ValueFactory<Scope, String, String> valueKey = _ -> (context, _) ->
-      context;
     final ReporterFactory<Scope, String, String, String> mappingKey = _ ->
       (context, item) ->
         context + item;
-    final var valueLookup = tableLookup(valueKey, table, rowKey, rowValue).get(
-      GLOBAL_SCOPE
-    );
-    final var valueWithDefault = tableLookup(
-      valueKey,
-      table,
-      rowKey,
-      rowValue,
-      -1.0
-    ).get(GLOBAL_SCOPE);
     final var mappingLookup = tableLookup(
       mappingKey,
       table,
@@ -191,13 +178,6 @@ class TableMappingsTest {
       -1.0
     ).get(GLOBAL_SCOPE);
 
-    assertThat(valueLookup.apply("A", null)).isEqualTo(0.0);
-    assertThat(valueLookup.apply("B", null)).isEqualTo(2.5);
-    assertThat(valueWithDefault.apply("A", null)).isEqualTo(0.0);
-    assertThat(valueWithDefault.apply("missing", null)).isEqualTo(-1.0);
-    assertThatThrownBy(() -> valueLookup.apply("missing", null))
-      .isInstanceOf(NoSuchElementException.class)
-      .hasMessageContaining("missing");
     assertThat(mappingLookup.apply("", "A")).isEqualTo(0.0);
     assertThat(mappingLookup.apply("B", "")).isEqualTo(2.5);
     assertThat(mappingWithDefault.apply("", "A")).isEqualTo(0.0);

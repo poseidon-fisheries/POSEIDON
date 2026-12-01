@@ -37,8 +37,8 @@ import java.time.LocalTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class FactoriesTest {
 
@@ -56,14 +56,16 @@ class FactoriesTest {
   private final Factory<Scope, LocalTime> timeFactory = scope -> TIME;
   private final Factory<Scope, LocalDateTime> dateTimeFactory = scope ->
     DATE_TIME;
-  private final ValueFactory<Scope, Object, LocalDate> dateValue = scope ->
-    (context, _) ->
-      DATE;
-  private final ValueFactory<Scope, Object, LocalTime> timeValue = scope ->
-    (context, _) ->
-      TIME;
-  private final ValueFactory<Scope, Object, LocalDateTime> dateTimeValue =
-    scope -> (context, _) -> DATE_TIME;
+  private final ReporterFactory<Scope, Object, Object, LocalDate> dateValue =
+    scope -> (context, _) -> DATE;
+  private final ReporterFactory<Scope, Object, Object, LocalTime> timeValue =
+    scope -> (context, _) -> TIME;
+  private final ReporterFactory<
+    Scope,
+    Object,
+    Object,
+    LocalDateTime
+  > dateTimeValue = scope -> (context, _) -> DATE_TIME;
 
   @Test
   void afterTimeFromAConstantFactoryIsTrueOnlyAfterTheReference() {
@@ -71,7 +73,7 @@ class FactoriesTest {
   }
 
   @Test
-  void afterTimeFromAValueFactoryIsTrueOnlyAfterTheReference() {
+  void afterTimeFromAReporterFactoryIsTrueOnlyAfterTheReference() {
     assertAfterTime(afterTime(timeValue).get(GLOBAL_SCOPE));
   }
 
@@ -91,7 +93,7 @@ class FactoriesTest {
   }
 
   @Test
-  void timeIsBeforeFromAValueFactoryIsTrueOnlyBeforeTheReference() {
+  void timeIsBeforeFromAReporterFactoryIsTrueOnlyBeforeTheReference() {
     assertTimeIsBefore(timeIsBefore(timeValue).get(GLOBAL_SCOPE));
   }
 
@@ -101,7 +103,7 @@ class FactoriesTest {
   }
 
   @Test
-  void dateIsBeforeFromAValueFactoryIsTrueOnlyBeforeTheReference() {
+  void dateIsBeforeFromAReporterFactoryIsTrueOnlyBeforeTheReference() {
     assertDateIsBefore(dateIsBefore(dateValue).get(GLOBAL_SCOPE));
   }
 
@@ -111,7 +113,7 @@ class FactoriesTest {
   }
 
   @Test
-  void dateTimeIsBeforeFromAValueFactoryIsTrueOnlyBeforeTheReference() {
+  void dateTimeIsBeforeFromAReporterFactoryIsTrueOnlyBeforeTheReference() {
     assertDateTimeIsBefore(dateTimeIsBefore(dateTimeValue).get(GLOBAL_SCOPE));
   }
 

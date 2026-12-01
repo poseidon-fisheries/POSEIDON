@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
 
@@ -327,7 +326,7 @@ public final class Factories {
   public static <O> GreedyPickerFactory<O> greedyPicker(
     final Factory<? super VesselScope, ? extends OptionValues<O>> optionValues
   ) {
-    return greedyPicker(optionValues, always(true));
+    return greedyPicker(optionValues, constant(true));
   }
 
   /**
@@ -434,7 +433,7 @@ public final class Factories {
       ? extends List<? extends O>
     > candidates
   ) {
-    return randomPicker(candidates, always(true));
+    return randomPicker(candidates, constant(true));
   }
 
   /**

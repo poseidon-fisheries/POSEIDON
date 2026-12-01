@@ -33,7 +33,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
@@ -48,7 +47,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @SuperBuilder(toBuilder = true)
 public class DestinationAtCoordinateFactory<S extends Scope, C>
   extends RelativeScopeFactory<S, Reporter<C, Object, Optional<Cell>>>
-  implements ValueFactory<S, C, Optional<Cell>>
+  implements ReporterFactory<S, C, Object, Optional<Cell>>
 {
 
   private final Factory<? super S, ? extends ModelGrid> modelGrid;

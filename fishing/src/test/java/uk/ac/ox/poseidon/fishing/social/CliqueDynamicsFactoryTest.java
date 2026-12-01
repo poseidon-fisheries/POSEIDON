@@ -33,10 +33,10 @@ import ec.util.MersenneTwisterFast;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.ForwardingEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -55,9 +55,8 @@ class CliqueDynamicsFactoryTest {
   private final Vessel a = vessel(simulationEventManager);
   private final Vessel b = vessel(simulationEventManager);
   private final Fleet fleet = fleetOf(a, b);
-  private final ValueFactory<Scope, Vessel, String> groupingValue = scope ->
-    (vessel, _) ->
-      "X";
+  private final ReporterFactory<Scope, Vessel, Object, String> groupingValue =
+    scope -> (vessel, _) -> "X";
   private final SocialNetworkFactory network = socialNetwork(_ -> fleet);
   private final CliqueDynamicsFactory factory = cliqueDynamics(
     network,

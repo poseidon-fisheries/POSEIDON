@@ -28,16 +28,15 @@ import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.afterDate;
 
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class AfterDateTest {
 
   private static final LocalDate REFERENCE = LocalDate.of(2025, 6, 15);
 
-  private final ValueFactory<Scope, Object, LocalDate> reference = scope ->
-    (context, _) ->
-      REFERENCE;
+  private final ReporterFactory<Scope, Object, Object, LocalDate> reference =
+    scope -> (context, _) -> REFERENCE;
 
   private final AfterDate<Object> predicate = new AfterDate<>(
     (context, _) -> REFERENCE

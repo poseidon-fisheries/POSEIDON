@@ -32,7 +32,6 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
@@ -50,7 +49,8 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @SuperBuilder(toBuilder = true)
 public class NearbyCellPickerFactory
   extends VesselComponentScopeFactory<Reporter<Vessel, Object, Optional<Cell>>>
-  implements ValueFactory<VesselComponentScope, Vessel, Optional<Cell>>
+  implements
+    ReporterFactory<VesselComponentScope, Vessel, Object, Optional<Cell>>
 {
 
   private final Factory<

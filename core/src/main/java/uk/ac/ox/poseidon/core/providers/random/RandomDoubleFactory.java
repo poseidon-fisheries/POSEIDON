@@ -30,9 +30,9 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link SimulationScopeFactory} counterpart of {@link RandomDouble}, built
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @SuperBuilder(toBuilder = true)
 public class RandomDoubleFactory
   extends SimulationScopeFactory<Reporter<Object, Object, Double>>
-  implements ValueFactory<SimulationScope, Object, Double>
+  implements ReporterFactory<SimulationScope, Object, Object, Double>
 {
 
   private final double minimum;

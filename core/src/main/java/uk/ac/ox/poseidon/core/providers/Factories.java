@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.core.providers;
 
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * Factories for a value that shifts another integer value by a fixed amount.
@@ -36,7 +35,7 @@ public final class Factories {
   /**
    * @param delegate factory for the integer value to shift
    * @param shift    the amount to add to the delegate's value
-   * @return a {@link ValueFactory} for the shifted value
+   * @return a {@link ReporterFactory} for the shifted value
    * @see ShiftedIntFactory
    */
   public static <S extends Scope, C> ShiftedIntFactory<S, C> shiftedInt(

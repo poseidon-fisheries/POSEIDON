@@ -30,10 +30,10 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 
@@ -71,7 +71,7 @@ class MemoryFactoriesTest {
 
   private static final class FirstLetterFactory
     extends GlobalScopeFactory<Reporter<String, Object, String>>
-    implements ValueFactory<Scope, String, String>
+    implements ReporterFactory<Scope, String, Object, String>
   {
 
     @Override

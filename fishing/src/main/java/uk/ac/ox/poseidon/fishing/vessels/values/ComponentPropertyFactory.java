@@ -29,8 +29,8 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 @SuperBuilder(toBuilder = true)
 public class ComponentPropertyFactory<R>
   extends GlobalScopeFactory<Reporter<Vessel, Object, R>>
-  implements ValueFactory<Scope, Vessel, R>
+  implements ReporterFactory<Scope, Vessel, Object, R>
 {
 
   private final VesselComponent<?> component;

@@ -31,7 +31,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @SuperBuilder(toBuilder = true)
 public class CurrentPortStayStartDateTimeFactory
   extends VesselScopeFactory<Reporter<Vessel, Object, LocalDateTime>>
-  implements ValueFactory<VesselScope, Vessel, LocalDateTime>
+  implements ReporterFactory<VesselScope, Vessel, Object, LocalDateTime>
 {
 
   @Override

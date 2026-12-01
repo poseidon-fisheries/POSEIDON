@@ -38,7 +38,6 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
@@ -58,7 +57,8 @@ public final class Factories {
   /**
    * @param delegate factory for the value to ask once per vessel component,
    *                 with no context
-   * @return a {@link ValueFactory} for a constant of one value of the delegate,
+   * @return a {@link ReporterFactory} for a constant of one value of the
+   *         delegate,
    *         for each vessel component
    * @see OneValueFromFactory
    */

@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.geography.ports;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromCells;
@@ -82,7 +82,7 @@ class PortsFromCellsFactoryTest {
     final PortsFromCellsFactory<Scope> ports = portsFromCells(
       globally(List.of(new Cell(2, 1), new Cell(0, 0))),
       modelGrid,
-      always("P")
+      constant("P")
     );
 
     assertThatThrownBy(() -> ports.get(GLOBAL_SCOPE))

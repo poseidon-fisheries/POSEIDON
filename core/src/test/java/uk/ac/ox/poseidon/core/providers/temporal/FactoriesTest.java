@@ -51,7 +51,6 @@ import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
@@ -76,8 +75,9 @@ class FactoriesTest {
     0,
     0
   );
-  private static final ValueFactory<
+  private static final ReporterFactory<
     Scope,
+    Object,
     Object,
     LocalDateTime
   > REFERENCE_FACTORY = constant(_ -> REFERENCE);
@@ -170,7 +170,7 @@ class FactoriesTest {
   }
 
   @Test
-  void dateTimeAfterAddsAValueFactory() {
+  void dateTimeAfterAddsAReporterFactory() {
     assertThat(
       dateTimeAfter(REFERENCE_FACTORY, constant(_ -> Duration.ofHours(2)))
         .get(scope)
@@ -221,7 +221,7 @@ class FactoriesTest {
   }
 
   @Test
-  void dateTimeBeforeSubtractsAValueFactory() {
+  void dateTimeBeforeSubtractsAReporterFactory() {
     assertThat(
       dateTimeBefore(REFERENCE_FACTORY, constant(_ -> Duration.ofHours(2)))
         .get(scope)

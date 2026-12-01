@@ -31,8 +31,8 @@ import java.util.Collection;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class InSetTest {
 
@@ -59,9 +59,8 @@ class InSetTest {
 
   @Test
   void factoryBuildsTheSamePredicateOverAConstantCollection() {
-    final ValueFactory<Scope, Object, Collection<String>> values = scope ->
-      (context, _) ->
-        List.of("a", "b", "c");
+    final ReporterFactory<Scope, Object, Object, Collection<String>> values =
+      scope -> (context, _) -> List.of("a", "b", "c");
 
     assertThat(in(values).get(GLOBAL_SCOPE).apply(null, "a")).isTrue();
   }

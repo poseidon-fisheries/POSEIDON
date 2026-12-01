@@ -32,8 +32,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class DoubleFactoriesTest {
 
@@ -79,13 +79,13 @@ class DoubleFactoriesTest {
     final double[] context = { 2, 5 };
     final var readsOfA = new AtomicInteger();
     final var readsOfB = new AtomicInteger();
-    final ValueFactory<Scope, double[], Double> a = scope ->
+    final ReporterFactory<Scope, double[], Object, Double> a = scope ->
       (givenContext, _) -> {
         assertThat(givenContext).isSameAs(context);
         readsOfA.incrementAndGet();
         return givenContext[0];
       };
-    final ValueFactory<Scope, double[], Double> b = scope ->
+    final ReporterFactory<Scope, double[], Object, Double> b = scope ->
       (givenContext, _) -> {
         assertThat(givenContext).isSameAs(context);
         readsOfB.incrementAndGet();

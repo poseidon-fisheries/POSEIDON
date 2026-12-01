@@ -23,8 +23,8 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import java.util.Optional;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * One of a vessel's components, such as its gear: what builds it, a single
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
  * @param <T> the type of the component
  */
 public sealed interface VesselComponent<T>
-  extends ValueFactory<Scope, Vessel, T>
+  extends ReporterFactory<Scope, Vessel, Object, T>
   permits FactoryComponent, VaryingComponent
 {
   /**

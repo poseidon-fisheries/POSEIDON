@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.core.predicates.logical;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.allOf;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import org.junit.jupiter.api.Test;
@@ -36,21 +35,12 @@ import uk.ac.ox.poseidon.core.Scope;
 class AllOfFactoryTest {
 
   @Test
-  void combiningMappingsGivesAMapping() {
+  void combiningConstantsGivesTheirConjunction() {
     final Reporter<Object, Object, Boolean> mapping = allOf(
-      always(true),
-      always(false)
-    ).get(Scope.GLOBAL_SCOPE);
-    assertThat(mapping.apply(null, "t")).isEqualTo(false);
-  }
-
-  @Test
-  void combiningValuesGivesAValue() {
-    final Reporter<Object, Object, Boolean> value = allOf(
       constant(true),
       constant(false)
     ).get(Scope.GLOBAL_SCOPE);
-    assertThat(value.apply(null, null)).isEqualTo(false);
+    assertThat(mapping.apply(null, "t")).isEqualTo(false);
   }
 
   @Test

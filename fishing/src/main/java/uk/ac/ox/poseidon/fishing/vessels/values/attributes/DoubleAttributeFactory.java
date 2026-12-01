@@ -29,8 +29,8 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
 /**
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 @SuperBuilder(toBuilder = true)
 public class DoubleAttributeFactory
   extends GlobalScopeFactory<Reporter<HasAttributes, Object, Double>>
-  implements ValueFactory<Scope, HasAttributes, Double>
+  implements ReporterFactory<Scope, HasAttributes, Object, Double>
 {
 
   private final String name;

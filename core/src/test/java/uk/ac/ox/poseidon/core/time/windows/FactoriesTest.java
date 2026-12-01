@@ -38,11 +38,10 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * The helpers test a date-time against a time window, and ask how long until it
- * opens, keeping the shape (value or mapping) of the date-time they are given.
+ * opens, using the date-time their reporter gives.
  */
 class FactoriesTest {
 
@@ -69,9 +68,8 @@ class FactoriesTest {
     }
   };
 
-  private final ValueFactory<Scope, Object, LocalDateTime> dateTime = scope ->
-    (context, _) ->
-      NOON;
+  private final ReporterFactory<Scope, Object, Object, LocalDateTime> dateTime =
+    scope -> (context, _) -> NOON;
 
   private final ReporterFactory<Scope, Object, Integer, LocalDateTime> arrival =
     scope -> (context, hours) -> NOON.plusHours(hours);
@@ -89,16 +87,6 @@ class FactoriesTest {
 
     assertThat(noonIsInTheDaytime.apply(null, null)).isTrue();
     assertThat(noonIsInTheNight.apply(null, null)).isFalse();
-  }
-
-  @Test
-  void durationUntilTimeWindowOpensIsZeroWhenOpenAndTheWaitWhenClosed() {
-    final var night = dailyTimeWindow(time(20, 0, 0), time(6, 0, 0));
-
-    final Reporter<Object, Object, Duration> fromNoon =
-      durationUntilTimeWindowOpens(dateTime, night).get(GLOBAL_SCOPE);
-
-    assertThat(fromNoon.apply(null, null)).isEqualTo(Duration.ofHours(8));
   }
 
   @Test

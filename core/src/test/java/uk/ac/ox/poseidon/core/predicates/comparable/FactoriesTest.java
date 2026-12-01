@@ -31,21 +31,18 @@ import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.lessThan;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class FactoriesTest {
 
   private final Factory<Scope, Double> thresholdFactory = scope -> 1.5;
-  private final ValueFactory<Scope, Object, Double> thresholdValue = scope ->
-    (context, _) ->
-      1.5;
-  private final ValueFactory<Scope, Object, Double> minimum = scope ->
-    (context, _) ->
-      1.0;
-  private final ValueFactory<Scope, Object, Double> maximum = scope ->
-    (context, _) ->
-      2.0;
+  private final ReporterFactory<Scope, Object, Object, Double> thresholdValue =
+    scope -> (context, _) -> 1.5;
+  private final ReporterFactory<Scope, Object, Object, Double> minimum =
+    scope -> (context, _) -> 1.0;
+  private final ReporterFactory<Scope, Object, Object, Double> maximum =
+    scope -> (context, _) -> 2.0;
 
   @Test
   void lessThanADoubleIsTrueBelowTheThreshold() {
@@ -58,7 +55,7 @@ class FactoriesTest {
   }
 
   @Test
-  void lessThanAValueFactoryIsTrueBelowTheThreshold() {
+  void lessThanAReporterFactoryIsTrueBelowTheThreshold() {
     assertLessThan(lessThan(thresholdValue).get(GLOBAL_SCOPE));
   }
 
@@ -73,7 +70,7 @@ class FactoriesTest {
   }
 
   @Test
-  void greaterThanAValueFactoryIsTrueAboveTheThreshold() {
+  void greaterThanAReporterFactoryIsTrueAboveTheThreshold() {
     assertGreaterThan(greaterThan(thresholdValue).get(GLOBAL_SCOPE));
   }
 

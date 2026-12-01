@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.fishing.social.Factories.friendshipDynamics;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
@@ -58,7 +57,7 @@ class FriendshipDynamicsFactoryTest {
   private final FriendshipDynamicsFactory factory = friendshipDynamics(
     network,
     1,
-    always(true)
+    constant(true)
   );
 
   private static Simulation simulation(final EventManager eventManager) {
@@ -115,7 +114,7 @@ class FriendshipDynamicsFactoryTest {
   @Test
   void aTargetGivenAsAValueOfTheVesselIsUsed() {
     final SimulationScope scope = new SimulationScope(simulation);
-    friendshipDynamics(network, constant(0), always(true)).get(scope);
+    friendshipDynamics(network, constant(0), constant(true)).get(scope);
 
     startTrip(a);
 

@@ -45,7 +45,7 @@ final class FactoriesTest {
   }
 
   @Test
-  void supplierAllocatorFromAValueFactoryGivesThatValueEverywhere() {
+  void supplierAllocatorFromAReporterFactoryGivesThatValueEverywhere() {
     final Allocator allocator = supplierAllocator(constant(4.0)).get(
       GLOBAL_SCOPE
     );

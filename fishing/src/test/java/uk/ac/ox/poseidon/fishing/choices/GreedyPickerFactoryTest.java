@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
 
 import ec.util.MersenneTwisterFast;
@@ -82,7 +82,7 @@ class GreedyPickerFactoryTest {
   void givesOnePickerPerVessel() {
     final GreedyPickerFactory<String> factory = greedyPicker(
       new OptionValuesFactory(),
-      always(true)
+      constant(true)
     );
 
     assertThat(factory.get(scopeA)).isNotNull().isSameAs(factory.get(scopeA));

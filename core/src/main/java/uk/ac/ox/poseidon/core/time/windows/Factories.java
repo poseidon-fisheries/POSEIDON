@@ -24,15 +24,11 @@ package uk.ac.ox.poseidon.core.time.windows;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
-import uk.ac.ox.poseidon.core.functions.MappingAsValueFactory;
-import uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory;
 import uk.ac.ox.poseidon.core.time.TimeFactory;
 
 /**
@@ -118,28 +114,5 @@ public final class Factories {
     final Factory<? super S, ? extends TimeWindow<? super C>> timeWindow
   ) {
     return new DurationUntilTimeWindowOpensFactory<>(dateTime, timeWindow);
-  }
-
-  /**
-   * @param dateTime   the date-time the duration is counted from, such as the
-   *                   current date-time
-   * @param timeWindow the window waited for
-   * @return a {@link ValueFactory} for a {@link DurationUntilTimeWindowOpens}
-   * @see DurationUntilTimeWindowOpens
-   */
-  public static <S extends Scope, C> MappingAsValueFactory<
-    S,
-    C,
-    Duration
-  > durationUntilTimeWindowOpens(
-    final ValueFactory<? super S, ? super C, ? extends LocalDateTime> dateTime,
-    final Factory<? super S, ? extends TimeWindow<? super C>> timeWindow
-  ) {
-    return new MappingAsValueFactory<S, C, Duration>(
-      new DurationUntilTimeWindowOpensFactory<S, C, Void>(
-        new ValueAsMappingFactory<S, C, LocalDateTime>(dateTime),
-        timeWindow
-      )
-    );
   }
 }

@@ -22,27 +22,18 @@
 
 package uk.ac.ox.poseidon.core.predicates.logical;
 
-import static com.google.common.collect.ImmutableList.toImmutableList;
-
 import com.google.common.collect.ImmutableList;
-import java.util.Arrays;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
-import uk.ac.ox.poseidon.core.functions.MappingAsValue;
-import uk.ac.ox.poseidon.core.functions.MappingAsValueFactory;
-import uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory;
 
 /**
- * Factories for yes/no values and mappings combining other yes/no values or
- * mappings. Each combinator has one overload per shape: combining values gives
- * a value, combining mappings gives a mapping, and the two cannot be mixed. The
- * value is the mapping, with nothing to map, so both mean the same. For
- * a constant yes/no mapping, use
- * {@link uk.ac.ox.poseidon.core.providers.constant.Factories#always(Object)
- * always(true)} or {@code always(false)}.
+ * Factories for yes/no reporters combining other yes/no reporters. Each
+ * combinator supplies the same context and input to its components. For a
+ * fixed result, use
+ * {@link uk.ac.ox.poseidon.core.providers.constant.Factories#constant(Object)
+ * constant(true)} or {@code constant(false)}.
  */
-@SuppressWarnings({ "Convert2Diamond", "overloads", "varargs" })
+@SuppressWarnings({ "Convert2Diamond", "varargs" })
 public final class Factories {
 
   private Factories() {}
@@ -66,27 +57,6 @@ public final class Factories {
   }
 
   /**
-   * @param predicates factories for the component values
-   * @return a {@link ValueFactory} for an {@link AllOf} over the resolved
-   *         predicates, made a value by {@link MappingAsValue}
-   * @see AllOf
-   */
-  @SafeVarargs
-  public static <S extends Scope, C> MappingAsValueFactory<S, C, Boolean> allOf(
-    final ValueFactory<? super S, ? super C, Boolean>... predicates
-  ) {
-    return new MappingAsValueFactory<S, C, Boolean>(
-      new AllOfFactory<S, C, Void>(
-        Arrays.stream(predicates)
-          .<ReporterFactory<? super S, ? super C, ? super Void, Boolean>>map(
-            predicate -> new ValueAsMappingFactory<S, C, Boolean>(predicate)
-          )
-          .collect(toImmutableList())
-      )
-    );
-  }
-
-  /**
    * @param predicates factories for the component mappings
    * @return a {@link ReporterFactory} for an {@link AnyOf} over the resolved
    *         predicates
@@ -105,27 +75,6 @@ public final class Factories {
   }
 
   /**
-   * @param predicates factories for the component values
-   * @return a {@link ValueFactory} for an {@link AnyOf} over the resolved
-   *         predicates, made a value by {@link MappingAsValue}
-   * @see AnyOf
-   */
-  @SafeVarargs
-  public static <S extends Scope, C> MappingAsValueFactory<S, C, Boolean> anyOf(
-    final ValueFactory<? super S, ? super C, Boolean>... predicates
-  ) {
-    return new MappingAsValueFactory<S, C, Boolean>(
-      new AnyOfFactory<S, C, Void>(
-        Arrays.stream(predicates)
-          .<ReporterFactory<? super S, ? super C, ? super Void, Boolean>>map(
-            predicate -> new ValueAsMappingFactory<S, C, Boolean>(predicate)
-          )
-          .collect(toImmutableList())
-      )
-    );
-  }
-
-  /**
    * @param predicate factory for the mapping to negate
    * @return a {@link ReporterFactory} for a {@link Not} wrapping the resolved
    *         mapping
@@ -135,21 +84,5 @@ public final class Factories {
     final ReporterFactory<? super S, ? super C, ? super T, Boolean> predicate
   ) {
     return new NotFactory<S, C, T>(predicate);
-  }
-
-  /**
-   * @param predicate factory for the value to negate
-   * @return a {@link ValueFactory} for a {@link Not} wrapping the resolved
-   *         value, made a value by {@link MappingAsValue}
-   * @see Not
-   */
-  public static <S extends Scope, C> MappingAsValueFactory<S, C, Boolean> not(
-    final ValueFactory<? super S, ? super C, Boolean> predicate
-  ) {
-    return new MappingAsValueFactory<S, C, Boolean>(
-      new NotFactory<S, C, Void>(
-        new ValueAsMappingFactory<S, C, Boolean>(predicate)
-      )
-    );
   }
 }

@@ -28,7 +28,7 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
@@ -49,7 +49,8 @@ public class MemoryFactory<K, M>
   extends VesselScopeFactory<
     Reporter<Object, Object, MutableMemoryEntries<K, M>>
   >
-  implements ValueFactory<VesselScope, Object, MutableMemoryEntries<K, M>>
+  implements
+    ReporterFactory<VesselScope, Object, Object, MutableMemoryEntries<K, M>>
 {
 
   @Override

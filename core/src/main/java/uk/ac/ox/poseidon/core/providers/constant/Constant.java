@@ -26,11 +26,11 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is the same whatever the context it is asked under. Built via
- * {@link Factories Factories.constant(...)} in this package;
- * {@link ConstantMapping} is its counterpart where a mapping is expected.
+ * A reporter whose result is the same whatever its context and input, both of
+ * which it ignores. It fits a filter, a per-input result or a reporter without
+ * input. Built via {@link Factories Factories.constant(...)}.
  *
- * @param <R> the type of the value
+ * @param <R> the type of the result
  */
 @RequiredArgsConstructor
 public class Constant<R> implements Reporter<Object, Object, R> {

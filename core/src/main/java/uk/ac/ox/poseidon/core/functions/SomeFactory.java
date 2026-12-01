@@ -32,7 +32,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link Some}, built via
@@ -45,7 +44,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @SuperBuilder(toBuilder = true)
 public class SomeFactory<S extends Scope, C, T>
   extends RelativeScopeFactory<S, Reporter<C, Object, Optional<T>>>
-  implements ValueFactory<S, C, Optional<T>>
+  implements ReporterFactory<S, C, Object, Optional<T>>
 {
 
   private final ReporterFactory<

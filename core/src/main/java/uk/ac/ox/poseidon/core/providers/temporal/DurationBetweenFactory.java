@@ -33,7 +33,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link DurationBetween}, built
@@ -46,7 +45,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @SuperBuilder(toBuilder = true)
 public class DurationBetweenFactory<S extends Scope, C>
   extends RelativeScopeFactory<S, Reporter<C, Object, Duration>>
-  implements ValueFactory<S, C, Duration>
+  implements ReporterFactory<S, C, Object, Duration>
 {
 
   private final ReporterFactory<

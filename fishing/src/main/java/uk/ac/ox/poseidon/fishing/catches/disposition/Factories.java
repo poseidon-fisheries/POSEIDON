@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.catches.disposition;
 
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.util.Collection;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -69,7 +69,7 @@ public final class Factories {
     final Factory<? super S, ? extends Collection<? extends Species>> species,
     final double rate
   ) {
-    return discardRates(species, always(rate));
+    return discardRates(species, constant(rate));
   }
 
   /**

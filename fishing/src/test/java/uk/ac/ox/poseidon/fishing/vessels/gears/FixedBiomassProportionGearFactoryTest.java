@@ -32,14 +32,14 @@ import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_
 
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void expectsTheDurationItIsGivenBesideAVaryingOne() {
-    final ValueFactory<Scope, Object, Duration> duration = scope ->
+    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
       (context, _) ->
         Duration.ofHours(1);
     final var factory = Factories.fixedBiomassProportionGear(
@@ -72,7 +72,7 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void resolvesMinimumCatchThreshold() {
-    final ValueFactory<Scope, Object, Duration> duration = scope ->
+    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
       (context, _) ->
         Duration.ofHours(1);
     final var factory = Factories.fixedBiomassProportionGear(
@@ -91,7 +91,7 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void rejectsNegativeThreshold() {
-    final ValueFactory<Scope, Object, Duration> duration = scope ->
+    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
       (context, _) ->
         Duration.ofHours(1);
     final var factory = Factories.fixedBiomassProportionGear(

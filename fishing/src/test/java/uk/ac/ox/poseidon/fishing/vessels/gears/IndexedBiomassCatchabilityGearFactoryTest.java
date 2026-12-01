@@ -35,13 +35,12 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void expectsTheDurationItIsGivenBesideAVaryingOne() {
-    final ValueFactory<Scope, Object, Duration> duration = scope ->
+    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
       (context, _) ->
         Duration.ofHours(1);
     final Factory<Scope, Collection<? extends Species>> species = scope ->
@@ -80,7 +79,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void appliesFunctionPerSpecies() {
-    final ValueFactory<Scope, Object, Duration> duration = scope ->
+    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
       (context, _) ->
         Duration.ofHours(1);
     final Factory<Scope, Collection<? extends Species>> species = scope ->
@@ -99,7 +98,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void rejectsOutOfRangeProportions() {
-    final ValueFactory<Scope, Object, Duration> duration = scope ->
+    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
       (context, _) ->
         Duration.ofHours(1);
     final Factory<Scope, Collection<? extends Species>> species = scope ->

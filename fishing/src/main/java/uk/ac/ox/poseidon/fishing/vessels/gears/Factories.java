@@ -34,7 +34,6 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * Factories for a vessel's {@link Gear}: inactive, a fixed proportion, or a
@@ -169,7 +168,7 @@ public final class Factories {
    * @param duration              how long every fishing event takes, and so
    *                              is expected to take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return the same as the overload taking a {@link ValueFactory} duration,
+   * @return the same as the overload taking a {@link ReporterFactory} duration,
    *         with a constant {@code duration} that is also the expected one
    */
   public static <S extends Scope> FixedBiomassProportionGearFactory<S> fixedBiomassProportionGear(
@@ -198,7 +197,7 @@ public final class Factories {
    * @param duration              how long every fishing event takes, and so
    *                              is expected to take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return the same as the overload taking a {@link ValueFactory} duration,
+   * @return the same as the overload taking a {@link ReporterFactory} duration,
    *         with a constant {@code duration} that is also the expected one
    */
   public static <S extends Scope> FixedBiomassProportionGearFactory<S> fixedBiomassProportionGear(
@@ -227,7 +226,7 @@ public final class Factories {
    *                              species
    * @param minimumCatchThreshold per-species catch below this is discarded down
    *                              to zero
-   * @return the same as the overload taking a {@link ValueFactory} duration,
+   * @return the same as the overload taking a {@link ReporterFactory} duration,
    *         with a constant {@code duration} that is also the expected one
    */
   public static <S extends Scope> IndexedBiomassCatchabilityGearFactory<S> indexedBiomassCatchabilityGear(

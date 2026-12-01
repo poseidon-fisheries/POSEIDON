@@ -33,7 +33,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link DayOfWeekOf}, built via
@@ -46,7 +45,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @SuperBuilder(toBuilder = true)
 public class DayOfWeekOfFactory<S extends Scope, C>
   extends RelativeScopeFactory<S, Reporter<C, Object, DayOfWeek>>
-  implements ValueFactory<S, C, DayOfWeek>
+  implements ReporterFactory<S, C, Object, DayOfWeek>
 {
 
   private final ReporterFactory<

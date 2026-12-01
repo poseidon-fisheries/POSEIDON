@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.core.providers.constant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 
@@ -33,34 +32,24 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A fixed value is a constant where a value is expected and always the same
- * where a mapping is: both ignore what they are asked under.
+ * A constant ignores its context and input, and resolves a factory at build.
  */
 class FactoriesTest {
 
   @Test
-  void aConstantIsTheSameWhateverTheContext() {
-    final Reporter<Object, Object, String> value = constant("x").get(
+  void aConstantIsTheSameWhateverTheContextAndInput() {
+    final Reporter<Object, Object, String> reporter = constant("x").get(
       GLOBAL_SCOPE
     );
-    assertThat(value.apply("a", null)).isEqualTo("x");
-    assertThat(value.apply(null, null)).isEqualTo("x");
+    assertThat(reporter.apply("a", 1)).isEqualTo("x");
+    assertThat(reporter.apply(null, null)).isEqualTo("x");
   }
 
   @Test
-  void alwaysIsTheSameWhateverTheContextAndWhateverItMaps() {
-    final Reporter<Object, Object, String> mapping = always("x").get(
+  void aConstantResolvesAFactoryRatherThanWrappingIt() {
+    final Reporter<Object, Object, Duration> reporter = constant(hours(1)).get(
       GLOBAL_SCOPE
     );
-    assertThat(mapping.apply("a", 1)).isEqualTo("x");
-    assertThat(mapping.apply(null, null)).isEqualTo("x");
-  }
-
-  @Test
-  void alwaysResolvesAFactoryRatherThanWrappingIt() {
-    final Reporter<Object, Object, Duration> mapping = always(hours(1)).get(
-      GLOBAL_SCOPE
-    );
-    assertThat(mapping.apply(null, "route")).isEqualTo(Duration.ofHours(1));
+    assertThat(reporter.apply(null, "route")).isEqualTo(Duration.ofHours(1));
   }
 }

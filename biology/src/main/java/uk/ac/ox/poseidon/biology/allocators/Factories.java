@@ -28,7 +28,6 @@ import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * Factories for {@link uk.ac.ox.poseidon.geography.allocators.Allocator}s over
@@ -70,7 +69,7 @@ public final class Factories {
    *                             allocated a proportion of
    * @param proportion           the proportion of each cell's carrying
    *                             capacity
-   * @return the same as the overload taking a {@link ValueFactory}
+   * @return the same as the overload taking a {@link ReporterFactory}
    *         proportion, with a constant {@code proportion}
    */
   public static <S extends Scope> ProportionOfCarryingCapacityAllocatorFactory<S> proportionOfCarryingCapacityAllocator(

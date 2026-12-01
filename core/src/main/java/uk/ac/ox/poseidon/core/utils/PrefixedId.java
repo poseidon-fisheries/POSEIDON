@@ -32,7 +32,7 @@ import uk.ac.ox.poseidon.core.Reporter;
  * argument, which is ignored. An id is always the id of something, so the
  * caller passes in what it names, such as the cell a port is placed on or
  * the port vessels are created at. It is the counterpart of
- * {@link uk.ac.ox.poseidon.core.providers.constant.ConstantMapping} for ids
+ * {@link uk.ac.ox.poseidon.core.providers.constant.Constant} for ids
  * that must differ.
  *
  * <p>

@@ -32,7 +32,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.regulations.Action;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
@@ -51,7 +50,7 @@ public class IsPermittedPredicateFactory<
     A extends Action<G>
   >
   extends RelativeScopeFactory<S, Reporter<G, Object, Boolean>>
-  implements ValueFactory<S, G, Boolean>
+  implements ReporterFactory<S, G, Object, Boolean>
 {
 
   private final ReporterFactory<

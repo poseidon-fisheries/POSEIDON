@@ -40,7 +40,7 @@ public final class Factories {
    * @param actionFunction the value building, from the agent, the action to
    *                       judge
    * @param regulations    the rule judging it
-   * @return a {@link uk.ac.ox.poseidon.core.ValueFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for an
    *         {@link IsPermittedPredicate}
    * @see IsPermittedPredicateFactory
    */

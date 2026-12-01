@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.constructor.DuplicateKeyException;
@@ -43,7 +43,7 @@ class IntervalLabelYamlTest {
 
   /** Always places the number 7. */
   private static final ReporterFactory<Scope, Object, Object, Double> NUMBER =
-    always(7.0);
+    constant(7.0);
 
   private static final Scenario SCENARIO = Scenario.builder()
     .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))

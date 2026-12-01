@@ -114,7 +114,7 @@ public class ObjectPropertyTest {
   }
 
   @Test
-  void asAValueFactoryBuildsAValueFromItsPath() {
+  void asAReporterFactoryBuildsAValueFromItsPath() {
     final OuterValue factory = OuterValue.builder()
       .propertyPath("name")
       .build();

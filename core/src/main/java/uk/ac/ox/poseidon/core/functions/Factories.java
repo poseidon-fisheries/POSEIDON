@@ -22,26 +22,19 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import static com.google.common.collect.ImmutableList.toImmutableList;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.NavigableMap;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
- * Factories for values and mappings that transform, combine, or look up other
- * values and mappings. A combinator, or a block that takes its input, has one
- * overload per shape: built from values, it gives a value; built from mappings,
- * a mapping. Both mean the same: the value is the mapping, with nothing to map.
+ * Factories for reporters that transform, combine or look up results.
  */
-@SuppressWarnings({ "Convert2Diamond", "overloads", "varargs" })
+@SuppressWarnings({ "Convert2Diamond", "varargs" })
 public final class Factories {
 
   private Factories() {}
@@ -65,30 +58,6 @@ public final class Factories {
     final Factory<? super S, ? extends Map<? super K, ? extends V>> map
   ) {
     return MapLookupFactory.<S, C, T, K, V>builder().key(key).map(map).build();
-  }
-
-  /**
-   * @param key factory for the value that is the key
-   * @param map factory for the map to look the key up in
-   * @return a {@link ValueFactory} for a {@link MapLookup} of the key in the
-   *         resolved map, made a value by {@link MappingAsValue}, which throws
-   *         if the key has no entry
-   * @see MapLookup
-   */
-  public static <S extends Scope, C, K, V> MappingAsValueFactory<
-    S,
-    C,
-    V
-  > mapLookup(
-    final ValueFactory<? super S, ? super C, ? extends K> key,
-    final Factory<? super S, ? extends Map<? super K, ? extends V>> map
-  ) {
-    return new MappingAsValueFactory<S, C, V>(
-      MapLookupFactory.<S, C, Void, K, V>builder()
-        .key(new ValueAsMappingFactory<S, C, K>(key))
-        .map(map)
-        .build()
-    );
   }
 
   /**
@@ -120,33 +89,6 @@ public final class Factories {
   }
 
   /**
-   * @param key          factory for the value that is the key
-   * @param map          factory for the map to look the key up in
-   * @param defaultValue the value to return for a key with no entry
-   * @return a {@link ValueFactory} for a {@link MapLookup} of the key in the
-   *         resolved map, made a value by {@link MappingAsValue}, which returns
-   *         {@code defaultValue} if the key has no entry
-   * @see MapLookup
-   */
-  public static <S extends Scope, C, K, V> MappingAsValueFactory<
-    S,
-    C,
-    V
-  > mapLookup(
-    final ValueFactory<? super S, ? super C, ? extends K> key,
-    final Factory<? super S, ? extends Map<? super K, ? extends V>> map,
-    final V defaultValue
-  ) {
-    return new MappingAsValueFactory<S, C, V>(
-      MapLookupFactory.<S, C, Void, K, V>builder()
-        .key(new ValueAsMappingFactory<S, C, K>(key))
-        .map(map)
-        .defaultValue(defaultValue)
-        .build()
-    );
-  }
-
-  /**
    * @param key factory for the mapping that reads the key from the thing
    *            mapped
    * @param map factory for the sorted map to look the key up in
@@ -166,31 +108,6 @@ public final class Factories {
     final Factory<? super S, ? extends NavigableMap<? super K, ? extends V>> map
   ) {
     return new FloorMapLookupFactory<S, C, T, K, V>(key, map);
-  }
-
-  /**
-   * @param key factory for the value that is the key
-   * @param map factory for the sorted map to look the key up in
-   * @return a {@link ValueFactory} for a {@link FloorMapLookup} of the key in
-   *         the resolved map, made a value by {@link MappingAsValue}, which
-   *         gives the entry with the nearest earlier key and throws if the key
-   *         is below every entry
-   * @see FloorMapLookup
-   */
-  public static <S extends Scope, C, K, V> MappingAsValueFactory<
-    S,
-    C,
-    V
-  > floorMapLookup(
-    final ValueFactory<? super S, ? super C, ? extends K> key,
-    final Factory<? super S, ? extends NavigableMap<? super K, ? extends V>> map
-  ) {
-    return new MappingAsValueFactory<S, C, V>(
-      new FloorMapLookupFactory<S, C, Void, K, V>(
-        new ValueAsMappingFactory<S, C, K>(key),
-        map
-      )
-    );
   }
 
   /**
@@ -233,38 +150,9 @@ public final class Factories {
   }
 
   /**
-   * @param durations the duration values to sum
-   * @return a {@link ValueFactory} for a {@link CombinedDuration} of the
-   *         resolved values, made a value by {@link MappingAsValue}
-   * @see CombinedDuration
-   */
-  @SafeVarargs
-  public static <S extends Scope, C> MappingAsValueFactory<
-    S,
-    C,
-    Duration
-  > combinedDuration(
-    final ValueFactory<? super S, ? super C, ? extends Duration>... durations
-  ) {
-    return new MappingAsValueFactory<S, C, Duration>(
-      new CombinedDurationFactory<S, C, Void>(
-        Arrays.stream(durations)
-          .<
-            ReporterFactory<
-              ? super S,
-              ? super C,
-              ? super Void,
-              ? extends Duration
-            >
-          >map(duration -> new ValueAsMappingFactory<S, C, Duration>(duration))
-          .collect(toImmutableList())
-      )
-    );
-  }
-
-  /**
    * @param delegate the value that always exists
-   * @return a {@link ValueFactory} for a {@link Some} of the resolved delegate:
+   * @return a {@link ReporterFactory} for a {@link Some} of the resolved
+   *         delegate:
    *         its value, always present, where a value that may be missing is
    *         expected
    * @see Some
@@ -301,31 +189,6 @@ public final class Factories {
   }
 
   /**
-   * @param functions the values to read and join into one key
-   * @return a {@link ValueFactory} for a {@link MultiStringKeyFromFunctions} of
-   *         the resolved values, made a value by {@link MappingAsValue}
-   * @see MultiStringKeyFromFunctions
-   */
-  @SafeVarargs
-  public static <S extends Scope, C> MappingAsValueFactory<
-    S,
-    C,
-    String
-  > multiStringKeyFromFunctions(
-    final ValueFactory<? super S, ? super C, ?>... functions
-  ) {
-    return new MappingAsValueFactory<S, C, String>(
-      new MultiStringKeyFromFunctionsFactory<S, C, Void>(
-        Arrays.stream(functions)
-          .<ReporterFactory<? super S, ? super C, ? super Void, ?>>map(
-            function -> new ValueAsMappingFactory<S, C, Object>(function)
-          )
-          .collect(toImmutableList())
-      )
-    );
-  }
-
-  /**
    * @param number the mapping that reads the number to place
    * @param lowerBounds the intervals' lower bounds, each written as
    *               {@code entry(label, lowerBound)}; an interval runs up to the
@@ -353,32 +216,5 @@ public final class Factories {
       .number(number)
       .lowerBoundsByLabel(ImmutableMap.ofEntries(lowerBounds))
       .build();
-  }
-
-  /**
-   * @param number the value that is the number to place
-   * @param lowerBounds the intervals' lower bounds, each written as
-   *               {@code entry(label, lowerBound)}; an interval runs up to the
-   *               next lower bound in numerical order, and the last has no
-   *               upper bound
-   * @return a {@link ValueFactory} for an {@link IntervalLabel} of the number
-   *         among the given intervals, made a value by {@link MappingAsValue}
-   * @see IntervalLabel
-   */
-  @SafeVarargs
-  public static <S extends Scope, C> MappingAsValueFactory<
-    S,
-    C,
-    String
-  > intervalLabel(
-    final ValueFactory<? super S, ? super C, ? extends Double> number,
-    final Map.Entry<String, Double>... lowerBounds
-  ) {
-    return new MappingAsValueFactory<S, C, String>(
-      IntervalLabelFactory.<S, C, Void>builder()
-        .number(new ValueAsMappingFactory<S, C, Double>(number))
-        .lowerBoundsByLabel(ImmutableMap.ofEntries(lowerBounds))
-        .build()
-    );
   }
 }

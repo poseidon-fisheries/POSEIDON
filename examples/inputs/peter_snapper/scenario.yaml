@@ -209,25 +209,20 @@ components:
           - !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
             children:
             - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
-              predicate: !!uk.ac.ox.poseidon.core.functions.MappingAsValueFactory
-                mapping: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
-                  predicate: !!uk.ac.ox.poseidon.core.predicates.temporal.DateTimeIsBeforeFactory
-                    referenceDateTime: &id011 !!uk.ac.ox.poseidon.core.functions.MappingAsValueFactory
-                      mapping: !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
-                        amountToAdd: !!uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory
-                          value: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                            object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
-                              days: 0,
-                              hours: 12,
-                              minutes: 0,
-                              seconds: 0
-                            }
-                        referenceDateTime: !!uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory
-                          value: !!uk.ac.ox.poseidon.fishing.vessels.values.CurrentPortStayStartDateTimeFactory {
-                            }
-                  subject: !!uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory
-                    value: !!uk.ac.ox.poseidon.core.NowFactory {
+              predicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
+                predicate: !!uk.ac.ox.poseidon.core.predicates.temporal.DateTimeIsBeforeFactory
+                  referenceDateTime: &id011 !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
+                    amountToAdd: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                      object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
+                        days: 0,
+                        hours: 12,
+                        minutes: 0,
+                        seconds: 0
                       }
+                    referenceDateTime: !!uk.ac.ox.poseidon.fishing.vessels.values.CurrentPortStayStartDateTimeFactory {
+                      }
+                subject: !!uk.ac.ox.poseidon.core.NowFactory {
+                  }
             - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
               duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
                 endDateTime: *id011
@@ -310,35 +305,28 @@ components:
                         catchCategoriser: !!uk.ac.ox.poseidon.fishing.catches.UniformCatchCategoriserFactory
                           catchCategory: *id017
                   - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
-                    predicate: !!uk.ac.ox.poseidon.core.functions.MappingAsValueFactory
-                      mapping: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
-                        predicates:
-                        - !!uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory
-                          value: !!uk.ac.ox.poseidon.core.functions.MappingAsValueFactory
-                            mapping: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
-                              predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
-                                value: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                                  object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                                    value: 1.0
-                                  }
-                              subject: !!uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory
-                                value: !!uk.ac.ox.poseidon.fishing.vessels.values.ComponentPropertyFactory
-                                  component: *id018
-                                  propertyPath: availableCapacityInKg
-                        - !!uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory
-                          value: !!uk.ac.ox.poseidon.core.functions.MappingAsValueFactory
-                            mapping: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
-                              predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory
-                                value: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                                  object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
-                                    days: 10,
-                                    hours: 0,
-                                    minutes: 0,
-                                    seconds: 0
-                                  }
-                              subject: !!uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory
-                                value: !!uk.ac.ox.poseidon.fishing.vessels.values.CurrentTimeAtSeaFactory {
-                                  }
+                    predicate: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+                      predicates:
+                      - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
+                        predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
+                          value: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                              value: 1.0
+                            }
+                        subject: !!uk.ac.ox.poseidon.fishing.vessels.values.ComponentPropertyFactory
+                          component: *id018
+                          propertyPath: availableCapacityInKg
+                      - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
+                        predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory
+                          value: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                            object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
+                              days: 10,
+                              hours: 0,
+                              minutes: 0,
+                              seconds: 0
+                            }
+                        subject: !!uk.ac.ox.poseidon.fishing.vessels.values.CurrentTimeAtSeaFactory {
+                          }
               - !!uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOriginFactory {
                 }
               - *id019
@@ -397,8 +385,8 @@ components:
                   searchCentre: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
                     pickers:
                     - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                      optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantMappingFactory
-                        result: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                      optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                        object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                           value: true
                         }
                       optionValues: *id022

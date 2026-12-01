@@ -30,8 +30,8 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
 /**
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 @SuperBuilder(toBuilder = true)
 public class GridSumSupplierFactory<S extends Scope>
   extends RelativeScopeFactory<S, Reporter<Object, Object, Double>>
-  implements ValueFactory<S, Object, Double>
+  implements ReporterFactory<S, Object, Object, Double>
 {
 
   private final Factory<? super S, ? extends DoubleGrid> doubleGrid;

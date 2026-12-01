@@ -40,7 +40,7 @@ public final class Factories {
   /**
    * @param a one of the two values to compare
    * @param b the other value to compare
-   * @return a {@link uk.ac.ox.poseidon.core.ValueFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link MaxDouble}
    * @see MaxDouble
    */
@@ -67,7 +67,7 @@ public final class Factories {
   /**
    * @param a one of the two values to compare
    * @param b the other value to compare
-   * @return a {@link uk.ac.ox.poseidon.core.ValueFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link MaxInt}
    * @see MaxInt
    */
@@ -81,7 +81,7 @@ public final class Factories {
   /**
    * @param a one of the two values to compare
    * @param b the other value to compare
-   * @return a {@link uk.ac.ox.poseidon.core.ValueFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link MinDouble}
    * @see MinDouble
    */
@@ -108,7 +108,7 @@ public final class Factories {
   /**
    * @param a one of the two values to compare
    * @param b the other value to compare
-   * @return a {@link uk.ac.ox.poseidon.core.ValueFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link MinInt}
    * @see MinInt
    */

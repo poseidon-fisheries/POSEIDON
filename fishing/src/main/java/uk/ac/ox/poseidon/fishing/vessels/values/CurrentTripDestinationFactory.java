@@ -26,8 +26,8 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.Destination;
 
@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.geography.Destination;
 @SuperBuilder(toBuilder = true)
 public class CurrentTripDestinationFactory
   extends GlobalScopeFactory<Reporter<Vessel, Object, Destination>>
-  implements ValueFactory<Scope, Vessel, Destination>
+  implements ReporterFactory<Scope, Vessel, Object, Destination>
 {
 
   @Override

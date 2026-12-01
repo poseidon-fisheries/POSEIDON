@@ -32,12 +32,11 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
 
 /**
  * The label of the interval a number falls in, the number being read from the
- * thing mapped or, for a value, under the context. Each interval runs from its
+ * input or the context. Each interval runs from its
  * lower bound up to the next one.
  */
 class IntervalLabelFactoryTest {
@@ -48,9 +47,8 @@ class IntervalLabelFactoryTest {
       n;
 
   /** The length of the context, a string, as the number to place. */
-  private final ValueFactory<Scope, String, Double> contextLength = scope ->
-    (context, _) ->
-      (double) context.length();
+  private final ReporterFactory<Scope, String, Object, Double> contextLength =
+    scope -> (context, _) -> (double) context.length();
 
   private Reporter<Object, Double, String> threeIntervals() {
     return intervalLabel(
@@ -132,7 +130,7 @@ class IntervalLabelFactoryTest {
   }
 
   @Test
-  void labelsAValue() {
+  void labelsTheNumberReadFromTheContext() {
     final Reporter<String, Object, String> label = intervalLabel(
       contextLength,
       entry("short", 0.0),

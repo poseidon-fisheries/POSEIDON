@@ -36,9 +36,6 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.StartingDateTimeFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
-import uk.ac.ox.poseidon.core.functions.MappingAsValueFactory;
-import uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory;
 import uk.ac.ox.poseidon.core.time.DurationFactory;
 import uk.ac.ox.poseidon.core.time.PeriodFactory;
 
@@ -61,7 +58,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link ValueFactory} for a {@link Now}: the present date-time
+   * @return a {@link ReporterFactory} for a {@link Now}: the present date-time
    * @see Now
    */
   public static NowFactory now() {
@@ -70,7 +67,7 @@ public final class Factories {
 
   /**
    * @param dateTime the date-time to take the date of
-   * @return a {@link ValueFactory} for a {@link DateOf}
+   * @return a {@link ReporterFactory} for a {@link DateOf}
    * @see DateOf
    */
   public static <S extends Scope, C> DateOfFactory<S, C> dateOf(
@@ -86,7 +83,7 @@ public final class Factories {
 
   /**
    * @param dateTime the date-time to take the year of
-   * @return a {@link ValueFactory} for a {@link YearOf}
+   * @return a {@link ReporterFactory} for a {@link YearOf}
    * @see YearOf
    */
   public static <S extends Scope, C> YearOfFactory<S, C> yearOf(
@@ -102,7 +99,7 @@ public final class Factories {
 
   /**
    * @param dateTime the date-time to take the time of day of
-   * @return a {@link ValueFactory} for a {@link TimeOfDayOf}
+   * @return a {@link ReporterFactory} for a {@link TimeOfDayOf}
    * @see TimeOfDayOf
    */
   public static <S extends Scope, C> TimeOfDayOfFactory<S, C> timeOfDayOf(
@@ -118,7 +115,7 @@ public final class Factories {
 
   /**
    * @param dateTime the date-time to take the day of the week of
-   * @return a {@link ValueFactory} for a {@link DayOfWeekOf}
+   * @return a {@link ReporterFactory} for a {@link DayOfWeekOf}
    * @see DayOfWeekOf
    */
   public static <S extends Scope, C> DayOfWeekOfFactory<S, C> dayOfWeekOf(
@@ -165,7 +162,7 @@ public final class Factories {
    * @param referenceDateTime the date-time the occurrence must be
    *                          strictly after
    * @param times             the times of day
-   * @return a {@link ValueFactory} for a
+   * @return a {@link ReporterFactory} for a
    *         {@link NextOccurrenceOfTimeOfDay} of the given times strictly after
    *         the reference
    * @see NextOccurrenceOfTimeOfDay
@@ -193,7 +190,7 @@ public final class Factories {
    * @param startDateTime the date-time to count from
    * @param endDateTime   the date-time to count to; the result is negative once
    *                      it is before the start
-   * @return a {@link ValueFactory} for a
+   * @return a {@link ReporterFactory} for a
    *         {@link DurationBetween}
    * @see DurationBetween
    */
@@ -245,10 +242,8 @@ public final class Factories {
   }
 
   /**
-   * @param referenceDateTime the date-time to add to, such as the current
-   *                          date-time
-   * @param amountToAdd       the amount to add, which depends on the thing
-   *                          mapped
+   * @param referenceDateTime the date-time to add to
+   * @param amountToAdd       the fixed duration to add
    * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
@@ -257,69 +252,10 @@ public final class Factories {
     C,
     T
   > dateTimeAfter(
-    final ValueFactory<
-      ? super S,
-      ? super C,
-      ? extends LocalDateTime
-    > referenceDateTime,
     final ReporterFactory<
       ? super S,
       ? super C,
       ? super T,
-      ? extends TemporalAmount
-    > amountToAdd
-  ) {
-    return dateTimeAfter(
-      new ValueAsMappingFactory<S, C, LocalDateTime>(referenceDateTime),
-      amountToAdd
-    );
-  }
-
-  /**
-   * @param referenceDateTime the date-time to add to
-   * @param amountToAdd       the amount to add
-   * @return a {@link ValueFactory} for a {@link DateTimeAfter}
-   * @see DateTimeAfter
-   */
-  public static <S extends Scope, C> MappingAsValueFactory<
-    S,
-    C,
-    LocalDateTime
-  > dateTimeAfter(
-    final ValueFactory<
-      ? super S,
-      ? super C,
-      ? extends LocalDateTime
-    > referenceDateTime,
-    final ValueFactory<
-      ? super S,
-      ? super C,
-      ? extends TemporalAmount
-    > amountToAdd
-  ) {
-    return new MappingAsValueFactory<S, C, LocalDateTime>(
-      new DateTimeAfterFactory<S, C, Void>(
-        new ValueAsMappingFactory<S, C, LocalDateTime>(referenceDateTime),
-        new ValueAsMappingFactory<S, C, TemporalAmount>(amountToAdd)
-      )
-    );
-  }
-
-  /**
-   * @param referenceDateTime the date-time to add to
-   * @param amountToAdd       the amount to add
-   * @return a {@link ValueFactory} for a {@link DateTimeAfter} over a constant
-   *         amount
-   * @see DateTimeAfter
-   */
-  public static <S extends Scope, C> MappingAsValueFactory<
-    S,
-    C,
-    LocalDateTime
-  > dateTimeAfter(
-    final ValueFactory<
-      ? super S,
-      ? super C,
       ? extends LocalDateTime
     > referenceDateTime,
     final DurationFactory amountToAdd
@@ -329,19 +265,19 @@ public final class Factories {
 
   /**
    * @param referenceDateTime the date-time to add to
-   * @param amountToAdd       the amount to add
-   * @return a {@link ValueFactory} for a {@link DateTimeAfter} over a constant
-   *         amount
+   * @param amountToAdd       the fixed period to add
+   * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
-  public static <S extends Scope, C> MappingAsValueFactory<
+  public static <S extends Scope, C, T> DateTimeAfterFactory<
     S,
     C,
-    LocalDateTime
+    T
   > dateTimeAfter(
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
+      ? super T,
       ? extends LocalDateTime
     > referenceDateTime,
     final PeriodFactory amountToAdd
@@ -352,7 +288,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
-   * @return a {@link ValueFactory} for a
+   * @return a {@link ReporterFactory} for a
    *         {@link DateTimeBefore}
    * @see DateTimeBefore
    */
@@ -376,7 +312,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
-   * @return a {@link ValueFactory} for a
+   * @return a {@link ReporterFactory} for a
    *         {@link DateTimeBefore} over a constant amount
    * @see DateTimeBefore
    */
@@ -395,7 +331,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
-   * @return a {@link ValueFactory} for a
+   * @return a {@link ReporterFactory} for a
    *         {@link DateTimeBefore} over a constant amount
    * @see DateTimeBefore
    */

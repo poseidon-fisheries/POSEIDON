@@ -31,9 +31,9 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @SuperBuilder(toBuilder = true)
 public class CurrentTimeAtSeaFactory
   extends SimulationScopeFactory<Reporter<Vessel, Object, Duration>>
-  implements ValueFactory<SimulationScope, Vessel, Duration>
+  implements ReporterFactory<SimulationScope, Vessel, Object, Duration>
 {
 
   @Override

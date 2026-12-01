@@ -31,7 +31,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link MaxDouble}, built via
@@ -44,7 +43,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @SuperBuilder(toBuilder = true)
 public class MaxDoubleFactory<S extends Scope, C>
   extends RelativeScopeFactory<S, Reporter<C, Object, Double>>
-  implements ValueFactory<S, C, Double>
+  implements ReporterFactory<S, C, Object, Double>
 {
 
   private final ReporterFactory<? super S, ? super C, ? super Void, Double> a;

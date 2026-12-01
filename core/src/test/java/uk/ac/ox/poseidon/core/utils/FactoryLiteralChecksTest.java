@@ -44,7 +44,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.functions.MapEntryFactory;
 import uk.ac.ox.poseidon.core.functions.MapLookupFactory;
 
@@ -164,7 +163,7 @@ class FactoryLiteralChecksTest {
     assertThatThrownBy(() -> mapEntry(_ -> Map.of(), new Bean())).isInstanceOf(
       IllegalArgumentException.class
     );
-    final ValueFactory<Scope, Object, Object> key = _ -> (_, _) -> 1;
+    final ReporterFactory<Scope, Object, Object, Object> key = _ -> (_, _) -> 1;
     assertThatThrownBy(() ->
       mapLookup(key, _ -> Map.of(), new Bean())
     ).isInstanceOf(IllegalArgumentException.class);

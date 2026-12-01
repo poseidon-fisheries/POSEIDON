@@ -32,7 +32,7 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.providers.temporal.Now;
 
 /**
- * A {@link ValueFactory} for a {@link Now}: the present date-time, read from
+ * A {@link ReporterFactory} for a {@link Now}: the present date-time, read from
  * the simulation's clock. Built via
  * {@link uk.ac.ox.poseidon.core.providers.temporal.Factories#now()}.
  */
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.providers.temporal.Now;
 @SuperBuilder(toBuilder = true)
 public class NowFactory
   extends SimulationScopeFactory<Reporter<Object, Object, LocalDateTime>>
-  implements ValueFactory<SimulationScope, Object, LocalDateTime>
+  implements ReporterFactory<SimulationScope, Object, Object, LocalDateTime>
 {
 
   @Override

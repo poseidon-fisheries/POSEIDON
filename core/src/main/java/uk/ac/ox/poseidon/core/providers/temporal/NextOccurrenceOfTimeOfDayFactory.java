@@ -36,7 +36,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of
@@ -50,7 +49,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @SuperBuilder(toBuilder = true)
 public class NextOccurrenceOfTimeOfDayFactory<S extends Scope, C>
   extends RelativeScopeFactory<S, Reporter<C, Object, LocalDateTime>>
-  implements ValueFactory<S, C, LocalDateTime>
+  implements ReporterFactory<S, C, Object, LocalDateTime>
 {
 
   private final ReporterFactory<

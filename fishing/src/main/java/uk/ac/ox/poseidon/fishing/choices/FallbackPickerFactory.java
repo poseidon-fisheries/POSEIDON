@@ -34,7 +34,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -50,7 +49,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @SuperBuilder(toBuilder = true)
 public class FallbackPickerFactory<S extends Scope, O>
   extends RelativeScopeFactory<S, Reporter<Vessel, Object, Optional<O>>>
-  implements ValueFactory<S, Vessel, Optional<O>>
+  implements ReporterFactory<S, Vessel, Object, Optional<O>>
 {
 
   @Singular

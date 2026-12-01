@@ -32,9 +32,9 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class SteppableTableTest {
 
@@ -47,12 +47,12 @@ class SteppableTableTest {
     when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
     final var readsOfName = new AtomicInteger();
     final var readsOfValue = new AtomicInteger();
-    final ValueFactory<SimulationScope, Void, String> name = _ ->
+    final ReporterFactory<SimulationScope, Void, Object, String> name = _ ->
       (context, _) -> {
         assertThat(context).isNull();
         return "row " + readsOfName.incrementAndGet();
       };
-    final ValueFactory<SimulationScope, Void, Double> value = _ ->
+    final ReporterFactory<SimulationScope, Void, Object, Double> value = _ ->
       (context, _) -> {
         assertThat(context).isNull();
         return readsOfValue.incrementAndGet() * 1.25;

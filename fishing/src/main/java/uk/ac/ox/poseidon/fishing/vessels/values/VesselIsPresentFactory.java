@@ -26,8 +26,8 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @SuperBuilder(toBuilder = true)
 public class VesselIsPresentFactory
   extends GlobalScopeFactory<Reporter<Vessel, Object, Boolean>>
-  implements ValueFactory<Scope, Vessel, Boolean>
+  implements ReporterFactory<Scope, Vessel, Object, Boolean>
 {
 
   @Override

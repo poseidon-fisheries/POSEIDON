@@ -29,8 +29,8 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link GlobalScopeFactory} counterpart of {@link ObjectPropertyValue}. Each
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @SuperBuilder(toBuilder = true)
 public abstract class ObjectPropertyValueFactory<C, R>
   extends GlobalScopeFactory<Reporter<C, Object, R>>
-  implements ValueFactory<Scope, C, R>
+  implements ReporterFactory<Scope, C, Object, R>
 {
 
   private final String propertyPath;

@@ -28,8 +28,8 @@ import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.afterDateTime
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 class AfterDateTimeTest {
 
@@ -41,9 +41,12 @@ class AfterDateTimeTest {
     0
   );
 
-  private final ValueFactory<Scope, Object, LocalDateTime> reference = scope ->
-    (context, _) ->
-      REFERENCE;
+  private final ReporterFactory<
+    Scope,
+    Object,
+    Object,
+    LocalDateTime
+  > reference = scope -> (context, _) -> REFERENCE;
 
   private final AfterDateTime<Object> predicate = new AfterDateTime<>(
     (context, _) -> REFERENCE

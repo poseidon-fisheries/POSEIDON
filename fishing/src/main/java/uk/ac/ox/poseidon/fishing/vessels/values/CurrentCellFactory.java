@@ -26,8 +26,8 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @SuperBuilder(toBuilder = true)
 public class CurrentCellFactory
   extends GlobalScopeFactory<Reporter<Vessel, Object, Cell>>
-  implements ValueFactory<Scope, Vessel, Cell>
+  implements ReporterFactory<Scope, Vessel, Object, Cell>
 {
 
   @Override

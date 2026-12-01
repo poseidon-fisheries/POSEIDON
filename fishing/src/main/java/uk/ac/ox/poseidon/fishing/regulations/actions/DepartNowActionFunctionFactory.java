@@ -30,9 +30,9 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 @SuperBuilder(toBuilder = true)
 public class DepartNowActionFunctionFactory
   extends SimulationScopeFactory<Reporter<Vessel, Object, DepartNow>>
-  implements ValueFactory<SimulationScope, Vessel, DepartNow>
+  implements ReporterFactory<SimulationScope, Vessel, Object, DepartNow>
 {
 
   private final VesselComponent<? extends Gear> gear;

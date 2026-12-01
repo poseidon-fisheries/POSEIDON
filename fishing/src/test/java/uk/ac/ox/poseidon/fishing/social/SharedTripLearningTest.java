@@ -45,7 +45,6 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
@@ -75,8 +74,12 @@ class SharedTripLearningTest {
   private final EventSharerFactory<FishingTripEndEvent> tripSharer =
     fishingTripEndSharer(network);
   private final MemoryFactory<Cell, Double> memory = new MemoryFactory<>();
-  private final ValueFactory<Scope, Object, Optional<Cell>> destinationCell =
-    _ -> (_, _) -> Optional.of(cell);
+  private final ReporterFactory<
+    Scope,
+    Object,
+    Object,
+    Optional<Cell>
+  > destinationCell = _ -> (_, _) -> Optional.of(cell);
   private final ReporterFactory<
     Scope,
     Object,

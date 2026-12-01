@@ -53,10 +53,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
@@ -93,12 +93,10 @@ class FishingHoursTest {
   private final AtomicReference<LocalTime> closing = new AtomicReference<>(
     LocalTime.of(6, 0)
   );
-  private final ValueFactory<Scope, Object, LocalTime> openingTime = scope ->
-    (context, _) ->
-      opening.get();
-  private final ValueFactory<Scope, Object, LocalTime> closingTime = scope ->
-    (context, _) ->
-      closing.get();
+  private final ReporterFactory<Scope, Object, Object, LocalTime> openingTime =
+    scope -> (context, _) -> opening.get();
+  private final ReporterFactory<Scope, Object, Object, LocalTime> closingTime =
+    scope -> (context, _) -> closing.get();
   /** The date-times at which the vessel started a set, in order. */
   private final List<LocalDateTime> setStarts = new ArrayList<>();
 

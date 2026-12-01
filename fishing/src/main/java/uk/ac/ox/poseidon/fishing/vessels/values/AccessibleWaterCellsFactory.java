@@ -31,8 +31,8 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @SuperBuilder(toBuilder = true)
 public class AccessibleWaterCellsFactory<S extends Scope>
   extends RelativeScopeFactory<S, Reporter<Vessel, Object, List<Cell>>>
-  implements ValueFactory<S, Vessel, List<Cell>>
+  implements ReporterFactory<S, Vessel, Object, List<Cell>>
 {
 
   private final Factory<? super S, ? extends GridPathFinder> pathFinder;

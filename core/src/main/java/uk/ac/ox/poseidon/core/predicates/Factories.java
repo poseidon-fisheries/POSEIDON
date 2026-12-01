@@ -28,13 +28,9 @@ import java.util.Collection;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
-import uk.ac.ox.poseidon.core.functions.MappingAsValueFactory;
-import uk.ac.ox.poseidon.core.functions.ValueAsMappingFactory;
 
 /**
- * Factories for conditions, which are values or mappings, and for yes/no
- * mappings testing the thing mapped against values read under the context.
+ * Factories for yes/no reporters testing a subject against a reference.
  */
 @SuppressWarnings({ "Convert2Diamond", "overloads" })
 public final class Factories {
@@ -58,30 +54,6 @@ public final class Factories {
     final ReporterFactory<? super S, ? super C, ? super U, Boolean> predicate
   ) {
     return new ConditionFactory<S, C, T, U>(subject, predicate);
-  }
-
-  /**
-   * @param subject   the value tested
-   * @param predicate the yes/no mapping the subject is tested against
-   * @return a {@link ValueFactory} for a {@link Condition} stating the
-   *         predicate of the subject, made a value by
-   *         {@link uk.ac.ox.poseidon.core.functions.MappingAsValue}
-   * @see Condition
-   */
-  public static <S extends Scope, C, U> MappingAsValueFactory<
-    S,
-    C,
-    Boolean
-  > condition(
-    final ValueFactory<? super S, ? super C, ? extends U> subject,
-    final ReporterFactory<? super S, ? super C, ? super U, Boolean> predicate
-  ) {
-    return new MappingAsValueFactory<S, C, Boolean>(
-      new ConditionFactory<S, C, Void, U>(
-        new ValueAsMappingFactory<S, C, U>(subject),
-        predicate
-      )
-    );
   }
 
   /**

@@ -30,8 +30,8 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link Constant}, built via
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @SuperBuilder(toBuilder = true)
 public class ConstantFactory<S extends Scope, R>
   extends RelativeScopeFactory<S, Reporter<Object, Object, R>>
-  implements ValueFactory<S, Object, R>
+  implements ReporterFactory<S, Object, Object, R>
 {
 
   final Factory<? super S, ? extends R> object;
