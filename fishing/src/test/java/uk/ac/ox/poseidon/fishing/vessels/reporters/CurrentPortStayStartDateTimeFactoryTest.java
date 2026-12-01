@@ -25,28 +25,24 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentPortStayStartDateTime;
 
 import java.time.LocalDateTime;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.events.EventManager;
-import uk.ac.ox.poseidon.core.events.SimpleEventManager;
-import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.vessels.BecamePresentEvent;
-import uk.ac.ox.poseidon.fishing.vessels.DockingEvent;
+import uk.ac.ox.poseidon.fishing.vessels.GivenComponents;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
+import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class CurrentPortStayStartDateTimeFactoryTest {
 
-  private static final LocalDateTime BUILD = LocalDateTime.of(
+  private static final LocalDateTime STAY_START = LocalDateTime.of(
     2026,
     3,
     10,
@@ -55,64 +51,40 @@ class CurrentPortStayStartDateTimeFactoryTest {
   );
 
   private final Simulation simulation = mock(Simulation.class);
-  private final Vessel vessel = mock(Vessel.class);
-  private final EventManager vesselEventManager = new SimpleEventManager();
-  private LocalDateTime now = BUILD;
-  private final CurrentPortStayStartDateTimeFactory factory =
-    new CurrentPortStayStartDateTimeFactory();
-  private Reporter<Vessel, Object, LocalDateTime> currentPortStayStartDateTime;
+  private final CurrentPortStayStartDateTimeFactory<VesselComponentScope> factory =
+    currentPortStayStartDateTime();
 
-  @BeforeEach
-  void buildForTheVessel() {
+  {
     when(simulation.getProductStore()).thenReturn(new ProductStore());
-    final TemporalSchedule schedule = mock(TemporalSchedule.class);
-    when(schedule.now()).thenAnswer(_ -> now);
-    when(simulation.getTemporalSchedule()).thenReturn(schedule);
-    when(vessel.getProductStore()).thenReturn(new ProductStore());
-    when(vessel.getEventManager()).thenReturn(vesselEventManager);
-    when(vessel.isDocked()).thenReturn(true);
-    currentPortStayStartDateTime = factory.get(componentScope());
   }
 
-  private VesselComponentScope componentScope() {
-    return componentScopeOf(
+  private static Vessel vesselDockedSince(final LocalDateTime stayStart) {
+    final Vessel vessel = mock(Vessel.class);
+    when(vessel.getProductStore()).thenReturn(new ProductStore());
+    when(vessel.getWhereabouts()).thenReturn(
+      new Docked(mock(Port.class), stayStart)
+    );
+    return vessel;
+  }
+
+  private VesselComponentScope componentScopeOf(final Vessel vessel) {
+    return GivenComponents.componentScopeOf(
       new VesselScope(new SimulationScope(simulation), vessel)
     );
   }
 
+  // Stateless, the reader is global: one serves every vessel, each read
+  // from its own whereabouts.
   @Test
-  void startsTheFirstStayWhenItIsBuilt() {
-    now = BUILD.plusHours(5);
-    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
-      BUILD
+  void oneReaderServesEveryVesselWithItsOwnStay() {
+    final Vessel first = vesselDockedSince(STAY_START);
+    final Vessel second = vesselDockedSince(STAY_START.plusDays(2));
+    final Reporter<Vessel, Object, LocalDateTime> reader = factory.get(
+      componentScopeOf(first)
     );
-  }
 
-  @Test
-  void hearsTheDockingsOnTheVesselsEventManager() {
-    vesselEventManager.broadcast(
-      new DockingEvent(vessel, mock(Port.class), BUILD.plusDays(2))
-    );
-    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
-      BUILD.plusDays(2)
-    );
-  }
-
-  @Test
-  void aVesselBecomingPresentStartsAFreshStay() {
-    vesselEventManager.broadcast(
-      new BecamePresentEvent(vessel, mock(Port.class), BUILD.plusDays(3))
-    );
-    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
-      BUILD.plusDays(3)
-    );
-  }
-
-  @Test
-  void aComponentBuiltLaterReadsTheSameRecord() {
-    now = BUILD.plusDays(1);
-    assertThat(factory.get(componentScope()).apply(vessel, null)).isEqualTo(
-      BUILD
-    );
+    assertThat(factory.get(componentScopeOf(second))).isSameAs(reader);
+    assertThat(reader.apply(first, null)).isEqualTo(STAY_START);
+    assertThat(reader.apply(second, null)).isEqualTo(STAY_START.plusDays(2));
   }
 }

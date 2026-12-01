@@ -22,51 +22,29 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static com.google.common.base.Preconditions.checkState;
-
 import java.time.LocalDateTime;
-import lombok.AllArgsConstructor;
-import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.events.Listener;
-import uk.ac.ox.poseidon.fishing.vessels.PortStayStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 
 /**
- * Provides when a docked vessel's current stay at port started: when it last
- * docked or became present, or, if it has done neither since it was created,
- * when it was created, as a vessel starts docked at its home port if it has
- * one. It listens to the vessel's {@link PortStayStartEvent}s, so it must be
- * registered on the event manager of the vessel it is asked about, and be given
- * the date-time it is created at as the start of the vessel's first stay.
+ * Provides when a docked vessel's current stay at port started, as its
+ * {@link Docked} whereabouts say.
  */
-@AllArgsConstructor
 public class CurrentPortStayStartDateTime
-  implements
-    Reporter<Vessel, Object, LocalDateTime>,
-    Listener<PortStayStartEvent>
+  implements Reporter<Vessel, Object, LocalDateTime>
 {
-
-  /** When the vessel's current, or last, stay at port started. */
-  @NonNull
-  private LocalDateTime portStayStartDateTime;
-
-  @Override
-  public Class<PortStayStartEvent> getEventClass() {
-    return PortStayStartEvent.class;
-  }
-
-  @Override
-  public void receive(final PortStayStartEvent event) {
-    portStayStartDateTime = event.getDateTime();
-  }
 
   /**
    * @throws IllegalStateException if the vessel is not docked
    */
   @Override
   public LocalDateTime apply(final Vessel vessel, final Object argument) {
-    checkState(vessel.isDocked(), "Vessel %s is not docked.", vessel.getId());
-    return portStayStartDateTime;
+    if (vessel.getWhereabouts() instanceof final Docked docked) {
+      return docked.getPortStayStartDateTime();
+    }
+    throw new IllegalStateException(
+      "Vessel %s is not docked.".formatted(vessel.getId())
+    );
   }
 }

@@ -107,7 +107,7 @@ class TripBlockTest {
     when(vesselField.getCell(vessel)).thenReturn(PORT);
     when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
     when(portGrid.getCell(port)).thenReturn(PORT);
-    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of());
+    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), NOW);
   }
 
   @SafeVarargs

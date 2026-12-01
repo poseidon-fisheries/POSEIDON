@@ -49,8 +49,9 @@ class SocialNetworkFactoryTest {
 
   private final Simulation simulation = mock(Simulation.class);
   private final Simulation otherSimulation = mock(Simulation.class);
+  private final TemporalSchedule schedule = mock(TemporalSchedule.class);
   private final Fleet fleet = new Fleet(
-    mock(TemporalSchedule.class),
+    schedule,
     mock(EventManager.class),
     mock(VesselField.class),
     mock(PortGrid.class)
@@ -60,6 +61,7 @@ class SocialNetworkFactoryTest {
   @BeforeEach
   void giveTheMocksStores() {
     when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
   }
 

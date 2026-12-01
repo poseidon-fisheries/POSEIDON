@@ -73,6 +73,7 @@ class VesselSpecificationTest {
   private final VesselSpecification specification = new VesselSpecification(
     new SimulationScope(mock(Simulation.class)),
     fleet,
+    schedule,
     behaviour(scope -> {
       events.add("behaviour " + scope.getVessel().getId());
       return new RecordingTask();
@@ -148,6 +149,7 @@ class VesselSpecificationTest {
     final VesselSpecification specification = new VesselSpecification(
       new SimulationScope(mock(Simulation.class)),
       fleet,
+      schedule,
       behaviour(scope -> {
         final Vessel vessel = scope.getVessel();
         assertThat(vessel.getAttributes()).containsEntry("gear", "PS");

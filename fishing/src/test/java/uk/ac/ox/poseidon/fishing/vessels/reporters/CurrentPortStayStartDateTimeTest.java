@@ -29,16 +29,14 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.events.EventManager;
-import uk.ac.ox.poseidon.core.events.SimpleEventManager;
-import uk.ac.ox.poseidon.fishing.vessels.BecamePresentEvent;
-import uk.ac.ox.poseidon.fishing.vessels.DockingEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.AtSea;
+import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class CurrentPortStayStartDateTimeTest {
 
-  private static final LocalDateTime CREATION = LocalDateTime.of(
+  private static final LocalDateTime STAY_START = LocalDateTime.of(
     2026,
     3,
     10,
@@ -48,52 +46,23 @@ class CurrentPortStayStartDateTimeTest {
 
   private final Vessel vessel = mock(Vessel.class);
   private final CurrentPortStayStartDateTime currentPortStayStartDateTime =
-    new CurrentPortStayStartDateTime(CREATION);
-  private final EventManager eventManager = new SimpleEventManager();
-
-  {
-    eventManager.addListener(currentPortStayStartDateTime);
-    when(vessel.isDocked()).thenReturn(true);
-  }
+    new CurrentPortStayStartDateTime();
 
   @Test
-  void isTheCreationDateTimeForAVesselThatHasNotDocked() {
-    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
-      CREATION
-    );
-  }
-
-  @Test
-  void isTheLastDockingDateTime() {
-    dock(CREATION.plusDays(1));
-    dock(CREATION.plusDays(3));
-    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
-      CREATION.plusDays(3)
-    );
-  }
-
-  @Test
-  void isWhenTheVesselLastBecamePresent() {
-    dock(CREATION.plusDays(1));
-    eventManager.broadcast(
-      new BecamePresentEvent(vessel, mock(Port.class), CREATION.plusDays(2))
+  void isWhenTheDockedStayBegan() {
+    when(vessel.getWhereabouts()).thenReturn(
+      new Docked(mock(Port.class), STAY_START)
     );
     assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
-      CREATION.plusDays(2)
+      STAY_START
     );
   }
 
   @Test
   void throwsForAVesselAtSea() {
-    when(vessel.isDocked()).thenReturn(false);
+    when(vessel.getWhereabouts()).thenReturn(new AtSea());
     assertThatIllegalStateException().isThrownBy(() ->
       currentPortStayStartDateTime.apply(vessel, null)
-    );
-  }
-
-  private void dock(final LocalDateTime dateTime) {
-    eventManager.broadcast(
-      new DockingEvent(vessel, mock(Port.class), dateTime)
     );
   }
 }

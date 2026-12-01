@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
@@ -43,7 +44,8 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  * <p>
  * A vessel is created in a fixed order: it is constructed and joins the
  * fleet, with an account; it takes its home-port code and attributes, and is
- * placed docked at that port if it is modelled, or left absent otherwise;
+ * placed docked at that port, in a stay starting at its creation, if it is
+ * modelled, or left absent otherwise;
  * its components are built, the behaviour first, then the others in the
  * order they are listed; the fleet announces its entry, so that a listener
  * only ever sees a complete vessel; and its first step is scheduled, at that
@@ -61,6 +63,11 @@ public class VesselSpecification {
 
   /** The fleet the vessels join. */
   private final Fleet fleet;
+
+  /** Gives the date-time a vessel is created at. */
+  @Getter(NONE)
+  @NonNull
+  private final Clock clock;
 
   /** The component that is the behaviour each vessel steps. */
   @NonNull
@@ -106,7 +113,7 @@ public class VesselSpecification {
     final Map<String, ?> attributes
   ) {
     final Vessel vessel = fleet.createVessel(id, this);
-    vessel.setStartingState(homePortCode, attributes);
+    vessel.setStartingState(homePortCode, attributes, clock.now());
     vessel.buildComponents();
     fleet.announceEntry(vessel);
     vessel.scheduleFirstStep();

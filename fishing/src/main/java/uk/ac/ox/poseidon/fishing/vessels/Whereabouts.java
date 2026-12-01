@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import java.time.LocalDateTime;
+import lombok.NonNull;
 import lombok.Value;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -36,13 +38,23 @@ public sealed interface Whereabouts {
   class Absent implements Whereabouts {}
 
   /**
-   * The vessel is docked at {@code port}, which it holds.
+   * The vessel is docked at {@code port}, which it holds, in a stay at port
+   * that began at {@code portStayStartDateTime}.
    */
   @Value
   class Docked implements Whereabouts {
 
     /** The port the vessel is docked at. */
+    @NonNull
     Port port;
+
+    /**
+     * When the vessel's stay at {@link #port} began: when it docked, when it
+     * became present, or, for a vessel docked since it was created, when it
+     * was created, since creation gives no earlier arrival.
+     */
+    @NonNull
+    LocalDateTime portStayStartDateTime;
   }
 
   /** The vessel is in the simulated area, away from any port. */

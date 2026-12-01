@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
@@ -112,6 +113,7 @@ public class VesselSpecificationFactory
     return new VesselSpecification(
       scope,
       fleet.get(scope),
+      clock().get(scope),
       checkNotNull(behaviour),
       components
     );

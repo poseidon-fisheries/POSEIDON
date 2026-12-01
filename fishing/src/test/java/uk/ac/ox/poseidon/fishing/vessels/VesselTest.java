@@ -120,7 +120,7 @@ class VesselTest {
       portGrid,
       behaviour
     );
-    vessel.setStartingState(Optional.of("P1"), Map.of());
+    vessel.setStartingState(Optional.of("P1"), Map.of(), START);
     return vessel;
   }
 
@@ -157,7 +157,7 @@ class VesselTest {
 
   @Test
   void aVesselWithoutAHomePortIsAbsent() {
-    vessel.setStartingState(Optional.empty(), Map.of());
+    vessel.setStartingState(Optional.empty(), Map.of(), START);
     assertThat(vessel.isPresent()).isFalse();
   }
 
@@ -207,7 +207,7 @@ class VesselTest {
 
   @Test
   void aStatementOnAVesselWithNoStepPendingSchedulesOneAtOnce() {
-    vessel.setStartingState(Optional.empty(), Map.of());
+    vessel.setStartingState(Optional.empty(), Map.of(), START);
     vessel.scheduleFirstStep();
     stepFor(ofSeconds(2));
     vessel.queue(new HomePortUpdate(Optional.of("P1")));
@@ -375,7 +375,7 @@ class VesselTest {
     when(vesselField.getCell(vessel)).thenReturn(PORT_CELL);
     when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
     when(portGrid.getCell(port)).thenReturn(PORT_CELL);
-    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of());
+    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     return vessel;
   }
 
@@ -392,7 +392,7 @@ class VesselTest {
       behaviour(_ -> behaviour)
     );
 
-    vessel.setStartingState(Optional.of("P1"), Map.of());
+    vessel.setStartingState(Optional.of("P1"), Map.of(), START);
 
     assertThat(vessel.getPortDockedAt()).isSameAs(homePort);
   }
@@ -570,7 +570,7 @@ class VesselTest {
       portGrid,
       behaviour(_ -> behaviour)
     );
-    vessel.setStartingState(Optional.of("P1"), Map.of("gear", "PS"));
+    vessel.setStartingState(Optional.of("P1"), Map.of("gear", "PS"), START);
     vessel.buildComponents();
     final ExtendedFishingAction fishing = new ExtendedFishingAction(
       vessel,
@@ -605,7 +605,7 @@ class VesselTest {
   @Test
   void aRecordOfAVesselWithoutAModelledHomePortFailsNamingTheVessel() {
     final Vessel vessel = vesselWithAHomePort(behaviour(_ -> behaviour));
-    vessel.setStartingState(Optional.empty(), Map.of());
+    vessel.setStartingState(Optional.empty(), Map.of(), START);
 
     assertThatThrownBy(() ->
       new ExtendedFishingAction(
@@ -648,7 +648,7 @@ class VesselTest {
       portGrid,
       behaviour(_ -> behaviour)
     );
-    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of());
+    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     final Cell destination = new Cell(4, 3);
     when(vesselField.getPoint(vessel)).thenReturn(new Double2D(1, 2));
     when(vesselField.getModelGrid().toPoint(destination)).thenReturn(
@@ -673,7 +673,7 @@ class VesselTest {
       portGrid,
       behaviour(_ -> behaviour)
     );
-    vessel.setStartingState(Optional.of("P1"), Map.of());
+    vessel.setStartingState(Optional.of("P1"), Map.of(), START);
     final Double2D point = new Double2D(1, 2);
     final Coordinate coordinate = new Coordinate(3.5, 40.5);
     when(vesselField.getPoint(vessel)).thenReturn(point);

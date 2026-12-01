@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
+import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -64,7 +65,7 @@ final class SpecificationFixtures {
    * @return a specification of vessels with {@code behaviour} and the other
    *         {@code components},
    *         building over a simulation scope of a mocked simulation; it has no
-   *         fleet, so it creates no vessel
+   *         fleet, so it creates no vessel, and a mocked clock
    */
   static VesselSpecification specificationOf(
     final VesselComponent<? extends Task<Vessel>> behaviour,
@@ -78,6 +79,7 @@ final class SpecificationFixtures {
     return new VesselSpecification(
       new SimulationScope(mock(Simulation.class)),
       null,
+      mock(Clock.class),
       behaviour,
       componentsByName.build()
     );

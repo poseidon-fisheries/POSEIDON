@@ -132,6 +132,7 @@ class FishingHoursTest {
     return new VesselSpecification(
       new SimulationScope(simulation),
       fleet,
+      schedule,
       behaviour(
         fallbackTask(
           sequenceTask(

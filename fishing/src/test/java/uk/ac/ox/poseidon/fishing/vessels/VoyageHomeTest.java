@@ -81,6 +81,7 @@ class VoyageHomeTest {
   private final VesselSpecification specification = new VesselSpecification(
     new SimulationScope(mock(Simulation.class)),
     fleet,
+    schedule,
     behaviour(
       fallbackTask(
         sequenceTask(

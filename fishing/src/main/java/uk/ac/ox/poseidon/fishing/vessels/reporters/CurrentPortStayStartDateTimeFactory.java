@@ -22,48 +22,29 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
-
 import java.time.LocalDateTime;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
+import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
 /**
- * A {@link VesselScopeFactory} counterpart of
- * {@link CurrentPortStayStartDateTime}, which it registers on the vessel's
- * event manager. Each vessel gets one, kept for the vessel's life. The current
- * date-time when it is built is taken as the start of the vessel's first stay
- * at port, so it must first be built for a vessel at the vessel's creation, as
- * it is when a component the vessel specification lists uses it. A component
- * chosen only after a change of attributes is built later, and would date that
- * first stay from the change. Built via
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link CurrentPortStayStartDateTime}, built via
  * {@link Factories#currentPortStayStartDateTime()}.
  */
-@Getter
-@ToString
-@AllArgsConstructor
-@EqualsAndHashCode(callSuper = true)
+@NoArgsConstructor
 @SuperBuilder(toBuilder = true)
-public class CurrentPortStayStartDateTimeFactory
-  extends VesselScopeFactory<Reporter<Vessel, Object, LocalDateTime>>
-  implements ReporterFactory<VesselScope, Vessel, Object, LocalDateTime>
+public class CurrentPortStayStartDateTimeFactory<S extends Scope>
+  extends DerivedLevelFactory<S, Reporter<Vessel, Object, LocalDateTime>>
+  implements ReporterFactory<S, Vessel, Object, LocalDateTime>
 {
 
   @Override
-  protected Reporter<Vessel, Object, LocalDateTime> newInstance(
-    final VesselScope scope
-  ) {
-    final CurrentPortStayStartDateTime currentPortStayStartDateTime =
-      new CurrentPortStayStartDateTime(clock().get(scope).now());
-    scope.addListener(currentPortStayStartDateTime);
-    return currentPortStayStartDateTime;
+  protected Reporter<Vessel, Object, LocalDateTime> newInstance(final S scope) {
+    return new CurrentPortStayStartDateTime();
   }
 }

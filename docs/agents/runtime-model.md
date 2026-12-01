@@ -140,17 +140,18 @@ statement about it is an error and ids are never reused.
 
 ## Whereabouts
 
-A vessel's `Whereabouts` are exactly one of `Absent`, `Docked` (holding the
-port) or `AtSea`; the vessel field agrees, and an absent vessel is off it.
-Absent is neither docked nor at sea: it has no position, so `getCell`,
-`getPoint` and `getCoordinate` fail on it, `setCurrentCell` requires at sea, and
-`isPresent()` is the one check: true unless absent. A present vessel always has
-its behaviour, which it checks before stepping it. Every transition is checked
-against the current whereabouts: undock (docked to at sea, `UndockingEvent`),
-dock (at sea to docked, `DockingEvent`), docked to absent (`BecameAbsentEvent`)
-and absent to docked (`BecamePresentEvent`). At sea to absent is an error, and
-absent to at sea has no path. `isDocked()`, `isDockedAt(port)` and
-`getPortDockedAt()` read the whereabouts; the last fails unless docked.
+A vessel's `Whereabouts` are exactly one of `Absent`, `Docked` (holding the port
+and when the stay there began) or `AtSea`; the vessel field agrees, and an
+absent vessel is off it. Absent is neither docked nor at sea: it has no
+position, so `getCell`, `getPoint` and `getCoordinate` fail on it,
+`setCurrentCell` requires at sea, and `isPresent()` is the one check: true
+unless absent. A present vessel always has its behaviour, which it checks before
+stepping it. Every transition is checked against the current whereabouts: undock
+(docked to at sea, `UndockingEvent`), dock (at sea to docked, `DockingEvent`),
+docked to absent (`BecameAbsentEvent`) and absent to docked
+(`BecamePresentEvent`). At sea to absent is an error, and absent to at sea has
+no path. `isDocked()`, `isDockedAt(port)` and `getPortDockedAt()` read the
+whereabouts; the last fails unless docked.
 
 A vessel is present when its home-port code names a port in the port grid and
 its behaviour component has a factory for its attributes (asked without building
@@ -170,8 +171,14 @@ port, go on the vessel's own event manager (which forwards to the fleet's), and
 are distinct from docking events, so trip and effort listeners never read them
 as departures or arrivals. The date is the step's, which `StepScheduler` passes
 to the vessel; the vessel holds no clock. Both `DockingEvent` and
-`BecamePresentEvent` are a `PortStayStartEvent`, which
-`CurrentPortStayStartDateTime` listens for to restart the port stay.
+`BecamePresentEvent` are a `PortStayStartEvent`.
+
+A stay at port starts when the vessel docks, at the docking's date, when it
+becomes present, at the step's date, or, for a vessel placed docked at creation,
+at the date-time it is created, which `VesselSpecification` reads from the
+clock: creation gives no earlier arrival. `Docked` holds that start, so
+`CurrentPortStayStartDateTime` reads it from the whereabouts and holds nothing,
+and the answer does not depend on when the reader was built.
 
 A fleet-wide listener (`addEntryListener`) sees a vessel's whereabouts at entry
 as its starting state: creation announces nothing. The events give every change

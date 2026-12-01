@@ -388,7 +388,9 @@ class VesselRegisterFactoryTest {
     assertThat(vessel("V1").getHomePort()).isEmpty();
 
     stepUntil(START.plusDays(7));
-    assertThat(vessel("V1").getWhereabouts()).isEqualTo(new Docked(p2));
+    assertThat(vessel("V1").getWhereabouts()).isEqualTo(
+      new Docked(p2, START.plusDays(5))
+    );
     assertThat(vessel("V1").getHomePort()).containsSame(p2);
   }
 

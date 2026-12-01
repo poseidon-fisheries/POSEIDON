@@ -33,6 +33,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
 
 import com.badlogic.gdx.ai.btree.leaf.Success;
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,14 @@ import uk.ac.ox.poseidon.fishing.fields.VesselField;
  */
 class VesselComponentTest {
 
+  private static final LocalDateTime CREATION = LocalDateTime.of(
+    2026,
+    1,
+    1,
+    0,
+    0
+  );
+
   private final VesselComponent<Object> component = vesselComponent(
     new NewObjectFactory()
   );
@@ -60,7 +69,7 @@ class VesselComponentTest {
       behaviour(scope -> new Success<>()),
       components
     );
-    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of());
+    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), CREATION);
     vessel.buildComponents();
     return vessel;
   }

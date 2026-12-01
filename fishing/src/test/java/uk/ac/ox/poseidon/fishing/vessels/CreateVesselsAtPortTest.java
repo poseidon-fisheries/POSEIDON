@@ -93,8 +93,11 @@ final class CreateVesselsAtPortTest {
     final Cell portCell = new Cell(1, 2);
     when(portGrid.getCell(port)).thenReturn(portCell);
     final VesselField vesselField = mock(VesselField.class);
+    final TemporalSchedule schedule = new TemporalSchedule(
+      LocalDateTime.of(2001, 1, 1, 0, 0)
+    );
     final Fleet fleet = new Fleet(
-      new TemporalSchedule(LocalDateTime.of(2001, 1, 1, 0, 0)),
+      schedule,
       new SimpleEventManager(),
       vesselField,
       portGrid
@@ -102,6 +105,7 @@ final class CreateVesselsAtPortTest {
     final VesselSpecification specification = new VesselSpecification(
       new SimulationScope(simulation),
       fleet,
+      schedule,
       behaviour(_ -> mock(VesselTask.class)),
       ImmutableMap.of()
     );

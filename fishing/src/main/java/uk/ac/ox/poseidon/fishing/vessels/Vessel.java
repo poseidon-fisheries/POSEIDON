@@ -100,7 +100,8 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * its statements are applied. An absent vessel is modelled elsewhere, if at
  * all. One that stops
  * resolving while docked becomes absent, and one that resolves again becomes
- * present, docked at its home port. An absent vessel builds nothing: becoming
+ * present, docked at its home port. Docked whereabouts also say when the
+ * stay at port began ({@link Docked}). An absent vessel builds nothing: becoming
  * absent drops every component, becoming present builds them all, and a
  * present vessel always has its behaviour. Each change announces itself,
  * once, as a {@link BecameAbsentEvent} or {@link BecamePresentEvent}, after
@@ -353,7 +354,7 @@ public class Vessel implements Oriented2D, HasAttributes {
   ) {
     switch (statements.poll()) {
       case null -> {
-        reconcileWhereabouts();
+        reconcileWhereabouts(dateTime);
         final boolean wasPresent = !(previousWhereabouts instanceof Absent);
         if (wasPresent && isPresent()) {
           rebuildVaryingAnew(previousAttributes);
@@ -379,13 +380,13 @@ public class Vessel implements Oriented2D, HasAttributes {
   /**
    * Places this vessel where its home port and behaviour put it: absent unless
    * its home port is a port of the port grid and its behaviour has a factory
-   * for its attributes; docked at its home port if it was absent; and where it
-   * is otherwise.
+   * for its attributes; docked at its home port, in a stay starting at
+   * {@code dateTime}, if it was absent; and where it is otherwise.
    *
    * @throws IllegalStateException if the vessel is at sea and its home port or
    *                               behaviour does not resolve
    */
-  private void reconcileWhereabouts() {
+  private void reconcileWhereabouts(final LocalDateTime dateTime) {
     final boolean homePortAndBehaviourResolve =
       homePort.isPresent() &&
       factoryFor(specification.getBehaviour()).isPresent();
@@ -397,7 +398,7 @@ public class Vessel implements Oriented2D, HasAttributes {
       );
       placeAt(new Absent());
     } else if (!isPresent()) {
-      placeAt(new Docked(homePort.get()));
+      placeAt(new Docked(homePort.get(), dateTime));
     }
   }
 
@@ -734,7 +735,10 @@ public class Vessel implements Oriented2D, HasAttributes {
 
   /** @return whether this vessel is docked at {@code port} */
   public boolean isDockedAt(final Port port) {
-    return whereabouts.equals(new Docked(port));
+    return (
+      whereabouts instanceof final Docked docked &&
+      docked.getPort().equals(port)
+    );
   }
 
   /**
@@ -762,7 +766,7 @@ public class Vessel implements Oriented2D, HasAttributes {
       getCell(),
       portCell
     );
-    this.whereabouts = new Docked(port);
+    this.whereabouts = new Docked(port, dateTime);
     currentEventManager().broadcast(new DockingEvent(this, port, dateTime));
   }
 
@@ -803,12 +807,15 @@ public class Vessel implements Oriented2D, HasAttributes {
   /**
    * Gives this vessel its starting state, its home port and its attributes,
    * and reconciles its whereabouts with them ({@link #reconcileWhereabouts}).
-   * That is the vessel's initial state, not a docking, so it has no time and
-   * broadcasts nothing; the statements a vessel applies later announce their
-   * changes in whereabouts instead.
+   * That is the vessel's initial state, not a docking, so it broadcasts
+   * nothing; the statements a vessel applies later announce their changes in
+   * whereabouts instead. A vessel placed docked starts its first stay at port
+   * at {@code creationDateTime}: creation gives no earlier arrival.
    *
-   * @param homePortCode the code of the home port, or nothing if there is none
-   * @param attributes   the attributes
+   * @param homePortCode     the code of the home port, or nothing if there is
+   *                         none
+   * @param attributes       the attributes
+   * @param creationDateTime when the vessel is created
    * @throws NullPointerException  if {@code attributes} holds a {@code null}
    *                               name or value
    * @throws IllegalStateException if the vessel is at sea and its home port or
@@ -816,11 +823,12 @@ public class Vessel implements Oriented2D, HasAttributes {
    */
   void setStartingState(
     final Optional<String> homePortCode,
-    final Map<String, ?> attributes
+    final Map<String, ?> attributes,
+    final LocalDateTime creationDateTime
   ) {
     replaceAttributes(attributes);
     replaceHomePort(homePortCode);
-    reconcileWhereabouts();
+    reconcileWhereabouts(creationDateTime);
   }
 
   /** Puts {@code attributes} in place of this vessel's attributes. */

@@ -37,6 +37,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.specificationOf;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentPortStayStartDateTime;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
@@ -50,6 +51,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
@@ -61,6 +63,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.HomePortUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Absent;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.AtSea;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
+import uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentPortStayStartDateTime;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
@@ -137,10 +140,15 @@ class VesselWhereaboutsTest {
       "vessel",
       specificationOf(behaviour, components)
     );
-    vessel.setStartingState(homePortCode, attributes);
+    vessel.setStartingState(homePortCode, attributes, schedule.now());
     vessel.buildComponents();
     vessel.scheduleFirstStep();
     return vessel;
+  }
+
+  /** @return when {@code vessel}'s stay at port began, as its reader says */
+  private static LocalDateTime portStayStartOf(final Vessel vessel) {
+    return new CurrentPortStayStartDateTime().apply(vessel, null);
   }
 
   private Vessel createdAtHomePort() {
@@ -168,7 +176,8 @@ class VesselWhereaboutsTest {
   void aVesselWithAMatchingHomePortIsCreatedDockedThereSilently() {
     final Vessel vessel = createdAtHomePort();
 
-    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort));
+    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort, START));
+    assertThat(portStayStartOf(vessel)).isEqualTo(START);
     assertThat(vessel.isDocked()).isTrue();
     assertThat(vessel.getPortDockedAt()).isSameAs(homePort);
     assertThat(vessel.isDockedAt(homePort)).isTrue();
@@ -227,8 +236,11 @@ class VesselWhereaboutsTest {
       IllegalStateException.class
     );
 
-    vessel.dockAt(homePort, START);
-    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort));
+    vessel.dockAt(homePort, START.plusHours(3));
+    assertThat(vessel.getWhereabouts()).isEqualTo(
+      new Docked(homePort, START.plusHours(3))
+    );
+    assertThat(portStayStartOf(vessel)).isEqualTo(START.plusHours(3));
   }
 
   @Test
@@ -242,7 +254,10 @@ class VesselWhereaboutsTest {
 
     vessel.queue(setting(HOME_PORT_CODE));
     stepToTheNextBoundary();
-    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort));
+    assertThat(vessel.getWhereabouts()).isEqualTo(
+      new Docked(homePort, START.plusHours(1))
+    );
+    assertThat(portStayStartOf(vessel)).isEqualTo(START.plusHours(1));
     assertThat(vessel.isPresent()).isTrue();
     verify(vesselField, times(2)).setCell(vessel, PORT_CELL);
 
@@ -260,7 +275,7 @@ class VesselWhereaboutsTest {
     stepToTheNextBoundary();
 
     assertThat(vessel.getHomePort()).containsSame(otherPort);
-    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort));
+    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort, START));
     assertThat(heard).isEmpty();
     verify(vesselField, never()).remove(vessel);
   }
@@ -273,7 +288,7 @@ class VesselWhereaboutsTest {
     vessel.queue(setting(OTHER_PORT_CODE));
     stepToTheNextBoundary();
     assertThat(heard).isEmpty();
-    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort));
+    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort, START));
 
     vessel.queue(setting("nowhere"));
     vessel.queue(removingTheHomePort());
@@ -399,6 +414,41 @@ class VesselWhereaboutsTest {
     );
   }
 
+  // The old generation has no reader: its entry is never read.
+  @Test
+  void aReaderChosenAfterAChangeOfAttributesDatesAStayFromCreation() {
+    final Factory<
+      VesselComponentScope,
+      Reporter<Vessel, Object, LocalDateTime>
+    > neverRead = _ -> (_, _) -> {
+      throw new AssertionError("The old generation was read");
+    };
+    final VesselComponent<Reporter<Vessel, Object, LocalDateTime>> reader =
+      varyingBy(
+        "generation",
+        entry("old", neverRead),
+        entry("new", currentPortStayStartDateTime())
+      );
+    final Vessel vessel = createVessel(
+      Optional.of(HOME_PORT_CODE),
+      Map.of("generation", "old"),
+      reader
+    );
+    stepToTheNextBoundary();
+
+    vessel.queue(
+      new AttributeUpdate(
+        ImmutableMap.of("generation", "new"),
+        ImmutableSet.of()
+      )
+    );
+    stepToTheNextBoundary();
+
+    assertThat(
+      vessel.findComponent(reader).orElseThrow().apply(vessel, null)
+    ).isEqualTo(START);
+  }
+
   @Test
   void noComponentHearsItsVesselBecomeAbsent() {
     final List<HasVessel> oldEvents = new ArrayList<>();
@@ -486,7 +536,7 @@ class VesselWhereaboutsTest {
     vessel.queue(settingGear("PS"));
     stepToTheNextBoundary();
 
-    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort));
+    assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort, START));
     assertThat(vessel.isPresent()).isTrue();
     assertThat(log).containsExactly("build");
     assertThat(heard).containsExactly(
