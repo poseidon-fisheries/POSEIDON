@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -32,6 +33,8 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.destinationCell;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.profitPerHour;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -46,6 +49,7 @@ import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripEvent;
+import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -67,6 +71,28 @@ class TripRecordingTest {
     return new FishingTrip(vessel, port, cellDestination ? CELL : port, START);
   }
 
+  /** @return a fishing trip's end event with {@code destinations} */
+  private FishingTripEndEvent endEventWithDestinations(
+    final List<Destination> destinations
+  ) {
+    return new FishingTripEndEvent(
+      vessel,
+      START.plusHours(3),
+      ImmutableList.copyOf(destinations),
+      ImmutableMap.of(),
+      Duration.ofHours(2)
+    );
+  }
+
+  /** @return the list {@code trip}'s end events will be added to */
+  private static List<TripEndEvent> endEventsOf(final Trip trip) {
+    final List<TripEndEvent> events = new ArrayList<>();
+    trip
+      .getEventManager()
+      .addListener(new SimpleListener<>(TripEndEvent.class, events::add));
+    return events;
+  }
+
   private void dock(final Trip trip, final LocalDateTime time) {
     trip.getEventManager().broadcast(new DockingEvent(vessel, port, time));
   }
@@ -83,7 +109,7 @@ class TripRecordingTest {
     assertThat(
       destinationCell()
         .get(GLOBAL_SCOPE)
-        .apply(null, new FishingTripEndEvent(trip))
+        .apply(null, endEventWithDestinations(trip.getDestinations()))
     ).contains(CELL);
   }
 
@@ -107,14 +133,14 @@ class TripRecordingTest {
     assertThat(
       destinationCell()
         .get(GLOBAL_SCOPE)
-        .apply(null, new FishingTripEndEvent(trip))
+        .apply(null, endEventWithDestinations(trip.getDestinations()))
     ).isEmpty();
     trip.setDestination(CELL);
     trip.setDestination(new Cell(2, 2));
     assertThatIllegalStateException().isThrownBy(() ->
       destinationCell()
         .get(GLOBAL_SCOPE)
-        .apply(null, new FishingTripEndEvent(trip))
+        .apply(null, endEventWithDestinations(trip.getDestinations()))
     );
   }
 
@@ -163,27 +189,33 @@ class TripRecordingTest {
     );
     assertThat(profits).containsExactly(50.0);
 
-    final Trip shortTrip = mock(Trip.class);
-    when(shortTrip.getTotalTimeAtSea()).thenReturn(Duration.ofSeconds(36));
-    when(shortTrip.getAccount()).thenReturn(trip.getAccount());
+    final TripEndEvent shortTripEnd = new TripEndEvent(
+      vessel,
+      START.plusHours(3),
+      ImmutableList.of(CELL),
+      ImmutableMap.of(CurrencyUnit.EUR, Money.of(CurrencyUnit.EUR, 100)),
+      Duration.ofSeconds(36)
+    );
     assertThat(
-      profitPerHour().get(GLOBAL_SCOPE).apply(null, new TripEndEvent(shortTrip))
+      profitPerHour().get(GLOBAL_SCOPE).apply(null, shortTripEnd)
     ).isEqualTo(10_000.0);
   }
 
   @Test
   void emptyAccountGivesZeroButNoTimeAtSeaFailsEvenWithAnEmptyAccount() {
     final FishingTrip trip = trip(true);
+    final List<TripEndEvent> ends = endEventsOf(trip);
     dock(trip, START.plusHours(2));
     trip.endTrip(START.plusHours(3), List.of());
     assertThat(
-      profitPerHour().get(GLOBAL_SCOPE).apply(null, new TripEndEvent(trip))
+      profitPerHour().get(GLOBAL_SCOPE).apply(null, ends.getFirst())
     ).isZero();
     final FishingTrip noTime = trip(true);
+    final List<TripEndEvent> noTimeEnds = endEventsOf(noTime);
     dock(noTime, START);
     noTime.endTrip(START, List.of());
     assertThatIllegalStateException().isThrownBy(() ->
-      profitPerHour().get(GLOBAL_SCOPE).apply(null, new TripEndEvent(noTime))
+      profitPerHour().get(GLOBAL_SCOPE).apply(null, noTimeEnds.getFirst())
     );
   }
 
@@ -192,10 +224,32 @@ class TripRecordingTest {
     final FishingTrip trip = trip(true);
     trip.getAccount().add(Money.of(CurrencyUnit.EUR, 10));
     trip.getAccount().add(Money.of(CurrencyUnit.USD, 20));
+    final List<TripEndEvent> ends = endEventsOf(trip);
     dock(trip, START.plusHours(1));
     trip.endTrip(START.plusHours(2), List.of());
     assertThatIllegalStateException().isThrownBy(() ->
-      profitPerHour().get(GLOBAL_SCOPE).apply(null, new TripEndEvent(trip))
+      profitPerHour().get(GLOBAL_SCOPE).apply(null, ends.getFirst())
     );
+  }
+
+  @Test
+  void anEndEventKeepsWhatTheTripWasAtItsEnd() {
+    final FishingTrip trip = trip(true);
+    trip.getAccount().add(Money.of(CurrencyUnit.EUR, 10));
+    final List<TripEndEvent> ends = endEventsOf(trip);
+    dock(trip, START.plusHours(1));
+    trip.endTrip(START.plusHours(2), List.of());
+
+    trip.getAccount().add(Money.of(CurrencyUnit.EUR, 5));
+    trip.setDestinationToTripOrigin();
+
+    final TripEndEvent end = ends.getFirst();
+    assertThat(end.getVessel()).isSameAs(vessel);
+    assertThat(end.getEndDateTime()).isEqualTo(START.plusHours(2));
+    assertThat(end.getDestinations()).containsExactly(CELL);
+    assertThat(end.getBalances()).containsExactly(
+      entry(CurrencyUnit.EUR, Money.of(CurrencyUnit.EUR, 10))
+    );
+    assertThat(end.getTotalTimeAtSea()).isEqualTo(Duration.ofHours(1));
   }
 }

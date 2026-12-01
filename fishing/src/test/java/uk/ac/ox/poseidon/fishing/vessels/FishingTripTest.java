@@ -27,6 +27,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,8 +98,14 @@ class FishingTripTest {
     trip.endTrip(START.plusHours(9), List.of());
 
     assertThat(events).containsExactly(
-      new FishingTripStartEvent(trip),
-      new FishingTripEndEvent(trip)
+      new FishingTripStartEvent(vessel, ORIGIN, START),
+      new FishingTripEndEvent(
+        vessel,
+        START.plusHours(9),
+        ImmutableList.of(new Cell(1, 1)),
+        ImmutableMap.of(),
+        Duration.ofHours(8)
+      )
     );
   }
 

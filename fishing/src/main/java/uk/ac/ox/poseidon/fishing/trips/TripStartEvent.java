@@ -22,14 +22,24 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
+import java.time.LocalDateTime;
 import lombok.Value;
 import lombok.experimental.NonFinal;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 /** Broadcast when a {@link Trip} begins. */
 @Value
 @NonFinal
 public class TripStartEvent implements TripEvent {
 
-  Trip trip;
+  /** The vessel taking the trip. */
+  Vessel vessel;
+
+  /** The port the vessel undocked from to start the trip. */
+  Port origin;
+
+  /** When the trip started. */
+  LocalDateTime startDateTime;
 }

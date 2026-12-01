@@ -87,7 +87,7 @@ public class CliqueDynamics implements Listener<FishingTripStartEvent> {
    */
   @Override
   public void receive(final FishingTripStartEvent event) {
-    final Vessel vessel = event.getTrip().getVessel();
+    final Vessel vessel = event.getVessel();
     settle(vessel);
     join(vessel);
   }

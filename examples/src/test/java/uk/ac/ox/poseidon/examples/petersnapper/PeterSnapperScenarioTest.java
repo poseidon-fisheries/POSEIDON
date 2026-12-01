@@ -89,7 +89,7 @@ class PeterSnapperScenarioTest {
       .getEventManager()
       .addListener(
         new SimpleListener<>(FishingTripStartEvent.class, event ->
-          tripStartDateTimes.add(event.getTrip().getStartDateTime())
+          tripStartDateTimes.add(event.getStartDateTime())
         )
       );
     simulation.getTemporalSchedule().stepFor(simulation, Period.ofDays(1));
@@ -119,14 +119,11 @@ class PeterSnapperScenarioTest {
     simulation.getEventManager().addListener(
       new SimpleListener<>(FishingTripStartEvent.class, event -> {
         final LocalDateTime lastDockingDateTime = lastDockingDateTimes.get(
-          event.getTrip().getVessel()
+          event.getVessel()
         );
         if (lastDockingDateTime != null) {
           timesAtPort.add(
-            Duration.between(
-              lastDockingDateTime,
-              event.getTrip().getStartDateTime()
-            )
+            Duration.between(lastDockingDateTime, event.getStartDateTime())
           );
         }
       })

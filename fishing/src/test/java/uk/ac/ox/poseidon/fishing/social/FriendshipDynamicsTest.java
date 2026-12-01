@@ -27,7 +27,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import ec.util.MersenneTwisterFast;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,9 +41,8 @@ import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
-import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 class FriendshipDynamicsTest {
 
@@ -77,17 +80,19 @@ class FriendshipDynamicsTest {
     );
   }
 
-  private static FishingTrip tripOf(final Vessel vessel) {
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getVessel()).thenReturn(vessel);
-    return trip;
+  private static FishingTripStartEvent fishingTripStartOf(final Vessel vessel) {
+    return new FishingTripStartEvent(
+      vessel,
+      mock(Port.class),
+      LocalDateTime.MIN
+    );
   }
 
   private static void startTrip(
     final FriendshipDynamics dynamics,
     final Vessel vessel
   ) {
-    dynamics.receive(new FishingTripStartEvent(tripOf(vessel)));
+    dynamics.receive(fishingTripStartOf(vessel));
   }
 
   @Test
@@ -264,12 +269,18 @@ class FriendshipDynamicsTest {
     addCandidates(3);
     final SimpleEventManager eventManager = new SimpleEventManager();
     eventManager.addListener(dynamicsOfPresentFriends(2));
-    final FishingTrip trip = tripOf(self);
-
-    eventManager.broadcast(new FishingTripEndEvent(trip));
+    eventManager.broadcast(
+      new FishingTripEndEvent(
+        self,
+        LocalDateTime.MIN,
+        ImmutableList.of(),
+        ImmutableMap.of(),
+        Duration.ofHours(1)
+      )
+    );
     assertThat(network.getSources(self)).isEmpty();
 
-    eventManager.broadcast(new FishingTripStartEvent(trip));
+    eventManager.broadcast(fishingTripStartOf(self));
     assertThat(network.getSources(self)).hasSize(2);
   }
 
@@ -278,10 +289,9 @@ class FriendshipDynamicsTest {
     addCandidates(3);
     final SimpleEventManager eventManager = new SimpleEventManager();
     eventManager.addListener(dynamicsOfPresentFriends(2));
-    final Trip tripHome = mock(Trip.class);
-    when(tripHome.getVessel()).thenReturn(self);
-
-    eventManager.broadcast(new TripStartEvent(tripHome));
+    eventManager.broadcast(
+      new TripStartEvent(self, mock(Port.class), LocalDateTime.MIN)
+    );
 
     assertThat(network.getSources(self)).isEmpty();
   }

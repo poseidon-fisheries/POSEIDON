@@ -60,7 +60,7 @@ public class HasStartedFishingTripToday
 
   @Override
   public void receive(final FishingTripStartEvent event) {
-    lastFishingTripStartDate = event.getTrip().getStartDateTime().toLocalDate();
+    lastFishingTripStartDate = event.getStartDateTime().toLocalDate();
   }
 
   @Override

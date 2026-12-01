@@ -31,6 +31,7 @@ import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 
 import com.google.common.collect.ImmutableSet;
 import ec.util.MersenneTwisterFast;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -39,9 +40,9 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.ForwardingEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 class FriendshipDynamicsFactoryTest {
 
@@ -86,9 +87,11 @@ class FriendshipDynamicsFactoryTest {
   }
 
   private static void startTrip(final Vessel vessel) {
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getVessel()).thenReturn(vessel);
-    vessel.getEventManager().broadcast(new FishingTripStartEvent(trip));
+    vessel
+      .getEventManager()
+      .broadcast(
+        new FishingTripStartEvent(vessel, mock(Port.class), LocalDateTime.MIN)
+      );
   }
 
   @Test

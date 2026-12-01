@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
@@ -32,9 +31,8 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
-import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 class HasStartedFishingTripTodayTest {
 
@@ -75,15 +73,15 @@ class HasStartedFishingTripTodayTest {
 
   @Test
   void ignoresTripsOfOtherKinds() {
-    final Trip relocation = mock(Trip.class);
-    when(relocation.getStartDateTime()).thenReturn(NOW.withHour(7));
-    eventManager.broadcast(new TripStartEvent(relocation));
+    eventManager.broadcast(
+      new TripStartEvent(vessel, mock(Port.class), NOW.withHour(7))
+    );
     assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 
   private void startFishingTrip(final LocalDateTime startDateTime) {
-    final FishingTrip fishingTrip = mock(FishingTrip.class);
-    when(fishingTrip.getStartDateTime()).thenReturn(startDateTime);
-    eventManager.broadcast(new FishingTripStartEvent(fishingTrip));
+    eventManager.broadcast(
+      new FishingTripStartEvent(vessel, mock(Port.class), startDateTime)
+    );
   }
 }

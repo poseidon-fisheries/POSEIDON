@@ -22,14 +22,44 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import lombok.Value;
 import lombok.experimental.NonFinal;
+import org.joda.money.CurrencyUnit;
+import org.joda.money.Money;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.Destination;
 
 /** Broadcast when a {@link Trip} ends, via {@link Trip#endTrip}. */
 @Value
 @NonFinal
 public class TripEndEvent implements TripEvent {
 
-  Trip trip;
+  /** The vessel that took the trip. */
+  Vessel vessel;
+
+  /** When the trip ended. */
+  LocalDateTime endDateTime;
+
+  /**
+   * Every destination assigned to the trip, in assignment order, as
+   * {@link Trip#getDestinations()} gave them at its end.
+   */
+  ImmutableList<Destination> destinations;
+
+  /**
+   * The balances of the trip's account, one per currency, once the trip's
+   * costs were charged.
+   */
+  ImmutableMap<CurrencyUnit, Money> balances;
+
+  /**
+   * The trip's time at sea, from its start to its arrival in port less its
+   * port calls, as {@link Trip#getTotalTimeAtSea()} gives it.
+   */
+  Duration totalTimeAtSea;
 }

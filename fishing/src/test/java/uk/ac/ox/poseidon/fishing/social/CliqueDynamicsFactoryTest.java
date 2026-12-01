@@ -30,6 +30,7 @@ import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 
 import com.google.common.collect.ImmutableSet;
 import ec.util.MersenneTwisterFast;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
@@ -41,9 +42,9 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.ForwardingEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 class CliqueDynamicsFactoryTest {
 
@@ -102,10 +103,9 @@ class CliqueDynamicsFactoryTest {
   void aTripStartBroadcastOnAVesselsEventManagerFormsACliqueThroughForwarding() {
     final SimulationScope scope = new SimulationScope(simulation);
     factory.get(scope);
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getVessel()).thenReturn(a);
-
-    a.getEventManager().broadcast(new FishingTripStartEvent(trip));
+    a.getEventManager().broadcast(
+      new FishingTripStartEvent(a, mock(Port.class), LocalDateTime.MIN)
+    );
 
     assertThat(network.get(scope).getRecipients(a)).containsExactly(b);
     assertThat(network.get(scope).getRecipients(b)).containsExactly(a);

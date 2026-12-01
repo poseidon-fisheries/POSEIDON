@@ -29,6 +29,8 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -128,8 +130,14 @@ class TripTest {
     trip.endTrip(START.plusHours(9), List.of());
 
     assertThat(events).containsExactly(
-      new TripStartEvent(trip),
-      new TripEndEvent(trip)
+      new TripStartEvent(trip.getVessel(), ORIGIN, START),
+      new TripEndEvent(
+        trip.getVessel(),
+        START.plusHours(9),
+        ImmutableList.of(new Cell(1, 1)),
+        ImmutableMap.of(),
+        Duration.ofHours(8)
+      )
     );
   }
 
@@ -240,9 +248,7 @@ class TripTest {
     final List<Money> balancesAtEnd = new ArrayList<>();
     vesselEventManager.addListener(
       new SimpleListener<>(TripEndEvent.class, event ->
-        balancesAtEnd.add(
-          event.getTrip().getAccount().getBalances().get(CurrencyUnit.EUR)
-        )
+        balancesAtEnd.add(event.getBalances().get(CurrencyUnit.EUR))
       )
     );
     dock(trip, START.plusHours(8));

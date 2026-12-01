@@ -39,11 +39,10 @@ import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
-import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 class HasStartedFishingTripTodayFactoryTest {
 
@@ -75,29 +74,27 @@ class HasStartedFishingTripTodayFactoryTest {
 
   @Test
   void hearsTheFishingTripsStartedOnTheVesselsEventManager() {
-    final FishingTrip fishingTrip = mock(FishingTrip.class);
-    when(fishingTrip.getStartDateTime()).thenReturn(NOW.withHour(7));
-
-    vesselEventManager.broadcast(new FishingTripStartEvent(fishingTrip));
+    vesselEventManager.broadcast(
+      new FishingTripStartEvent(vessel, mock(Port.class), NOW.withHour(7))
+    );
 
     assertThat(hasStartedFishingTripToday.apply(vessel, null)).isTrue();
   }
 
   @Test
   void aComponentBuiltLaterReadsTheSameRecord() {
-    final FishingTrip fishingTrip = mock(FishingTrip.class);
-    when(fishingTrip.getStartDateTime()).thenReturn(NOW.withHour(7));
-    vesselEventManager.broadcast(new FishingTripStartEvent(fishingTrip));
+    vesselEventManager.broadcast(
+      new FishingTripStartEvent(vessel, mock(Port.class), NOW.withHour(7))
+    );
 
     assertThat(factory.get(componentScope()).apply(vessel, null)).isTrue();
   }
 
   @Test
   void doesNotHearTripsOfOtherKinds() {
-    final Trip relocation = mock(Trip.class);
-    when(relocation.getStartDateTime()).thenReturn(NOW.withHour(7));
-
-    vesselEventManager.broadcast(new TripStartEvent(relocation));
+    vesselEventManager.broadcast(
+      new TripStartEvent(vessel, mock(Port.class), NOW.withHour(7))
+    );
 
     assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }

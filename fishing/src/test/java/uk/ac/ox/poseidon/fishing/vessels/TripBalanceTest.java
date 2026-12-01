@@ -82,6 +82,7 @@ import uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOrigin;
 import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPath;
 import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
+import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHold;
@@ -193,6 +194,7 @@ class TripBalanceTest {
     final List<Sale> sales = new ArrayList<>();
     final List<FuelStation.Purchase> purchases = new ArrayList<>();
     final List<FishingTripEndEvent> completed = new ArrayList<>();
+    final List<FishingTrip> started = new ArrayList<>();
     events.addListener(new SimpleListener<>(Sale.class, sales::add));
     events.addListener(
       new SimpleListener<>(FuelStation.Purchase.class, purchases::add)
@@ -201,6 +203,14 @@ class TripBalanceTest {
       .getEventManager()
       .addListener(
         new SimpleListener<>(FishingTripEndEvent.class, completed::add)
+      );
+    // The vessel sets its current trip before broadcasting the trip's start.
+    vessel
+      .getEventManager()
+      .addListener(
+        new SimpleListener<>(FishingTripStartEvent.class, event ->
+          started.add((FishingTrip) event.getVessel().getCurrentTrip())
+        )
       );
     final var disposition = compositeCatchSorting(
       selectedSpeciesRetention(_ -> List.of(TARGET)),
@@ -254,7 +264,8 @@ class TripBalanceTest {
     assertThat(vessel.getCell()).isEqualTo(PORT_CELL);
     assertThat(hold.isEmpty()).isTrue();
     assertThat(completed).hasSize(1);
-    final var trip = (FishingTrip) completed.getFirst().getTrip();
+    assertThat(started).hasSize(1);
+    final var trip = started.getFirst();
     assertThat(trip.getFishingEvents()).hasSize(1);
     final var outcome = trip.getFishingEvents().getFirst().getOutcome();
     final double retained = outcome

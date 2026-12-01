@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import ec.util.MersenneTwisterFast;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,8 +43,8 @@ import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 import net.jqwik.api.constraints.IntRange;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 class CliqueDynamicsPropertyTest {
 
@@ -51,9 +52,9 @@ class CliqueDynamicsPropertyTest {
   private static final int MAXIMUM_FLEET_SIZE = 8;
 
   static void startTrip(final CliqueDynamics dynamics, final Vessel vessel) {
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getVessel()).thenReturn(vessel);
-    dynamics.receive(new FishingTripStartEvent(trip));
+    dynamics.receive(
+      new FishingTripStartEvent(vessel, mock(Port.class), LocalDateTime.MIN)
+    );
   }
 
   /**

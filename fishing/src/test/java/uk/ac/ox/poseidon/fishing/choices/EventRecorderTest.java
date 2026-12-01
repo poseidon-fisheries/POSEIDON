@@ -24,9 +24,11 @@ package uk.ac.ox.poseidon.fishing.choices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntriesTest.contents;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +37,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 class EventRecorderTest {
 
@@ -59,14 +61,12 @@ class EventRecorderTest {
         throw new AssertionError("rule called");
       }
     );
-    recorder.receive(new FishingTripEndEvent(mock(FishingTrip.class)));
+    recorder.receive(endEventAt(LocalDateTime.of(2026, 1, 1, 12, 0)));
   }
 
   @Test
   void passesTheEventsTimeToTheRuleThroughAnActualEventManager() {
     final LocalDateTime time = LocalDateTime.of(2026, 1, 1, 12, 0);
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getEndDateTime()).thenReturn(time);
     final MutableMemoryEntries<String, Integer> memory =
       new MutableMemoryEntries<>();
     final List<LocalDateTime> times = new ArrayList<>();
@@ -87,10 +87,20 @@ class EventRecorderTest {
     );
     final var manager = new SimpleEventManager();
     manager.addListener(recorder);
-    manager.broadcast(new FishingTripEndEvent(trip));
-    manager.broadcast(new FishingTripEndEvent(trip));
+    manager.broadcast(endEventAt(time));
+    manager.broadcast(endEventAt(time));
 
     assertThat(times).containsExactly(time, time);
     assertThat(contents(memory)).containsExactly(Map.entry("A", 8));
+  }
+
+  private static FishingTripEndEvent endEventAt(final LocalDateTime time) {
+    return new FishingTripEndEvent(
+      mock(Vessel.class),
+      time,
+      ImmutableList.of(),
+      ImmutableMap.of(),
+      Duration.ofHours(1)
+    );
   }
 }

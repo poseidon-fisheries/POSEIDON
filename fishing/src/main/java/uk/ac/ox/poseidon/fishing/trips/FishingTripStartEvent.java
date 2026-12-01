@@ -22,9 +22,12 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
+import java.time.LocalDateTime;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
  * Broadcast when a {@link FishingTrip} begins. Listen for it, rather than for a
@@ -37,8 +40,16 @@ public class FishingTripStartEvent
   implements FishingTripEvent
 {
 
-  /** @param trip the fishing trip that begins */
-  public FishingTripStartEvent(final FishingTrip trip) {
-    super(trip);
+  /**
+   * @param vessel        the vessel taking the fishing trip
+   * @param origin        the port the vessel undocked from to start the trip
+   * @param startDateTime when the trip started
+   */
+  public FishingTripStartEvent(
+    final Vessel vessel,
+    final Port origin,
+    final LocalDateTime startDateTime
+  ) {
+    super(vessel, origin, startDateTime);
   }
 }

@@ -22,11 +22,18 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import org.joda.money.CurrencyUnit;
+import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.events.HasDateTime;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.Destination;
 
 /**
  * Broadcast when a {@link FishingTrip} ends. Listen for it, rather than for a
@@ -41,11 +48,25 @@ public class FishingTripEndEvent
 
   @Override
   public LocalDateTime getDateTime() {
-    return getTrip().getEndDateTime();
+    return getEndDateTime();
   }
 
-  /** @param trip the fishing trip that ends */
-  public FishingTripEndEvent(final FishingTrip trip) {
-    super(trip);
+  /**
+   * @param vessel         the vessel that took the fishing trip
+   * @param endDateTime    when the trip ended
+   * @param destinations   every destination assigned to the trip, in
+   *                       assignment order
+   * @param balances       the balances of the trip's account, once its costs
+   *                       were charged
+   * @param totalTimeAtSea the trip's time at sea, less its port calls
+   */
+  public FishingTripEndEvent(
+    final Vessel vessel,
+    final LocalDateTime endDateTime,
+    final ImmutableList<Destination> destinations,
+    final ImmutableMap<CurrencyUnit, Money> balances,
+    final Duration totalTimeAtSea
+  ) {
+    super(vessel, endDateTime, destinations, balances, totalTimeAtSea);
   }
 }

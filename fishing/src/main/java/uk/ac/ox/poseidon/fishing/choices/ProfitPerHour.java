@@ -28,7 +28,7 @@ import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 
 /**
- * Realised profit per hour for any ended trip, from its final account and
+ * Realised profit per hour for any ended trip, from its final balances and
  * time at sea, excluding time docked. An empty account gives zero; multiple
  * currencies or no positive time at sea are rejected.
  */
@@ -36,14 +36,13 @@ public class ProfitPerHour implements Reporter<Object, TripEndEvent, Double> {
 
   @Override
   public Double apply(final Object context, final TripEndEvent event) {
-    final var trip = event.getTrip();
-    final var balances = trip.getAccount().getBalances();
+    final var balances = event.getBalances();
     checkState(
       balances.size() <= 1,
       "Profit per hour requires at most one currency."
     );
     final double hours =
-      trip.getTotalTimeAtSea().toNanos() / 3_600_000_000_000.0;
+      event.getTotalTimeAtSea().toNanos() / 3_600_000_000_000.0;
     checkState(hours > 0, "Time at sea must be positive.");
     return (
       balances

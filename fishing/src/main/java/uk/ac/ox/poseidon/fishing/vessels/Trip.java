@@ -25,6 +25,8 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static com.google.common.base.Preconditions.checkState;
 import static lombok.AccessLevel.NONE;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -140,12 +142,18 @@ public class Trip implements HasVessel {
 
   /** @return the event announcing this trip's start, of its kind's class */
   TripStartEvent newStartEvent() {
-    return new TripStartEvent(this);
+    return new TripStartEvent(vessel, origin, startDateTime);
   }
 
   /** @return the event announcing this trip's end, of its kind's class */
   TripEndEvent newEndEvent() {
-    return new TripEndEvent(this);
+    return new TripEndEvent(
+      vessel,
+      endDateTime,
+      ImmutableList.copyOf(destinations),
+      ImmutableMap.copyOf(account.getBalances()),
+      getTotalTimeAtSea()
+    );
   }
 
   /**
@@ -244,7 +252,7 @@ public class Trip implements HasVessel {
   /**
    * Ends the trip, making the vessel's open docking its arrival in port,
    * charges each of {@code tripCosts} to its account, then broadcasts a
-   * {@link TripEndEvent}, so that the event's readers see the final account.
+   * {@link TripEndEvent}, so that the event carries the final balances.
    *
    * @param endDateTime when the trip ends
    * @param tripCosts   the costs of the finished trip, possibly none

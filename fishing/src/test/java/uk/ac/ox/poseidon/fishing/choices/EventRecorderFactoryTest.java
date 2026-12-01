@@ -30,9 +30,10 @@ import static uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntriesTest.content
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,10 +52,8 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingOutcome;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.accounts.Account;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -203,13 +202,17 @@ class EventRecorderFactoryTest {
       memory,
       keepLastReceived()
     );
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getDestinations()).thenReturn(List.of(CELL));
-    when(trip.getTotalTimeAtSea()).thenReturn(Duration.ofHours(2));
-    when(trip.getEndDateTime()).thenReturn(TIME);
-    when(trip.getAccount()).thenReturn(new Account());
-
-    recorder.get(scope).receive(new FishingTripEndEvent(trip));
+    recorder
+      .get(scope)
+      .receive(
+        new FishingTripEndEvent(
+          vessel,
+          TIME,
+          ImmutableList.of(CELL),
+          ImmutableMap.of(),
+          Duration.ofHours(2)
+        )
+      );
 
     assertThat(contents(memory.get(scope).apply(vessel, null))).containsExactly(
       Map.entry(CELL, 0.0)

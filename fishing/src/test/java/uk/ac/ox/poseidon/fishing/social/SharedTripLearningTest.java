@@ -33,6 +33,8 @@ import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -48,7 +50,6 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
@@ -86,7 +87,7 @@ class SharedTripLearningTest {
     FishingTripEndEvent,
     Double
   > hoursAtSea = _ -> (_, event) ->
-    (double) event.getTrip().getTotalTimeAtSea().toHours();
+    (double) event.getTotalTimeAtSea().toHours();
   private final VesselComponentScope scopeB;
 
   SharedTripLearningTest() {
@@ -126,11 +127,13 @@ class SharedTripLearningTest {
     final int hoursAtSea,
     final LocalDateTime endDateTime
   ) {
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getVessel()).thenReturn(vessel);
-    when(trip.getTotalTimeAtSea()).thenReturn(Duration.ofHours(hoursAtSea));
-    when(trip.getEndDateTime()).thenReturn(endDateTime);
-    return new FishingTripEndEvent(trip);
+    return new FishingTripEndEvent(
+      vessel,
+      endDateTime,
+      ImmutableList.of(),
+      ImmutableMap.of(),
+      Duration.ofHours(hoursAtSea)
+    );
   }
 
   private Map<Cell, Double> remembered() {

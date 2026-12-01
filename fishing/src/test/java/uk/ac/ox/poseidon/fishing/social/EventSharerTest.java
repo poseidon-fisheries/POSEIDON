@@ -27,6 +27,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -35,7 +39,6 @@ import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
-import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 class EventSharerTest {
@@ -141,9 +144,13 @@ class EventSharerTest {
       }
     );
     network.addTie(a, b);
-    final FishingTrip trip = mock(FishingTrip.class);
-    when(trip.getVessel()).thenReturn(a);
-    final FishingTripEndEvent event = new FishingTripEndEvent(trip);
+    final FishingTripEndEvent event = new FishingTripEndEvent(
+      a,
+      LocalDateTime.MIN,
+      ImmutableList.of(),
+      ImmutableMap.of(),
+      Duration.ofHours(1)
+    );
 
     tripEndSharer.receive(event);
 

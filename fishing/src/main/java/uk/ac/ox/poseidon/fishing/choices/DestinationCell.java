@@ -45,7 +45,6 @@ public class DestinationCell
     final FishingTripEndEvent event
   ) {
     final var destinations = event
-      .getTrip()
       .getDestinations()
       .stream()
       .filter(Cell.class::isInstance)

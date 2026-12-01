@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -69,12 +71,22 @@ public class FishingTrip extends Trip {
 
   @Override
   FishingTripStartEvent newStartEvent() {
-    return new FishingTripStartEvent(this);
+    return new FishingTripStartEvent(
+      getVessel(),
+      getOrigin(),
+      getStartDateTime()
+    );
   }
 
   @Override
   FishingTripEndEvent newEndEvent() {
-    return new FishingTripEndEvent(this);
+    return new FishingTripEndEvent(
+      getVessel(),
+      getEndDateTime(),
+      ImmutableList.copyOf(getDestinations()),
+      ImmutableMap.copyOf(getAccount().getBalances()),
+      getTotalTimeAtSea()
+    );
   }
 
   /**
