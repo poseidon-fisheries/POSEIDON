@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.core.functions;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.function.BiFunction;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping that sums the {@link Duration}s produced by several other mappings
@@ -34,22 +34,18 @@ import java.util.function.BiFunction;
  * @param <C> the type of the context
  * @param <T> the type of the thing mapped
  */
-public class CombinedDuration<C, T> implements BiFunction<C, T, Duration> {
+public class CombinedDuration<C, T> implements Reporter<C, T, Duration> {
 
-  private final BiFunction<
-    ? super C,
-    ? super T,
-    ? extends Duration
-  >[] durations;
+  private final Reporter<? super C, ? super T, ? extends Duration>[] durations;
 
   /** @param durations the mappings to combine */
   @SuppressWarnings({ "rawtypes", "unchecked" })
   public CombinedDuration(
     final List<
-      ? extends BiFunction<? super C, ? super T, ? extends Duration>
+      ? extends Reporter<? super C, ? super T, ? extends Duration>
     > durations
   ) {
-    this.durations = durations.toArray(new BiFunction[0]);
+    this.durations = durations.toArray(new Reporter[0]);
   }
 
   @Override

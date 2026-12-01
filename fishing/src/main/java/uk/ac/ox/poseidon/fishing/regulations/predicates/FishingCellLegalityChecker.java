@@ -25,8 +25,8 @@ package uk.ac.ox.poseidon.fishing.regulations.predicates;
 import static lombok.AccessLevel.PACKAGE;
 
 import java.time.LocalDateTime;
-import java.util.function.BiFunction;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
@@ -50,12 +50,12 @@ import uk.ac.ox.poseidon.regulations.Regulations;
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class FishingCellLegalityChecker
-  implements BiFunction<Vessel, Cell, Boolean>
+  implements Reporter<Vessel, Cell, Boolean>
 {
 
   private final VesselComponent<? extends Gear> gear;
   private final Regulations<? super ExtendedFishingAction> regulations;
-  private final BiFunction<
+  private final Reporter<
     ? super Vessel,
     ? super Cell,
     ? extends LocalDateTime

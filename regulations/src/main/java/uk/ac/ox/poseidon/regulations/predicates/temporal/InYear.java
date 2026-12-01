@@ -22,9 +22,9 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.temporal;
 
-import java.util.function.BiFunction;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
 /**
@@ -33,7 +33,7 @@ import uk.ac.ox.poseidon.regulations.TemporalAction;
  */
 @Getter
 @RequiredArgsConstructor
-public class InYear implements BiFunction<Object, TemporalAction<?>, Boolean> {
+public class InYear implements Reporter<Object, TemporalAction<?>, Boolean> {
 
   private final int year;
 

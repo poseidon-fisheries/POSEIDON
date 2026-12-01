@@ -34,10 +34,10 @@ import static uk.ac.ox.poseidon.core.time.windows.Factories.withinTimeWindow;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -74,7 +74,7 @@ class FactoriesTest {
     context ->
       NOON;
 
-  private final MappingFactory<Scope, Object, Integer, LocalDateTime> arrival =
+  private final ReporterFactory<Scope, Object, Integer, LocalDateTime> arrival =
     scope -> (context, hours) -> NOON.plusHours(hours);
 
   @Test
@@ -108,7 +108,7 @@ class FactoriesTest {
   void durationUntilTimeWindowOpensTakesAnArrivalTimeMapping() {
     final var night = dailyTimeWindow(time(20, 0, 0), time(6, 0, 0));
 
-    final BiFunction<Object, Integer, Duration> fromArrival =
+    final Reporter<Object, Integer, Duration> fromArrival =
       durationUntilTimeWindowOpens(arrival, night).get(GLOBAL_SCOPE);
 
     assertThat(fromArrival.apply(null, 0)).isEqualTo(Duration.ofHours(8));

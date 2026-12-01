@@ -24,9 +24,9 @@ package uk.ac.ox.poseidon.core.time.windows;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.function.BiFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping of its argument to the time from a date-time until a
@@ -42,9 +42,9 @@ import lombok.RequiredArgsConstructor;
 public class DurationUntilTimeWindowOpens<
   C,
   T
-> implements BiFunction<C, T, Duration> {
+> implements Reporter<C, T, Duration> {
 
-  private final @NonNull BiFunction<
+  private final @NonNull Reporter<
     ? super C,
     ? super T,
     ? extends LocalDateTime

@@ -25,28 +25,19 @@ package uk.ac.ox.poseidon.core;
 import java.util.function.BiFunction;
 
 /**
- * A {@link Factory} of a mapping under a context: a {@link BiFunction} from the
- * context its caller passes, such as the vessel a task runs for, and the thing
- * mapped, such as a cell or an option, to the result. A mapping that does not
- * depend on the context, such as a comparison with a constant, has
- * {@code Object} as its context and fits wherever a mapping under any context
- * is expected.
+ * Computes and reports a result when asked for its context, with an input when
+ * its question takes one. The result is computed at that moment and is not
+ * kept for later answers. A reporter may hold state of its own, such as a
+ * counter.
  *
  * <p>
- * A building block whose result can be a value or a mapping (a condition, a
- * conjunction, a negation) has one overload per shape, told apart by these
- * factory types. A helper method returning a mapping must therefore declare
- * its result as a {@code MappingFactory} (or a subtype): declared as a plain
- * {@link Factory}, it compiles, but every use of it fails, at the use.
+ * A reporter that ignores its context or input declares {@code Object} there.
+ * The context has no type bound, so it can also be a void context or captured
+ * agent state.
  *
- * @param <S> the scope this factory resolves against
  * @param <C> the type of the context
- * @param <T> the type of the thing mapped
+ * @param <T> the type of the input
  * @param <R> the type of the result
  */
-public interface MappingFactory<
-  S extends Scope,
-  C,
-  T,
-  R
-> extends Factory<S, BiFunction<C, T, R>> {}
+@FunctionalInterface
+public interface Reporter<C, T, R> extends BiFunction<C, T, R> {}

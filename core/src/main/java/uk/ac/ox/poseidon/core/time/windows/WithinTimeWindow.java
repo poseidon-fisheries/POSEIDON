@@ -23,9 +23,9 @@
 package uk.ac.ox.poseidon.core.time.windows;
 
 import java.time.LocalDateTime;
-import java.util.function.BiFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping of a date-time to whether a {@link TimeWindow} is open at it, under
@@ -34,7 +34,7 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 public class WithinTimeWindow<C> implements
-  BiFunction<C, LocalDateTime, Boolean> {
+  Reporter<C, LocalDateTime, Boolean> {
 
   private final @NonNull TimeWindow<? super C> timeWindow;
 

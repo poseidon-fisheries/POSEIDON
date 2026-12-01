@@ -27,7 +27,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import java.time.Duration;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -46,7 +46,7 @@ public final class Factories {
   /**
    * @param engine               the engine whose speed gives the travel time
    * @param pathLengthCalculator measures the path to the cell
-   * @return a {@link MappingFactory} for a {@link TravelTimeToCell}
+   * @return a {@link ReporterFactory} for a {@link TravelTimeToCell}
    * @see TravelTimeToCell
    */
   public static <S extends Scope> TravelTimeToCellFactory<S> travelTimeToCell(
@@ -62,7 +62,7 @@ public final class Factories {
   /**
    * @param engine               the engine whose speed gives the travel time
    * @param pathLengthCalculator measures the path home
-   * @return a {@link MappingFactory} for a {@link TravelTimeHomeFromCell}
+   * @return a {@link ReporterFactory} for a {@link TravelTimeHomeFromCell}
    * @see TravelTimeHomeFromCell
    */
   public static <S extends Scope> TravelTimeHomeFromCellFactory<S> travelTimeHomeFromCell(
@@ -83,7 +83,7 @@ public final class Factories {
    * @see TimeCost
    */
   public static <S extends Scope, T> TimeCostFactory<S, T> timeCost(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Vessel,
       ? super T,
@@ -97,11 +97,11 @@ public final class Factories {
   /**
    * @param travelTime how long a vessel would travel to take an option
    * @param hourlyCost the cost of an hour, the same for every vessel
-   * @return the same as {@link #timeCost(MappingFactory, ValueFactory)}, over a
+   * @return the same as {@link #timeCost(ReporterFactory, ValueFactory)}, over a
    *         constant {@code hourlyCost}
    */
   public static <S extends Scope, T> TimeCostFactory<S, T> timeCost(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Vessel,
       ? super T,

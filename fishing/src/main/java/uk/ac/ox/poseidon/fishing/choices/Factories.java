@@ -32,7 +32,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
@@ -285,7 +285,7 @@ public final class Factories {
    */
   public static <O> GreedyPickerFactory<O> greedyPicker(
     final Factory<? super VesselScope, ? extends OptionValues<O>> optionValues,
-    final MappingFactory<
+    final ReporterFactory<
       ? super VesselScope,
       ? super Vessel,
       ? super O,
@@ -378,7 +378,7 @@ public final class Factories {
       ? super Vessel,
       ? extends List<? extends O>
     > candidates,
-    final MappingFactory<
+    final ReporterFactory<
       ? super VesselScope,
       ? super Vessel,
       ? super O,
@@ -421,7 +421,7 @@ public final class Factories {
       ? super VesselComponentScope,
       ? extends GridPathFinder
     > pathFinder,
-    final MappingFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
       ? super Cell,

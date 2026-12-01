@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.functions.MapEntryFactory;
@@ -105,7 +105,9 @@ class FactoryLiteralChecksTest {
           .build(),
       () ->
         MapLookupFactory.builder()
-          .key((MappingFactory<Scope, Object, Object, Object>) _ -> (_, _) -> 1)
+          .key(
+            (ReporterFactory<Scope, Object, Object, Object>) _ -> (_, _) -> 1
+          )
           .map(_ -> Map.of())
           .defaultValue(value)
           .build()
@@ -141,7 +143,7 @@ class FactoryLiteralChecksTest {
   void aMapLookupWithNoDefaultValueIsAccepted() {
     assertThatCode(() ->
       MapLookupFactory.builder()
-        .key((MappingFactory<Scope, Object, Object, Object>) _ -> (_, _) -> 1)
+        .key((ReporterFactory<Scope, Object, Object, Object>) _ -> (_, _) -> 1)
         .map(_ -> Map.of())
         .build()
     ).doesNotThrowAnyException();

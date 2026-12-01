@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
-import java.util.function.BiFunction;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -35,9 +35,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * grid. Asked of a vessel not on a fishing trip, it throws, as reading it there
  * is a model error.
  */
-public class CellWasFishedThisTrip
-  implements BiFunction<Vessel, Cell, Boolean>
-{
+public class CellWasFishedThisTrip implements Reporter<Vessel, Cell, Boolean> {
 
   @Override
   public Boolean apply(final Vessel vessel, final Cell cell) {

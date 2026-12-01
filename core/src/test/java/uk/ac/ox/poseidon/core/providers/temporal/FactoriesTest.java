@@ -46,7 +46,7 @@ import static uk.ac.ox.poseidon.core.time.Factories.time;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -192,7 +192,7 @@ class FactoriesTest {
 
   @Test
   void dateTimeAfterAddsAMappingAmountToAValueReference() {
-    final MappingFactory<Scope, Object, Integer, Duration> travelHours =
+    final ReporterFactory<Scope, Object, Integer, Duration> travelHours =
       scope -> (_, hours) -> Duration.ofHours(hours);
     final var arrival = dateTimeAfter(REFERENCE_FACTORY, travelHours).get(
       scope
@@ -203,10 +203,10 @@ class FactoriesTest {
 
   @Test
   void dateTimeAfterAddsAMappingAmountToAMappingReference() {
-    final MappingFactory<Scope, Object, Integer, LocalDateTime> stop = scope ->
+    final ReporterFactory<Scope, Object, Integer, LocalDateTime> stop = scope ->
       (_, hours) ->
         REFERENCE.plusHours(hours);
-    final MappingFactory<Scope, Object, Integer, Duration> leg = scope ->
+    final ReporterFactory<Scope, Object, Integer, Duration> leg = scope ->
       (_, hours) ->
         Duration.ofMinutes(hours);
     assertThat(dateTimeAfter(stop, leg).get(scope).apply(null, 3)).isEqualTo(

@@ -22,15 +22,15 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -45,14 +45,14 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class IsActiveWaterCellFactory<S extends Scope>
-  extends RelativeScopeFactory<S, BiFunction<Object, Cell, Boolean>>
-  implements MappingFactory<S, Object, Cell, Boolean>
+  extends RelativeScopeFactory<S, Reporter<Object, Cell, Boolean>>
+  implements ReporterFactory<S, Object, Cell, Boolean>
 {
 
   private final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid;
 
   @Override
-  protected BiFunction<Object, Cell, Boolean> newInstance(final S scope) {
+  protected Reporter<Object, Cell, Boolean> newInstance(final S scope) {
     return new IsActiveWaterCell(bathymetricGrid.get(scope));
   }
 }

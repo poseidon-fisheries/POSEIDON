@@ -23,15 +23,15 @@
 package uk.ac.ox.poseidon.fishing.travel;
 
 import java.time.Duration;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
@@ -49,8 +49,8 @@ import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TravelTimeToCellFactory<S extends Scope>
-  extends RelativeScopeFactory<S, BiFunction<Vessel, Cell, Duration>>
-  implements MappingFactory<S, Vessel, Cell, Duration>
+  extends RelativeScopeFactory<S, Reporter<Vessel, Cell, Duration>>
+  implements ReporterFactory<S, Vessel, Cell, Duration>
 {
 
   private final VesselComponent<? extends Engine> engine;
@@ -60,7 +60,7 @@ public class TravelTimeToCellFactory<S extends Scope>
   > pathLengthCalculator;
 
   @Override
-  protected BiFunction<Vessel, Cell, Duration> newInstance(final S scope) {
+  protected Reporter<Vessel, Cell, Duration> newInstance(final S scope) {
     return new TravelTimeToCell(engine, pathLengthCalculator.get(scope));
   }
 }

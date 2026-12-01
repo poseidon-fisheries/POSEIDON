@@ -31,9 +31,9 @@ import ec.util.MersenneTwisterFast;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
@@ -66,7 +66,7 @@ class FriendshipDynamicsTest {
 
   private FriendshipDynamics dynamics(
     final Function<? super Vessel, ? extends Number> target,
-    final BiFunction<? super Vessel, ? super Vessel, Boolean> condition
+    final Reporter<? super Vessel, ? super Vessel, Boolean> condition
   ) {
     return new FriendshipDynamics(network, target, condition, rng);
   }

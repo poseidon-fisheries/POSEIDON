@@ -33,7 +33,7 @@ import java.util.function.Supplier;
 import tech.tablesaw.api.Row;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.ValueFactory;
@@ -263,7 +263,7 @@ public final class Factories {
    *                        map key
    * @param rowValueBuilder factory for the function deriving each table row's
    *                        map value
-   * @return a {@link MappingFactory} for a
+   * @return a {@link ReporterFactory} for a
    *         {@link uk.ac.ox.poseidon.core.functions.MapLookup} of the key in
    *         the map built from the resolved table, which throws if the key has no
    *         entry
@@ -276,7 +276,7 @@ public final class Factories {
     K,
     V
   > tableLookup(
-    final MappingFactory<? super S, ? super C, ? super T, ? extends K> key,
+    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
     final Factory<? super S, Table> table,
     final Factory<
       ? super S,
@@ -332,7 +332,7 @@ public final class Factories {
    * @param rowValueBuilder factory for the function deriving each table row's
    *                        map value
    * @param defaultValue    the value to return for a key with no entry
-   * @return a {@link MappingFactory} for a
+   * @return a {@link ReporterFactory} for a
    *         {@link uk.ac.ox.poseidon.core.functions.MapLookup} of the key in
    *         the map built from the resolved table, which returns
    *         {@code defaultValue} if the key has no entry
@@ -345,7 +345,7 @@ public final class Factories {
     K,
     V
   > tableLookup(
-    final MappingFactory<? super S, ? super C, ? super T, ? extends K> key,
+    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
     final Factory<? super S, Table> table,
     final Factory<
       ? super S,

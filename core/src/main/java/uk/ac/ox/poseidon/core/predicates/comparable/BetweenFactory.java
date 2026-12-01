@@ -22,14 +22,14 @@
 
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -43,8 +43,8 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class BetweenFactory<S extends Scope, C, T>
-  extends RelativeScopeFactory<S, BiFunction<C, Comparable<T>, Boolean>>
-  implements MappingFactory<S, C, Comparable<T>, Boolean>
+  extends RelativeScopeFactory<S, Reporter<C, Comparable<T>, Boolean>>
+  implements ReporterFactory<S, C, Comparable<T>, Boolean>
 {
 
   private final ValueFactory<? super S, ? super C, ? extends T> minimum;
@@ -53,7 +53,7 @@ public class BetweenFactory<S extends Scope, C, T>
   private final boolean includeMaximum;
 
   @Override
-  protected BiFunction<C, Comparable<T>, Boolean> newInstance(final S scope) {
+  protected Reporter<C, Comparable<T>, Boolean> newInstance(final S scope) {
     return new Between<>(
       minimum.get(scope),
       maximum.get(scope),

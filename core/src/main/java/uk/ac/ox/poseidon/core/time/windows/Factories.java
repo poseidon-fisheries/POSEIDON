@@ -28,7 +28,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.functions.MappingAsValueFactory;
@@ -79,7 +79,7 @@ public final class Factories {
 
   /**
    * @param timeWindow the window tested against
-   * @return a {@link MappingFactory} for a {@link WithinTimeWindow}: a
+   * @return a {@link ReporterFactory} for a {@link WithinTimeWindow}: a
    *         predicate of a date-time, for use as the predicate of a condition
    * @see WithinTimeWindow
    */
@@ -96,7 +96,7 @@ public final class Factories {
    * @param dateTime   the date-time the duration is counted from, such as an
    *                   arrival time
    * @param timeWindow the window waited for
-   * @return a {@link MappingFactory} for a {@link DurationUntilTimeWindowOpens}
+   * @return a {@link ReporterFactory} for a {@link DurationUntilTimeWindowOpens}
    * @see DurationUntilTimeWindowOpens
    */
   public static <S extends Scope, C, T> DurationUntilTimeWindowOpensFactory<
@@ -104,7 +104,7 @@ public final class Factories {
     C,
     T
   > durationUntilTimeWindowOpens(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
       ? super T,

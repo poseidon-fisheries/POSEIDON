@@ -30,9 +30,9 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import javax.lang.model.SourceVersion;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping that reads a property of the thing mapped, whatever the context, by
@@ -51,7 +51,7 @@ import javax.lang.model.SourceVersion;
  * @param <T> the type of the object read
  * @param <R> the type of the property; not checked
  */
-public class ObjectProperty<T, R> implements BiFunction<Object, T, R> {
+public class ObjectProperty<T, R> implements Reporter<Object, T, R> {
 
   private final String propertyPath;
   private final List<String> propertyNames;

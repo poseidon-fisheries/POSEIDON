@@ -29,10 +29,10 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.constructor.DuplicateKeyException;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 class IntervalLabelYamlTest {
 
   /** Always places the number 7. */
-  private static final MappingFactory<Scope, Object, Object, Double> NUMBER =
+  private static final ReporterFactory<Scope, Object, Object, Double> NUMBER =
     always(7.0);
 
   private static final Scenario SCENARIO = Scenario.builder()
@@ -59,7 +59,7 @@ class IntervalLabelYamlTest {
     .build();
 
   @SuppressWarnings("unchecked")
-  private static BiFunction<Object, Object, String> labelOf(
+  private static Reporter<Object, Object, String> labelOf(
     final Scenario scenario
   ) {
     return (

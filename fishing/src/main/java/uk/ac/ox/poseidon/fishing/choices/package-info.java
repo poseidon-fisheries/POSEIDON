@@ -24,7 +24,7 @@
  * A vessel's destination choice:
  * {@link uk.ac.ox.poseidon.fishing.choices.OptionValues} holds what's been
  * learned about each candidate option (see
- * {@link uk.ac.ox.poseidon.fishing.choices.evaluation} for how those
+ * {@link uk.ac.ox.poseidon.fishing.choices.EventRecorder} for how those
  * observations are produced), and a picker, a function of the vessel it picks
  * for, picks the next destination — exploring randomly or in a neighbourhood,
  * exploiting the best-known option, imitating friends' best options, or an

@@ -28,8 +28,8 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 final class FactoriesTest {
@@ -55,7 +55,7 @@ final class FactoriesTest {
 
   @Test
   void filteredAllocatorGivesNaNWhereThePredicateFails() {
-    final BiFunction<Void, Cell, Boolean> predicate = (ignored, c) ->
+    final Reporter<Void, Cell, Boolean> predicate = (ignored, c) ->
       c.getX() == 1;
     final Allocator allocator = filteredAllocator(
       supplierAllocator(3.0),

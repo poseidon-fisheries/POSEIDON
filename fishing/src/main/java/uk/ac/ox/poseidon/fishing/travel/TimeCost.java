@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.travel;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.Duration;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import lombok.AccessLevel;
@@ -33,6 +32,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.choices.Cost;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -50,7 +50,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class TimeCost<T> implements Cost<T> {
 
-  private final @NonNull BiFunction<
+  private final @NonNull Reporter<
     ? super Vessel,
     ? super T,
     ? extends Duration

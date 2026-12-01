@@ -31,11 +31,11 @@ import it.unimi.dsi.fastutil.doubles.DoubleArrays;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -50,7 +50,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 public class GreedyPicker<O> implements Function<Vessel, Optional<O>> {
 
   private final @NonNull OptionValues<O> optionValues;
-  private final @NonNull BiFunction<
+  private final @NonNull Reporter<
     ? super Vessel,
     ? super O,
     Boolean

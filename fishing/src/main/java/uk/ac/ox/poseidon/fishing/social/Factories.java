@@ -28,7 +28,7 @@ import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.Listener;
@@ -78,7 +78,7 @@ public final class Factories {
       ? super Vessel,
       ? extends Number
     > targetNumberOfFriends,
-    final MappingFactory<
+    final ReporterFactory<
       ? super SimulationScope,
       ? super Vessel,
       ? super Vessel,
@@ -100,12 +100,12 @@ public final class Factories {
    *                              vessel: a mapping of the other vessel, read
    *                              with {@code other(...)}
    * @return the same as {@link #friendshipDynamics(Factory, ValueFactory,
-   *         MappingFactory)}, with the target a constant
+   *         ReporterFactory)}, with the target a constant
    */
   public static FriendshipDynamicsFactory friendshipDynamics(
     final Factory<? super SimulationScope, ? extends SocialNetwork> network,
     final int targetNumberOfFriends,
-    final MappingFactory<
+    final ReporterFactory<
       ? super SimulationScope,
       ? super Vessel,
       ? super Vessel,

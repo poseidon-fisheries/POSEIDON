@@ -24,14 +24,14 @@ package uk.ac.ox.poseidon.core.functions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 
 class MappingAsValueTest {
 
   @Test
   void asksTheMappingUnderTheContextWithNothingToMap() {
-    final BiFunction<String, Void, String> describe = (context, nothing) ->
+    final Reporter<String, Void, String> describe = (context, nothing) ->
       context + (nothing == null ? " with nothing" : " with something");
     assertThat(new MappingAsValue<>(describe).apply("a")).isEqualTo(
       "a with nothing"

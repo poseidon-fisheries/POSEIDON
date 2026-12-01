@@ -33,8 +33,8 @@ import static uk.ac.ox.poseidon.fishing.vessels.values.Factories.other;
 import static uk.ac.ox.poseidon.fishing.vessels.values.Factories.vesselIsPresent;
 
 import java.util.Optional;
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -65,11 +65,10 @@ class OtherTest {
 
   @Test
   void relatesTheOtherVesselToTheVesselTheCallIsFor() {
-    final BiFunction<? super Vessel, ? super Vessel, Boolean> friendship =
-      allOf(
-        other(vesselIsPresent()),
-        condition(other(homePort()), equal(homePort()))
-      ).get(Scope.GLOBAL_SCOPE);
+    final Reporter<? super Vessel, ? super Vessel, Boolean> friendship = allOf(
+      other(vesselIsPresent()),
+      condition(other(homePort()), equal(homePort()))
+    ).get(Scope.GLOBAL_SCOPE);
     final Vessel vessel = vessel(home, false);
 
     assertThat(friendship.apply(vessel, vessel(home, true))).isTrue();

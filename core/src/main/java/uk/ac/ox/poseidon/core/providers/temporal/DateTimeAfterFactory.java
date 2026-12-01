@@ -24,14 +24,14 @@ package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAmount;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -44,17 +44,17 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DateTimeAfterFactory<S extends Scope, C, T>
-  extends RelativeScopeFactory<S, BiFunction<C, T, LocalDateTime>>
-  implements MappingFactory<S, C, T, LocalDateTime>
+  extends RelativeScopeFactory<S, Reporter<C, T, LocalDateTime>>
+  implements ReporterFactory<S, C, T, LocalDateTime>
 {
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
     ? super T,
     ? extends LocalDateTime
   > referenceDateTime;
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
     ? super T,
@@ -62,7 +62,7 @@ public class DateTimeAfterFactory<S extends Scope, C, T>
   > amountToAdd;
 
   @Override
-  protected BiFunction<C, T, LocalDateTime> newInstance(final S scope) {
+  protected Reporter<C, T, LocalDateTime> newInstance(final S scope) {
     return new DateTimeAfter<>(
       referenceDateTime.get(scope),
       amountToAdd.get(scope)

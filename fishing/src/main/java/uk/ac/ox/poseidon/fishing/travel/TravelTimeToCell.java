@@ -23,10 +23,10 @@
 package uk.ac.ox.poseidon.fishing.travel;
 
 import java.time.Duration;
-import java.util.function.BiFunction;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
  * cruising speed. The vessel's cell and cruising speed are read at each call.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-public class TravelTimeToCell implements BiFunction<Vessel, Cell, Duration> {
+public class TravelTimeToCell implements Reporter<Vessel, Cell, Duration> {
 
   private final @NonNull VesselComponent<? extends Engine> engine;
   private final @NonNull PathLengthCalculator pathLengthCalculator;

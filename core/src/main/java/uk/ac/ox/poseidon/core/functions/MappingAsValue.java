@@ -22,10 +22,10 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value read from a mapping that has nothing to map: on each call, it asks
@@ -43,11 +43,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class MappingAsValue<C, R> implements Function<C, R> {
 
-  private final @NonNull BiFunction<
-    ? super C,
-    ? super Void,
-    ? extends R
-  > mapping;
+  private final @NonNull Reporter<? super C, ? super Void, ? extends R> mapping;
 
   @Override
   public R apply(final C context) {

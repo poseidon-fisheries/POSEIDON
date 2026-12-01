@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.core.functions;
 import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
 
 import java.util.List;
-import java.util.function.BiFunction;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping that applies several other mappings to the same thing, under the
@@ -39,16 +39,16 @@ import java.util.function.BiFunction;
 public class MultiStringKeyFromFunctions<
   C,
   T
-> implements BiFunction<C, T, String> {
+> implements Reporter<C, T, String> {
 
-  private final BiFunction<? super C, ? super T, ?>[] functions;
+  private final Reporter<? super C, ? super T, ?>[] functions;
 
   /** @param functions the mappings to combine */
   @SuppressWarnings({ "rawtypes", "unchecked" })
   public MultiStringKeyFromFunctions(
-    final List<? extends BiFunction<? super C, ? super T, ?>> functions
+    final List<? extends Reporter<? super C, ? super T, ?>> functions
   ) {
-    this.functions = functions.toArray(new BiFunction[0]);
+    this.functions = functions.toArray(new Reporter[0]);
   }
 
   @Override

@@ -28,8 +28,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.SortedMap;
-import java.util.function.BiFunction;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping that gives the label of the interval a number falls in: the number
@@ -44,9 +44,9 @@ import lombok.NonNull;
  * @param <T> the type of the thing mapped
  * @param <R> the type of the labels
  */
-public class IntervalLabel<C, T, R> implements BiFunction<C, T, R> {
+public class IntervalLabel<C, T, R> implements Reporter<C, T, R> {
 
-  private final BiFunction<? super C, ? super T, ? extends Double> number;
+  private final Reporter<? super C, ? super T, ? extends Double> number;
   // Arrays, not a map: this runs for every cell valued, and boxing showed in
   // profiles.
   private final double[] lowerBounds;
@@ -58,7 +58,7 @@ public class IntervalLabel<C, T, R> implements BiFunction<C, T, R> {
    *               ascending order of bound
    */
   public IntervalLabel(
-    @NonNull final BiFunction<? super C, ? super T, ? extends Double> number,
+    @NonNull final Reporter<? super C, ? super T, ? extends Double> number,
     @NonNull final SortedMap<Double, R> labelsByLowerBound
   ) {
     checkArgument(

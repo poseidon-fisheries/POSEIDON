@@ -36,7 +36,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.field.grid.SparseGrid2D;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -51,7 +51,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * class here: the produced {@link PortGrid} is returned as-is, with no wrapper
  * type to carry documentation, so this factory carries the behavior doc
  * directly. Built via
- * {@link Factories#randomCellsPortGrid(Factory, MappingFactory, int, int)}
+ * {@link Factories#randomCellsPortGrid(Factory, ReporterFactory, int, int)}
  * in this package.
  */
 @Getter
@@ -67,7 +67,7 @@ public class RandomCellsPortGridFactory
     ? super SimulationScope,
     ? extends BathymetricGrid
   > bathymetricGrid;
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super SimulationScope,
     ? super Void,
     ? super Cell,

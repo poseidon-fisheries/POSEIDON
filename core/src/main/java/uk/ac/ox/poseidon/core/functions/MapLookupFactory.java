@@ -23,14 +23,14 @@
 package uk.ac.ox.poseidon.core.functions;
 
 import java.util.Map;
-import java.util.function.BiFunction;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Literals;
 
@@ -44,11 +44,11 @@ import uk.ac.ox.poseidon.core.utils.Literals;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MapLookupFactory<S extends Scope, C, T, K, V>
-  extends RelativeScopeFactory<S, BiFunction<C, T, V>>
-  implements MappingFactory<S, C, T, V>
+  extends RelativeScopeFactory<S, Reporter<C, T, V>>
+  implements ReporterFactory<S, C, T, V>
 {
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
     ? super T,
@@ -74,7 +74,7 @@ public class MapLookupFactory<S extends Scope, C, T, K, V>
     B extends MapLookupFactoryBuilder<S, C, T, K, V, C2, B>
   > extends RelativeScopeFactory.RelativeScopeFactoryBuilder<
     S,
-    BiFunction<C, T, V>,
+    Reporter<C, T, V>,
     C2,
     B
   > {
@@ -93,7 +93,7 @@ public class MapLookupFactory<S extends Scope, C, T, K, V>
   }
 
   @Override
-  protected BiFunction<C, T, V> newInstance(final S scope) {
+  protected Reporter<C, T, V> newInstance(final S scope) {
     return new MapLookup<>(key.get(scope), map.get(scope), defaultValue);
   }
 }

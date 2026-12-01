@@ -29,9 +29,9 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 
 import java.time.Duration;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A fixed value is a constant where a value is expected and always the same
@@ -48,7 +48,7 @@ class FactoriesTest {
 
   @Test
   void alwaysIsTheSameWhateverTheContextAndWhateverItMaps() {
-    final BiFunction<Object, Object, String> mapping = always("x").get(
+    final Reporter<Object, Object, String> mapping = always("x").get(
       GLOBAL_SCOPE
     );
     assertThat(mapping.apply("a", 1)).isEqualTo("x");
@@ -57,7 +57,7 @@ class FactoriesTest {
 
   @Test
   void alwaysResolvesAFactoryRatherThanWrappingIt() {
-    final BiFunction<Object, Object, Duration> mapping = always(hours(1)).get(
+    final Reporter<Object, Object, Duration> mapping = always(hours(1)).get(
       GLOBAL_SCOPE
     );
     assertThat(mapping.apply(null, "route")).isEqualTo(Duration.ofHours(1));

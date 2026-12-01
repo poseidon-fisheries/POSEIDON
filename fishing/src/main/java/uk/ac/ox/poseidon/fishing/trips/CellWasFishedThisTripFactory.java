@@ -22,10 +22,10 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
-import java.util.function.BiFunction;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
@@ -38,12 +38,12 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class CellWasFishedThisTripFactory
-  extends VesselScopeFactory<BiFunction<Vessel, Cell, Boolean>>
-  implements MappingFactory<VesselScope, Vessel, Cell, Boolean>
+  extends VesselScopeFactory<Reporter<Vessel, Cell, Boolean>>
+  implements ReporterFactory<VesselScope, Vessel, Cell, Boolean>
 {
 
   @Override
-  protected BiFunction<Vessel, Cell, Boolean> newInstance(
+  protected Reporter<Vessel, Cell, Boolean> newInstance(
     final VesselScope scope
   ) {
     return new CellWasFishedThisTrip();

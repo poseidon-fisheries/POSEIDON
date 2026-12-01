@@ -30,14 +30,14 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link FilteredAllocator},
- * built via {@link Factories#filteredAllocator(Factory, MappingFactory)}.
+ * built via {@link Factories#filteredAllocator(Factory, ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -50,7 +50,7 @@ public class FilteredAllocatorFactory<S extends Scope> extends RelativeScopeFact
 > {
 
   private final Factory<? super S, ? extends Allocator> delegateAllocator;
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super Void,
     ? super Cell,

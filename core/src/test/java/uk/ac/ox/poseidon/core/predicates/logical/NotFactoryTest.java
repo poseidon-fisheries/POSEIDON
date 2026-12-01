@@ -28,17 +28,17 @@ import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 class NotFactoryTest {
 
   @Test
   void negatingAMappingGivesAMapping() {
-    final BiFunction<Object, Object, Boolean> mapping = not(always(true)).get(
+    final Reporter<Object, Object, Boolean> mapping = not(always(true)).get(
       Scope.GLOBAL_SCOPE
     );
     assertThat(mapping.apply(null, "t")).isFalse();
@@ -54,7 +54,7 @@ class NotFactoryTest {
 
   @Test
   void aNullComponentFailsWhenBuilt() {
-    final MappingFactory<Scope, Object, Object, Boolean> nullFactory = scope ->
+    final ReporterFactory<Scope, Object, Object, Boolean> nullFactory = scope ->
       null;
     assertThatThrownBy(() ->
       not(nullFactory).get(Scope.GLOBAL_SCOPE)

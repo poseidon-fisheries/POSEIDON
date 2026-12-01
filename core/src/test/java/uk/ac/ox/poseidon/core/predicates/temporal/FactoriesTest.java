@@ -34,9 +34,9 @@ import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.timeIsBefore;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -116,42 +116,42 @@ class FactoriesTest {
   }
 
   private static void assertAfterTime(
-    final BiFunction<Object, Comparable<LocalTime>, Boolean> predicate
+    final Reporter<Object, Comparable<LocalTime>, Boolean> predicate
   ) {
     assertThat(predicate.apply(null, TIME.plusSeconds(1))).isTrue();
     assertThat(predicate.apply(null, TIME)).isFalse();
   }
 
   private static void assertAfterDate(
-    final BiFunction<Object, LocalDate, Boolean> predicate
+    final Reporter<Object, LocalDate, Boolean> predicate
   ) {
     assertThat(predicate.apply(null, DATE.plusDays(1))).isTrue();
     assertThat(predicate.apply(null, DATE)).isFalse();
   }
 
   private static void assertAfterDateTime(
-    final BiFunction<Object, LocalDateTime, Boolean> predicate
+    final Reporter<Object, LocalDateTime, Boolean> predicate
   ) {
     assertThat(predicate.apply(null, DATE_TIME.plusSeconds(1))).isTrue();
     assertThat(predicate.apply(null, DATE_TIME)).isFalse();
   }
 
   private static void assertTimeIsBefore(
-    final BiFunction<Object, Comparable<LocalTime>, Boolean> predicate
+    final Reporter<Object, Comparable<LocalTime>, Boolean> predicate
   ) {
     assertThat(predicate.apply(null, TIME.minusSeconds(1))).isTrue();
     assertThat(predicate.apply(null, TIME)).isFalse();
   }
 
   private static void assertDateIsBefore(
-    final BiFunction<Object, LocalDate, Boolean> predicate
+    final Reporter<Object, LocalDate, Boolean> predicate
   ) {
     assertThat(predicate.apply(null, DATE.minusDays(1))).isTrue();
     assertThat(predicate.apply(null, DATE)).isFalse();
   }
 
   private static void assertDateTimeIsBefore(
-    final BiFunction<Object, LocalDateTime, Boolean> predicate
+    final Reporter<Object, LocalDateTime, Boolean> predicate
   ) {
     assertThat(predicate.apply(null, DATE_TIME.minusSeconds(1))).isTrue();
     assertThat(predicate.apply(null, DATE_TIME)).isFalse();

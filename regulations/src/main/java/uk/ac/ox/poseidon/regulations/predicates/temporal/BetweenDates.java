@@ -26,10 +26,10 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static java.time.ZoneOffset.UTC;
 
 import java.time.LocalDate;
-import java.util.function.BiFunction;
 import lombok.Getter;
 import lombok.NonNull;
 import org.threeten.extra.Interval;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
 /**
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.regulations.TemporalAction;
  */
 @Getter
 public class BetweenDates
-  implements BiFunction<Object, TemporalAction<?>, Boolean>
+  implements Reporter<Object, TemporalAction<?>, Boolean>
 {
 
   @NonNull

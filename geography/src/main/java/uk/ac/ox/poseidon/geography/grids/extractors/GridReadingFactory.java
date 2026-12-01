@@ -22,15 +22,15 @@
 
 package uk.ac.ox.poseidon.geography.grids.extractors;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
@@ -45,14 +45,14 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class GridReadingFactory<S extends Scope>
-  extends RelativeScopeFactory<S, BiFunction<Object, Cell, Double>>
-  implements MappingFactory<S, Object, Cell, Double>
+  extends RelativeScopeFactory<S, Reporter<Object, Cell, Double>>
+  implements ReporterFactory<S, Object, Cell, Double>
 {
 
   private final Factory<? super S, ? extends DoubleGrid> grid;
 
   @Override
-  protected BiFunction<Object, Cell, Double> newInstance(final S scope) {
+  protected Reporter<Object, Cell, Double> newInstance(final S scope) {
     return new GridReading(grid.get(scope));
   }
 }

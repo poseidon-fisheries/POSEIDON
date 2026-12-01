@@ -33,8 +33,8 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -57,7 +57,7 @@ public class IndexedDiscardMortalityFactory<S extends Scope> extends RelativeSco
     ? extends Collection<? extends Species>
   > species;
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super Void,
     ? super Species,

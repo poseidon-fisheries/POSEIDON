@@ -23,15 +23,15 @@
 package uk.ac.ox.poseidon.core.time.windows;
 
 import java.time.LocalDateTime;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -44,14 +44,14 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class WithinTimeWindowFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, BiFunction<C, LocalDateTime, Boolean>>
-  implements MappingFactory<S, C, LocalDateTime, Boolean>
+  extends RelativeScopeFactory<S, Reporter<C, LocalDateTime, Boolean>>
+  implements ReporterFactory<S, C, LocalDateTime, Boolean>
 {
 
   private final Factory<? super S, ? extends TimeWindow<? super C>> timeWindow;
 
   @Override
-  protected BiFunction<C, LocalDateTime, Boolean> newInstance(final S scope) {
+  protected Reporter<C, LocalDateTime, Boolean> newInstance(final S scope) {
     return new WithinTimeWindow<>(timeWindow.get(scope));
   }
 }

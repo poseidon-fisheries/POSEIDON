@@ -23,15 +23,15 @@
 package uk.ac.ox.poseidon.core.functions;
 
 import java.util.NavigableMap;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -45,11 +45,11 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FloorMapLookupFactory<S extends Scope, C, T, K, V>
-  extends RelativeScopeFactory<S, BiFunction<C, T, V>>
-  implements MappingFactory<S, C, T, V>
+  extends RelativeScopeFactory<S, Reporter<C, T, V>>
+  implements ReporterFactory<S, C, T, V>
 {
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
     ? super T,
@@ -61,7 +61,7 @@ public class FloorMapLookupFactory<S extends Scope, C, T, K, V>
   > map;
 
   @Override
-  protected BiFunction<C, T, V> newInstance(final S scope) {
+  protected Reporter<C, T, V> newInstance(final S scope) {
     return new FloorMapLookup<>(key.get(scope), map.get(scope));
   }
 }

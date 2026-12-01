@@ -25,9 +25,9 @@ package uk.ac.ox.poseidon.core.functions;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NoSuchElementException;
-import java.util.function.BiFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping that looks a key up in a fixed, resolved {@link NavigableMap} on
@@ -44,9 +44,9 @@ import lombok.RequiredArgsConstructor;
  * @param <V> the type of the value looked up
  */
 @RequiredArgsConstructor
-public class FloorMapLookup<C, T, K, V> implements BiFunction<C, T, V> {
+public class FloorMapLookup<C, T, K, V> implements Reporter<C, T, V> {
 
-  private final @NonNull BiFunction<? super C, ? super T, ? extends K> key;
+  private final @NonNull Reporter<? super C, ? super T, ? extends K> key;
   private final @NonNull NavigableMap<? super K, ? extends V> map;
 
   @Override

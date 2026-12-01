@@ -28,9 +28,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 /** A lower bound is replaced through an ordinary mapped address. */
 class IntervalLabelScenarioTest {
 
-  private static final MappingFactory<Scope, Object, Double, Double> NUMBER =
+  private static final ReporterFactory<Scope, Object, Double, Double> NUMBER =
     scope -> (context, n) -> n;
 
   private static final Scenario SCENARIO = Scenario.builder()
@@ -55,7 +55,7 @@ class IntervalLabelScenarioTest {
     .build();
 
   @SuppressWarnings("unchecked")
-  private static BiFunction<Object, Double, String> labelOf(
+  private static Reporter<Object, Double, String> labelOf(
     final Scenario scenario
   ) {
     return (

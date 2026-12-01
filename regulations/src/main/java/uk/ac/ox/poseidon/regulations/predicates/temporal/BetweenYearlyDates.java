@@ -27,11 +27,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 import java.time.MonthDay;
-import java.util.function.BiFunction;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
 /**
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.regulations.TemporalAction;
 @ToString
 @EqualsAndHashCode
 public class BetweenYearlyDates
-  implements BiFunction<Object, TemporalAction<?>, Boolean>
+  implements Reporter<Object, TemporalAction<?>, Boolean>
 {
 
   @NonNull

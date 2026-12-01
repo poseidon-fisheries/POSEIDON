@@ -28,8 +28,8 @@ import lombok.*;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -46,7 +46,7 @@ public class PermittedIfFactory<
   A extends Action<?>
 > extends RelativeScopeFactory<S, PermittedIf<A>> {
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super Void,
     ? super A,

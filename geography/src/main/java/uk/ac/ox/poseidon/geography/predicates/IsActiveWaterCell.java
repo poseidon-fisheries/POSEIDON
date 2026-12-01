@@ -22,9 +22,9 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
-import java.util.function.BiFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
  * package.
  */
 @RequiredArgsConstructor
-public class IsActiveWaterCell implements BiFunction<Object, Cell, Boolean> {
+public class IsActiveWaterCell implements Reporter<Object, Cell, Boolean> {
 
   @NonNull
   private final BathymetricGrid bathymetricGrid;

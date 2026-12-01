@@ -114,7 +114,7 @@ public final class Factories {
 
   /**
    * @param prefix the prefix prepended to every id
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link PrefixedId} with that prefix, one per simulation
    * @see PrefixedId
    */

@@ -187,9 +187,9 @@ its factory type in `core`:
 
 - a _value_ of the context, `Function<C, R>`, built by a `ValueFactory<S, C, R>`
   (a constant, the current date-time, a property of the vessel);
-- a _mapping_ of something under the context, `BiFunction<C, T, R>`, built by a
-  `MappingFactory<S, C, T, R>` (a comparison with a threshold, a cell's value, a
-  property of a route).
+- a _reporter_ of something under the context, `Reporter<C, T, R>`, built by a
+  `ReporterFactory<S, C, T, R>` (a comparison with a threshold, a cell's value,
+  a property of a route).
 
 The context is always the vessel the call is for. Whatever reads a vessel (a
 reader of its state such as `currentCell()` or `vesselProperty(...)`, a route, a

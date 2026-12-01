@@ -32,7 +32,7 @@ import javax.measure.quantity.Mass;
 import si.uom.quantity.VolumetricFlowRate;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -129,7 +129,7 @@ public final class Factories {
     final ValueFactory<? super S, ? super Void, Duration> duration,
     final Factory<? super S, ? extends Duration> expectedDuration,
     final Factory<? super S, ? extends Collection<? extends Species>> species,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super Species,
@@ -218,7 +218,7 @@ public final class Factories {
   public static <S extends Scope> IndexedBiomassCatchabilityGearFactory<S> indexedBiomassCatchabilityGear(
     final Factory<? super S, ? extends Duration> duration,
     final Factory<? super S, ? extends Collection<? extends Species>> species,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super Species,

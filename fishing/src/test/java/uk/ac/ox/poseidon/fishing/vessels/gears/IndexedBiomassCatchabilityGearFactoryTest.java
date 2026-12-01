@@ -33,7 +33,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -49,7 +49,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
       duration,
       _ -> Duration.ofHours(2),
       species,
-      (MappingFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
+      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
         0.5,
       massOf(1, KILOGRAM)
     );
@@ -66,7 +66,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
     final var factory = Factories.indexedBiomassCatchabilityGear(
       _ -> Duration.ofHours(3),
       species,
-      (MappingFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
+      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
         0.5,
       massOf(1, KILOGRAM)
     );
@@ -87,7 +87,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
       duration,
       _ -> Duration.ofHours(1),
       species,
-      (MappingFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
+      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
         0.5,
       massOf(1, KILOGRAM)
     );
@@ -105,7 +105,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
       duration,
       _ -> Duration.ofHours(1),
       species,
-      (MappingFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
+      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
         1.5,
       massOf(1, KILOGRAM)
     );

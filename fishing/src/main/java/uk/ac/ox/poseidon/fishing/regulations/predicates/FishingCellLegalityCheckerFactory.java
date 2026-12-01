@@ -23,15 +23,15 @@
 package uk.ac.ox.poseidon.fishing.regulations.predicates;
 
 import java.time.LocalDateTime;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -50,8 +50,8 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FishingCellLegalityCheckerFactory<S extends Scope>
-  extends RelativeScopeFactory<S, BiFunction<Vessel, Cell, Boolean>>
-  implements MappingFactory<S, Vessel, Cell, Boolean>
+  extends RelativeScopeFactory<S, Reporter<Vessel, Cell, Boolean>>
+  implements ReporterFactory<S, Vessel, Cell, Boolean>
 {
 
   private final VesselComponent<? extends Gear> gear;
@@ -61,7 +61,7 @@ public class FishingCellLegalityCheckerFactory<S extends Scope>
     ? extends Regulations<? super ExtendedFishingAction>
   > regulations;
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super Vessel,
     ? super Cell,
@@ -69,7 +69,7 @@ public class FishingCellLegalityCheckerFactory<S extends Scope>
   > expectedFishingStart;
 
   @Override
-  protected BiFunction<Vessel, Cell, Boolean> newInstance(final S scope) {
+  protected Reporter<Vessel, Cell, Boolean> newInstance(final S scope) {
     return new FishingCellLegalityChecker(
       gear,
       regulations.get(scope),

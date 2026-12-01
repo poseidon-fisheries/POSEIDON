@@ -24,15 +24,15 @@ package uk.ac.ox.poseidon.core.time.windows;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -46,11 +46,11 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DurationUntilTimeWindowOpensFactory<S extends Scope, C, T>
-  extends RelativeScopeFactory<S, BiFunction<C, T, Duration>>
-  implements MappingFactory<S, C, T, Duration>
+  extends RelativeScopeFactory<S, Reporter<C, T, Duration>>
+  implements ReporterFactory<S, C, T, Duration>
 {
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
     ? super T,
@@ -59,7 +59,7 @@ public class DurationUntilTimeWindowOpensFactory<S extends Scope, C, T>
   private final Factory<? super S, ? extends TimeWindow<? super C>> timeWindow;
 
   @Override
-  protected BiFunction<C, T, Duration> newInstance(final S scope) {
+  protected Reporter<C, T, Duration> newInstance(final S scope) {
     return new DurationUntilTimeWindowOpens<>(
       dateTime.get(scope),
       timeWindow.get(scope)

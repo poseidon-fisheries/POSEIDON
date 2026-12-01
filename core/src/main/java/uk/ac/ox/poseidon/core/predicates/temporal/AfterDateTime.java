@@ -23,10 +23,10 @@
 package uk.ac.ox.poseidon.core.predicates.temporal;
 
 import java.time.LocalDateTime;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no mapping that is true iff the date-time tested is strictly after a
@@ -37,7 +37,7 @@ import lombok.RequiredArgsConstructor;
  * @param <C> the type of the context the reference is read under
  */
 @RequiredArgsConstructor
-public class AfterDateTime<C> implements BiFunction<C, LocalDateTime, Boolean> {
+public class AfterDateTime<C> implements Reporter<C, LocalDateTime, Boolean> {
 
   private final @NonNull Function<
     ? super C,

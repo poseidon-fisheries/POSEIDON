@@ -28,9 +28,9 @@ import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.between;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.lessThan;
 
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -79,7 +79,7 @@ class FactoriesTest {
 
   @Test
   void betweenTwoDoublesIncludesBothBounds() {
-    final BiFunction<Object, Comparable<Double>, Boolean> predicate = between(
+    final Reporter<Object, Comparable<Double>, Boolean> predicate = between(
       1.0,
       2.0
     ).get(GLOBAL_SCOPE);
@@ -92,7 +92,7 @@ class FactoriesTest {
 
   @Test
   void betweenTwoDoublesCanExcludeItsBounds() {
-    final BiFunction<Object, Comparable<Double>, Boolean> predicate = between(
+    final Reporter<Object, Comparable<Double>, Boolean> predicate = between(
       1.0,
       2.0,
       false,
@@ -106,7 +106,7 @@ class FactoriesTest {
 
   @Test
   void betweenTwoValueFactoriesIncludesBothBounds() {
-    final BiFunction<Object, Comparable<Double>, Boolean> predicate = between(
+    final Reporter<Object, Comparable<Double>, Boolean> predicate = between(
       minimum,
       maximum
     ).get(GLOBAL_SCOPE);
@@ -119,7 +119,7 @@ class FactoriesTest {
 
   @Test
   void betweenTwoValueFactoriesCanExcludeItsBounds() {
-    final BiFunction<Object, Comparable<Double>, Boolean> predicate = between(
+    final Reporter<Object, Comparable<Double>, Boolean> predicate = between(
       minimum,
       maximum,
       false,
@@ -132,7 +132,7 @@ class FactoriesTest {
   }
 
   private static void assertLessThan(
-    final BiFunction<Object, Comparable<Double>, Boolean> predicate
+    final Reporter<Object, Comparable<Double>, Boolean> predicate
   ) {
     assertThat(predicate.apply(null, 1.0)).isTrue();
     assertThat(predicate.apply(null, 1.5)).isFalse();
@@ -140,7 +140,7 @@ class FactoriesTest {
   }
 
   private static void assertGreaterThan(
-    final BiFunction<Object, Comparable<Double>, Boolean> predicate
+    final Reporter<Object, Comparable<Double>, Boolean> predicate
   ) {
     assertThat(predicate.apply(null, 2.0)).isTrue();
     assertThat(predicate.apply(null, 1.5)).isFalse();

@@ -22,14 +22,14 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.temporal;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
@@ -43,14 +43,14 @@ import uk.ac.ox.poseidon.regulations.TemporalAction;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class InYearFactory
-  extends GlobalScopeFactory<BiFunction<Object, TemporalAction<?>, Boolean>>
-  implements MappingFactory<Scope, Object, TemporalAction<?>, Boolean>
+  extends GlobalScopeFactory<Reporter<Object, TemporalAction<?>, Boolean>>
+  implements ReporterFactory<Scope, Object, TemporalAction<?>, Boolean>
 {
 
   private final int year;
 
   @Override
-  protected BiFunction<Object, TemporalAction<?>, Boolean> newInstance(
+  protected Reporter<Object, TemporalAction<?>, Boolean> newInstance(
     final Scope scope
   ) {
     return new InYear(year);

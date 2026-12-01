@@ -22,14 +22,14 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -44,14 +44,14 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ValueAsMappingFactory<S extends Scope, C, R>
-  extends RelativeScopeFactory<S, BiFunction<C, Object, R>>
-  implements MappingFactory<S, C, Object, R>
+  extends RelativeScopeFactory<S, Reporter<C, Object, R>>
+  implements ReporterFactory<S, C, Object, R>
 {
 
   private final ValueFactory<? super S, ? super C, ? extends R> value;
 
   @Override
-  protected BiFunction<C, Object, R> newInstance(final S scope) {
+  protected Reporter<C, Object, R> newInstance(final S scope) {
     return new ValueAsMapping<>(value.get(scope));
   }
 }

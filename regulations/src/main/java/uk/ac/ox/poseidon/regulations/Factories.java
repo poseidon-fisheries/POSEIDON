@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.regulations;
 
 import com.google.common.collect.ImmutableList;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -46,7 +46,7 @@ public final class Factories {
     S,
     A
   > forbiddenIf(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super A,
@@ -65,7 +65,7 @@ public final class Factories {
     S,
     A
   > permittedIf(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super A,

@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.regulations.predicates;
 
 import java.time.LocalDateTime;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -48,7 +48,7 @@ public final class Factories {
    * @param expectedFishingStart gives the date-time a vessel would start
    *                             fishing at a candidate cell, such as its
    *                             arrival there plus any wait for fishing hours
-   * @return a {@link MappingFactory} for a {@link FishingCellLegalityChecker}
+   * @return a {@link ReporterFactory} for a {@link FishingCellLegalityChecker}
    * @see FishingCellLegalityCheckerFactory
    */
   public static <S extends Scope> FishingCellLegalityCheckerFactory<S> fishingCellLegalityChecker(
@@ -57,7 +57,7 @@ public final class Factories {
       ? super S,
       ? extends Regulations<? super ExtendedFishingAction>
     > regulations,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Vessel,
       ? super Cell,

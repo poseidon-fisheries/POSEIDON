@@ -22,10 +22,10 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * @param <R> the type of the value
  */
 @RequiredArgsConstructor
-public class Other<R> implements BiFunction<Object, Vessel, R> {
+public class Other<R> implements Reporter<Object, Vessel, R> {
 
   private final @NonNull Function<? super Vessel, ? extends R> value;
 

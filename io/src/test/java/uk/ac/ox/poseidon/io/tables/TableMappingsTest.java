@@ -36,7 +36,7 @@ import tech.tablesaw.api.DoubleColumn;
 import tech.tablesaw.api.IntColumn;
 import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -164,7 +164,7 @@ class TableMappingsTest {
     final var rowValue = doubleFromRow("value");
     final ValueFactory<Scope, String, String> valueKey = _ -> context ->
       context;
-    final MappingFactory<Scope, String, String, String> mappingKey = _ ->
+    final ReporterFactory<Scope, String, String, String> mappingKey = _ ->
       (context, item) ->
         context + item;
     final var valueLookup = tableLookup(valueKey, table, rowKey, rowValue).get(

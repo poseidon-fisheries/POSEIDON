@@ -65,7 +65,7 @@ public final class Factories {
   /**
    * @param referenceTime factory for the time the resulting predicate tests
    *                      against
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         predicate that is true iff the tested time is strictly after the
    *         resolved reference time. Delegates to
    *         {@link uk.ac.ox.poseidon.core.predicates.comparable.Factories#greaterThan(ValueFactory)}.
@@ -94,7 +94,7 @@ public final class Factories {
   /**
    * @param referenceDate factory for the date the resulting predicate tests
    *                      against
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for an
    *         {@link AfterDate} predicate over the resolved reference date
    * @see AfterDate
    */
@@ -118,7 +118,7 @@ public final class Factories {
   /**
    * @param referenceDateTime factory for the date-time the resulting predicate
    *                          tests against
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for an
    *         {@link AfterDateTime} predicate over the resolved reference
    *         date-time
    * @see AfterDateTime
@@ -149,7 +149,7 @@ public final class Factories {
   /**
    * @param referenceTime factory for the time the resulting predicate tests
    *                      against
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         predicate that is true iff the tested time is strictly before the
    *         resolved reference time. Delegates to
    *         {@link uk.ac.ox.poseidon.core.predicates.comparable.Factories#lessThan(ValueFactory)}.
@@ -178,7 +178,7 @@ public final class Factories {
   /**
    * @param referenceDate factory for the date the resulting predicate tests
    *                      against
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link DateIsBefore} predicate over the resolved reference date
    * @see DateIsBefore
    */
@@ -205,7 +205,7 @@ public final class Factories {
   /**
    * @param referenceDateTime factory for the date-time the resulting predicate
    *                          tests against
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link DateTimeIsBefore} predicate over the resolved reference
    *         date-time
    * @see DateTimeIsBefore

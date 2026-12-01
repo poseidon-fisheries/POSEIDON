@@ -32,7 +32,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
@@ -57,7 +57,7 @@ public class RandomPickerFactory<O>
     ? super Vessel,
     ? extends List<? extends O>
   > candidates;
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super VesselScope,
     ? super Vessel,
     ? super O,

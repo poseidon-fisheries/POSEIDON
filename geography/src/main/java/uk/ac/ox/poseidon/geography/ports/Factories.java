@@ -28,7 +28,7 @@ import java.util.Collection;
 import java.util.List;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.utils.Pair;
@@ -115,7 +115,7 @@ public final class Factories {
   public static <S extends Scope> PortsFromCellsFactory<S> portsFromCells(
     final Factory<? super S, ? extends Collection<Cell>> cells,
     final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super Cell,
@@ -143,7 +143,7 @@ public final class Factories {
       ? super SimulationScope,
       ? extends BathymetricGrid
     > bathymetricGrid,
-    final MappingFactory<
+    final ReporterFactory<
       ? super SimulationScope,
       ? super Void,
       ? super Cell,

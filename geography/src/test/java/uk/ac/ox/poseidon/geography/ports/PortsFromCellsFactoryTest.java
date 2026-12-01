@@ -32,7 +32,7 @@ import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromCells;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Pair;
 import uk.ac.ox.poseidon.geography.Coordinate;
@@ -43,7 +43,7 @@ class PortsFromCellsFactoryTest {
 
   private final ModelGridFactory modelGrid = modelGrid(1, 0, 3, 0, 3);
 
-  private final MappingFactory<Scope, Object, Cell, String> cellCode = scope ->
+  private final ReporterFactory<Scope, Object, Cell, String> cellCode = scope ->
     (context, cell) ->
       cell.getX() + "_" + cell.getY();
 
@@ -63,7 +63,7 @@ class PortsFromCellsFactoryTest {
 
   @Test
   void aNullCodeIsAnError() {
-    final MappingFactory<Scope, Object, Cell, String> noCode = scope ->
+    final ReporterFactory<Scope, Object, Cell, String> noCode = scope ->
       (context, cell) ->
         null;
     final PortsFromCellsFactory<Scope> ports = portsFromCells(

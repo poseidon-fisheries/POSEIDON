@@ -27,7 +27,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import java.util.Collection;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -49,7 +49,7 @@ public final class Factories {
    */
   public static <S extends Scope> IndexedDiscardRatesFactory<S> discardRates(
     final Factory<? super S, ? extends Collection<? extends Species>> species,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super Species,
@@ -62,7 +62,7 @@ public final class Factories {
   /**
    * @param species the species to index rates over
    * @param rate    the rate, the same for every species
-   * @return the same as {@link #discardRates(Factory, MappingFactory)}, with a
+   * @return the same as {@link #discardRates(Factory, ReporterFactory)}, with a
    *         constant {@code rate}
    */
   public static <S extends Scope> IndexedDiscardRatesFactory<S> discardRates(
@@ -82,7 +82,7 @@ public final class Factories {
    */
   public static <S extends Scope> IndexedDiscardMortalityFactory<S> indexedDiscardMortality(
     final Factory<? super S, ? extends Collection<? extends Species>> species,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super Species,

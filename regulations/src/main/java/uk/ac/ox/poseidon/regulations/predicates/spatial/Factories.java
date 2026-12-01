@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -45,7 +45,7 @@ public final class Factories {
    */
   public static <S extends Scope> ActionCellPredicateFactory<S> actionCellPredicate(
     final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super Cell,
@@ -61,7 +61,7 @@ public final class Factories {
    * @see ActionCoordinatePredicateFactory
    */
   public static <S extends Scope> ActionCoordinatePredicateFactory<S> actionCoordinatePredicate(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super Coordinate,

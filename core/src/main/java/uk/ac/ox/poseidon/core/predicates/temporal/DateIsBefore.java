@@ -23,10 +23,10 @@
 package uk.ac.ox.poseidon.core.predicates.temporal;
 
 import java.time.LocalDate;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no mapping that is true iff the date tested is strictly before a
@@ -37,7 +37,7 @@ import lombok.RequiredArgsConstructor;
  * @param <C> the type of the context the reference is read under
  */
 @RequiredArgsConstructor
-public class DateIsBefore<C> implements BiFunction<C, LocalDate, Boolean> {
+public class DateIsBefore<C> implements Reporter<C, LocalDate, Boolean> {
 
   private final @NonNull Function<? super C, ? extends LocalDate> referenceDate;
 

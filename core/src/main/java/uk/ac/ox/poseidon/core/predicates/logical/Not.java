@@ -22,9 +22,9 @@
 
 package uk.ac.ox.poseidon.core.predicates.logical;
 
-import java.util.function.BiFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no mapping that negates a wrapped yes/no mapping. Built via
@@ -34,9 +34,9 @@ import lombok.RequiredArgsConstructor;
  * @param <T> the type of the thing tested
  */
 @RequiredArgsConstructor
-public class Not<C, T> implements BiFunction<C, T, Boolean> {
+public class Not<C, T> implements Reporter<C, T, Boolean> {
 
-  private final @NonNull BiFunction<? super C, ? super T, Boolean> predicate;
+  private final @NonNull Reporter<? super C, ? super T, Boolean> predicate;
 
   @Override
   public Boolean apply(final C context, final T argument) {

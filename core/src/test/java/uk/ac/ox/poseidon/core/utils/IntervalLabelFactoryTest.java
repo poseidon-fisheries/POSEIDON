@@ -28,10 +28,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
 class IntervalLabelFactoryTest {
 
   /** The thing mapped, a number, as the number to place. */
-  private final MappingFactory<Scope, Object, Double, Double> number = scope ->
+  private final ReporterFactory<Scope, Object, Double, Double> number = scope ->
     (context, n) ->
       n;
 
@@ -53,7 +53,7 @@ class IntervalLabelFactoryTest {
     context ->
       (double) context.length();
 
-  private BiFunction<Object, Double, String> threeIntervals() {
+  private Reporter<Object, Double, String> threeIntervals() {
     return intervalLabel(
       number,
       entry("VL0006", 0.0),
@@ -107,7 +107,7 @@ class IntervalLabelFactoryTest {
 
   @Test
   void aFirstBoundOfMinusInfinityLabelsEveryNumberBelow() {
-    final BiFunction<Object, Double, String> label = intervalLabel(
+    final Reporter<Object, Double, String> label = intervalLabel(
       number,
       entry("low", Double.NEGATIVE_INFINITY),
       entry("high", 0.0)
@@ -120,7 +120,7 @@ class IntervalLabelFactoryTest {
 
   @Test
   void theOrderTheIntervalsAreWrittenInDoesNotMatter() {
-    final BiFunction<Object, Double, String> label = intervalLabel(
+    final Reporter<Object, Double, String> label = intervalLabel(
       number,
       entry("VL12XX", 12.0),
       entry("VL0006", 0.0),

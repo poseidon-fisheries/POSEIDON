@@ -22,14 +22,14 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -44,14 +44,14 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class OtherFactory<S extends Scope, R>
-  extends RelativeScopeFactory<S, BiFunction<Object, Vessel, R>>
-  implements MappingFactory<S, Object, Vessel, R>
+  extends RelativeScopeFactory<S, Reporter<Object, Vessel, R>>
+  implements ReporterFactory<S, Object, Vessel, R>
 {
 
   private final ValueFactory<? super S, ? super Vessel, ? extends R> value;
 
   @Override
-  protected BiFunction<Object, Vessel, R> newInstance(final S scope) {
+  protected Reporter<Object, Vessel, R> newInstance(final S scope) {
     return new Other<>(value.get(scope));
   }
 }

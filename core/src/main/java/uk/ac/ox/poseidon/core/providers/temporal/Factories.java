@@ -31,8 +31,8 @@ import java.time.temporal.TemporalAmount;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.ClockFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.NowFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.StartingDateTimeFactory;
@@ -185,7 +185,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to add to
    * @param amountToAdd       the amount to add
-   * @return a {@link MappingFactory} for a {@link DateTimeAfter}
+   * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
   public static <S extends Scope, C, T> DateTimeAfterFactory<
@@ -193,13 +193,13 @@ public final class Factories {
     C,
     T
   > dateTimeAfter(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
       ? super T,
       ? extends LocalDateTime
     > referenceDateTime,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
       ? super T,
@@ -214,7 +214,7 @@ public final class Factories {
    *                          date-time
    * @param amountToAdd       the amount to add, which depends on the thing
    *                          mapped
-   * @return a {@link MappingFactory} for a {@link DateTimeAfter}
+   * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
   public static <S extends Scope, C, T> DateTimeAfterFactory<
@@ -227,7 +227,7 @@ public final class Factories {
       ? super C,
       ? extends LocalDateTime
     > referenceDateTime,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
       ? super T,

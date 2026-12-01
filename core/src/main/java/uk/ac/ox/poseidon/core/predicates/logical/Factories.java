@@ -26,7 +26,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.functions.MappingAsValue;
@@ -49,13 +49,18 @@ public final class Factories {
 
   /**
    * @param predicates factories for the component mappings
-   * @return a {@link MappingFactory} for an {@link AllOf} over the resolved
+   * @return a {@link ReporterFactory} for an {@link AllOf} over the resolved
    *         predicates
    * @see AllOf
    */
   @SafeVarargs
   public static <S extends Scope, C, T> AllOfFactory<S, C, T> allOf(
-    final MappingFactory<? super S, ? super C, ? super T, Boolean>... predicates
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super T,
+      Boolean
+    >... predicates
   ) {
     return new AllOfFactory<S, C, T>(ImmutableList.copyOf(predicates));
   }
@@ -73,7 +78,7 @@ public final class Factories {
     return new MappingAsValueFactory<S, C, Boolean>(
       new AllOfFactory<S, C, Void>(
         Arrays.stream(predicates)
-          .<MappingFactory<? super S, ? super C, ? super Void, Boolean>>map(
+          .<ReporterFactory<? super S, ? super C, ? super Void, Boolean>>map(
             predicate -> new ValueAsMappingFactory<S, C, Boolean>(predicate)
           )
           .collect(toImmutableList())
@@ -83,13 +88,18 @@ public final class Factories {
 
   /**
    * @param predicates factories for the component mappings
-   * @return a {@link MappingFactory} for an {@link AnyOf} over the resolved
+   * @return a {@link ReporterFactory} for an {@link AnyOf} over the resolved
    *         predicates
    * @see AnyOf
    */
   @SafeVarargs
   public static <S extends Scope, C, T> AnyOfFactory<S, C, T> anyOf(
-    final MappingFactory<? super S, ? super C, ? super T, Boolean>... predicates
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super T,
+      Boolean
+    >... predicates
   ) {
     return new AnyOfFactory<S, C, T>(ImmutableList.copyOf(predicates));
   }
@@ -107,7 +117,7 @@ public final class Factories {
     return new MappingAsValueFactory<S, C, Boolean>(
       new AnyOfFactory<S, C, Void>(
         Arrays.stream(predicates)
-          .<MappingFactory<? super S, ? super C, ? super Void, Boolean>>map(
+          .<ReporterFactory<? super S, ? super C, ? super Void, Boolean>>map(
             predicate -> new ValueAsMappingFactory<S, C, Boolean>(predicate)
           )
           .collect(toImmutableList())
@@ -117,12 +127,12 @@ public final class Factories {
 
   /**
    * @param predicate factory for the mapping to negate
-   * @return a {@link MappingFactory} for a {@link Not} wrapping the resolved
+   * @return a {@link ReporterFactory} for a {@link Not} wrapping the resolved
    *         mapping
    * @see Not
    */
   public static <S extends Scope, C, T> NotFactory<S, C, T> not(
-    final MappingFactory<? super S, ? super C, ? super T, Boolean> predicate
+    final ReporterFactory<? super S, ? super C, ? super T, Boolean> predicate
   ) {
     return new NotFactory<S, C, T>(predicate);
   }

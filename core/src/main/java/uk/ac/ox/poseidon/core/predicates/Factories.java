@@ -26,7 +26,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.util.Collection;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.functions.MappingAsValueFactory;
@@ -44,7 +44,7 @@ public final class Factories {
   /**
    * @param subject   the mapping that reads the subject from the thing tested
    * @param predicate the yes/no mapping the subject is tested against
-   * @return a {@link MappingFactory} for a {@link Condition} stating the
+   * @return a {@link ReporterFactory} for a {@link Condition} stating the
    *         predicate of the subject
    * @see Condition
    */
@@ -54,8 +54,8 @@ public final class Factories {
     T,
     U
   > condition(
-    final MappingFactory<? super S, ? super C, ? super T, ? extends U> subject,
-    final MappingFactory<? super S, ? super C, ? super U, Boolean> predicate
+    final ReporterFactory<? super S, ? super C, ? super T, ? extends U> subject,
+    final ReporterFactory<? super S, ? super C, ? super U, Boolean> predicate
   ) {
     return new ConditionFactory<S, C, T, U>(subject, predicate);
   }
@@ -74,7 +74,7 @@ public final class Factories {
     Boolean
   > condition(
     final ValueFactory<? super S, ? super C, ? extends U> subject,
-    final MappingFactory<? super S, ? super C, ? super U, Boolean> predicate
+    final ReporterFactory<? super S, ? super C, ? super U, Boolean> predicate
   ) {
     return new MappingAsValueFactory<S, C, Boolean>(
       new ConditionFactory<S, C, Void, U>(
@@ -86,7 +86,7 @@ public final class Factories {
 
   /**
    * @param value the value the resulting predicate tests against
-   * @return a {@link MappingFactory} for an {@link Equal} predicate over the
+   * @return a {@link ReporterFactory} for an {@link Equal} predicate over the
    *         given literal value
    * @see Equal
    */
@@ -98,7 +98,7 @@ public final class Factories {
 
   /**
    * @param value factory for the value the resulting predicate tests against
-   * @return a {@link MappingFactory} for an {@link Equal} predicate over the
+   * @return a {@link ReporterFactory} for an {@link Equal} predicate over the
    *         resolved value
    * @see Equal
    */
@@ -111,7 +111,7 @@ public final class Factories {
   /**
    * @param values factory for the collection the resulting predicate tests
    *               membership against
-   * @return a {@link MappingFactory} for an {@link InSet} predicate over the
+   * @return a {@link ReporterFactory} for an {@link InSet} predicate over the
    *         resolved collection
    * @see InSet
    */

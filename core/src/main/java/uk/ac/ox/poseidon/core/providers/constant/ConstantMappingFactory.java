@@ -22,15 +22,15 @@
 
 package uk.ac.ox.poseidon.core.providers.constant;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -43,14 +43,14 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ConstantMappingFactory<S extends Scope, R>
-  extends RelativeScopeFactory<S, BiFunction<Object, Object, R>>
-  implements MappingFactory<S, Object, Object, R>
+  extends RelativeScopeFactory<S, Reporter<Object, Object, R>>
+  implements ReporterFactory<S, Object, Object, R>
 {
 
   private final Factory<? super S, ? extends R> result;
 
   @Override
-  protected BiFunction<Object, Object, R> newInstance(final S scope) {
+  protected Reporter<Object, Object, R> newInstance(final S scope) {
     return new ConstantMapping<>(result.get(scope));
   }
 }

@@ -29,8 +29,8 @@ import static uk.ac.ox.poseidon.core.MasonUtils.reservoirSample;
 import ec.util.MersenneTwisterFast;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -49,7 +49,7 @@ public class FriendshipDynamics
     ? super Vessel,
     ? extends Number
   > targetNumberOfFriends;
-  private final BiFunction<
+  private final Reporter<
     ? super Vessel,
     ? super Vessel,
     Boolean
@@ -59,11 +59,7 @@ public class FriendshipDynamics
   FriendshipDynamics(
     final SocialNetwork network,
     final Function<? super Vessel, ? extends Number> targetNumberOfFriends,
-    final BiFunction<
-      ? super Vessel,
-      ? super Vessel,
-      Boolean
-    > friendshipCondition,
+    final Reporter<? super Vessel, ? super Vessel, Boolean> friendshipCondition,
     final MersenneTwisterFast rng
   ) {
     super(FishingTripStartEvent.class);

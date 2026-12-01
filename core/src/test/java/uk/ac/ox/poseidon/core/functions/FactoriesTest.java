@@ -41,11 +41,11 @@ import java.util.NavigableMap;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -61,7 +61,7 @@ class FactoriesTest {
     String::length;
 
   /** The thing mapped, an integer, plus the length of the context. */
-  private final MappingFactory<Scope, String, Integer, Integer> plusLength =
+  private final ReporterFactory<Scope, String, Integer, Integer> plusLength =
     scope -> (context, i) -> i + context.length();
 
   /** Names of a few numbers. */
@@ -81,7 +81,7 @@ class FactoriesTest {
 
   @Test
   void lookingUpAMappingGivesAMapping() {
-    final BiFunction<String, Integer, String> mapping = mapLookup(
+    final Reporter<String, Integer, String> mapping = mapLookup(
       plusLength,
       names
     ).get(GLOBAL_SCOPE);
@@ -104,7 +104,7 @@ class FactoriesTest {
 
   @Test
   void aMappingLookupFallsBackOnItsDefault() {
-    final BiFunction<String, Integer, String> mapping = mapLookup(
+    final Reporter<String, Integer, String> mapping = mapLookup(
       plusLength,
       names,
       "none"
@@ -134,7 +134,7 @@ class FactoriesTest {
 
   @Test
   void aFloorLookupOfAMappingFindsTheNearestEarlierEntry() {
-    final BiFunction<String, Integer, String> mapping = floorMapLookup(
+    final Reporter<String, Integer, String> mapping = floorMapLookup(
       plusLength,
       series
     ).get(GLOBAL_SCOPE);
@@ -170,8 +170,8 @@ class FactoriesTest {
           "high"
         )
       );
-    final BiFunction<String, LocalDate, String> mapping = floorMapLookup(
-      (MappingFactory<Scope, String, LocalDate, LocalDate>) scope ->
+    final Reporter<String, LocalDate, String> mapping = floorMapLookup(
+      (ReporterFactory<Scope, String, LocalDate, LocalDate>) scope ->
         (context, date) ->
           date,
       prices
@@ -242,10 +242,10 @@ class FactoriesTest {
 
   @Test
   void durationsOfMappingsAddUp() {
-    final MappingFactory<Scope, String, Integer, Duration> hours = scope ->
+    final ReporterFactory<Scope, String, Integer, Duration> hours = scope ->
       (context, i) ->
         Duration.ofHours(i + context.length());
-    final BiFunction<String, Integer, Duration> mapping = combinedDuration(
+    final Reporter<String, Integer, Duration> mapping = combinedDuration(
       hours,
       hours
     ).get(GLOBAL_SCOPE);
@@ -274,7 +274,7 @@ class FactoriesTest {
 
   @Test
   void aKeyFromMappingsJoinsThem() {
-    final BiFunction<String, Integer, String> mapping =
+    final Reporter<String, Integer, String> mapping =
       multiStringKeyFromFunctions(plusLength, plusLength).get(GLOBAL_SCOPE);
     assertThat(mapping.apply("a", 1)).isEqualTo(
       uk.ac.ox.poseidon.core.utils.Utils.multiStringKey(2, 2)

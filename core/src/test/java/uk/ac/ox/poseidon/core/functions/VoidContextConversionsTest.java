@@ -29,9 +29,9 @@ import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 
 class VoidContextConversionsTest {
 
@@ -49,7 +49,7 @@ class VoidContextConversionsTest {
 
   @Test
   void aPredicateAsksTheMappingWithNoContext() {
-    final BiFunction<Object, Integer, Boolean> positive = (context, i) -> {
+    final Reporter<Object, Integer, Boolean> positive = (context, i) -> {
       contexts.add(context);
       return i > 0;
     };
@@ -60,7 +60,7 @@ class VoidContextConversionsTest {
 
   @Test
   void aFunctionAsksTheMappingWithNoContext() {
-    final BiFunction<Object, Integer, Integer> doubled = (context, i) -> {
+    final Reporter<Object, Integer, Integer> doubled = (context, i) -> {
       contexts.add(context);
       return 2 * i;
     };

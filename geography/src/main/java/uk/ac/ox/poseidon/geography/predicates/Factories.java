@@ -60,7 +60,7 @@ public final class Factories {
    * @param minimumDepth    the minimum depth (in the same units as the grid,
    *                        positive downward)
    * @param maximumDepth    the maximum depth
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for a yes/no
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a yes/no
    *         mapping testing whether a cell's depth falls within
    *         {@code [minimumDepth, maximumDepth]}
    */

@@ -62,7 +62,7 @@ public final class Factories {
 
   /**
    * @param result the result
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link ConstantMapping} that always gives the given result,
    *         whatever it maps: {@code always(true)} as a filter letting
    *         everything through, {@code always(GEAR_CODE)} as one part of a
@@ -77,7 +77,7 @@ public final class Factories {
 
   /**
    * @param result factory for the result
-   * @return a {@link uk.ac.ox.poseidon.core.MappingFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link ConstantMapping} that always gives the resolved result,
    *         whatever it maps, e.g. {@code always(hours(1))} as one term of a
    *         sum over routes; where a value is expected instead, use

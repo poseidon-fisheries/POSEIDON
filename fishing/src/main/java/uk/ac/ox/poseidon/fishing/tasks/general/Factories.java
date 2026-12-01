@@ -28,7 +28,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import com.badlogic.gdx.ai.btree.Task;
 import java.time.Duration;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
@@ -68,7 +68,7 @@ public final class Factories {
    */
   public static <T> VesselPredicateTaskFactory checkThat(
     final ValueFactory<? super VesselComponentScope, ? super Vessel, T> subject,
-    final MappingFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
       ? super T,

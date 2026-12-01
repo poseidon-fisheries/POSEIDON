@@ -31,7 +31,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
 /**
  * A {@link VesselScopeFactory} counterpart of {@link GreedyPicker}, built via
- * {@link Factories#greedyPicker(Factory, MappingFactory)}.
+ * {@link Factories#greedyPicker(Factory, ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -55,7 +55,7 @@ public class GreedyPickerFactory<O>
     ? super VesselScope,
     ? extends OptionValues<O>
   > optionValues;
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super VesselScope,
     ? super Vessel,
     ? super O,

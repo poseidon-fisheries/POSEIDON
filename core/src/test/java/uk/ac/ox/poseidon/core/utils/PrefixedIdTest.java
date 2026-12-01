@@ -25,9 +25,9 @@ package uk.ac.ox.poseidon.core.utils;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.utils.Factories.prefixedId;
 
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -65,8 +65,8 @@ class PrefixedIdTest {
     final PrefixedIdFactory factory = prefixedId("V");
     final SimulationScope scope = new SimulationScope(first);
 
-    final BiFunction<Object, Object, String> one = factory.get(scope);
-    final BiFunction<Object, Object, String> other = factory.get(scope);
+    final Reporter<Object, Object, String> one = factory.get(scope);
+    final Reporter<Object, Object, String> other = factory.get(scope);
 
     assertThat(one.apply(null, "Benoa")).isEqualTo("V0");
     assertThat(other.apply(null, "Kupang")).isEqualTo("V1");

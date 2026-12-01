@@ -31,7 +31,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.NavigableMap;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -50,7 +50,7 @@ public final class Factories {
    * @param key factory for the mapping that reads the key from the thing
    *            mapped
    * @param map factory for the map to look the key up in
-   * @return a {@link MappingFactory} for a {@link MapLookup} of the key in the
+   * @return a {@link ReporterFactory} for a {@link MapLookup} of the key in the
    *         resolved map, which throws if the key has no entry
    * @see MapLookup
    */
@@ -61,7 +61,7 @@ public final class Factories {
     K,
     V
   > mapLookup(
-    final MappingFactory<? super S, ? super C, ? super T, ? extends K> key,
+    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
     final Factory<? super S, ? extends Map<? super K, ? extends V>> map
   ) {
     return MapLookupFactory.<S, C, T, K, V>builder().key(key).map(map).build();
@@ -96,7 +96,7 @@ public final class Factories {
    *                     thing mapped
    * @param map          factory for the map to look the key up in
    * @param defaultValue the value to return for a key with no entry
-   * @return a {@link MappingFactory} for a {@link MapLookup} of the key in the
+   * @return a {@link ReporterFactory} for a {@link MapLookup} of the key in the
    *         resolved map, which returns {@code defaultValue} if the key has no
    *         entry
    * @see MapLookup
@@ -108,7 +108,7 @@ public final class Factories {
     K,
     V
   > mapLookup(
-    final MappingFactory<? super S, ? super C, ? super T, ? extends K> key,
+    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
     final Factory<? super S, ? extends Map<? super K, ? extends V>> map,
     final V defaultValue
   ) {
@@ -150,7 +150,7 @@ public final class Factories {
    * @param key factory for the mapping that reads the key from the thing
    *            mapped
    * @param map factory for the sorted map to look the key up in
-   * @return a {@link MappingFactory} for a {@link FloorMapLookup} of the key
+   * @return a {@link ReporterFactory} for a {@link FloorMapLookup} of the key
    *         in the resolved map, which gives the entry with the nearest
    *         earlier key and throws if the key is below every entry
    * @see FloorMapLookup
@@ -162,7 +162,7 @@ public final class Factories {
     K,
     V
   > floorMapLookup(
-    final MappingFactory<? super S, ? super C, ? super T, ? extends K> key,
+    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
     final Factory<? super S, ? extends NavigableMap<? super K, ? extends V>> map
   ) {
     return new FloorMapLookupFactory<S, C, T, K, V>(key, map);
@@ -210,7 +210,7 @@ public final class Factories {
 
   /**
    * @param durations the duration-producing mappings to sum
-   * @return a {@link MappingFactory} for a {@link CombinedDuration} of the
+   * @return a {@link ReporterFactory} for a {@link CombinedDuration} of the
    *         resolved mappings
    * @see CombinedDuration
    */
@@ -220,7 +220,7 @@ public final class Factories {
     C,
     T
   > combinedDuration(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
       ? super T,
@@ -250,7 +250,7 @@ public final class Factories {
       new CombinedDurationFactory<S, C, Void>(
         Arrays.stream(durations)
           .<
-            MappingFactory<
+            ReporterFactory<
               ? super S,
               ? super C,
               ? super Void,
@@ -278,7 +278,7 @@ public final class Factories {
   /**
    * @param functions the mappings to apply to the same thing and join into one
    *                  key
-   * @return a {@link MappingFactory} for a {@link MultiStringKeyFromFunctions}
+   * @return a {@link ReporterFactory} for a {@link MultiStringKeyFromFunctions}
    *         of the resolved mappings
    * @see MultiStringKeyFromFunctions
    */
@@ -288,7 +288,7 @@ public final class Factories {
     C,
     T
   > multiStringKeyFromFunctions(
-    final MappingFactory<? super S, ? super C, ? super T, ?>... functions
+    final ReporterFactory<? super S, ? super C, ? super T, ?>... functions
   ) {
     return new MultiStringKeyFromFunctionsFactory<S, C, T>(
       ImmutableList.copyOf(functions)
@@ -312,7 +312,7 @@ public final class Factories {
     return new MappingAsValueFactory<S, C, String>(
       new MultiStringKeyFromFunctionsFactory<S, C, Void>(
         Arrays.stream(functions)
-          .<MappingFactory<? super S, ? super C, ? super Void, ?>>map(
+          .<ReporterFactory<? super S, ? super C, ? super Void, ?>>map(
             function -> new ValueAsMappingFactory<S, C, Object>(function)
           )
           .collect(toImmutableList())
@@ -326,7 +326,7 @@ public final class Factories {
    *               {@code entry(label, lowerBound)}; an interval runs up to the
    *               next lower bound in numerical order, and the last has no
    *               upper bound
-   * @return a {@link MappingFactory} for an {@link IntervalLabel} of the number
+   * @return a {@link ReporterFactory} for an {@link IntervalLabel} of the number
    *         among the given intervals
    * @see IntervalLabel
    */
@@ -336,7 +336,7 @@ public final class Factories {
     C,
     T
   > intervalLabel(
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
       ? super T,

@@ -24,26 +24,26 @@ package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAmount;
-import java.util.function.BiFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping of a reference date-time plus an amount of time, both read anew on
  * every call and both possibly depending on the argument, such as a cell.
  * Built via
- * {@link Factories#dateTimeAfter(uk.ac.ox.poseidon.core.MappingFactory, uk.ac.ox.poseidon.core.MappingFactory)}
+ * {@link Factories#dateTimeAfter(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  */
 @RequiredArgsConstructor
-public class DateTimeAfter<C, T> implements BiFunction<C, T, LocalDateTime> {
+public class DateTimeAfter<C, T> implements Reporter<C, T, LocalDateTime> {
 
-  private final @NonNull BiFunction<
+  private final @NonNull Reporter<
     ? super C,
     ? super T,
     ? extends LocalDateTime
   > referenceDateTime;
-  private final @NonNull BiFunction<
+  private final @NonNull Reporter<
     ? super C,
     ? super T,
     ? extends TemporalAmount

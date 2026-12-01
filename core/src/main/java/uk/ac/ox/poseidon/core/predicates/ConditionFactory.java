@@ -22,14 +22,14 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -42,17 +42,17 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ConditionFactory<S extends Scope, C, T, U>
-  extends RelativeScopeFactory<S, BiFunction<C, T, Boolean>>
-  implements MappingFactory<S, C, T, Boolean>
+  extends RelativeScopeFactory<S, Reporter<C, T, Boolean>>
+  implements ReporterFactory<S, C, T, Boolean>
 {
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
     ? super T,
     ? extends U
   > subject;
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
     ? super U,
@@ -60,7 +60,7 @@ public class ConditionFactory<S extends Scope, C, T, U>
   > predicate;
 
   @Override
-  protected BiFunction<C, T, Boolean> newInstance(final S scope) {
+  protected Reporter<C, T, Boolean> newInstance(final S scope) {
     return new Condition<>(subject.get(scope), predicate.get(scope));
   }
 }

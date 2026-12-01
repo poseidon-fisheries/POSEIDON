@@ -22,14 +22,14 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -46,8 +46,8 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public abstract class ObjectPropertyFactory<T, R>
-  extends GlobalScopeFactory<BiFunction<Object, T, R>>
-  implements MappingFactory<Scope, Object, T, R>
+  extends GlobalScopeFactory<Reporter<Object, T, R>>
+  implements ReporterFactory<Scope, Object, T, R>
 {
 
   private final String propertyPath;
@@ -60,7 +60,7 @@ public abstract class ObjectPropertyFactory<T, R>
   protected abstract Class<T> rootClass();
 
   @Override
-  protected BiFunction<Object, T, R> newInstance(final Scope scope) {
+  protected Reporter<Object, T, R> newInstance(final Scope scope) {
     return new ObjectProperty<>(rootClass(), propertyPath);
   }
 }

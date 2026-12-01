@@ -22,10 +22,10 @@
 
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no mapping that is true iff the thing tested lies between a minimum and
@@ -37,7 +37,7 @@ import lombok.RequiredArgsConstructor;
  * @param <T> the {@link Comparable} type of the bounds
  */
 @RequiredArgsConstructor
-public class Between<C, T> implements BiFunction<C, Comparable<T>, Boolean> {
+public class Between<C, T> implements Reporter<C, Comparable<T>, Boolean> {
 
   private final @NonNull Function<? super C, ? extends T> minimum;
   private final @NonNull Function<? super C, ? extends T> maximum;

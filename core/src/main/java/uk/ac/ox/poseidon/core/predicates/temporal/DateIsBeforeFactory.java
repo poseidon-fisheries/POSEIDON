@@ -23,14 +23,14 @@
 package uk.ac.ox.poseidon.core.predicates.temporal;
 
 import java.time.LocalDate;
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -44,8 +44,8 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DateIsBeforeFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, BiFunction<C, LocalDate, Boolean>>
-  implements MappingFactory<S, C, LocalDate, Boolean>
+  extends RelativeScopeFactory<S, Reporter<C, LocalDate, Boolean>>
+  implements ReporterFactory<S, C, LocalDate, Boolean>
 {
 
   private final ValueFactory<
@@ -55,7 +55,7 @@ public class DateIsBeforeFactory<S extends Scope, C>
   > referenceDate;
 
   @Override
-  protected BiFunction<C, LocalDate, Boolean> newInstance(final S scope) {
+  protected Reporter<C, LocalDate, Boolean> newInstance(final S scope) {
     return new DateIsBefore<>(referenceDate.get(scope));
   }
 }

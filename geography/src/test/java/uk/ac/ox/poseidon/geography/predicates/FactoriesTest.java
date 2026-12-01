@@ -32,9 +32,9 @@ import static uk.ac.ox.poseidon.geography.predicates.Factories.inRectangularArea
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
 
 import java.util.List;
-import java.util.function.BiFunction;
 import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.GeometryFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -105,7 +105,7 @@ final class FactoriesTest {
   }
 
   private boolean valueAt(
-    final BiFunction<Object, Cell, Boolean> predicate,
+    final Reporter<Object, Cell, Boolean> predicate,
     final double elevation
   ) {
     when(bathymetricGrid.getValue(cell)).thenReturn(elevation);

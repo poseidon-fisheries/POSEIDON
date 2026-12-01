@@ -26,9 +26,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.functions.MappingAsValue;
 import uk.ac.ox.poseidon.core.functions.ValueAsMapping;
 
@@ -38,8 +38,8 @@ import uk.ac.ox.poseidon.core.functions.ValueAsMapping;
  */
 class AllOfTest {
 
-  private static final BiFunction<Object, Object, Boolean> YES = (c, t) -> true;
-  private static final BiFunction<Object, Object, Boolean> NO = (c, t) -> false;
+  private static final Reporter<Object, Object, Boolean> YES = (c, t) -> true;
+  private static final Reporter<Object, Object, Boolean> NO = (c, t) -> false;
   private static final Function<Object, Boolean> YES_VALUE = c -> true;
   private static final Function<Object, Boolean> NO_VALUE = c -> false;
 
@@ -73,7 +73,7 @@ class AllOfTest {
 
   @Test
   void mappingPassesTheContextAndTheThingToItsComponents() {
-    final BiFunction<String, String, Boolean> sameAsContext = String::equals;
+    final Reporter<String, String, Boolean> sameAsContext = String::equals;
     assertThat(
       new AllOf<>(ImmutableList.of(sameAsContext)).apply("a", "a")
     ).isTrue();

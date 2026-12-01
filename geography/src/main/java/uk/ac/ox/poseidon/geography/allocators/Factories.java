@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.geography.allocators;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -50,7 +50,7 @@ public final class Factories {
    */
   public static <S extends Scope> FilteredAllocatorFactory<S> filteredAllocator(
     final Factory<? super S, ? extends Allocator> delegateAllocator,
-    final MappingFactory<
+    final ReporterFactory<
       ? super S,
       ? super Void,
       ? super Cell,

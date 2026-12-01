@@ -22,10 +22,10 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no mapping that is true iff the thing tested
@@ -36,7 +36,7 @@ import lombok.RequiredArgsConstructor;
  * @param <T> the type of the thing tested
  */
 @RequiredArgsConstructor
-public class Equal<C, T> implements BiFunction<C, T, Boolean> {
+public class Equal<C, T> implements Reporter<C, T, Boolean> {
 
   private final @NonNull Function<? super C, ? extends T> value;
 

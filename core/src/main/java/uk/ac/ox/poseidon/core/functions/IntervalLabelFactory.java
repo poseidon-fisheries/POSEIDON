@@ -24,14 +24,14 @@ package uk.ac.ox.poseidon.core.functions;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSortedMap;
-import java.util.function.BiFunction;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -44,11 +44,11 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class IntervalLabelFactory<S extends Scope, C, T>
-  extends RelativeScopeFactory<S, BiFunction<C, T, String>>
-  implements MappingFactory<S, C, T, String>
+  extends RelativeScopeFactory<S, Reporter<C, T, String>>
+  implements ReporterFactory<S, C, T, String>
 {
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
     ? super T,
@@ -65,7 +65,7 @@ public class IntervalLabelFactory<S extends Scope, C, T>
   private final ImmutableMap<String, Double> lowerBoundsByLabel;
 
   @Override
-  protected BiFunction<C, T, String> newInstance(final S scope) {
+  protected Reporter<C, T, String> newInstance(final S scope) {
     final var labelsByLowerBound = ImmutableSortedMap.<
       Double,
       String

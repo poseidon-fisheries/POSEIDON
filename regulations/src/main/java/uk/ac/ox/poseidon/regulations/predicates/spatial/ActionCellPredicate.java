@@ -22,9 +22,9 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
-import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.regulations.SpatialAction;
@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.regulations.SpatialAction;
  */
 @RequiredArgsConstructor
 public class ActionCellPredicate
-  implements BiFunction<Object, SpatialAction<?>, Boolean>
+  implements Reporter<Object, SpatialAction<?>, Boolean>
 {
 
   private final ModelGrid modelGrid;

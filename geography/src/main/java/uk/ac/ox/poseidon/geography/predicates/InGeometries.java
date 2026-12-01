@@ -24,10 +24,10 @@ package uk.ac.ox.poseidon.geography.predicates;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.function.BiFunction;
 import lombok.NonNull;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.Point;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Coordinate;
 
 /**
@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.geography.Coordinate;
  * {@link Factories#inGeometries(uk.ac.ox.poseidon.core.Factory)} in this
  * package.
  */
-public class InGeometries implements BiFunction<Object, Coordinate, Boolean> {
+public class InGeometries implements Reporter<Object, Coordinate, Boolean> {
 
   private final Geometry[] geometries;
 

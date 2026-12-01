@@ -22,14 +22,14 @@
 
 package uk.ac.ox.poseidon.core.utils;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
@@ -44,15 +44,15 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PrefixedIdFactory
-  extends SimulationScopeFactory<BiFunction<Object, Object, String>>
-  implements MappingFactory<SimulationScope, Object, Object, String>
+  extends SimulationScopeFactory<Reporter<Object, Object, String>>
+  implements ReporterFactory<SimulationScope, Object, Object, String>
 {
 
   @NonNull
   private final String prefix;
 
   @Override
-  protected BiFunction<Object, Object, String> newInstance(
+  protected Reporter<Object, Object, String> newInstance(
     final SimulationScope scope
   ) {
     return new PrefixedId(prefix);

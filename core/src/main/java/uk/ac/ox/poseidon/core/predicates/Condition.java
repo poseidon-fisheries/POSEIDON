@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
-import java.util.function.BiFunction;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no mapping that states a predicate of a subject: it reads the subject
@@ -36,10 +36,10 @@ import lombok.RequiredArgsConstructor;
  * @param <U> the type of the subject, read from it and actually tested
  */
 @RequiredArgsConstructor
-public class Condition<C, T, U> implements BiFunction<C, T, Boolean> {
+public class Condition<C, T, U> implements Reporter<C, T, Boolean> {
 
-  private final BiFunction<? super C, ? super T, ? extends U> subject;
-  private final BiFunction<? super C, ? super U, Boolean> predicate;
+  private final Reporter<? super C, ? super T, ? extends U> subject;
+  private final Reporter<? super C, ? super U, Boolean> predicate;
 
   @Override
   public Boolean apply(final C context, final T argument) {

@@ -36,8 +36,8 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Pair;
 import uk.ac.ox.poseidon.geography.Coordinate;
@@ -53,7 +53,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * two cells with the same code. There's no separate plain component class
  * here: the produced {@link List} is returned as-is, so this factory carries
  * the behavior doc directly. Built via
- * {@link Factories#portsFromCells(Factory, Factory, MappingFactory)} in this
+ * {@link Factories#portsFromCells(Factory, Factory, ReporterFactory)} in this
  * package; the pairs are typically passed on to
  * {@link Factories#portGrid(Factory, Factory, Factory)}.
  */
@@ -69,7 +69,7 @@ public class PortsFromCellsFactory<S extends Scope> extends RelativeScopeFactory
 
   private final Factory<? super S, ? extends Collection<Cell>> cells;
   private final Factory<? super S, ? extends ModelGrid> modelGrid;
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super Void,
     ? super Cell,

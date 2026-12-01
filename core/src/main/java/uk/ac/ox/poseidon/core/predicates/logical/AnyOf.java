@@ -23,8 +23,8 @@
 package uk.ac.ox.poseidon.core.predicates.logical;
 
 import java.util.Collection;
-import java.util.function.BiFunction;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no mapping that is true iff at least one of its component mappings is
@@ -34,20 +34,20 @@ import lombok.NonNull;
  * @param <C> the type of the context
  * @param <T> the type of the thing tested
  */
-public class AnyOf<C, T> implements BiFunction<C, T, Boolean> {
+public class AnyOf<C, T> implements Reporter<C, T, Boolean> {
 
   // Using an array for performance reasons
   @NonNull
-  private final BiFunction<? super C, ? super T, Boolean>[] predicates;
+  private final Reporter<? super C, ? super T, Boolean>[] predicates;
 
   /** @param predicates the component mappings */
   @SuppressWarnings("unchecked")
   public AnyOf(
     final Collection<
-      ? extends BiFunction<? super C, ? super T, Boolean>
+      ? extends Reporter<? super C, ? super T, Boolean>
     > predicates
   ) {
-    this.predicates = predicates.toArray(BiFunction[]::new);
+    this.predicates = predicates.toArray(Reporter[]::new);
   }
 
   // A loop, not a stream: this runs for every option the legality check
@@ -55,11 +55,7 @@ public class AnyOf<C, T> implements BiFunction<C, T, Boolean> {
   @Override
   @SuppressWarnings("checkstyle:ReturnCount")
   public Boolean apply(final C context, final T argument) {
-    for (final BiFunction<
-      ? super C,
-      ? super T,
-      Boolean
-    > predicate : predicates) {
+    for (final Reporter<? super C, ? super T, Boolean> predicate : predicates) {
       if (predicate.apply(context, argument)) {
         return true;
       }

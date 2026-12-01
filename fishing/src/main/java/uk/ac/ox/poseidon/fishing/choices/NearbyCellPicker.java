@@ -31,10 +31,10 @@ import static lombok.AccessLevel.PACKAGE;
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
@@ -52,7 +52,7 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 public class NearbyCellPicker implements Function<Vessel, Optional<Cell>> {
 
   private final GridPathFinder pathFinder;
-  private final BiFunction<
+  private final Reporter<
     ? super Vessel,
     ? super Cell,
     Boolean

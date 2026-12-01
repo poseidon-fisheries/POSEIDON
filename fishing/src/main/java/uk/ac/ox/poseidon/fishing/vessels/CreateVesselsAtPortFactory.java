@@ -30,7 +30,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -53,7 +53,7 @@ public class CreateVesselsAtPortFactory
     ? super SimulationScope,
     ? extends VesselSpecification
   > vesselSpecification;
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super SimulationScope,
     ? super Void,
     ? super Port,

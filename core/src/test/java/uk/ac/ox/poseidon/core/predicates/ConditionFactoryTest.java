@@ -27,10 +27,10 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -55,10 +55,10 @@ class ConditionFactoryTest {
 
   @Test
   void aConditionOnAMappingIsAMapping() {
-    final MappingFactory<Scope, String, Double, Double> plusLength = scope ->
+    final ReporterFactory<Scope, String, Double, Double> plusLength = scope ->
       (context, x) ->
         x + context.length();
-    final BiFunction<String, Double, Boolean> mapping = condition(
+    final Reporter<String, Double, Boolean> mapping = condition(
       plusLength,
       greaterThan(2)
     ).get(GLOBAL_SCOPE);

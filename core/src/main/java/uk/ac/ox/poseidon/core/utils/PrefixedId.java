@@ -23,8 +23,8 @@
 package uk.ac.ox.poseidon.core.utils;
 
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.BiFunction;
 import lombok.Getter;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping that gives a new id each time it is called: the given prefix
@@ -40,7 +40,7 @@ import lombok.Getter;
  * consumer calls it exactly once per thing it names. Built via
  * {@link Factories#prefixedId(String)}.
  */
-public class PrefixedId implements BiFunction<Object, Object, String> {
+public class PrefixedId implements Reporter<Object, Object, String> {
 
   @Getter
   private final String prefix;

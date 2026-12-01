@@ -22,9 +22,9 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
-import java.util.function.BiFunction;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
 
@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.geography.Envelope;
 @Getter
 @RequiredArgsConstructor
 public class InRectangularArea
-  implements BiFunction<Object, Coordinate, Boolean>
+  implements Reporter<Object, Coordinate, Boolean>
 {
 
   private final Envelope envelope;

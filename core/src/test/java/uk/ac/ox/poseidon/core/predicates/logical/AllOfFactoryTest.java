@@ -28,17 +28,17 @@ import static uk.ac.ox.poseidon.core.predicates.logical.Factories.allOf;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 class AllOfFactoryTest {
 
   @Test
   void combiningMappingsGivesAMapping() {
-    final BiFunction<Object, Object, Boolean> mapping = allOf(
+    final Reporter<Object, Object, Boolean> mapping = allOf(
       always(true),
       always(false)
     ).get(Scope.GLOBAL_SCOPE);
@@ -56,7 +56,7 @@ class AllOfFactoryTest {
 
   @Test
   void aNullComponentFailsWhenBuilt() {
-    final MappingFactory<Scope, Object, Object, Boolean> nullFactory = scope ->
+    final ReporterFactory<Scope, Object, Object, Boolean> nullFactory = scope ->
       null;
     assertThatThrownBy(() ->
       allOf(nullFactory).get(Scope.GLOBAL_SCOPE)

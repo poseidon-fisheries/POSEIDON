@@ -35,7 +35,7 @@ import java.util.Optional;
 import org.joda.money.Money;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
@@ -128,7 +128,7 @@ public final class Factories {
       ? super SimulationScope,
       ? extends VesselSpecification
     > vesselSpecification,
-    final MappingFactory<
+    final ReporterFactory<
       ? super SimulationScope,
       ? super Void,
       ? super Port,

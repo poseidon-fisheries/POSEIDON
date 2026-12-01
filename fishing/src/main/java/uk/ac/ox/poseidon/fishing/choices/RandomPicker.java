@@ -27,10 +27,10 @@ import static uk.ac.ox.poseidon.core.MasonUtils.shuffledStream;
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -46,7 +46,7 @@ public class RandomPicker<O> implements Function<Vessel, Optional<O>> {
     ? super Vessel,
     ? extends List<? extends O>
   > candidates;
-  private final @NonNull BiFunction<
+  private final @NonNull Reporter<
     ? super Vessel,
     ? super O,
     Boolean
@@ -67,7 +67,7 @@ public class RandomPicker<O> implements Function<Vessel, Optional<O>> {
   static <O> Optional<O> pickFrom(
     final Vessel vessel,
     final List<? extends O> candidates,
-    final BiFunction<
+    final Reporter<
       ? super Vessel,
       ? super O,
       Boolean

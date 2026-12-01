@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.constant;
 
-import java.util.function.BiFunction;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A mapping whose result is the same whatever the context and whatever its
@@ -35,7 +35,7 @@ import lombok.RequiredArgsConstructor;
  * @param <R> the type of the result
  */
 @RequiredArgsConstructor
-public class ConstantMapping<R> implements BiFunction<Object, Object, R> {
+public class ConstantMapping<R> implements Reporter<Object, Object, R> {
 
   private final R result;
 

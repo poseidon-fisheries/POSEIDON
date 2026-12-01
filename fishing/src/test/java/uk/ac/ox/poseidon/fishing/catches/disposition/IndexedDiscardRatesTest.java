@@ -32,7 +32,7 @@ import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
-import uk.ac.ox.poseidon.core.MappingFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 class IndexedDiscardRatesTest {
@@ -65,7 +65,7 @@ class IndexedDiscardRatesTest {
 
     final IndexedDiscardRatesFactory<Scope> factory = discardRates(
       _ -> species,
-      (MappingFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
+      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
         adult.equals(s) || juvenile.equals(s) ? 0.25 : 0.0
     );
 

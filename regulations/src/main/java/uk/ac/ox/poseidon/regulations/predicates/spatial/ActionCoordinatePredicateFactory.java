@@ -24,14 +24,14 @@ package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toPredicate;
 
-import java.util.function.BiFunction;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.MappingFactory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.regulations.SpatialAction;
@@ -46,11 +46,11 @@ import uk.ac.ox.poseidon.regulations.SpatialAction;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ActionCoordinatePredicateFactory<S extends Scope>
-  extends RelativeScopeFactory<S, BiFunction<Object, SpatialAction<?>, Boolean>>
-  implements MappingFactory<S, Object, SpatialAction<?>, Boolean>
+  extends RelativeScopeFactory<S, Reporter<Object, SpatialAction<?>, Boolean>>
+  implements ReporterFactory<S, Object, SpatialAction<?>, Boolean>
 {
 
-  private final MappingFactory<
+  private final ReporterFactory<
     ? super S,
     ? super Void,
     ? super Coordinate,
@@ -58,7 +58,7 @@ public class ActionCoordinatePredicateFactory<S extends Scope>
   > coordinatePredicate;
 
   @Override
-  protected BiFunction<Object, SpatialAction<?>, Boolean> newInstance(
+  protected Reporter<Object, SpatialAction<?>, Boolean> newInstance(
     final S scope
   ) {
     return new ActionCoordinatePredicate(
