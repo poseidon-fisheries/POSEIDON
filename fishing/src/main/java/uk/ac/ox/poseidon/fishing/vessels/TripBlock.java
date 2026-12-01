@@ -31,6 +31,7 @@ import com.badlogic.gdx.ai.btree.branch.Sequence;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -63,7 +64,7 @@ public class TripBlock extends Sequence<Vessel> {
   > initialDestination;
   private final Clock clock;
   private final List<
-    ? extends Reporter<? super Trip, ? super Void, ? extends Money>
+    ? extends Function<? super Trip, ? extends Money>
   > tripCosts;
   private boolean tripOpen;
 
@@ -83,9 +84,7 @@ public class TripBlock extends Sequence<Vessel> {
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,
-    final List<
-      ? extends Reporter<? super Trip, ? super Void, ? extends Money>
-    > tripCosts,
+    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
     final List<? extends Task<Vessel>> children
   ) {
     checkArgument(!children.isEmpty(), "A trip needs at least one task.");

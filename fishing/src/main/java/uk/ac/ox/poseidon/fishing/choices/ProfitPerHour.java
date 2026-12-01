@@ -32,10 +32,10 @@ import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
  * time at sea, excluding time docked. An empty account gives zero; multiple
  * currencies or no positive time at sea are rejected.
  */
-public class ProfitPerHour implements Reporter<TripEndEvent, Object, Double> {
+public class ProfitPerHour implements Reporter<Object, TripEndEvent, Double> {
 
   @Override
-  public Double apply(final TripEndEvent event, final Object argument) {
+  public Double apply(final Object context, final TripEndEvent event) {
     final var trip = event.getTrip();
     final var balances = trip.getAccount().getBalances();
     checkState(

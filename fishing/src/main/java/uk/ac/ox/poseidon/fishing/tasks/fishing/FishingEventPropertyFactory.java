@@ -24,18 +24,18 @@ package uk.ac.ox.poseidon.fishing.tasks.fishing;
 
 import lombok.EqualsAndHashCode;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.functions.ObjectPropertyValue;
-import uk.ac.ox.poseidon.core.functions.ObjectPropertyValueFactory;
+import uk.ac.ox.poseidon.core.functions.ObjectProperty;
+import uk.ac.ox.poseidon.core.functions.ObjectPropertyFactory;
 
 /**
- * An {@link ObjectPropertyValueFactory} for an {@link ObjectPropertyValue} of a
+ * An {@link ObjectPropertyFactory} for an {@link ObjectProperty} of a
  * {@link FishingActionEvent}, built via {@link Factories#fishingEventProperty}.
  *
  * @param <R> the type of the property; not checked
  */
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FishingEventPropertyFactory<R> extends ObjectPropertyValueFactory<
+public class FishingEventPropertyFactory<R> extends ObjectPropertyFactory<
   FishingActionEvent,
   R
 > {

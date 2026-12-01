@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static java.util.Objects.requireNonNull;
 
 import java.util.Optional;
+import java.util.function.Function;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.core.events.HasDateTime;
@@ -47,8 +48,8 @@ public class EventRecorder<
   M
 > extends AbstractListener<E> {
 
-  private final Reporter<? super E, ? super Void, ? extends Optional<K>> key;
-  private final Reporter<? super E, ? super Void, ? extends T> observation;
+  private final Function<? super E, ? extends Optional<K>> key;
+  private final Function<? super E, ? extends T> observation;
   private final Reporter<
     ? super E,
     ? super Void,
@@ -58,8 +59,8 @@ public class EventRecorder<
 
   EventRecorder(
     final Class<E> eventClass,
-    final Reporter<? super E, ? super Void, ? extends Optional<K>> key,
-    final Reporter<? super E, ? super Void, ? extends T> observation,
+    final Function<? super E, ? extends Optional<K>> key,
+    final Function<? super E, ? extends T> observation,
     final Reporter<
       ? super E,
       ? super Void,
@@ -77,13 +78,13 @@ public class EventRecorder<
   @Override
   public void receive(final E event) {
     key
-      .apply(event, null)
+      .apply(event)
       .ifPresent(key ->
         memory
           .apply(event, null)
           .record(
             key,
-            observation.apply(event, null),
+            observation.apply(event),
             event.getDateTime(),
             updateRule
           )

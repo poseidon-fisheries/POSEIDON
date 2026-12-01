@@ -26,6 +26,7 @@ import com.badlogic.gdx.ai.btree.Task;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -55,9 +56,7 @@ public final class FishingTripBlock extends TripBlock {
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,
-    final List<
-      ? extends Reporter<? super Trip, ? super Void, ? extends Money>
-    > tripCosts,
+    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
     final List<? extends Task<Vessel>> children
   ) {
     super(initialDestination, clock, tripCosts, children);

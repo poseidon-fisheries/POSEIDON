@@ -185,7 +185,7 @@ class TripBalanceTest {
       port,
       "fuel",
       events,
-      (_, _) -> Money.of(CurrencyUnit.EUR, 2),
+      _ -> Money.of(CurrencyUnit.EUR, 2),
       46
     );
     final FuelStationGrid stations = mock(FuelStationGrid.class);
@@ -209,7 +209,7 @@ class TripBalanceTest {
     final var tripBlock = new FishingTripBlock(
       (_, _) -> Optional.of(FISHING_CELL),
       () -> now.get(),
-      List.of((_, _) -> Money.of(CurrencyUnit.EUR, 8)),
+      List.of(_ -> Money.of(CurrencyUnit.EUR, 8)),
       List.of(
         travel(vessel, engineComponent, tankComponent, scope),
         new Fishing(

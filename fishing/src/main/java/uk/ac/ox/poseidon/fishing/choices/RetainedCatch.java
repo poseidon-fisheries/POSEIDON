@@ -30,11 +30,11 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
  * The retained catch of a completed fishing action, including an empty catch.
  */
 public class RetainedCatch
-  implements Reporter<FishingActionEvent, Object, Bucket>
+  implements Reporter<Object, FishingActionEvent, Bucket>
 {
 
   @Override
-  public Bucket apply(final FishingActionEvent event, final Object argument) {
+  public Bucket apply(final Object context, final FishingActionEvent event) {
     return event.getOutcome().getDisposition().getRetained();
   }
 }

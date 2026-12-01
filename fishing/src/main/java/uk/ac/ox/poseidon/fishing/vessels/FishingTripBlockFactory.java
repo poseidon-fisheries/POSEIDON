@@ -26,6 +26,7 @@ import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -65,8 +66,8 @@ public class FishingTripBlockFactory extends TripBlockFactory {
     final ImmutableList<
       ? extends ReporterFactory<
         ? super VesselComponentScope,
-        ? super Trip,
         ? super Void,
+        ? super Trip,
         ? extends Money
       >
     > tripCosts,
@@ -85,9 +86,7 @@ public class FishingTripBlockFactory extends TripBlockFactory {
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,
-    final List<
-      ? extends Reporter<? super Trip, ? super Void, ? extends Money>
-    > tripCosts,
+    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
     final List<? extends Task<Vessel>> children
   ) {
     return new FishingTripBlock(initialDestination, clock, tripCosts, children);

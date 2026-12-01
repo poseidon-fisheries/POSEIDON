@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * hourly rate from {@code hourlyCosts}.
  */
 @RequiredArgsConstructor
-public class TimeAtSeaCost implements Reporter<Trip, Object, Money> {
+public class TimeAtSeaCost implements Reporter<Object, Trip, Money> {
 
   @NonNull
   private final Reporter<
@@ -52,7 +52,7 @@ public class TimeAtSeaCost implements Reporter<Trip, Object, Money> {
    * @throws IllegalStateException if the trip has not ended
    */
   @Override
-  public Money apply(final Trip trip, final Object argument) {
+  public Money apply(final Object context, final Trip trip) {
     final Duration timeAtSea = trip.getTotalTimeAtSea();
     return hourlyCosts
       .apply(trip.getVessel(), null)

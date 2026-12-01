@@ -30,8 +30,8 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
@@ -46,13 +46,13 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @SuperBuilder(toBuilder = true)
 public class FishingCellFactory
   extends GlobalScopeFactory<
-    Reporter<FishingActionEvent, Object, Optional<Cell>>
+    Reporter<Object, FishingActionEvent, Optional<Cell>>
   >
-  implements ValueFactory<Scope, FishingActionEvent, Optional<Cell>>
+  implements ReporterFactory<Scope, Object, FishingActionEvent, Optional<Cell>>
 {
 
   @Override
-  protected Reporter<FishingActionEvent, Object, Optional<Cell>> newInstance(
+  protected Reporter<Object, FishingActionEvent, Optional<Cell>> newInstance(
     final Scope scope
   ) {
     return new FishingCell();

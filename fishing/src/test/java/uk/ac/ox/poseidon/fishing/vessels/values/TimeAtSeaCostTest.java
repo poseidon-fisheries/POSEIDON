@@ -46,6 +46,6 @@ class TimeAtSeaCostTest {
 
     final TimeAtSeaCost timeAtSeaCost = new TimeAtSeaCost((v, _) -> hourlyCost);
 
-    assertThat(timeAtSeaCost.apply(trip, null)).isEqualTo(Money.of(eur, 30.0));
+    assertThat(timeAtSeaCost.apply(null, trip)).isEqualTo(Money.of(eur, 30.0));
   }
 }

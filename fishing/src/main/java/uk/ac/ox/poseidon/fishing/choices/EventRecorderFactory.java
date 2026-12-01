@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
+
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -60,14 +62,14 @@ public class EventRecorderFactory<
   private final String eventClass;
   private final ReporterFactory<
     ? super S,
-    ? super E,
     ? super Void,
+    ? super E,
     ? extends Optional<K>
   > key;
   private final ReporterFactory<
     ? super S,
-    ? super E,
     ? super Void,
+    ? super E,
     ? extends T
   > observation;
   private final Factory<
@@ -99,8 +101,8 @@ public class EventRecorderFactory<
     }
     return new EventRecorder<>(
       eventClass,
-      key.get(scope),
-      observation.get(scope),
+      toFunction(key.get(scope)),
+      toFunction(observation.get(scope)),
       memory.get(scope),
       updateRule.get(scope)
     );

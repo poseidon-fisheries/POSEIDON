@@ -218,14 +218,14 @@ public final class Factories {
   > fishingActionRecorder(
     final ReporterFactory<
       ? super S,
-      ? super FishingActionEvent,
       ? super Void,
+      ? super FishingActionEvent,
       ? extends Optional<K>
     > key,
     final ReporterFactory<
       ? super S,
-      ? super FishingActionEvent,
       ? super Void,
+      ? super FishingActionEvent,
       ? extends T
     > observation,
     final Factory<
@@ -268,14 +268,14 @@ public final class Factories {
   > fishingTripEndRecorder(
     final ReporterFactory<
       ? super S,
-      ? super FishingTripEndEvent,
       ? super Void,
+      ? super FishingTripEndEvent,
       ? extends Optional<K>
     > key,
     final ReporterFactory<
       ? super S,
-      ? super FishingTripEndEvent,
       ? super Void,
+      ? super FishingTripEndEvent,
       ? extends T
     > observation,
     final Factory<

@@ -28,12 +28,12 @@ import static java.math.RoundingMode.CEILING;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkPositive;
 
 import java.time.Duration;
+import java.util.function.Function;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
 import lombok.Value;
 import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -56,11 +56,7 @@ public class FuelStation {
 
   // read through getPricePerLitre, which a live value can make throw
   @ToString.Exclude
-  private final Reporter<
-    ? super FuelStation,
-    ? super Void,
-    Money
-  > pricePerLitre;
+  private final Function<? super FuelStation, Money> pricePerLitre;
 
   private final double pumpRateInLitresPerMinute;
 
@@ -77,11 +73,7 @@ public class FuelStation {
     final @NonNull Port port,
     final @NonNull String code,
     final @NonNull EventManager eventManager,
-    final @NonNull Reporter<
-      ? super FuelStation,
-      ? super Void,
-      Money
-    > pricePerLitre,
+    final @NonNull Function<? super FuelStation, Money> pricePerLitre,
     final double pumpRateInLitresPerMinute
   ) {
     this.port = checkNotNull(port, "port must not be null");
@@ -105,7 +97,7 @@ public class FuelStation {
    * @throws IllegalArgumentException if the price read is negative
    */
   public Money getPricePerLitre() {
-    final Money price = pricePerLitre.apply(this, null);
+    final Money price = pricePerLitre.apply(this);
     checkArgument(
       !price.isNegative(),
       "pricePerLitre must not be negative but was %s",

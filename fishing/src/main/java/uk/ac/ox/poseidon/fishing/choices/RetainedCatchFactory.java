@@ -30,8 +30,8 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 
 /**
@@ -44,12 +44,12 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RetainedCatchFactory
-  extends GlobalScopeFactory<Reporter<FishingActionEvent, Object, Bucket>>
-  implements ValueFactory<Scope, FishingActionEvent, Bucket>
+  extends GlobalScopeFactory<Reporter<Object, FishingActionEvent, Bucket>>
+  implements ReporterFactory<Scope, Object, FishingActionEvent, Bucket>
 {
 
   @Override
-  protected Reporter<FishingActionEvent, Object, Bucket> newInstance(
+  protected Reporter<Object, FishingActionEvent, Bucket> newInstance(
     final Scope scope
   ) {
     return new RetainedCatch();

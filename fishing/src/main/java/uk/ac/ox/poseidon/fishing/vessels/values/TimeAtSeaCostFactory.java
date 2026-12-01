@@ -32,7 +32,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -46,8 +45,8 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TimeAtSeaCostFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Trip, Object, Money>>
-  implements ValueFactory<S, Trip, Money>
+  extends RelativeScopeFactory<S, Reporter<Object, Trip, Money>>
+  implements ReporterFactory<S, Object, Trip, Money>
 {
 
   private final ReporterFactory<
@@ -58,7 +57,7 @@ public class TimeAtSeaCostFactory<S extends Scope>
   > hourlyCosts;
 
   @Override
-  protected Reporter<Trip, Object, Money> newInstance(final S scope) {
+  protected Reporter<Object, Trip, Money> newInstance(final S scope) {
     return new TimeAtSeaCost(hourlyCosts.get(scope));
   }
 }

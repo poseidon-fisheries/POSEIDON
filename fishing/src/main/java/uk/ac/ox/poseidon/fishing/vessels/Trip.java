@@ -30,10 +30,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 import lombok.Getter;
 import lombok.NonNull;
 import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.ForwardingEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
@@ -252,9 +252,7 @@ public class Trip implements HasVessel {
    */
   void endTrip(
     final @NonNull LocalDateTime endDateTime,
-    final List<
-      ? extends Reporter<? super Trip, ? super Void, ? extends Money>
-    > tripCosts
+    final List<? extends Function<? super Trip, ? extends Money>> tripCosts
   ) {
     checkState(
       vessel.isDocked(),
@@ -263,7 +261,7 @@ public class Trip implements HasVessel {
     );
     this.endDateTime = endDateTime;
     this.portArrivalDateTime = openDocking.getDateTime();
-    tripCosts.forEach(tripCost -> account.subtract(tripCost.apply(this, null)));
+    tripCosts.forEach(tripCost -> account.subtract(tripCost.apply(this)));
     this.eventManager.broadcast(newEndEvent());
   }
 

@@ -36,13 +36,13 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
  * outcome cannot be credited to several destinations.
  */
 public class DestinationCell
-  implements Reporter<FishingTripEndEvent, Object, Optional<Cell>>
+  implements Reporter<Object, FishingTripEndEvent, Optional<Cell>>
 {
 
   @Override
   public Optional<Cell> apply(
-    final FishingTripEndEvent event,
-    final Object argument
+    final Object context,
+    final FishingTripEndEvent event
   ) {
     final var destinations = event
       .getTrip()

@@ -200,8 +200,8 @@ class TripBlockTest {
       (_, _) -> Optional.of(DESTINATION),
       () -> NOW,
       List.of(
-        (_, _) -> Money.of(CurrencyUnit.EUR, 5),
-        (_, _) -> Money.of(CurrencyUnit.EUR, 2)
+        _ -> Money.of(CurrencyUnit.EUR, 5),
+        _ -> Money.of(CurrencyUnit.EUR, 2)
       ),
       List.of(
         task,

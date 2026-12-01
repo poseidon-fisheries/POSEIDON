@@ -41,6 +41,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -76,8 +77,13 @@ class SharedTripLearningTest {
   private final MemoryFactory<Cell, Double> memory = new MemoryFactory<>();
   private final ValueFactory<Scope, Object, Optional<Cell>> destinationCell =
     _ -> (_, _) -> Optional.of(cell);
-  private final ValueFactory<Scope, FishingTripEndEvent, Double> hoursAtSea =
-    _ -> (event, _) -> (double) event.getTrip().getTotalTimeAtSea().toHours();
+  private final ReporterFactory<
+    Scope,
+    Object,
+    FishingTripEndEvent,
+    Double
+  > hoursAtSea = _ -> (_, event) ->
+    (double) event.getTrip().getTotalTimeAtSea().toHours();
   private final VesselComponentScope scopeB;
 
   SharedTripLearningTest() {

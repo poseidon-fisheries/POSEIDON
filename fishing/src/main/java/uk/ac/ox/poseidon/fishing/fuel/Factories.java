@@ -67,8 +67,8 @@ public final class Factories {
     final Factory<? super SimulationScope, ? extends PortGrid> portGrid,
     final ReporterFactory<
       ? super SimulationScope,
-      ? super FuelStation,
       ? super Void,
+      ? super FuelStation,
       Money
     > pricePerLitre,
     final double pumpRateInLitresPerMinute

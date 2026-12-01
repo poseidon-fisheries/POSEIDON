@@ -23,12 +23,14 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -66,8 +68,8 @@ public class TripBlockFactory extends TaskFactory<TripBlock> {
   private final ImmutableList<
     ? extends ReporterFactory<
       ? super VesselComponentScope,
-      ? super Trip,
       ? super Void,
+      ? super Trip,
       ? extends Money
     >
   > tripCosts;
@@ -84,8 +86,8 @@ public class TripBlockFactory extends TaskFactory<TripBlock> {
       clock().get(scope),
       tripCosts
         .stream()
-        .<Reporter<? super Trip, ? super Void, ? extends Money>>map(tripCost ->
-          tripCost.get(scope)
+        .<Function<? super Trip, ? extends Money>>map(tripCost ->
+          toFunction(tripCost.get(scope))
         )
         .collect(toImmutableList()),
       children
@@ -106,9 +108,7 @@ public class TripBlockFactory extends TaskFactory<TripBlock> {
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,
-    final List<
-      ? extends Reporter<? super Trip, ? super Void, ? extends Money>
-    > tripCosts,
+    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
     final List<? extends Task<Vessel>> children
   ) {
     return new TripBlock(initialDestination, clock, tripCosts, children);

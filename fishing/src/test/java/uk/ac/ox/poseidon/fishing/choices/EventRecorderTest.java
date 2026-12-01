@@ -48,8 +48,8 @@ class EventRecorderTest {
       Integer
     >(
       FishingTripEndEvent.class,
-      (_, _) -> Optional.empty(),
-      (_, _) -> {
+      _ -> Optional.empty(),
+      _ -> {
         throw new AssertionError("observation read");
       },
       (_, _) -> {
@@ -77,8 +77,8 @@ class EventRecorderTest {
       Integer
     >(
       FishingTripEndEvent.class,
-      (_, _) -> Optional.of("A"),
-      (_, _) -> "fish",
+      _ -> Optional.of("A"),
+      _ -> "fish",
       (_, _) -> memory,
       (remembered, observation, observationTime) -> {
         times.add(observationTime);

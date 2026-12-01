@@ -32,13 +32,13 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
  * The key is always present.
  */
 public class FishingCell
-  implements Reporter<FishingActionEvent, Object, Optional<Cell>>
+  implements Reporter<Object, FishingActionEvent, Optional<Cell>>
 {
 
   @Override
   public Optional<Cell> apply(
-    final FishingActionEvent event,
-    final Object argument
+    final Object context,
+    final FishingActionEvent event
   ) {
     return Optional.of(
       event

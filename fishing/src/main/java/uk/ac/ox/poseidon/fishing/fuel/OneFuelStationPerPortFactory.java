@@ -22,7 +22,10 @@
 
 package uk.ac.ox.poseidon.fishing.fuel;
 
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
+
 import java.util.List;
+import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -30,7 +33,6 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
@@ -55,8 +57,8 @@ public class OneFuelStationPerPortFactory
   private final Factory<? super SimulationScope, ? extends PortGrid> portGrid;
   private final ReporterFactory<
     ? super SimulationScope,
-    ? super FuelStation,
     ? super Void,
+    ? super FuelStation,
     Money
   > pricePerLitre;
   private final double pumpRateInLitresPerMinute;
@@ -68,8 +70,9 @@ public class OneFuelStationPerPortFactory
   @Override
   protected List<FuelStation> newInstance(final SimulationScope scope) {
     final EventManager eventManager = this.eventManager.get(scope);
-    final Reporter<? super FuelStation, ? super Void, Money> pricePerLitre =
-      this.pricePerLitre.get(scope);
+    final Function<? super FuelStation, Money> pricePerLitre = toFunction(
+      this.pricePerLitre.get(scope)
+    );
     return portGrid
       .get(scope)
       .getPorts()
