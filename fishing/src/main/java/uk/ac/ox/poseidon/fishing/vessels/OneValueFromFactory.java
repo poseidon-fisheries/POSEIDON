@@ -32,17 +32,17 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.providers.constant.Constant;
 
 /**
- * A {@link VesselComponentScopeFactory} that asks the given value once per
+ * A {@link VesselComponentScopeFactory} that asks the given reporter once per
  * vessel component, when built, and produces a {@link Constant} of that one
- * answer — a snapshot, not a live pass-through to the value, so a random draw,
- * for instance, is drawn once for each component and kept: a property of the
- * component, drawn anew when the component is rebuilt. The value is asked
- * with no context. Its level
- * is declared, not derived: asking the value can change what gave it (a draw
- * moves the random number generator), so the level says how many times it is
- * asked. Built via {@link Factories#oneValueFrom(ReporterFactory)}.
+ * answer — a snapshot, not a live pass-through to the reporter, so a random
+ * draw, for instance, is drawn once for each component and kept: a property of
+ * the component, drawn anew when the component is rebuilt. The reporter is
+ * asked with no context. Its level is declared, not derived: asking the
+ * reporter can change the state it reads (a draw moves the random number
+ * generator), so the level says how many times it is asked. Built via
+ * {@link Factories#oneValueFrom(ReporterFactory)}.
  *
- * @param <R> the type of the value
+ * @param <R> the type of the result
  */
 @Getter
 @ToString

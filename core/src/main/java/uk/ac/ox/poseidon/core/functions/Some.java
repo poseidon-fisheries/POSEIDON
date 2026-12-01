@@ -27,13 +27,14 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is always present: the value of a delegate, under the same
- * context, wrapped in an {@link Optional}. It lets a value that always exists
- * stand where a value that may be missing is expected. Built via
+ * A reporter whose result is always present: the result of a delegate, under
+ * the same context, wrapped in an {@link Optional}. It lets a reporter whose
+ * result always exists stand where one whose result may be missing is
+ * expected. Built via
  * {@link Factories Factories.some(...)} in this package.
  *
  * @param <C> the type of the context
- * @param <T> the type of the value
+ * @param <T> the type of the result
  */
 @RequiredArgsConstructor
 public class Some<C, T> implements Reporter<C, Object, Optional<T>> {

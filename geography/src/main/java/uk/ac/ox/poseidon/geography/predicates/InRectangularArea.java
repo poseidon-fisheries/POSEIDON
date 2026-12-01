@@ -29,7 +29,7 @@ import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
 
 /**
- * A yes/no mapping, whatever the context, testing whether a {@link Coordinate}
+ * A yes/no reporter, whatever the context, testing whether a {@link Coordinate}
  * falls within a fixed {@link Envelope}. Built via
  * {@link Factories#inRectangularArea(uk.ac.ox.poseidon.core.Factory)} in this
  * package.

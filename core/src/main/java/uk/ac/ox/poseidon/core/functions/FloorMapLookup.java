@@ -30,16 +30,16 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping that looks a key up in a fixed, resolved {@link NavigableMap} on
+ * A reporter that looks a key up in a fixed, resolved {@link NavigableMap} on
  * every call, like {@link MapLookup}, but a key with no entry of its own gives
  * the entry with the nearest earlier key ({@link NavigableMap#floorEntry}). A
  * key below every entry throws a {@link NoSuchElementException} naming the
  * key. Keyed on the current date, it turns a series of dated values into a
- * value that steps from one entry to the next. Built via
+ * reporter whose result steps from one entry to the next. Built via
  * {@link Factories Factories.floorMapLookup(...)} in this package.
  *
  * @param <C> the type of the context
- * @param <T> the type of the thing mapped
+ * @param <T> the type of the input
  * @param <K> the type of the key
  * @param <V> the type of the value looked up
  */

@@ -21,7 +21,8 @@
  */
 
 /**
- * Values computed from two other values via a basic math operation (currently
+ * Reporters of numbers computed from the results of two other reporters via a
+ * basic math operation (currently
  * max and min). See {@link uk.ac.ox.poseidon.core.providers.math.Factories} for
  * the entry points.
  */

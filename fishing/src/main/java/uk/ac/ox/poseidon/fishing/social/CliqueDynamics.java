@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 /**
  * Network dynamics that keep vessels in cliques of at most
  * {@link #maximumCliqueSize} vessels eligible for each other: both present,
- * with equal values for every one of the {@link #groupingValues} (in NW Med,
+ * with equal results for every one of the {@link #groupingKeys} (in NW Med,
  * the same home port and gear). Every tie goes both ways, so a vessel's clique is
  * itself and its partners, its recipients in the network.
  */
@@ -47,7 +47,7 @@ public class CliqueDynamics implements Listener<FishingTripStartEvent> {
   private final SocialNetwork network;
   private final ImmutableList<
     Reporter<? super Vessel, ? super Void, ?>
-  > groupingValues;
+  > groupingKeys;
   private final int maximumCliqueSize;
   private final MersenneTwisterFast rng;
 
@@ -55,7 +55,7 @@ public class CliqueDynamics implements Listener<FishingTripStartEvent> {
     final SocialNetwork network,
     final List<
       ? extends Reporter<? super Vessel, ? super Void, ?>
-    > groupingValues,
+    > groupingKeys,
     final int maximumCliqueSize,
     final MersenneTwisterFast rng
   ) {
@@ -65,7 +65,7 @@ public class CliqueDynamics implements Listener<FishingTripStartEvent> {
       maximumCliqueSize
     );
     this.network = checkNotNull(network);
-    this.groupingValues = ImmutableList.copyOf(groupingValues);
+    this.groupingKeys = ImmutableList.copyOf(groupingKeys);
     this.maximumCliqueSize = maximumCliqueSize;
     this.rng = checkNotNull(rng);
   }
@@ -144,7 +144,7 @@ public class CliqueDynamics implements Listener<FishingTripStartEvent> {
     return (
       a.isPresent() &&
       b.isPresent() &&
-      groupingValues
+      groupingKeys
         .stream()
         .allMatch(value ->
           Objects.equals(value.apply(a, null), value.apply(b, null))

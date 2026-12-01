@@ -53,8 +53,8 @@ public final class Factories {
 
   /**
    * @param modelGrid the grid the coordinate is placed in
-   * @param longitude the longitude of the destination, a value of the vessel
-   * @param latitude  the latitude of the destination, a value of the vessel
+   * @param longitude the longitude of the destination, a reporter of the vessel
+   * @param latitude  the latitude of the destination, a reporter of the vessel
    * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
    *         {@link DestinationAtCoordinate}
    * @see DestinationAtCoordinate

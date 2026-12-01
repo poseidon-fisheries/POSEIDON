@@ -37,17 +37,17 @@ class VoidContextConversionsTest {
   private final List<Object> contexts = new ArrayList<>();
 
   @Test
-  void aSupplierAsksTheValueWithNoContext() {
-    final Reporter<Object, Object, String> value = (context, _) -> {
+  void aSupplierAsksTheReporterWithNoContext() {
+    final Reporter<Object, Object, String> reporter = (context, _) -> {
       contexts.add(context);
       return "value";
     };
-    assertThat(toSupplier(toFunction(value)).get()).isEqualTo("value");
+    assertThat(toSupplier(toFunction(reporter)).get()).isEqualTo("value");
     assertThat(contexts).containsExactly((Object) null);
   }
 
   @Test
-  void aPredicateAsksTheMappingWithNoContext() {
+  void aPredicateAsksTheReporterWithNoContext() {
     final Reporter<Object, Integer, Boolean> positive = (context, i) -> {
       contexts.add(context);
       return i > 0;

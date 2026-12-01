@@ -29,7 +29,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * Factories for yes/no mappings that compare a tested value against one or two
+ * Factories for yes/no reporters that compare a tested value against one or two
  * thresholds read under the context.
  */
 @SuppressWarnings("overloads")
@@ -50,33 +50,38 @@ public final class Factories {
   }
 
   /**
-   * @param value factory for the value the resulting predicate tests against
+   * @param threshold factory for the threshold to test against
    * @return the same as {@link #lessThan(ReporterFactory)}, over a constant
-   *         {@code value}
+   *         {@code threshold}
    */
   public static <
     S extends Scope,
     T extends Comparable<? super T>
   > LessThanFactory<S, Object, T> lessThan(
-    final Factory<? super S, ? extends T> value
+    final Factory<? super S, ? extends T> threshold
   ) {
-    return lessThan(constant(value));
+    return lessThan(constant(threshold));
   }
 
   /**
-   * @param value factory for the value the resulting predicate tests against
+   * @param threshold factory for the threshold to test against
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link LessThan} predicate over the resolved threshold
    * @see LessThan
    */
   public static <S extends Scope, C, T> LessThanFactory<S, C, T> lessThan(
-    final ReporterFactory<? super S, ? super C, ? super Void, ? extends T> value
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends T
+    > threshold
   ) {
-    return new LessThanFactory<>(value);
+    return new LessThanFactory<>(threshold);
   }
 
   /**
-   * @param threshold the value the resulting predicate tests against
+   * @param threshold the threshold the resulting predicate tests against
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link GreaterThan} predicate over the given literal threshold
    * @see GreaterThan
@@ -90,29 +95,34 @@ public final class Factories {
   }
 
   /**
-   * @param value factory for the value the resulting predicate tests against
+   * @param threshold factory for the threshold to test against
    * @return the same as {@link #greaterThan(ReporterFactory)}, over a constant
-   *         {@code value}
+   *         {@code threshold}
    */
   public static <
     S extends Scope,
     T extends Comparable<? super T>
   > GreaterThanFactory<S, Object, T> greaterThan(
-    final Factory<? super S, ? extends T> value
+    final Factory<? super S, ? extends T> threshold
   ) {
-    return greaterThan(constant(value));
+    return greaterThan(constant(threshold));
   }
 
   /**
-   * @param value factory for the value the resulting predicate tests against
+   * @param threshold factory for the threshold to test against
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link GreaterThan} predicate over the resolved threshold
    * @see GreaterThan
    */
   public static <S extends Scope, C, T> GreaterThanFactory<S, C, T> greaterThan(
-    final ReporterFactory<? super S, ? super C, ? super Void, ? extends T> value
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends T
+    > threshold
   ) {
-    return new GreaterThanFactory<>(value);
+    return new GreaterThanFactory<>(threshold);
   }
 
   /**

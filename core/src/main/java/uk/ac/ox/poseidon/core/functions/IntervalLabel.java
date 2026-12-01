@@ -32,8 +32,8 @@ import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping that gives the label of the interval a number falls in: the number
- * is read from the thing mapped, under the context, and placed among intervals
+ * A reporter that gives the label of the interval a number falls in: the number
+ * is read from the input, under the context, and placed among intervals
  * given by their lower bounds. An interval runs from its lower bound, inclusive,
  * up to the next lower bound, exclusive, and the last interval has no upper
  * bound. A number below the first lower bound has no label. Built via
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.Reporter;
  * that are strings.
  *
  * @param <C> the type of the context
- * @param <T> the type of the thing mapped
+ * @param <T> the type of the input
  * @param <R> the type of the labels
  */
 public class IntervalLabel<C, T, R> implements Reporter<C, T, R> {
@@ -53,7 +53,7 @@ public class IntervalLabel<C, T, R> implements Reporter<C, T, R> {
   private final List<R> labels;
 
   /**
-   * @param number the mapping that reads the number to place
+   * @param number the reporter that reads the number to place
    * @param labelsByLowerBound each interval's label, by its lower bound, in
    *               ascending order of bound
    */

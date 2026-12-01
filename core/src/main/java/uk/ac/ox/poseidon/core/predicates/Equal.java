@@ -27,8 +27,9 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff the thing tested
- * {@link Object#equals(Object) equals} a value read under the context. Built
+ * A yes/no reporter that is true iff the thing tested
+ * {@link Object#equals(Object) equals} the result of a reporter asked under the
+ * context. Built
  * via {@link Factories Factories.equal(...)} in this package.
  *
  * @param <C> the type of the context the reference is read under
@@ -37,10 +38,14 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class Equal<C, T> implements Reporter<C, T, Boolean> {
 
-  private final @NonNull Reporter<? super C, ? super Void, ? extends T> value;
+  private final @NonNull Reporter<
+    ? super C,
+    ? super Void,
+    ? extends T
+  > reference;
 
   @Override
   public Boolean apply(final C context, final T argument) {
-    return value.apply(context, null).equals(argument);
+    return reference.apply(context, null).equals(argument);
   }
 }

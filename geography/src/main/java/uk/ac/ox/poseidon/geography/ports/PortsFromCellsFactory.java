@@ -46,16 +46,15 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
  * A {@link RelativeScopeFactory} for one (port, coordinate) pair per cell of a
- * resolved collection, in its iteration order, for models that give their
- * ports as cells. Each port's code is what the code mapping gives for its cell,
+ * resolved collection, in its iteration order, for models that give their ports
+ * as cells. Each port's code is what the code reporter gives for its cell,
  * called once per cell, and its name is {@code "Port "} followed by the code;
  * its coordinate is the centre of the cell. A null code is an error, and so are
- * two cells with the same code. There's no separate plain component class
- * here: the produced {@link List} is returned as-is, so this factory carries
- * the behavior doc directly. Built via
- * {@link Factories#portsFromCells(Factory, Factory, ReporterFactory)} in this
- * package; the pairs are typically passed on to
- * {@link Factories#portGrid(Factory, Factory, Factory)}.
+ * two cells with the same code. There's no separate plain component class here:
+ * the produced {@link List} is returned as-is, so this factory carries the
+ * behavior doc directly. Built via {@link Factories#portsFromCells(Factory,
+ * Factory, ReporterFactory)} in this package; the pairs are typically passed on
+ * to {@link Factories#portGrid(Factory, Factory, Factory)}.
  */
 @Getter
 @ToString

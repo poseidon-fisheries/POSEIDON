@@ -28,7 +28,7 @@ import java.util.Optional;
 /**
  * A set of date-times when something is open, such as fishing hours or a
  * market. It answers two questions, each under a context, such as the vessel
- * asking, that it uses to read any live values it depends on. A window that
+ * asking, that it uses to ask any reporters it depends on. A window that
  * needs no context is asked with {@link Void}.
  *
  * <p>
@@ -47,14 +47,14 @@ import java.util.Optional;
  */
 public interface TimeWindow<C> {
   /**
-   * @param context  the context, used to read live values
+   * @param context  the context, used to ask reporters
    * @param dateTime the date-time asked about, with no fractional second
    * @return whether the window is open at the date-time
    */
   boolean isOpenAt(C context, LocalDateTime dateTime);
 
   /**
-   * @param context  the context, used to read live values
+   * @param context  the context, used to ask reporters
    * @param dateTime the date-time to start from, with no fractional second
    * @return the earliest date-time at or after the given one when the window is
    *         open: the date-time itself if the window is open then, or empty if

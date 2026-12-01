@@ -27,18 +27,18 @@ import java.util.List;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping that sums the {@link Duration}s produced by several other mappings
- * of the same thing, under the same context. Built via
+ * A reporter that sums the {@link Duration}s produced by several other
+ * reporters of the same thing, under the same context. Built via
  * {@link Factories Factories.combinedDuration(...)} in this package.
  *
  * @param <C> the type of the context
- * @param <T> the type of the thing mapped
+ * @param <T> the type of the input
  */
 public class CombinedDuration<C, T> implements Reporter<C, T, Duration> {
 
   private final Reporter<? super C, ? super T, ? extends Duration>[] durations;
 
-  /** @param durations the mappings to combine */
+  /** @param durations the reporters to combine */
   @SuppressWarnings({ "rawtypes", "unchecked" })
   public CombinedDuration(
     final List<

@@ -28,7 +28,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff the date tested is strictly after a
+ * A yes/no reporter that is true iff the date tested is strictly after a
  * reference date read under the context. Built via
  * {@link Factories#afterDate(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.

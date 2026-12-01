@@ -61,7 +61,7 @@ public final class Factories {
    *                        positive downward)
    * @param maximumDepth    the maximum depth
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a yes/no
-   *         mapping testing whether a cell's depth falls within
+   *         reporter testing whether a cell's depth falls within
    *         {@code [minimumDepth, maximumDepth]}
    */
   public static <S extends Scope> ConditionFactory<

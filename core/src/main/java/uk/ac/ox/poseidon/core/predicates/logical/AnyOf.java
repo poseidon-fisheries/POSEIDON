@@ -27,7 +27,7 @@ import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff at least one of its component mappings is
+ * A yes/no reporter that is true iff at least one of its component reporters is
  * true of the thing tested, under the same context (false for zero predicates).
  * Built via {@link Factories Factories.anyOf(...)} in this package.
  *
@@ -40,7 +40,7 @@ public class AnyOf<C, T> implements Reporter<C, T, Boolean> {
   @NonNull
   private final Reporter<? super C, ? super T, Boolean>[] predicates;
 
-  /** @param predicates the component mappings */
+  /** @param predicates the component reporters */
   @SuppressWarnings("unchecked")
   public AnyOf(
     final Collection<

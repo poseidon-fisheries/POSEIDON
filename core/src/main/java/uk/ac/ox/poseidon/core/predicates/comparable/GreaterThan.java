@@ -27,9 +27,9 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff the thing tested is strictly greater than a
- * threshold read under the context. Built via
- * {@link Factories Factories.greaterThan(...)} in this package.
+ * A yes/no reporter that is true iff the thing tested is strictly greater than
+ * a threshold read under the context. Built via {@link Factories
+ * Factories.greaterThan(...)} in this package.
  *
  * @param <C> the type of the context the reference is read under
  * @param <T> the {@link Comparable} type of the threshold
@@ -37,10 +37,14 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class GreaterThan<C, T> implements Reporter<C, Comparable<T>, Boolean> {
 
-  private final @NonNull Reporter<? super C, ? super Void, ? extends T> value;
+  private final @NonNull Reporter<
+    ? super C,
+    ? super Void,
+    ? extends T
+  > threshold;
 
   @Override
   public Boolean apply(final C context, final Comparable<T> argument) {
-    return argument.compareTo(value.apply(context, null)) > 0;
+    return argument.compareTo(threshold.apply(context, null)) > 0;
   }
 }

@@ -53,10 +53,10 @@ public class SupplierAllocatorFactory<S extends Scope> extends RelativeScopeFact
     ? super Void,
     ? super Void,
     Double
-  > value;
+  > weight;
 
   @Override
   protected SupplierAllocator newInstance(final S scope) {
-    return new SupplierAllocator(toSupplier(toFunction(value.get(scope))));
+    return new SupplierAllocator(toSupplier(toFunction(weight.get(scope))));
   }
 }

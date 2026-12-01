@@ -29,8 +29,8 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
 /**
- * A mapping that reads a fixed, resolved {@link DoubleGrid}'s value at the cell
- * mapped, whatever the context. Built via
+ * A reporter that reads a fixed, resolved {@link DoubleGrid}'s value at its
+ * input cell, whatever the context. Built via
  * {@link Factories#gridReading(uk.ac.ox.poseidon.core.Factory)} in this package.
  */
 @RequiredArgsConstructor

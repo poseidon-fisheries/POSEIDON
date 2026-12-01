@@ -57,13 +57,14 @@ public final class Factories {
 
   /**
    * @param network               the network whose ties are the friendships
-   * @param targetNumberOfFriends how many friends a vessel recruits, a value
-   *                              of the vessel read once at each of its
-   *                              fishing trip starts
+   * @param targetNumberOfFriends how many friends a vessel recruits, a
+   *                              reporter of the vessel asked once at each of
+   *                              its fishing trip starts
    * @param friendshipCondition   which other vessels count as friends of a
-   *                              vessel: a mapping of the other vessel, read
-   *                              with {@code other(...)} (see
-   *                              {@link uk.ac.ox.poseidon.fishing.vessels.values.Factories#other})
+   *                              vessel: a reporter whose input is the other
+   *                              vessel, reading it with {@code other(...)}
+   *                              (see
+   *                              {@link uk.ac.ox.poseidon.core.functions.Factories#other})
    * @return a
    *         {@link uk.ac.ox.poseidon.core.events.SimulationEventListenerFactory}
    *         for a {@link FriendshipDynamics} registered with the simulation's
@@ -97,8 +98,8 @@ public final class Factories {
    * @param network               the network whose ties are the friendships
    * @param targetNumberOfFriends how many friends every vessel recruits
    * @param friendshipCondition   which other vessels count as friends of a
-   *                              vessel: a mapping of the other vessel, read
-   *                              with {@code other(...)}
+   *                              vessel: a reporter whose input is the other
+   *                              vessel, reading it with {@code other(...)}
    * @return the same as {@link #friendshipDynamics(Factory, ReporterFactory,
    *         ReporterFactory)}, with the target a constant
    */
@@ -121,9 +122,9 @@ public final class Factories {
 
   /**
    * @param network           the network whose ties the dynamics add and remove
-   * @param groupingValues    give the values that group vessels: vessels are
+   * @param groupingKeys      the reporters of what groups vessels: vessels are
    *                          eligible for each other when both are present and
-   *                          each of these gives them equal values
+   *                          each of these gives them equal results
    * @param maximumCliqueSize the largest clique a vessel joins, itself
    *                          included; 1 means no vessel ever has partners
    * @return a
@@ -141,12 +142,12 @@ public final class Factories {
         ? super Void,
         ?
       >
-    > groupingValues,
+    > groupingKeys,
     final int maximumCliqueSize
   ) {
     return new CliqueDynamicsFactory(
       network,
-      ImmutableList.copyOf(groupingValues),
+      ImmutableList.copyOf(groupingKeys),
       maximumCliqueSize,
       rng()
     );

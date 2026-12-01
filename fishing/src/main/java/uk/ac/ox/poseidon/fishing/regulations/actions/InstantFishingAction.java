@@ -29,7 +29,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
-import uk.ac.ox.poseidon.fishing.vessels.values.HomePort;
+import uk.ac.ox.poseidon.fishing.vessels.reporters.HomePort;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.regulations.ExtendedAction;

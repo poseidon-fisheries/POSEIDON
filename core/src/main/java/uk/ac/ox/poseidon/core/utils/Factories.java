@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  * package: literal and collection pass-throughs (e.g. {@link ObjectFactory}),
  * simple combinations of other resolved components (e.g. {@link PairFactory}),
  * scope-changing wrappers, small standalone utilities like a unique-id
- * mapping, and calibration support for cloning a factory with varied property
+ * reporter, and calibration support for cloning a factory with varied property
  * values.
  */
 @SuppressWarnings("varargs")

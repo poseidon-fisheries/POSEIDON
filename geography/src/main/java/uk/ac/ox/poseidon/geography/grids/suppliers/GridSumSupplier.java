@@ -27,8 +27,8 @@ import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
 /**
- * A value that is a fixed, resolved {@link DoubleGrid}'s current sum, whatever
- * the context. Built via
+ * A reporter of a fixed, resolved {@link DoubleGrid}'s current sum, whatever
+ * the context and input. Built via
  * {@link Factories#gridSum(uk.ac.ox.poseidon.core.Factory)} in this package.
  */
 @RequiredArgsConstructor

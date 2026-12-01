@@ -27,9 +27,9 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is {@code true} with the given probability on each call, drawn
- * from the simulation's shared RNG. Built via
- * {@link Factories Factories.randomBoolean(...)} in this package.
+ * A reporter that gives {@code true} with the given probability on each call,
+ * drawn from the simulation's shared RNG. Built via {@link Factories
+ * Factories.randomBoolean(...)} in this package.
  */
 @RequiredArgsConstructor
 public class RandomBoolean implements Reporter<Object, Object, Boolean> {

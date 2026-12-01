@@ -49,8 +49,8 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.TripFixtures.startFishingTrip;
-import static uk.ac.ox.poseidon.fishing.vessels.values.Factories.homePort;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import java.time.Duration;

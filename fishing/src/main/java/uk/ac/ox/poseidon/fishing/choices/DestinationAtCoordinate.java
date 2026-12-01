@@ -32,8 +32,8 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
  * A destination at the cell of a coordinate read off the vessel: its longitude
- * and latitude are values of the vessel, so that each vessel can have a spot of
- * its own.
+ * and latitude come from reporters of the vessel, so that each vessel can have
+ * a spot of its own.
  *
  * @param <C> the type of the vessel the coordinate is read off
  */
@@ -55,10 +55,10 @@ public class DestinationAtCoordinate<C> implements
    *                                  the grid
    */
   @Override
-  public Optional<Cell> apply(final C vessel, final Object argument) {
+  public Optional<Cell> apply(final C context, final Object argument) {
     final Coordinate coordinate = new Coordinate(
-      longitude.apply(vessel, null),
-      latitude.apply(vessel, null)
+      longitude.apply(context, null),
+      latitude.apply(context, null)
     );
     modelGrid.checkIsInGrid(coordinate);
     return Optional.of(modelGrid.toCell(coordinate));

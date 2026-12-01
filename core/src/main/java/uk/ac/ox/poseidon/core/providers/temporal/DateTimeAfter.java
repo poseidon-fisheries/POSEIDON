@@ -29,8 +29,8 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping of a reference date-time plus an amount of time, both read anew on
- * every call and both possibly depending on the argument, such as a cell.
+ * A reporter of a reference date-time plus an amount of time, both read anew on
+ * every call and both possibly depending on the input, such as a cell.
  * Built via
  * {@link Factories#dateTimeAfter(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.

@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
  */
 class IntervalLabelFactoryTest {
 
-  /** The thing mapped, a number, as the number to place. */
+  /** The input, a number, as the number to place. */
   private final ReporterFactory<Scope, Object, Double, Double> number = scope ->
     (context, n) ->
       n;

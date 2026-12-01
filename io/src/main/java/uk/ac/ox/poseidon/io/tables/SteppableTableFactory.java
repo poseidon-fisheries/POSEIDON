@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 /**
  * A {@link SimulationScopeFactory} counterpart of {@link SteppableTable}, built
  * via {@link Factories#steppableTable(Factory, ReporterFactory[])}. Each column's
- * value is asked with no context.
+ * reporter is asked with no context.
  */
 @Getter
 @ToString
@@ -59,15 +59,15 @@ public class SteppableTableFactory
   @Singular
   private final ImmutableList<
     ReporterFactory<? super SimulationScope, ? super Void, ? super Void, ?>
-  > values;
+  > columns;
 
   @Override
   protected SteppableTable newInstance(final SimulationScope scope) {
     return new SteppableTable(
       tableDefinition.get(scope),
-      values
+      columns
         .stream()
-        .map(value -> toSupplier(toFunction(value.get(scope))))
+        .map(column -> toSupplier(toFunction(column.get(scope))))
         .toList()
     );
   }

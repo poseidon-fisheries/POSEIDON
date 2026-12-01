@@ -51,10 +51,10 @@ public class GreaterThanFactory<S extends Scope, C, T>
     ? super C,
     ? super Void,
     ? extends T
-  > value;
+  > threshold;
 
   @Override
   protected Reporter<C, Comparable<T>, Boolean> newInstance(final S scope) {
-    return new GreaterThan<>(value.get(scope));
+    return new GreaterThan<>(threshold.get(scope));
   }
 }

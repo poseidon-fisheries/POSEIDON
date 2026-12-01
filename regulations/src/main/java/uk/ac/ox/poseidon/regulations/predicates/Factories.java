@@ -37,7 +37,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param actionFunction the value building, from the agent, the action to
+   * @param actionFunction the reporter building, from the agent, the action to
    *                       judge
    * @param regulations    the rule judging it
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for an

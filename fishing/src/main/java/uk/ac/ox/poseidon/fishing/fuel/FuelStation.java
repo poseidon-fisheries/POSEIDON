@@ -54,7 +54,7 @@ public class FuelStation {
   private final @NonNull String code;
   private final @NonNull EventManager eventManager;
 
-  // read through getPricePerLitre, which a live value can make throw
+  // read through getPricePerLitre, which a reporter can make throw
   @ToString.Exclude
   private final Function<? super FuelStation, Money> pricePerLitre;
 

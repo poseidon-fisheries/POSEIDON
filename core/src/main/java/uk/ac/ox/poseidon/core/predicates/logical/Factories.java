@@ -39,7 +39,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param predicates factories for the component mappings
+   * @param predicates factories for the component reporters
    * @return a {@link ReporterFactory} for an {@link AllOf} over the resolved
    *         predicates
    * @see AllOf
@@ -57,7 +57,7 @@ public final class Factories {
   }
 
   /**
-   * @param predicates factories for the component mappings
+   * @param predicates factories for the component reporters
    * @return a {@link ReporterFactory} for an {@link AnyOf} over the resolved
    *         predicates
    * @see AnyOf
@@ -75,9 +75,9 @@ public final class Factories {
   }
 
   /**
-   * @param predicate factory for the mapping to negate
+   * @param predicate factory for the reporter to negate
    * @return a {@link ReporterFactory} for a {@link Not} wrapping the resolved
-   *         mapping
+   *         reporter
    * @see Not
    */
   public static <S extends Scope, C, T> NotFactory<S, C, T> not(

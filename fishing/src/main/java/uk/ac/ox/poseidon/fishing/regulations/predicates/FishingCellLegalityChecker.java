@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
  * says the vessel would start fishing there, and checks it against
  * {@code regulations}. Used to filter fishing-cell candidates before committing
  * to a trip there. How the start comes about (travel, waiting for fishing
- * hours) is the mapping's business, not this checker's.
+ * hours) is the reporter's business, not this checker's.
  * <p>
  * The action lasts the vessel's gear's expected duration: fishers don't know
  * how long a given set or haul will take, so they plan with the expected one.

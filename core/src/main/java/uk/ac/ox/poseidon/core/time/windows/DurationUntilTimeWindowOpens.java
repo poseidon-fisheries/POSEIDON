@@ -29,9 +29,9 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping of its argument to the time from a date-time until a
+ * A reporter of the time from a date-time until a
  * {@link TimeWindow} is open: zero if it is open at that date-time. The
- * date-time is read from the context and the argument, such as a cell's
+ * date-time is read from the context and the input, such as a cell's
  * arrival time, and the duration is counted from it, not from the current
  * date-time. A window that never opens again at or after the date-time cannot
  * be waited for, so this throws an {@link IllegalStateException} naming the

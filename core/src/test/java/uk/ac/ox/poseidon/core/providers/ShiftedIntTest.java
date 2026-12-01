@@ -35,7 +35,7 @@ class ShiftedIntTest {
 
   @ParameterizedTest
   @CsvSource({ "5, 3, 8", "5, -3, 2", "0, 0, 0", "-4, -6, -10" })
-  void appliesTheShiftToTheDelegateValue(
+  void appliesTheShiftToTheDelegatesResult(
     final int value,
     final int shift,
     final int expected

@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 import uk.ac.ox.poseidon.fishing.vessels.HasVessel;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.values.HomePort;
+import uk.ac.ox.poseidon.fishing.vessels.reporters.HomePort;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**

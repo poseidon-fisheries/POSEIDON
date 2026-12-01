@@ -55,9 +55,9 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param delegate factory for the value to ask once per vessel component,
+   * @param delegate factory for the reporter to ask once per vessel component,
    *                 with no context
-   * @return a {@link ReporterFactory} for a constant of one value of the
+   * @return a {@link ReporterFactory} for a constant of one result of the
    *         delegate,
    *         for each vessel component
    * @see OneValueFromFactory

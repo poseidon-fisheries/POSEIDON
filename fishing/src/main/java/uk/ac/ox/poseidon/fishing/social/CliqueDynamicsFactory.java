@@ -61,7 +61,7 @@ public class CliqueDynamicsFactory
   @Singular
   private final ImmutableList<
     ReporterFactory<? super SimulationScope, ? super Vessel, ? super Void, ?>
-  > groupingValues;
+  > groupingKeys;
 
   private final int maximumCliqueSize;
   private final Factory<
@@ -72,10 +72,10 @@ public class CliqueDynamicsFactory
   @Override
   protected CliqueDynamics newListener(final SimulationScope scope) {
     checkNotNull(network, "network must not be null");
-    checkNotNull(groupingValues, "groupingValues must not be null");
+    checkNotNull(groupingKeys, "groupingKeys must not be null");
     return new CliqueDynamics(
       network.get(scope),
-      groupingValues
+      groupingKeys
         .stream()
         .map(value -> value.get(scope))
         .toList(),

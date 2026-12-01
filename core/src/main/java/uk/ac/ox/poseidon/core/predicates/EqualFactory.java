@@ -51,10 +51,10 @@ public class EqualFactory<S extends Scope, C, T>
     ? super C,
     ? super Void,
     ? extends T
-  > value;
+  > reference;
 
   @Override
   protected Reporter<C, T, Boolean> newInstance(final S scope) {
-    return new Equal<>(value.get(scope));
+    return new Equal<>(reference.get(scope));
   }
 }

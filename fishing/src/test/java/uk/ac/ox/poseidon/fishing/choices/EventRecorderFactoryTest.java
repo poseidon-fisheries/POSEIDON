@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
 import static uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntriesTest.contents;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
-import static uk.ac.ox.poseidon.fishing.vessels.values.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import java.time.Duration;
 import java.time.LocalDateTime;

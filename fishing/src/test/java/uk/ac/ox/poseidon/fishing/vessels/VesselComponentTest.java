@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.fishing.fields.VesselField;
 /**
  * A vessel keeps each of its components, with a store of its own; a component
  * the vessel was not created with is a wiring error, not an absence. A
- * component is also a value of the vessel it is read for.
+ * component is also a reporter of the vessel it is read for.
  */
 class VesselComponentTest {
 

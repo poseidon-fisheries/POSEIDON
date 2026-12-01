@@ -26,8 +26,8 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that adds a fixed integer shift to a delegate value, asked under the
- * same context, on every call.
+ * A reporter that adds a fixed integer shift to a delegate's result, asked
+ * under the same context, on every call.
  *
  * @param <C> the type of the context
  */

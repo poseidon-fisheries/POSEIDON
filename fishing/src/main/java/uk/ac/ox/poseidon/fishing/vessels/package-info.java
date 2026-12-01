@@ -41,7 +41,7 @@
  * {@link uk.ac.ox.poseidon.fishing.vessels.gears},
  * {@link uk.ac.ox.poseidon.fishing.vessels.engines},
  * {@link uk.ac.ox.poseidon.fishing.vessels.accounts},
- * {@link uk.ac.ox.poseidon.fishing.vessels.values}). See
+ * {@link uk.ac.ox.poseidon.fishing.vessels.reporters}). See
  * {@link uk.ac.ox.poseidon.fishing.vessels.Factories} for this package's own
  * entry points.
  */

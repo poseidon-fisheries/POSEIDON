@@ -56,7 +56,7 @@ class FactoriesTest {
   private final ReporterFactory<Scope, String, Object, Integer> contextLength =
     scope -> (context, _) -> context.length();
 
-  /** The thing mapped, an integer, plus the length of the context. */
+  /** The input, an integer, plus the length of the context. */
   private final ReporterFactory<Scope, String, Integer, Integer> plusLength =
     scope -> (context, i) -> i + context.length();
 
@@ -108,7 +108,7 @@ class FactoriesTest {
 
   @Test
   void aFloorLookupReturnsAnEntrysNullValue() {
-    final Reporter<String, Object, String> value = floorMapLookup(
+    final Reporter<String, Object, String> reporter = floorMapLookup(
       contextLength,
       (Factory<Scope, NavigableMap<Integer, String>>) scope -> {
         final NavigableMap<Integer, String> map = new TreeMap<>();
@@ -116,7 +116,7 @@ class FactoriesTest {
         return map;
       }
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("abc", null)).isNull();
+    assertThat(reporter.apply("abc", null)).isNull();
   }
 
   @Test
@@ -152,22 +152,22 @@ class FactoriesTest {
 
   @Test
   void aLookupReturnsAnEntrysNullValueRatherThanItsDefault() {
-    final Reporter<String, Object, String> value = mapLookup(
+    final Reporter<String, Object, String> reporter = mapLookup(
       contextLength,
       withNullValue,
       "none"
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("ab", null)).isNull();
-    assertThat(value.apply("abc", null)).isEqualTo("none");
+    assertThat(reporter.apply("ab", null)).isNull();
+    assertThat(reporter.apply("abc", null)).isEqualTo("none");
   }
 
   @Test
   void aLookupWithoutDefaultReturnsAnEntrysNullValue() {
-    final Reporter<String, Object, String> value = mapLookup(
+    final Reporter<String, Object, String> reporter = mapLookup(
       contextLength,
       withNullValue
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("ab", null)).isNull();
+    assertThat(reporter.apply("ab", null)).isNull();
   }
 
   @Test
@@ -201,12 +201,12 @@ class FactoriesTest {
   }
 
   @Test
-  void someAlwaysHoldsTheResolvedValue() {
-    final Reporter<String, Object, Optional<Integer>> value = some(
+  void someAlwaysHoldsTheDelegatesResult() {
+    final Reporter<String, Object, Optional<Integer>> reporter = some(
       contextLength
     ).get(GLOBAL_SCOPE);
 
-    assertThat(value.apply("abc", null)).contains(3);
+    assertThat(reporter.apply("abc", null)).contains(3);
   }
 
   @Test

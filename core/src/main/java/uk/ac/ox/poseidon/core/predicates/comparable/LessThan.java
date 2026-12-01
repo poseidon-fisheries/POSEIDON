@@ -27,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff the thing tested is strictly less than a
+ * A yes/no reporter that is true iff the thing tested is strictly less than a
  * threshold read under the context. Built via
  * {@link Factories Factories.lessThan(...)} in this package.
  *
@@ -37,10 +37,14 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class LessThan<C, T> implements Reporter<C, Comparable<T>, Boolean> {
 
-  private final @NonNull Reporter<? super C, ? super Void, ? extends T> value;
+  private final @NonNull Reporter<
+    ? super C,
+    ? super Void,
+    ? extends T
+  > threshold;
 
   @Override
   public Boolean apply(final C context, final Comparable<T> argument) {
-    return argument.compareTo(value.apply(context, null)) < 0;
+    return argument.compareTo(threshold.apply(context, null)) < 0;
   }
 }

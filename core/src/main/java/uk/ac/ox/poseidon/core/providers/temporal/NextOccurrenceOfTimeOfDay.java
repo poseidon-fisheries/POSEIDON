@@ -33,7 +33,7 @@ import java.util.Arrays;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value of the next occurrence of one of the given times of day strictly
+ * A reporter of the next occurrence of one of the given times of day strictly
  * after a reference date-time, read anew on every call: the same day if one of
  * the times is still to come, else the earliest of them on the following day.
  * The reference is usually the current date-time, but can be any other, such as

@@ -59,7 +59,8 @@ public final class Factories {
   }
 
   /**
-   * @param subject   the value tested, read for the vessel
+   * @param subject   the reporter of the subject tested, asked for the
+   *                  vessel
    * @param predicate the condition to test the subject against
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for an
    *         {@link VesselPredicateTask} testing {@code predicate} against

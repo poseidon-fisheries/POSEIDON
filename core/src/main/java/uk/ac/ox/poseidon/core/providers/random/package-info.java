@@ -21,8 +21,8 @@
  */
 
 /**
- * Values that draw a fresh random value, from the simulation's shared RNG, on
- * every call. See {@link uk.ac.ox.poseidon.core.providers.random.Factories} for
- * the entry points.
+ * Reporters that draw a fresh random value, from the simulation's shared RNG,
+ * on every call. See {@link uk.ac.ox.poseidon.core.providers.random.Factories}
+ * for the entry points.
  */
 package uk.ac.ox.poseidon.core.providers.random;

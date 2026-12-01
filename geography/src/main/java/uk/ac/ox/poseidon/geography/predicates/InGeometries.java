@@ -31,7 +31,7 @@ import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Coordinate;
 
 /**
- * A yes/no mapping, whatever the context, testing whether a {@link Coordinate}
+ * A yes/no reporter, whatever the context, testing whether a {@link Coordinate}
  * falls within any of a fixed set of JTS {@link Geometry}s. Built via
  * {@link Factories#inGeometries(uk.ac.ox.poseidon.core.Factory)} in this
  * package.

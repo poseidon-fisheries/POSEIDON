@@ -30,8 +30,8 @@ import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
 
 /**
  * Applies per-species discard rates to retained catch, using a pre-indexed rate
- * array for efficient array-based operations. The factory evaluates the
- * per-species mapping once at construction; later changes to its inputs
+ * array for efficient array-based operations. The factory asks the
+ * per-species reporter once at construction; later changes to its inputs
  * are not seen.
  */
 public class IndexedDiscardRates implements CatchSorting {

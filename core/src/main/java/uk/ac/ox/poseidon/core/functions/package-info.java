@@ -21,8 +21,9 @@
  */
 
 /**
- * Values and mappings that transform, combine, or look up other values and
- * mappings, and the conversion of those asked with no context
+ * Reporters that transform, combine, or look up the results of other reporters,
+ * run another reporter for another agent, and the conversion of those asked
+ * with no context
  * ({@link uk.ac.ox.poseidon.core.functions.VoidContextConversions}). See
  * {@link uk.ac.ox.poseidon.core.functions.Factories} for the entry points.
  */

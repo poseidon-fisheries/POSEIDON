@@ -40,8 +40,8 @@ import uk.ac.ox.poseidon.core.time.DurationFactory;
 import uk.ac.ox.poseidon.core.time.PeriodFactory;
 
 /**
- * Factories for values that read the simulation's clock, and for the temporal
- * arithmetic over date-time values.
+ * Factories for reporters that read the simulation's clock, and for the
+ * temporal arithmetic over date-times.
  */
 @SuppressWarnings({ "varargs", "overloads" })
 public final class Factories {

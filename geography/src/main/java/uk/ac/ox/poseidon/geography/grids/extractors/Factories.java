@@ -28,7 +28,7 @@ import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
 /**
- * Factories for mappings that read a resolved {@link DoubleGrid} at a cell.
+ * Factories for reporters that read a resolved {@link DoubleGrid} at a cell.
  */
 public final class Factories {
 

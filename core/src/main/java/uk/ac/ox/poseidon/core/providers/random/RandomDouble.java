@@ -30,7 +30,7 @@ import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is a uniformly distributed random value in {@code [minimum,
+ * A reporter of a uniformly distributed random value in {@code [minimum,
  * maximum)} on each call, drawn from the simulation's shared RNG. Built via
  * {@link Factories#randomDouble(double, double)} in this package.
  */

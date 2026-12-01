@@ -40,8 +40,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param key factory for the mapping that reads the key from the thing
-   *            mapped
+   * @param key factory for the reporter that reads the key from the input
    * @param map factory for the map to look the key up in
    * @return a {@link ReporterFactory} for a {@link MapLookup} of the key in the
    *         resolved map, which throws if the key has no entry
@@ -61,8 +60,8 @@ public final class Factories {
   }
 
   /**
-   * @param key          factory for the mapping that reads the key from the
-   *                     thing mapped
+   * @param key          factory for the reporter that reads the key from the
+   *                     input
    * @param map          factory for the map to look the key up in
    * @param defaultValue the value to return for a key with no entry
    * @return a {@link ReporterFactory} for a {@link MapLookup} of the key in the
@@ -89,8 +88,7 @@ public final class Factories {
   }
 
   /**
-   * @param key factory for the mapping that reads the key from the thing
-   *            mapped
+   * @param key factory for the reporter that reads the key from the input
    * @param map factory for the sorted map to look the key up in
    * @return a {@link ReporterFactory} for a {@link FloorMapLookup} of the key
    *         in the resolved map, which gives the entry with the nearest
@@ -126,9 +124,9 @@ public final class Factories {
   }
 
   /**
-   * @param durations the duration-producing mappings to sum
+   * @param durations the duration-producing reporters to sum
    * @return a {@link ReporterFactory} for a {@link CombinedDuration} of the
-   *         resolved mappings
+   *         resolved reporters
    * @see CombinedDuration
    */
   @SafeVarargs
@@ -150,11 +148,11 @@ public final class Factories {
   }
 
   /**
-   * @param delegate the value that always exists
+   * @param delegate the reporter whose result always exists
    * @return a {@link ReporterFactory} for a {@link Some} of the resolved
    *         delegate:
-   *         its value, always present, where a value that may be missing is
-   *         expected
+   *         its result, always present, where a result that may be missing
+   *         is expected
    * @see Some
    */
   public static <S extends Scope, C, T> SomeFactory<S, C, T> some(
@@ -169,10 +167,10 @@ public final class Factories {
   }
 
   /**
-   * @param functions the mappings to apply to the same thing and join into one
-   *                  key
+   * @param functions the reporters to apply to the same input and join into
+   *                  one key
    * @return a {@link ReporterFactory} for a {@link MultiStringKeyFromFunctions}
-   *         of the resolved mappings
+   *         of the resolved reporters
    * @see MultiStringKeyFromFunctions
    */
   @SafeVarargs
@@ -189,7 +187,7 @@ public final class Factories {
   }
 
   /**
-   * @param number the mapping that reads the number to place
+   * @param number the reporter that reads the number to place
    * @param lowerBounds the intervals' lower bounds, each written as
    *               {@code entry(label, lowerBound)}; an interval runs up to the
    *               next lower bound in numerical order, and the last has no
@@ -216,5 +214,28 @@ public final class Factories {
       .number(number)
       .lowerBoundsByLabel(ImmutableMap.ofEntries(lowerBounds))
       .build();
+  }
+
+  /**
+   * Runs a reporter for another agent, in a test relating the agent a call is
+   * for to another agent, such as a friendship condition:
+   * {@code condition(other(homePort()), equal(homePort()))} holds when the
+   * other vessel's home port is the vessel's. A reporter used there without it
+   * runs for the agent the call is for.
+   *
+   * @param reporter the reporter to run for the other agent
+   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   *         {@link Other}
+   * @see Other
+   */
+  public static <S extends Scope, A, R> OtherFactory<S, A, R> other(
+    final ReporterFactory<
+      ? super S,
+      ? super A,
+      ? super Void,
+      ? extends R
+    > reporter
+  ) {
+    return new OtherFactory<S, A, R>(reporter);
   }
 }

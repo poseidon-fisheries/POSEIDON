@@ -28,8 +28,8 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping of a date-time to whether a {@link TimeWindow} is open at it, under
- * the context it is asked with. Built via
+ * A reporter of whether a {@link TimeWindow} is open at its input, a
+ * date-time, under the context it is asked with. Built via
  * {@link Factories#withinTimeWindow(uk.ac.ox.poseidon.core.Factory)}.
  */
 @RequiredArgsConstructor

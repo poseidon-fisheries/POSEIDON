@@ -42,10 +42,10 @@ varying by one vessel attribute, and the component is what consumers take:
 `fishing(gear, hold, fuelTank, ...)`, `refuel(fuelTank, ...)`,
 `componentProperty(hold, "availableCapacityInKg")`. A consumer reads what the
 component built for the vessel when it uses it, with `gear.of(vessel)` (or
-`findIn` where absence is normal). A component is also a value of a vessel (a
-global `ValueFactory` whose product reads the vessel's component), so it goes
-wherever a vessel value is expected: a picker takes the option values' component
-as the option values of the vessel it picks for.
+`findIn` where absence is normal). A component is also a reporter of a vessel (a
+global `ReporterFactory` whose product reads the vessel's component), so it goes
+wherever a reporter of a vessel is expected: a picker takes the option values'
+component as the option values of the vessel it picks for.
 
 The vessel builds the components its vessel specification lists, each under a
 `VesselComponentScope` carrying a store of its own, so each has a lifetime of
@@ -90,8 +90,8 @@ port, leaves them empty and the vessel absent. A creation source supplies the
 code and never a `Port`, so the port grid is the only route to a home port.
 `createVesselsAtPort` rejects, when it is built, a port its vessels' port grid
 does not hold (that very port, not one with the same code), then supplies the
-port's code. The `homePort()` value gives a plain `Port` and fails, naming the
-vessel, if there is none, as do `HomePortCatchValuation` and
+port's code. The `homePort()` reporter gives a plain `Port` and fails, naming
+the vessel, if there is none, as do `HomePortCatchValuation` and
 `TravelTimeHomeFromCell`: they run inside a present vessel's behaviour.
 
 Creation runs in a fixed order: the vessel joins the fleet with an account,

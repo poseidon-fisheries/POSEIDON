@@ -27,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is the greater of two integer values, both asked under the same
+ * A reporter of the greater of two integer values, both asked under the same
  * context, recomputed on every call, as by {@link Math#max}. Built via
  * {@link Factories#maxInt(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.

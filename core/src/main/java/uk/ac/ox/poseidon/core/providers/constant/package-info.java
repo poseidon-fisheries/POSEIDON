@@ -21,7 +21,7 @@
  */
 
 /**
- * Values and mappings that are the same whatever they are asked. See
+ * Reporters that give the same result whatever they are asked. See
  * {@link uk.ac.ox.poseidon.core.providers.constant.Factories} for the entry
  * points.
  */

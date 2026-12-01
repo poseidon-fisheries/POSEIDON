@@ -38,8 +38,8 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param subject   the mapping that reads the subject from the thing tested
-   * @param predicate the yes/no mapping the subject is tested against
+   * @param subject   the reporter that reads the subject from the thing tested
+   * @param predicate the yes/no reporter the subject is tested against
    * @return a {@link ReporterFactory} for a {@link Condition} stating the
    *         predicate of the subject
    * @see Condition
@@ -57,31 +57,36 @@ public final class Factories {
   }
 
   /**
-   * @param value the value the resulting predicate tests against
+   * @param reference the reference the resulting predicate tests against
    * @return a {@link ReporterFactory} for an {@link Equal} predicate over the
-   *         given literal value
+   *         given literal reference
    * @see Equal
    */
   public static <S extends Scope, T> EqualFactory<S, Object, T> equal(
-    final T value
+    final T reference
   ) {
-    return equal(constant(value));
+    return equal(constant(reference));
   }
 
   /**
-   * @param value factory for the value the resulting predicate tests against
+   * @param reference factory for the reference to test against
    * @return a {@link ReporterFactory} for an {@link Equal} predicate over the
-   *         resolved value
+   *         resolved reference
    * @see Equal
    */
   public static <S extends Scope, C, T> EqualFactory<S, C, T> equal(
-    final ReporterFactory<? super S, ? super C, ? super Void, ? extends T> value
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends T
+    > reference
   ) {
-    return new EqualFactory<>(value);
+    return new EqualFactory<>(reference);
   }
 
   /**
-   * @param values factory for the collection the resulting predicate tests
+   * @param members factory for the collection the resulting predicate tests
    *               membership against
    * @return a {@link ReporterFactory} for an {@link InSet} predicate over the
    *         resolved collection
@@ -93,19 +98,19 @@ public final class Factories {
       ? super C,
       ? super Void,
       ? extends Collection<? extends T>
-    > values
+    > members
   ) {
-    return new InSetFactory<>(values);
+    return new InSetFactory<>(members);
   }
 
   /**
-   * @param values factory for the values the tested value must be among
+   * @param members factory for the members the tested value must be among
    * @return the same as {@link #in(ReporterFactory)}, over a constant
-   *         {@code values}
+   *         {@code members}
    */
   public static <S extends Scope, T> InSetFactory<S, Object, T> in(
-    final Factory<? super S, ? extends Collection<? extends T>> values
+    final Factory<? super S, ? extends Collection<? extends T>> members
   ) {
-    return in(constant(values));
+    return in(constant(members));
   }
 }

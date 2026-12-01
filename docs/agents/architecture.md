@@ -76,7 +76,7 @@ The model is built around a declarative configuration → runtime object pattern
   service with only one meaningful value is not a parameter: a factory that
   needs the present builds the simulation's `Clock` itself, through `clock()`,
   and its product asks `clock.now()` whenever it acts. Scenario code composes
-  the present as a value with `now()`.
+  the present as a reporter with `now()`.
 - What runs when is said in the scenario, by wrapping a steppable in one of
   core's scheduling wrappers (`scheduledOnce`, `scheduledRepeating`,
   `scheduledByDateTime` and the rest); see "Scheduling" in `runtime-model.md`.
@@ -160,8 +160,8 @@ pieces that only one class uses, or that only forward; keep such a piece inside
 the part, as a field or a private method.
 
 Type parameters keep one meaning throughout: `S` the scope, `P` a factory's
-product, `C` the context of a live value, `T` the thing a mapping maps (or,
-outside the two shapes, the main type a class is about), `R` a result.
+product, `C` the context of a reporter, `T` its input (or, outside reporters,
+the main type a class is about), `R` a result.
 
 Not every field on a factory needs to be `Factory`-typed. Wrap a field in
 `Factory<? super S, ? extends X>` only when its value must be _resolved against
@@ -178,73 +178,85 @@ has to write `scope -> "value"` for no gain.
 
 A building block reads its model parameters (a threshold, a duration, an amount
 of time, a rate) each time it is used, rather than fixing them when it is built.
-It then works the same whether the value is fixed, depends on the date, the
-vessel or the state of the simulation, or is changed mid-run, and any value in
-`core/providers` can feed it.
+It then works the same whether the parameter is fixed, depends on the date, the
+vessel or the state of the simulation, or is changed mid-run, and any reporter
+in `core/providers` can feed it.
 
-A live parameter is a function of a _context_. It comes in two shapes, each with
-its factory type in `core`:
+A live parameter is a _reporter_, a `Reporter<C, T, R>` built by a
+`ReporterFactory<S, C, T, R>`, both in `core`. Asked for its context, with an
+input when its question takes one, it computes and reports a result at that
+moment: a constant, the current date-time, a property of the vessel, a
+comparison with a threshold, a cell's value, a property of a route. A consumer
+takes it as `ReporterFactory<? super S, ? super C, ? super T, ? extends R>`. A
+reporter that ignores its context or its input declares `Object` there, so it
+fits wherever any is given, and a consumer that supplies no input accepts
+`? super Void` as the input type, so every reporter without input fits it.
+Numbers are boxed: there are no primitive reporters.
 
-- a _value_ of the context, `Function<C, R>`, built by a `ValueFactory<S, C, R>`
-  (a constant, the current date-time, a property of the vessel);
-- a _reporter_ of something under the context, `Reporter<C, T, R>`, built by a
-  `ReporterFactory<S, C, T, R>` (a comparison with a threshold, a cell's value,
-  a property of a route).
+The context is the agent the code runs for (a vessel today), that agent's state
+captured with an action or event (`HasAttributes`, which `Vessel`,
+`FishingActionEvent` and `Sale` implement), or a void context (`Void`) for a
+component with no agent. Everything else is input: a cell, a route, a
+fishing-action event, a trip, a fuel station. Whatever reads a vessel (a reader
+of its state such as `currentCell()` or `vesselProperty(...)`, a route, a cell
+checker, a time cost, a valuation, a picker) is asked for it on each call and
+holds none, so one serves every vessel: a per-vessel consumer calls
+`apply(vessel, input)`, or `apply(vessel, null)` for a reporter without input.
+Attribute reporters (`stringAttribute`, `doubleAttribute`) take `HasAttributes`
+as their context, so a fleet segment or gear key reads the same on a vessel now
+and on its state as recorded with an action or event; a reporter of live vessel
+state, such as `currentCell()`, is refused at compile time where captured state
+is the context. `now()` means the present everywhere, captured state included.
 
-The context is always the vessel the call is for. Whatever reads a vessel (a
-reader of its state such as `currentCell()` or `vesselProperty(...)`, a route, a
-cell checker, a time cost, a valuation, a picker) takes it on each call and
-holds none, so one serves every vessel. A test relating it to another vessel,
-such as a friendship condition, is a mapping of that other vessel, and reads
-values off it with `other(...)`:
+A test relating the agent a call is for to another agent, such as a friendship
+condition, takes that other agent as its input and runs reporters for it with
+`other(...)`, which takes a reporter without input:
 `condition(other(vesselProperty("homePort")), equal(vesselProperty("homePort")))`
-holds when the other vessel's home port is the vessel's. A value without
-`other(...)` reads the vessel the call is for, and leaving it out where a
-mapping is expected does not compile. A component without a vessel (a grid built
-cell by cell, a regulation judging an action, a gear fishing, a table's columns)
-has its factory take the value with `Void` as its context, so that a value
-reading a vessel is refused when the scenario is compiled, and convert it once,
-when it builds, into the plain `Supplier`, `Predicate` or `Function` the
-component holds (`VoidContextConversions`). Numbers are boxed: there are no
-primitive shapes.
+holds when the other vessel's home port is the vessel's. A reporter without
+`other(...)` runs for the agent the call is for.
 
-A yes/no is a value or a mapping with a `Boolean` result. A value or mapping
-that reads nothing from its context has `Object` as its context, so it fits
-wherever any context is given. A fixed value is `constant(x)` where a value is
-expected and `always(x)` where a mapping is (a filter, a part of a key, a term
-of a sum over routes); the compiler refuses the wrong one. A combinator that
-makes sense in both shapes (`condition`, `allOf`, `anyOf`, `not`,
-`combinedDuration`…) has one overload per shape; a helper method returning a
-live value must therefore declare its shape type, or it matches no overload.
-Such a combinator has one implementation, its mapping, so it means the same in
-both shapes: its value overload builds the mapping over its value arguments,
-each made a mapping of `Void` that ignores what it maps (`ValueAsMapping`), and
-makes the result a value by giving it `null` as the thing mapped
-(`MappingAsValue`).
+A component with no agent (a grid built cell by cell, a regulation judging an
+action, a gear fishing, a table's columns) has its factory take the reporter
+with `Void` as its context, so that a reporter reading a vessel is refused when
+the scenario is compiled. Its factory converts the reporter once, when it
+builds, into the plain function the component holds: `toFunction`
+(`VoidContextConversions`) gives a `Function` of the input, and `toSupplier`
+(`VoidInputFunctions`) turns a function that takes no input into a `Supplier`,
+so a component with neither an agent nor an input holds
+`toSupplier(toFunction(reporter))`. A component that holds a `Predicate` adapts
+the function with `function::apply`.
+
+A yes/no is a reporter with a `Boolean` result. A fixed result is `constant(x)`
+wherever a reporter is expected: a filter (`constant(true)`), a per-input result
+(`discardRates(species, constant(rate))`) or a reporter without input. Each
+combinator (`condition`, `allOf`, `anyOf`, `not`, `combinedDuration`…) has one
+signature, which takes reporters with or without input, so a helper returning a
+reporter matches it without declaring anything more.
 
 A block with a yes/no result is a _test_: it is built without the thing it
 tests, and takes only what it tests it against (`lessThan(threshold)`,
 `withinTimeWindow(timeWindow)`, `vesselIsDockedAt(port)`). Whatever uses the
-test supplies the thing tested: `condition(subject, predicate)` gives it a value
-or a mapping, a regulation the action it judges, a filter each candidate, and a
-test of the vessel reads the vessel the call is for. Tests take this shape
-because they are combined over one subject (`allOf`, `anyOf`, `not`) and handed
-to callers that already hold it. [naming.md](naming.md) says how to name a test.
+test supplies the thing tested: `condition(subject, predicate)` gives it the
+result of a reporter, a regulation the action it judges, a filter each
+candidate, and a test of the vessel reads the vessel the call is for. Tests take
+this shape because they are combined over one subject (`allOf`, `anyOf`, `not`)
+and handed to callers that already hold it. [naming.md](naming.md) says how to
+name a test.
 
 Every other block takes its input as its first argument, so a call reads in the
-order data flows, with one overload per shape of that input:
-`mapLookup(key, map)`, `dateTimeAfter(referenceDateTime, amount)`,
-`durationBetween(start, end)`. There is no generic composition: a mapping of
-one's own becomes a block that takes its input, so each call names what it
-computes.
+order data flows: `mapLookup(key, map)`,
+`dateTimeAfter(referenceDateTime, amount)`, `durationBetween(start, end)`. There
+is no generic composition: a computation of one's own becomes a block that takes
+its input, so each call names what it computes.
 
 The package's `Factories` class offers the live version plus an overload taking
 a plain value that it wraps in `constant(...)`:
 
-- `lessThan(double)` and `lessThan(ValueFactory)` in
+- `lessThan(double)` and `lessThan(ReporterFactory)` in
   `core/predicates/comparable`;
 - `dateTimeAfter(referenceDateTime, DurationFactory)` and
-  `dateTimeAfter(referenceDateTime, ValueFactory)` in `core/providers/temporal`.
+  `dateTimeAfter(referenceDateTime, ReporterFactory)` in
+  `core/providers/temporal`.
 
 Use this shape for new building blocks even when no caller needs a varying value
 yet: reading a `Constant` costs a call that the JIT inlines.
@@ -255,14 +267,14 @@ What counts as a plain value depends on the YAML:
   is, so the overload takes it directly;
 - a `java.time` value, a `Quantity` or another object without a builder is not:
   the YAML would hold whatever its getters give, and loading it would fail. The
-  overload takes its value factory instead (`DurationFactory`, `PeriodFactory`,
+  overload takes its factory instead (`DurationFactory`, `PeriodFactory`,
   `TimeFactory`…), which is what scenario code holds anyway (`hours(3)`).
 
 Never write the overload as a generic `foo(T value)` for such types:
 `foo(hours(3))` would then compile with `T = DurationFactory` and wrap the
 factory itself as the value. Nor should it take a plain
-`Factory<? super S, ? extends X>`: a value factory is a factory too, so the two
-overloads would differ only in how specific they are. A concrete value-factory
+`Factory<? super S, ? extends X>`: a reporter factory is a factory too, so the
+two overloads would differ only in how specific they are. A concrete factory
 class such as `DurationFactory` is unambiguous.
 
 This doesn't apply to the configuration literals of the previous section (a
@@ -270,7 +282,7 @@ column name, a separator, a file path): they say how to build or read something,
 not how the model behaves, and stay plain fields.
 
 A live parameter is validated where it is read, on every call: a component
-cannot validate it when built, since it cannot tell whether the value it was
+cannot validate it when built, since it cannot tell whether the reporter it was
 given is fixed. This is cheap for a comparison — `EpsilonGreedyChooser` checks
 that a vessel's epsilon is in `[0, 1]` on every destination pick — but not for
 work such as sorting the times of day or building a per-species array, where the
@@ -293,8 +305,8 @@ A scenario reads a CSV input with the `io` module's table helpers
 (`uk.ac.ox.poseidon.io.tables.Factories`): `tableFromCsvFile` loads it;
 `mapFromTable` turns it into a map, and `tableLookup` looks a key up in it, each
 built from a key reader (`multiStringKeyFromRow`) and a value reader
-(`doubleFromRow`, or `moneyFromRow` in `fishing.money`). A value read per vessel
-is a `tableLookup` keyed by a mapping of the vessel, such as one of its
+(`doubleFromRow`, or `moneyFromRow` in `fishing.money`). A parameter read per
+vessel is a `tableLookup` keyed by a reporter of the vessel, such as one of its
 attributes. Look here before writing a new reader: a value that needs one is a
 new `…FromRow` helper beside these.
 
@@ -303,10 +315,10 @@ new `…FromRow` helper beside these.
 Model date-times, times of day and durations have whole-second precision.
 Produce whole-second temporal values at their source. Reject supplied temporal
 values with a nonzero nanosecond part rather than silently truncating or
-rounding them. Validate fixed temporal arguments at construction and live
-temporal values on every read, since a live value can become invalid after
-construction. This rule applies to model time; MASON's internal scheduler time
-remains an internal representation.
+rounding them. Validate fixed temporal arguments at construction and the
+temporal results of reporters on every read, since a reporter's result can
+become invalid after construction. This rule applies to model time; MASON's
+internal scheduler time remains an internal representation.
 
 ## Sharing data across simulations
 

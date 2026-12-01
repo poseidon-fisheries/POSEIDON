@@ -46,13 +46,9 @@ documented in one place, and every doc comment except the component's and the
   - **Several method names build it**: combine them in one label,
     `{@link Factories Factories.tank(...)/Factories.fullTank(...)}`.
 
-  Check what each overload actually returns. `allOf(ReporterFactory...)` returns
-  an `AllOfFactory` and `allOf(ValueFactory...)` a `MappingAsValueFactory`
-  holding one: both build an `AllOf`, so `AllOf` and `AllOfFactory` get a
-  class-level link, while `MappingAsValueFactory`, built by the value overload
-  of every combinator, names that category rather than a method. `constant(T)`
-  and `constant(Factory)` both return the same `ConstantFactory`, so it gets a
-  class-level link too.
+  Check what each overload actually returns. `constant(T)` and
+  `constant(Factory)` both return the same `ConstantFactory`, so it gets a
+  class-level link.
 
 - **Scope semantics** are explained once, on each `*ScopeFactory` base class,
   never restated on a leaf factory: the `{@link GlobalScopeFactory}` in the

@@ -29,8 +29,9 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is the time of day of a date-time, read from it anew on every call. Built
- * via {@link Factories#timeOfDayOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
+ * A reporter of the time of day of a date-time, read from it anew on every
+ * call. Built via
+ * {@link Factories#timeOfDayOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */
 @RequiredArgsConstructor

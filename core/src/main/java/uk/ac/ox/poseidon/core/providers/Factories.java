@@ -26,16 +26,17 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * Factories for a value that shifts another integer value by a fixed amount.
+ * Factories for a reporter that shifts another reporter's integer result by a
+ * fixed amount.
  */
 public final class Factories {
 
   private Factories() {}
 
   /**
-   * @param delegate factory for the integer value to shift
-   * @param shift    the amount to add to the delegate's value
-   * @return a {@link ReporterFactory} for the shifted value
+   * @param delegate factory for the reporter of the integer to shift
+   * @param shift    the amount to add to the delegate's result
+   * @return a {@link ReporterFactory} for the shifted integer
    * @see ShiftedIntFactory
    */
   public static <S extends Scope, C> ShiftedIntFactory<S, C> shiftedInt(

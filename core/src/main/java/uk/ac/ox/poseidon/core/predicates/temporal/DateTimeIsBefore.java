@@ -28,7 +28,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff the date-time tested is strictly before a
+ * A yes/no reporter that is true iff the date-time tested is strictly before a
  * reference date-time read under the context. Built via
  * {@link Factories#dateTimeIsBefore(uk.ac.ox.poseidon.core.ReporterFactory)} in
  * this package.

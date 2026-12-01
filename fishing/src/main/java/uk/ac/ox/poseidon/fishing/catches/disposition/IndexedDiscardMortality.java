@@ -32,7 +32,7 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 /**
  * Applies per-species discard mortality rates to discarded catch, using a
  * pre-indexed rate array for efficient array-based operations. The factory
- * evaluates the per-species mapping once at construction; later changes to
+ * asks the per-species reporter once at construction; later changes to
  * its inputs are not seen.
  */
 public class IndexedDiscardMortality implements DiscardMortality {

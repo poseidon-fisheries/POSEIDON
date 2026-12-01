@@ -34,7 +34,7 @@ import uk.ac.ox.poseidon.core.Scope;
  * vessel builds it, when it is created and again when a change of attributes
  * selects a factory anew. Readers get a vessel's current component when
  * they use it, through {@link #of} or {@link #findIn}, or by taking this as a
- * value of the vessel: its product is a function from a vessel to that
+ * reporter of the vessel: its product is a function from a vessel to that
  * vessel's component, and building it never builds the component. It is
  * compared by identity, as the key it is.
  *

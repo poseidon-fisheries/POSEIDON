@@ -27,9 +27,9 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff the thing tested lies between a minimum and
- * a maximum, both read under the context, and each independently inclusive or
- * exclusive. Built via {@link Factories Factories.between(...)} in this
+ * A yes/no reporter that is true iff the thing tested lies between a minimum
+ * and a maximum, both read under the context, and each independently inclusive
+ * or exclusive. Built via {@link Factories Factories.between(...)} in this
  * package.
  *
  * @param <C> the type of the context the reference is read under

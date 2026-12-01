@@ -28,7 +28,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is the year of a date-time, read from it anew on every call. Built
+ * A reporter of the year of a date-time, read from it anew on every call. Built
  * via {@link Factories#yearOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */

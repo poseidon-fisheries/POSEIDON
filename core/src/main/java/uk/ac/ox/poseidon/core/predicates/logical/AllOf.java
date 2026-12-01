@@ -27,8 +27,8 @@ import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff every one of its component mappings is true
- * of the thing tested, under the same context (vacuously true for zero
+ * A yes/no reporter that is true iff every one of its component reporters is
+ * true of the thing tested, under the same context (vacuously true for zero
  * components). Built via {@link Factories Factories.allOf(...)} in this
  * package.
  *
@@ -41,7 +41,7 @@ public class AllOf<C, T> implements Reporter<C, T, Boolean> {
   @NonNull
   private final Reporter<? super C, ? super T, Boolean>[] predicates;
 
-  /** @param predicates the component mappings */
+  /** @param predicates the component reporters */
   @SuppressWarnings("unchecked")
   public AllOf(
     final Collection<

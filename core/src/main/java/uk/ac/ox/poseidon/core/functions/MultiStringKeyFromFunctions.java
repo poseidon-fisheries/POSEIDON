@@ -28,13 +28,13 @@ import java.util.List;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping that applies several other mappings to the same thing, under the
+ * A reporter that applies several other reporters to the same thing, under the
  * same context, and joins their results into a single composite string key (via
  * {@code Utils.multiStringKey}). Built via
  * {@link Factories Factories.multiStringKeyFromFunctions(...)} in this package.
  *
  * @param <C> the type of the context
- * @param <T> the type of the thing mapped
+ * @param <T> the type of the input
  */
 public class MultiStringKeyFromFunctions<
   C,
@@ -43,7 +43,7 @@ public class MultiStringKeyFromFunctions<
 
   private final Reporter<? super C, ? super T, ?>[] functions;
 
-  /** @param functions the mappings to combine */
+  /** @param functions the reporters to combine */
   @SuppressWarnings({ "rawtypes", "unchecked" })
   public MultiStringKeyFromFunctions(
     final List<? extends Reporter<? super C, ? super T, ?>> functions

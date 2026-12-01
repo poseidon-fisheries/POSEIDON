@@ -29,15 +29,15 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping that looks a key up in a fixed, resolved {@link Map} on every call:
- * the key is read from the thing mapped, under the context. Unlike
+ * A reporter that looks a key up in a fixed, resolved {@link Map} on every
+ * call: the key is read from the input, under the context. Unlike
  * {@link MapEntryFactory}, the key is read per call rather than fixed at
  * resolution time. A key with no entry gives the default value if there is one,
  * and otherwise throws a {@link NoSuchElementException} naming the key. Built
  * via {@link Factories Factories.mapLookup(...)} in this package.
  *
  * @param <C> the type of the context
- * @param <T> the type of the thing mapped
+ * @param <T> the type of the input
  * @param <K> the type of the key
  * @param <V> the type of the value looked up
  */

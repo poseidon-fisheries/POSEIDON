@@ -26,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that states a predicate of a subject: it reads the subject
+ * A yes/no reporter that states a predicate of a subject: it reads the subject
  * from the thing tested, then tests it against the predicate, both under the
  * same context. Built via {@link Factories Factories.condition(...)} in this
  * package.

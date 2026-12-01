@@ -29,8 +29,8 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value of a reference date-time minus an amount of time, both read anew on
- * every call. Built via
+ * A reporter of a reference date-time minus an amount of time, both read anew
+ * on every call. Built via
  * {@link Factories#dateTimeBefore(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  */

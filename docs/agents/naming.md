@@ -44,12 +44,16 @@ A quantity held as a bare number names its unit (`freeCapacityInKg`,
 `getTotalBiomassInKg`). A quantity whose type carries the unit
 (`Quantity<Mass>`, `Biomass`, `Duration`) takes a plain name (`capacity`).
 
-## Mapping arguments
+## Reporter arguments
 
-The second `apply` parameter of a mapping names its input. When its declared
+The second `apply` parameter of a reporter names its input. When its declared
 type is a concrete domain type, name it after that type (`dateTime`, `date`,
 `cell`, `vessel`). When the type is a type variable or `Object`, name it
 `argument`.
+
+The first `apply` parameter names its context. When its declared type is a type
+variable or `Object`, name it `context`; otherwise name it after its domain type
+(`vessel`).
 
 ## Naming audit and Checkstyle upkeep
 
@@ -86,20 +90,20 @@ Name a field after its full domain type in lower camel case (`OptionValues` →
 when two fields of a class have the same type. A random number generator is
 `rng` everywhere: fields, parameters, local variables and factory helpers.
 
-## Function-valued fields
+## Reporter and function fields
 
-- A bare noun of the value is fine when the function reads a value off its
-  context (`hourlyCost`: vessel → its hourly cost, like `mortalityRate` and
+- A bare noun of the result is fine when the reporter or function reads it off
+  its context (`hourlyCost`: vessel → its hourly cost, like `mortalityRate` and
   `referenceDateTime`).
-- When the function maps an argument to a result, a bare noun misleads
-  (`getRoute()` suggests one `Route`): use a light role name (`routeFunction`,
-  following `actionFunction`) or the domain concept's name (`routeCosts`).
+- When it computes a result from an input, a bare noun misleads (`getRoute()`
+  suggests one `Route`): use a light role name (`routeFunction`, following
+  `actionFunction`) or the domain concept's name (`routeCosts`).
 - Don't mark a name as a function: the type and `.apply(...)` show it. When a
-  component holds both a function and the value it got from it, the value takes
-  the plain name and the function takes `…Source` (`TravelAlongPath`:
+  component holds both a function and the result it got from it, the result
+  takes the plain name and the function takes `…Source` (`TravelAlongPath`:
   `destinationSource` and `destination`). Factory fields and helper parameters,
   which only hold the function, keep the plain name. First, avoid holding the
-  value at all when it need not be read before use.
+  result at all when it need not be read before use.
 - Keep similar concepts visibly distinct (the trip cost paid, the travel cost in
   the valuation, the route cost).
 

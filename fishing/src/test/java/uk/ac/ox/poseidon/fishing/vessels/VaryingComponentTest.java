@@ -34,7 +34,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
-import static uk.ac.ox.poseidon.fishing.vessels.values.Factories.componentProperty;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -50,7 +50,7 @@ import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
-import uk.ac.ox.poseidon.fishing.vessels.values.ComponentPropertyFactory;
+import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -289,7 +289,7 @@ class VaryingComponentTest {
     return (
       """
       components:
-        gearReader: !!uk.ac.ox.poseidon.fishing.vessels.values.ComponentPropertyFactory
+        gearReader: !!uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory
           component: !!uk.ac.ox.poseidon.fishing.vessels.VaryingComponent
             attribute: gear
             factories:

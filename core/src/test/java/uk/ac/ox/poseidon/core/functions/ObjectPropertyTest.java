@@ -43,9 +43,9 @@ public class ObjectPropertyTest {
   }
 
   @Test
-  void asAValueReadsTheContext() {
+  void asAContextPropertyReadsTheContext() {
     assertThat(
-      new ObjectPropertyValue<Outer, String>(Outer.class, "name").apply(
+      new ContextProperty<Outer, String>(Outer.class, "name").apply(
         new Outer(),
         null
       )
@@ -115,7 +115,7 @@ public class ObjectPropertyTest {
 
   @Test
   void asAReporterFactoryBuildsAValueFromItsPath() {
-    final OuterValue factory = OuterValue.builder()
+    final OuterContextProperty factory = OuterContextProperty.builder()
       .propertyPath("name")
       .build();
 
@@ -286,8 +286,8 @@ public class ObjectPropertyTest {
   }
 
   @SuperBuilder
-  public static class OuterValue
-    extends ObjectPropertyValueFactory<Outer, String>
+  public static class OuterContextProperty
+    extends ContextPropertyFactory<Outer, String>
   {
 
     @Override

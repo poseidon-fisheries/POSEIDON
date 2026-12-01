@@ -30,7 +30,7 @@ import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is a uniformly distributed random integer in the inclusive range
+ * A reporter of a uniformly distributed random integer in the inclusive range
  * {@code [minimum, maximum]} on each call, drawn from the simulation's shared
  * RNG. Built via {@link Factories#randomInt(int, int)} in this package.
  */

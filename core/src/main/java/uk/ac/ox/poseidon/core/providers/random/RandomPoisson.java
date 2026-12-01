@@ -27,7 +27,7 @@ import sim.util.distribution.Poisson;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is a Poisson-distributed random integer with the given mean on
+ * A reporter of a Poisson-distributed random integer with the given mean on
  * each call, drawn from the simulation's shared RNG. Built via
  * {@link Factories#randomPoisson(double)} in this package.
  */

@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory;
 import uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory;
 
 /**
- * Factories for yes/no mappings that compare a tested date, time, or date-time
+ * Factories for yes/no reporters that compare a tested date, time, or date-time
  * against a reference read under the context. Unlike {@link LocalDate} and
  * {@link LocalDateTime}, {@link LocalTime} implements
  * {@code Comparable<LocalTime>} directly, so the {@code LocalTime}-based

@@ -52,10 +52,10 @@ public class InSetFactory<S extends Scope, C, T>
     ? super C,
     ? super Void,
     ? extends Collection<? extends T>
-  > values;
+  > members;
 
   @Override
   protected Reporter<C, T, Boolean> newInstance(final S scope) {
-    return new InSet<>(values.get(scope));
+    return new InSet<>(members.get(scope));
   }
 }

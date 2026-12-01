@@ -29,8 +29,9 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is the day of the week of a date-time, read from it anew on every call. Built
- * via {@link Factories#dayOfWeekOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
+ * A reporter of the day of the week of a date-time, read from it anew on every
+ * call. Built via
+ * {@link Factories#dayOfWeekOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */
 @RequiredArgsConstructor

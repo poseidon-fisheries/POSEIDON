@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.core.providers.random;
 import uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory;
 
 /**
- * Factories for values that draw a fresh random value, from the simulation's
+ * Factories for reporters that draw a fresh random value, from the simulation's
  * shared RNG, on every call, whatever the context they are asked under.
  */
 public final class Factories {

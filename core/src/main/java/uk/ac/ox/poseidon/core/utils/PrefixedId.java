@@ -27,16 +27,16 @@ import lombok.Getter;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping that gives a new id each time it is called: the given prefix
+ * A reporter that gives a new id each time it is called: the given prefix
  * followed by a counter starting at 0, whatever the context and whatever its
- * argument, which is ignored. An id is always the id of something, so the
+ * input, which is ignored. An id is always the id of something, so the
  * caller passes in what it names, such as the cell a port is placed on or
  * the port vessels are created at. It is the counterpart of
  * {@link uk.ac.ox.poseidon.core.providers.constant.Constant} for ids
  * that must differ.
  *
  * <p>
- * Unlike most mappings, it is not pure: every call moves the counter on, so a
+ * Unlike most reporters, it is not pure: every call moves the counter on, so a
  * consumer calls it exactly once per thing it names. Built via
  * {@link Factories#prefixedId(String)}.
  */

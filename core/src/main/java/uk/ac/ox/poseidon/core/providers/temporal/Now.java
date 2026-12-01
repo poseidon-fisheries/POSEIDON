@@ -29,7 +29,7 @@ import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is the present date-time, whatever the context, read live from
+ * A reporter of the present date-time, whatever the context, read live from
  * the simulation's {@link Clock} on every call. Built via
  * {@link Factories#now()} in this package.
  */

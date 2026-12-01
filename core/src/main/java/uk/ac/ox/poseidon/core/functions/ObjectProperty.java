@@ -35,7 +35,7 @@ import javax.lang.model.SourceVersion;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A mapping that reads a property of the thing mapped, whatever the context, by
+ * A reporter that reads a property of its input, whatever the context, by
  * following a dotted path of getters: {@code "market.code"} reads
  * {@code getMarket().getCode()}, and {@code "active"} reads {@code isActive()} if
  * it returns a {@code boolean}. The getters are looked up once, when this is
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.Reporter;
  * be {@code null}; a {@code null} part way along the path throws. Built via a
  * subclass of {@link ObjectPropertyFactory}, which fixes the class the path
  * starts from, or held by a block that reads a property of its input, such as
- * a route's; {@link ObjectPropertyValue} reads the same way a property of the
+ * a route's; {@link ContextProperty} reads the same way a property of the
  * context.
  *
  * @param <T> the type of the object read

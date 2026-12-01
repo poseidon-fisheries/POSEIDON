@@ -41,12 +41,12 @@ import uk.ac.ox.poseidon.core.Reporter;
  * a context with no hours has no window. It always opens again within a day.
  *
  * <p>
- * Both times are live values, read on every query with the context given, even
- * when asked about a later date-time. For a future date-time, this is an
+ * Both times come from reporters, asked on every query with the context given,
+ * even when asked about a later date-time. For a future date-time, this is an
  * approximation: if the times change between now and then, the answer uses the
- * times as they are now. Both are validated on every query, since a live value
- * can become invalid after the window is built: a time with a fractional second
- * is rejected, as is a date-time with one.
+ * times as they are now. Both are validated on every query, since a reporter's
+ * result can become invalid after the window is built: a time with a fractional
+ * second is rejected, as is a date-time with one.
  *
  * @param <C> the type of the context
  */

@@ -51,7 +51,7 @@ import uk.ac.ox.poseidon.fishing.social.EventSharerFactory;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingEventPropertyFactory;
 import uk.ac.ox.poseidon.fishing.vessels.gears.FixedBiomassProportionGearFactory;
 import uk.ac.ox.poseidon.fishing.vessels.gears.IndexedBiomassCatchabilityGearFactory;
-import uk.ac.ox.poseidon.fishing.vessels.values.VesselPropertyFactory;
+import uk.ac.ox.poseidon.fishing.vessels.reporters.VesselPropertyFactory;
 
 // In this package, not the module's root, because the test builds a
 // VesselComponentScope, whose constructor is package-private on purpose.

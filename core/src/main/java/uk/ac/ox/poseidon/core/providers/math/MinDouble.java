@@ -27,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value that is the smaller of two double values, both asked under the same
+ * A reporter of the smaller of two double values, both asked under the same
  * context, recomputed on every call, as by {@link Math#min}. Built via
  * {@link Factories#minDouble(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.

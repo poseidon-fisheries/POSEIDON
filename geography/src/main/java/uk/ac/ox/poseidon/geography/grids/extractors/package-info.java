@@ -21,7 +21,7 @@
  */
 
 /**
- * Mappings that read a resolved
+ * Reporters that read a resolved
  * {@link uk.ac.ox.poseidon.geography.grids.DoubleGrid} at a cell. See
  * {@link uk.ac.ox.poseidon.geography.grids.extractors.Factories} for the entry
  * points.

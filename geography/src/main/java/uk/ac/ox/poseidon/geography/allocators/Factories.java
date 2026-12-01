@@ -60,25 +60,25 @@ public final class Factories {
   }
 
   /**
-   * @param value every cell's weight, asked with no context
+   * @param weight the reporter of every cell's weight, asked with no context
    * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
    *         {@link SupplierAllocator}
    * @see SupplierAllocator
    */
   public static <S extends Scope> SupplierAllocatorFactory<S> supplierAllocator(
-    final ReporterFactory<? super S, ? super Void, ? super Void, Double> value
+    final ReporterFactory<? super S, ? super Void, ? super Void, Double> weight
   ) {
-    return new SupplierAllocatorFactory<>(value);
+    return new SupplierAllocatorFactory<>(weight);
   }
 
   /**
-   * @param value the value allocated to every cell
+   * @param weight the weight allocated to every cell
    * @return the same as {@link #supplierAllocator(ReporterFactory)}, with a
-   *         constant {@code value}
+   *         constant {@code weight}
    */
   public static <S extends Scope> SupplierAllocatorFactory<S> supplierAllocator(
-    final double value
+    final double weight
   ) {
-    return supplierAllocator(constant(value));
+    return supplierAllocator(constant(weight));
   }
 }

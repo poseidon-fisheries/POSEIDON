@@ -28,9 +28,10 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * Factories for values computed from two other values via a basic math
- * operation (currently max and min). Each keeps {@link Math}'s behaviour, NaN
- * included, so the {@code Double} and {@code Integer} variants stay apart.
+ * Factories for reporters of numbers computed from the results of two other
+ * reporters via a basic math operation (currently max and min). Each keeps
+ * {@link Math}'s behaviour, NaN included, so the {@code Double} and
+ * {@code Integer} variants stay apart.
  */
 @SuppressWarnings("overloads")
 public final class Factories {
@@ -38,8 +39,8 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param a one of the two values to compare
-   * @param b the other value to compare
+   * @param a the reporter of one of the two numbers to compare
+   * @param b the reporter of the other number to compare
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link MaxDouble}
    * @see MaxDouble
@@ -52,8 +53,8 @@ public final class Factories {
   }
 
   /**
-   * @param a one of the two values to compare
-   * @param b the other value to compare
+   * @param a the reporter of one of the two numbers to compare
+   * @param b the reporter of the other number to compare
    * @return the same as {@link #maxDouble(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
@@ -65,8 +66,8 @@ public final class Factories {
   }
 
   /**
-   * @param a one of the two values to compare
-   * @param b the other value to compare
+   * @param a the reporter of one of the two numbers to compare
+   * @param b the reporter of the other number to compare
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link MaxInt}
    * @see MaxInt
@@ -79,8 +80,8 @@ public final class Factories {
   }
 
   /**
-   * @param a one of the two values to compare
-   * @param b the other value to compare
+   * @param a the reporter of one of the two numbers to compare
+   * @param b the reporter of the other number to compare
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link MinDouble}
    * @see MinDouble
@@ -93,8 +94,8 @@ public final class Factories {
   }
 
   /**
-   * @param a one of the two values to compare
-   * @param b the other value to compare
+   * @param a the reporter of one of the two numbers to compare
+   * @param b the reporter of the other number to compare
    * @return the same as {@link #minDouble(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
@@ -106,8 +107,8 @@ public final class Factories {
   }
 
   /**
-   * @param a one of the two values to compare
-   * @param b the other value to compare
+   * @param a the reporter of one of the two numbers to compare
+   * @param b the reporter of the other number to compare
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         {@link MinInt}
    * @see MinInt
@@ -120,8 +121,8 @@ public final class Factories {
   }
 
   /**
-   * @param a one of the two values to compare
-   * @param b the other value to compare
+   * @param a the reporter of one of the two numbers to compare
+   * @param b the reporter of the other number to compare
    * @return the same as {@link #maxInt(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
@@ -133,8 +134,8 @@ public final class Factories {
   }
 
   /**
-   * @param a one of the two values to compare
-   * @param b the other value to compare
+   * @param a the reporter of one of the two numbers to compare
+   * @param b the reporter of the other number to compare
    * @return the same as {@link #minInt(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */

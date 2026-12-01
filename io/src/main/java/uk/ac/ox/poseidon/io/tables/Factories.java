@@ -136,8 +136,8 @@ public final class Factories {
 
   /**
    * @param tableDefinition factory for the shape of the table to grow
-   * @param values          one value per column, in column order, each asked
-   *                        with no context
+   * @param columns         one reporter per column, in column order, each
+   *                        asked with no context
    * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
    *         {@link SteppableTable}
    * @see SteppableTable
@@ -150,11 +150,11 @@ public final class Factories {
       ? super Void,
       ? super Void,
       ?
-    >... values
+    >... columns
   ) {
     return new SteppableTableFactory(
       tableDefinition,
-      ImmutableList.copyOf(values)
+      ImmutableList.copyOf(columns)
     );
   }
 
@@ -259,8 +259,8 @@ public final class Factories {
   }
 
   /**
-   * @param key             factory for the mapping that reads the lookup key
-   *                        from the thing mapped
+   * @param key             factory for the reporter that reads the lookup key
+   *                        from its input
    * @param table           factory for the table to look values up in
    * @param rowKeyBuilder   factory for the function deriving each table row's
    *                        map key
@@ -294,8 +294,8 @@ public final class Factories {
   }
 
   /**
-   * @param key             factory for the mapping that reads the lookup key
-   *                        from the thing mapped
+   * @param key             factory for the reporter that reads the lookup key
+   *                        from its input
    * @param table           factory for the table to look values up in
    * @param rowKeyBuilder   factory for the function deriving each table row's
    *                        map key

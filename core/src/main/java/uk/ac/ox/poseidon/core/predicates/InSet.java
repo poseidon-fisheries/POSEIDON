@@ -28,7 +28,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that is true iff the thing tested is a member of a
+ * A yes/no reporter that is true iff the thing tested is a member of a
  * collection read under the context. Built via
  * {@link Factories#in(uk.ac.ox.poseidon.core.ReporterFactory)} in this package.
  *
@@ -42,10 +42,10 @@ public class InSet<C, T> implements Reporter<C, T, Boolean> {
     ? super C,
     ? super Void,
     ? extends Collection<? extends T>
-  > values;
+  > members;
 
   @Override
   public Boolean apply(final C context, final T argument) {
-    return values.apply(context, null).contains(argument);
+    return members.apply(context, null).contains(argument);
   }
 }

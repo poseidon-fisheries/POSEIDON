@@ -29,7 +29,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A value of the time from a start date-time to an end date-time, both read
+ * A reporter of the time from a start date-time to an end date-time, both read
  * anew on every call: negative once the end is before the start. Built via
  * {@link Factories#durationBetween(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.

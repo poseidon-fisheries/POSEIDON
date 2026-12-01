@@ -197,7 +197,7 @@ class FactoriesTest {
   }
 
   @Test
-  void dateTimeAfterAddsAMappingAmountToAValueReference() {
+  void dateTimeAfterAddsAnAmountReadFromTheInputToAFixedReference() {
     final ReporterFactory<Scope, Object, Integer, Duration> travelHours =
       scope -> (_, hours) -> Duration.ofHours(hours);
     final var arrival = dateTimeAfter(REFERENCE_FACTORY, travelHours).get(
@@ -208,7 +208,7 @@ class FactoriesTest {
   }
 
   @Test
-  void dateTimeAfterAddsAMappingAmountToAMappingReference() {
+  void dateTimeAfterAddsAnAmountReadFromTheInputToAReferenceReadFromIt() {
     final ReporterFactory<Scope, Object, Integer, LocalDateTime> stop = scope ->
       (_, hours) ->
         REFERENCE.plusHours(hours);

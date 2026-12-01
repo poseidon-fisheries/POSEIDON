@@ -27,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A yes/no mapping that negates a wrapped yes/no mapping. Built via
+ * A yes/no reporter that negates a wrapped yes/no reporter. Built via
  * {@link Factories Factories.not(...)} in this package.
  *
  * @param <C> the type of the context
