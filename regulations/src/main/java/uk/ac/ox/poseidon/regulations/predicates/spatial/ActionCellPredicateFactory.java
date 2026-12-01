@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toPredicate;
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -66,7 +66,7 @@ public class ActionCellPredicateFactory<S extends Scope>
   ) {
     return new ActionCellPredicate(
       modelGrid.get(scope),
-      toPredicate(cellPredicate.get(scope))
+      toFunction(cellPredicate.get(scope))::apply
     );
   }
 }

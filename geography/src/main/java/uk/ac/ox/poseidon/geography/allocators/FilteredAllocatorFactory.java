@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.allocators;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toPredicate;
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -61,7 +61,7 @@ public class FilteredAllocatorFactory<S extends Scope> extends RelativeScopeFact
   protected FilteredAllocator newInstance(final S scope) {
     return new FilteredAllocator(
       delegateAllocator.get(scope),
-      toPredicate(cellPredicate.get(scope))
+      toFunction(cellPredicate.get(scope))::apply
     );
   }
 }

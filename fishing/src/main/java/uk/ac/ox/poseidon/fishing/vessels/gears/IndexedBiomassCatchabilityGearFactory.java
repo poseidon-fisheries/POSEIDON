@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.gears;
 
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 
 import java.time.Duration;

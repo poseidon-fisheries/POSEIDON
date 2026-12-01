@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.regulations;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toPredicate;
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import lombok.*;
 import lombok.Getter;
@@ -55,6 +55,6 @@ public class PermittedIfFactory<
 
   @Override
   protected PermittedIf<A> newInstance(final S scope) {
-    return new PermittedIf<>(toPredicate(actionPredicate.get(scope)));
+    return new PermittedIf<>(toFunction(actionPredicate.get(scope))::apply);
   }
 }

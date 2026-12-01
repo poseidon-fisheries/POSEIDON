@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.io.tables;
 
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;

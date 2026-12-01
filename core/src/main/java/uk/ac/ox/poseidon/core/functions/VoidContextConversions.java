@@ -23,50 +23,24 @@
 package uk.ac.ox.poseidon.core.functions;
 
 import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * Turns a live value or mapping whose context is {@link Void} into the plain
- * {@link Supplier}, {@link Predicate} or {@link Function} held by a component
- * that has no context to give: a grid built cell by cell, a regulation judging
- * an action, a gear fishing. The component's factory takes the value with
- * {@code Void} as its context, so a value that reads a vessel is refused when
- * the scenario is compiled, and converts it once, when it builds. Each call
- * passes {@code null}, the only value of {@code Void}.
+ * Converts a reporter whose context is {@link Void} to a plain {@link Function}
+ * for a component with no context to supply. The component's factory converts
+ * it once, when it builds. Each call passes {@code null} as the context.
  */
 public final class VoidContextConversions {
 
   private VoidContextConversions() {}
 
   /**
-   * @param value a value whose context is {@code Void}
-   * @return a supplier of that value
-   */
-  public static <R> Supplier<R> toSupplier(
-    final Function<? super Void, ? extends R> value
-  ) {
-    return () -> value.apply(null);
-  }
-
-  /**
-   * @param mapping a yes/no mapping whose context is {@code Void}
-   * @return a predicate testing what the mapping tests
-   */
-  public static <T> Predicate<T> toPredicate(
-    final Reporter<? super Void, ? super T, Boolean> mapping
-  ) {
-    return t -> mapping.apply(null, t);
-  }
-
-  /**
-   * @param mapping a mapping whose context is {@code Void}
-   * @return a function mapping what the mapping maps
+   * @param reporter a reporter whose context is {@code Void}
+   * @return a function supplying no context to the reporter
    */
   public static <T, R> Function<T, R> toFunction(
-    final Reporter<? super Void, ? super T, ? extends R> mapping
+    final Reporter<? super Void, ? super T, ? extends R> reporter
   ) {
-    return t -> mapping.apply(null, t);
+    return argument -> reporter.apply(null, argument);
   }
 }

@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.regulations;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toPredicate;
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -56,6 +56,6 @@ public class ForbiddenIfFactory<
 
   @Override
   protected ForbiddenIf<A> newInstance(final S scope) {
-    return new ForbiddenIf<>(toPredicate(actionPredicate.get(scope)));
+    return new ForbiddenIf<>(toFunction(actionPredicate.get(scope))::apply);
   }
 }

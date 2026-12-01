@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toPredicate;
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -62,7 +62,7 @@ public class ActionCoordinatePredicateFactory<S extends Scope>
     final S scope
   ) {
     return new ActionCoordinatePredicate(
-      toPredicate(coordinatePredicate.get(scope))
+      toFunction(coordinatePredicate.get(scope))::apply
     );
   }
 }

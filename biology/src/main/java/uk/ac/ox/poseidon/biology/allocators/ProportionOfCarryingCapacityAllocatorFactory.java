@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.biology.allocators;
 
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;

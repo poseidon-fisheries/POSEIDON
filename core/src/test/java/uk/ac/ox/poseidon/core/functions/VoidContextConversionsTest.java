@@ -24,11 +24,11 @@ package uk.ac.ox.poseidon.core.functions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toPredicate;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 
@@ -52,8 +52,9 @@ class VoidContextConversionsTest {
       contexts.add(context);
       return i > 0;
     };
-    assertThat(toPredicate(positive).test(1)).isTrue();
-    assertThat(toPredicate(positive).test(-1)).isFalse();
+    final Predicate<Integer> predicate = toFunction(positive)::apply;
+    assertThat(predicate.test(1)).isTrue();
+    assertThat(predicate.test(-1)).isFalse();
     assertThat(contexts).containsExactly(null, null);
   }
 
