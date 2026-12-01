@@ -30,12 +30,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link CsvTableWriter}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link CsvTableWriter}, built
  * via {@link Factories#csvTableWriter(Factory, Factory, boolean, boolean)}.
  */
 @Getter
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CsvTableWriterFactory<S extends Scope> extends RelativeScopeFactory<
+public class CsvTableWriterFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   CsvTableWriter
 > {

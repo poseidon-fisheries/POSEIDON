@@ -28,12 +28,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link FisheableBiomassGrids} over the
+ * A {@link DerivedLevelFactory} for a {@link FisheableBiomassGrids} over the
  * resolved {@code biomassGrids}. Built via
  * {@link Factories#fisheableBiomassGrids}.
  */
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FisheableBiomassGridsFactory<S extends Scope> extends RelativeScopeFactory<
+public class FisheableBiomassGridsFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   FisheableBiomassGrids
 > {

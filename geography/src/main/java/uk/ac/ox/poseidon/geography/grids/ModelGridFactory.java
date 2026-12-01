@@ -30,12 +30,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Envelope;
 
 /**
- * A {@link GlobalScopeFactory} for a {@link ModelGrid} covering a fixed
+ * A {@link GlobalLevelFactory} for a {@link ModelGrid} covering a fixed
  * geographic bounding box, divided into cells of a fixed resolution (both
  * dimensions must divide evenly into the resolution). Built via
  * {@link Factories#modelGrid(double, double, double, double, double)}.
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.geography.Envelope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ModelGridFactory extends GlobalScopeFactory<ModelGrid> {
+public class ModelGridFactory extends GlobalLevelFactory<ModelGrid> {
 
   private final double resolutionInDegrees;
   private final double westLongitude;

@@ -89,7 +89,7 @@ class ScenarioCheckTest {
       .build();
   }
 
-  static final class Leaf extends GlobalScopeFactory<Object> {
+  static final class Leaf extends GlobalLevelFactory<Object> {
 
     private boolean wasBuilt;
 
@@ -102,7 +102,7 @@ class ScenarioCheckTest {
 
   /** Holds its children in a map, and records what it sees. */
   static final class MapHolder
-    extends GlobalScopeFactory<Object>
+    extends GlobalLevelFactory<Object>
     implements ScenarioCheck
   {
 
@@ -130,7 +130,7 @@ class ScenarioCheckTest {
 
   /** Holds its children, builds them, and records what it sees. */
   static class RecordingCheck
-    extends GlobalScopeFactory<Object>
+    extends GlobalLevelFactory<Object>
     implements ScenarioCheck
   {
 

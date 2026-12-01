@@ -29,7 +29,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link SimulationScopeFactory} for the simulation's random number
+ * A {@link SimulationLevelFactory} for the simulation's random number
  * generator: the one every draw of a run makes, so that a seed gives the same
  * run. A factory that draws takes this as an input rather than reading the
  * simulation. Built via
@@ -40,7 +40,7 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomNumberGeneratorFactory
-  extends SimulationScopeFactory<MersenneTwisterFast>
+  extends SimulationLevelFactory<MersenneTwisterFast>
 {
 
   @Override

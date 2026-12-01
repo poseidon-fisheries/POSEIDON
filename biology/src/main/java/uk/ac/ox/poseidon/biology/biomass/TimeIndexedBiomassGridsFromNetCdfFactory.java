@@ -46,8 +46,8 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.grids.TimeIndexedNetCdfGridReader;
@@ -57,7 +57,7 @@ import uk.ac.ox.poseidon.geography.grids.TimeIndexedNetCdfGridReader;
  * raster per species, on a grid that must align cell-for-cell with the given
  * {@link ModelGrid} (no resampling is performed; misalignment is an error). The
  * resulting grids are immutable and meant to be shared: this resolves to global
- * scope when its input factories do (see {@link RelativeScopeFactory}), so the
+ * scope when its input factories do (see {@link DerivedLevelFactory}), so the
  * whole map is typically computed once and reused across every simulation
  * started from the same loaded scenario.
  * <p>
@@ -75,7 +75,7 @@ import uk.ac.ox.poseidon.geography.grids.TimeIndexedNetCdfGridReader;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TimeIndexedBiomassGridsFromNetCdfFactory<S extends Scope> extends RelativeScopeFactory<
+public class TimeIndexedBiomassGridsFromNetCdfFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   ImmutableMap<LocalDateTime, ImmutableList<ImmutableBiomassGrid>>
 > {

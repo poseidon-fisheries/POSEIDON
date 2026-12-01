@@ -27,12 +27,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link Pair}, built via
+ * A {@link DerivedLevelFactory} counterpart of {@link Pair}, built via
  * {@link Factories#pair(Factory, Factory)}.
  */
 @Getter
@@ -44,7 +44,7 @@ public class PairFactory<
   S extends Scope,
   A,
   B
-> extends RelativeScopeFactory<S, Pair<A, B>> {
+> extends DerivedLevelFactory<S, Pair<A, B>> {
 
   private final Factory<? super S, ? extends A> first;
   private final Factory<? super S, ? extends B> second;

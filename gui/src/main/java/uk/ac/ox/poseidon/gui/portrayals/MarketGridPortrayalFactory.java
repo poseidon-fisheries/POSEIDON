@@ -30,12 +30,12 @@ import lombok.experimental.SuperBuilder;
 import sim.portrayal.grid.SparseGridPortrayal2D;
 import sim.portrayal.simple.OvalPortrayal2D;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 
 /**
- * A {@link SimulationScopeFactory} that portrays a {@link MarketGrid} as ovals,
+ * A {@link SimulationLevelFactory} that portrays a {@link MarketGrid} as ovals,
  * one per market cell.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public final class MarketGridPortrayalFactory
-  extends SimulationScopeFactory<SparseGridPortrayal2D>
+  extends SimulationLevelFactory<SparseGridPortrayal2D>
 {
 
   private final Factory<

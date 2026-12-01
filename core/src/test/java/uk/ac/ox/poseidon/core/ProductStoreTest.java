@@ -136,7 +136,7 @@ class ProductStoreTest {
     Simulation simulation;
   }
 
-  static final class ProductFactory extends SimulationScopeFactory<Product> {
+  static final class ProductFactory extends SimulationLevelFactory<Product> {
 
     @Override
     protected Product newInstance(final SimulationScope scope) {

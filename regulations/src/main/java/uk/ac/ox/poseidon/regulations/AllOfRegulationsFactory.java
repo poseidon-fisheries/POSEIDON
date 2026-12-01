@@ -31,12 +31,12 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link AllOfRegulations}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link AllOfRegulations}, built
  * via {@link Factories#allOf(Factory...)}.
  */
 @Getter
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.core.Scope;
 public class AllOfRegulationsFactory<
   S extends Scope,
   A extends Action<?>
-> extends RelativeScopeFactory<S, AllOfRegulations<A>> {
+> extends DerivedLevelFactory<S, AllOfRegulations<A>> {
 
   @Singular
   private final ImmutableList<

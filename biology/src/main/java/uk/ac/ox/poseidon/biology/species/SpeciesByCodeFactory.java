@@ -29,12 +29,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} that filters a resolved list of species down
+ * A {@link DerivedLevelFactory} that filters a resolved list of species down
  * to the ones whose code appears in a resolved list of codes. There's no
  * separate plain component class here: the produced {@link List} is returned
  * as-is, with no wrapper type to carry documentation, so this factory carries
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SpeciesByCodeFactory<S extends Scope> extends RelativeScopeFactory<
+public class SpeciesByCodeFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   List<? extends Species>
 > {

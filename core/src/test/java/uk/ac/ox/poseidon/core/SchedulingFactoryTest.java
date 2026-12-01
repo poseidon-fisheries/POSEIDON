@@ -71,7 +71,7 @@ class SchedulingFactoryTest {
     public void step(final SimState simState) {}
   }
 
-  static final class StepFactory extends SimulationScopeFactory<Step> {
+  static final class StepFactory extends SimulationLevelFactory<Step> {
 
     @Override
     protected Step newInstance(final SimulationScope scope) {

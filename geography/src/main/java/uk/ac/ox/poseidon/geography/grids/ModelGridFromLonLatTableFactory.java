@@ -29,15 +29,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.utils.LonLatTable;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link ModelGrid} sized to fit a
+ * A {@link DerivedLevelFactory} for a {@link ModelGrid} sized to fit a
  * resolved {@link LonLatTable}'s coordinates, padded by a fixed margin: the
  * envelope is the coordinates' bounding box expanded by
  * {@code mapPaddingInDegrees} on every side, and the grid height is derived
@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.geography.utils.LonLatTable;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ModelGridFromLonLatTableFactory<S extends Scope> extends RelativeScopeFactory<
+public class ModelGridFromLonLatTableFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   ModelGrid
 > {

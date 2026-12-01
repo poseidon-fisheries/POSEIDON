@@ -31,14 +31,14 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link DepartNowActionFunction},
+ * A {@link SimulationLevelFactory} counterpart of {@link DepartNowActionFunction},
  * built via {@link Factories#departNow}.
  */
 @Getter
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 @AllArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class DepartNowActionFunctionFactory
-  extends SimulationScopeFactory<Reporter<Vessel, Object, DepartNow>>
+  extends SimulationLevelFactory<Reporter<Vessel, Object, DepartNow>>
   implements ReporterFactory<SimulationScope, Vessel, Object, DepartNow>
 {
 

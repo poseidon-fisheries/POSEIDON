@@ -45,7 +45,7 @@ public final class Factories {
 
   /**
    * @param value the value to always resolve to
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} that always
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} that always
    *         resolves to {@code value}
    * @see ObjectFactory
    */
@@ -55,7 +55,7 @@ public final class Factories {
 
   /**
    * @param values the component factories to resolve, in order
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link List} of the resolved values
    * @see ListFactory
    */
@@ -68,7 +68,7 @@ public final class Factories {
 
   /**
    * @param values the component factories to resolve, in order
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link List} of the resolved values
    * @see ListFactory
    */
@@ -80,7 +80,7 @@ public final class Factories {
 
   /**
    * @param values the literal values to wrap
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} that always
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} that always
    *         resolves to a {@link List} of {@code values}
    * @see ObjectFactory
    */
@@ -92,7 +92,7 @@ public final class Factories {
   /**
    * @param first  factory for the first value
    * @param second factory for the second value
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Pair} of the resolved values
    * @see Pair
    */
@@ -104,7 +104,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
    *         id of the simulation run
    * @see RunIdFactory
    */
@@ -124,7 +124,7 @@ public final class Factories {
 
   /**
    * @param process factory for the steppable to register as a final process
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
    *         resolved steppable, registered to run at simulation
    *         {@code finish()}
    * @see FinalProcessFactory

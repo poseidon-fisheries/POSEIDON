@@ -36,13 +36,13 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import si.uom.quantity.VolumetricFlowRate;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of
+ * A {@link DerivedLevelFactory} counterpart of
  * {@link FixedBiomassProportionGear}, built via
  * {@link Factories#fixedBiomassProportionGear}.
  */
@@ -51,7 +51,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FixedBiomassProportionGearFactory<S extends Scope> extends RelativeScopeFactory<
+public class FixedBiomassProportionGearFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   FixedBiomassProportionGear
 > {

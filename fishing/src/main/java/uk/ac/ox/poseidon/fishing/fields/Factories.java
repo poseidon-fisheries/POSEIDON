@@ -34,7 +34,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link VesselField} over the resolved grid
    * @see VesselFieldFactory
    */

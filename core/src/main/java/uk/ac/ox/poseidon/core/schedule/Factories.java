@@ -35,8 +35,8 @@ import sim.engine.Sequence;
 import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SchedulingFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
  * Factories for {@link Steppable}s that schedule themselves onto the
@@ -197,7 +197,7 @@ public final class Factories {
 
   /**
    * @param steppables factories for the steppables to run in order
-   * @return a {@link SimulationScopeFactory} for a {@link Sequence} over the
+   * @return a {@link SimulationLevelFactory} for a {@link Sequence} over the
    *         resolved steppables
    * @see SteppableSequenceFactory
    */
@@ -210,7 +210,7 @@ public final class Factories {
 
   /**
    * @param steppables factories for the steppables to run in random order
-   * @return a {@link SimulationScopeFactory} for a {@link RandomSequence} over
+   * @return a {@link SimulationLevelFactory} for a {@link RandomSequence} over
    *         the resolved steppables
    * @see SteppableRandomSequenceFactory
    */

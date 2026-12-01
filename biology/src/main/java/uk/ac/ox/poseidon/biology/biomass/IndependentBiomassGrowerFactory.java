@@ -27,12 +27,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for an {@link IndependentBiomassGrower}. Built
+ * A {@link DerivedLevelFactory} for an {@link IndependentBiomassGrower}. Built
  * via {@link Factories#independentBiomassGrower}.
  */
 @Getter
@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IndependentBiomassGrowerFactory<S extends Scope> extends RelativeScopeFactory<
+public class IndependentBiomassGrowerFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   IndependentBiomassGrower
 > {

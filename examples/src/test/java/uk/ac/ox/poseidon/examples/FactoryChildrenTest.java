@@ -42,13 +42,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AbstractFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 
 /**
  * Every child factory of a factory must be reachable through a bean property,
  * possibly inside a map or a collection: the YAML writer,
- * {@code RelativeScopeFactory}'s scope inference and anything else that walks
+ * {@code DerivedLevelFactory}'s scope inference and anything else that walks
  * the factory graph find children that way, and a hidden child breaks all of
  * them. This test checks every {@link AbstractFactory} subclass in POSEIDON.
  */
@@ -77,14 +77,14 @@ class FactoryChildrenTest {
 
   @Test
   @SuppressWarnings("unchecked")
-  void everyRelativeFactoryTellsItsInputsFromItsHeldChildren()
+  void everyDerivedFactoryTellsItsInputsFromItsHeldChildren()
     throws IOException {
     final List<String> untypedProperties = new ArrayList<>();
     for (final Class<?> factoryClass : factoryClasses("uk.ac.ox.poseidon")) {
-      if (RelativeScopeFactory.class.isAssignableFrom(factoryClass)) {
+      if (DerivedLevelFactory.class.isAssignableFrom(factoryClass)) {
         try {
-          RelativeScopeFactory.inputReadMethodsOf(
-            (Class<? extends RelativeScopeFactory<?, ?>>) factoryClass
+          DerivedLevelFactory.inputReadMethodsOf(
+            (Class<? extends DerivedLevelFactory<?, ?>>) factoryClass
           );
         } catch (final IllegalStateException e) {
           untypedProperties.add(e.getMessage());

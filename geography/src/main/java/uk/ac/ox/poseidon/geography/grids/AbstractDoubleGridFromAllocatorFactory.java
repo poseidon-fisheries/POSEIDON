@@ -31,13 +31,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.allocators.Allocator;
 
 /**
- * A {@link RelativeScopeFactory} base for building a {@link DoubleGrid} from a
+ * A {@link DerivedLevelFactory} base for building a {@link DoubleGrid} from a
  * resolved {@link Allocator}: applies the allocator to every cell (skipping the
  * running sum for {@link Double#NaN}, i.e. excluded cells) and hands the
  * resulting per-cell values, plus their sum, to {@link #postProcess} before
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.geography.allocators.Allocator;
 abstract class AbstractDoubleGridFromAllocatorFactory<
   S extends Scope,
   G extends DoubleGrid
-> extends RelativeScopeFactory<S, G> {
+> extends DerivedLevelFactory<S, G> {
 
   private final Factory<? super S, ? extends ModelGrid> modelGrid;
   private final Factory<? super S, ? extends Allocator> allocator;

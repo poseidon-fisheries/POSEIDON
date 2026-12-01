@@ -42,7 +42,7 @@ public final class Factories {
    * @param bathymetricGrid factory for the grid to find water/land cells on
    * @param portGrid        factory for the grid of ports
    * @param distance        factory for the distance calculator
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DefaultPathCache}
    * @see DefaultPathCacheFactory
    */
@@ -57,7 +57,7 @@ public final class Factories {
   /**
    * @param bathymetricGrid factory for the grid to find water/land cells on
    * @param portGrid        factory for the grid of ports
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link AccessibleWaterCellsCache}
    * @see AccessibleWaterCellsCacheFactory
    */
@@ -72,7 +72,7 @@ public final class Factories {
    * @param bathymetricGrid factory for the grid to find water/land cells on
    * @param portGrid        factory for the grid of ports
    * @param distance        factory for the distance calculator
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for this
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for this
    *         package's default {@link GridPathFinder}
    * @see DefaultPathFinderFactory
    */
@@ -99,7 +99,7 @@ public final class Factories {
   /**
    * @param pathFinder finds the path between two cells
    * @param distance   measures the paths
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link PathLengthCalculator}
    * @see PathLengthCalculator
    */

@@ -54,7 +54,7 @@ import lombok.experimental.SuperBuilder;
  * neither, such as a raw {@code Factory} or {@code Factory<?, ?>}, is refused,
  * since its type cannot tell an input from a held child.
  * <p>
- * A relative factory's bound is {@link Scope}: a class that needs a minimum
+ * A derived factory's bound is {@link Scope}: a class that needs a minimum
  * level, because its product holds mutable state of its own, its build
  * registers through the scope or has side effects on what its inputs give it,
  * declares its level with a level base class instead.
@@ -65,7 +65,7 @@ import lombok.experimental.SuperBuilder;
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
-public abstract class RelativeScopeFactory<
+public abstract class DerivedLevelFactory<
   S extends Scope,
   P
 > extends AbstractFactory<S, P> {
@@ -86,9 +86,9 @@ public abstract class RelativeScopeFactory<
   private final transient Supplier<Class<? extends Scope>> inputLevel =
     Suppliers.memoize(() ->
       inputs()
-        .map(RelativeScopeFactory::levelOf)
+        .map(DerivedLevelFactory::levelOf)
         .filter(Objects::nonNull)
-        .reduce(RelativeScopeFactory::narrower)
+        .reduce(DerivedLevelFactory::narrower)
         .orElse(null)
     );
 
@@ -96,21 +96,21 @@ public abstract class RelativeScopeFactory<
   private final transient Supplier<Boolean> hasUnlevelledInput =
     Suppliers.memoize(() ->
       inputs().anyMatch(input ->
-        input instanceof final RelativeScopeFactory<?, ?> relative
+        input instanceof final DerivedLevelFactory<?, ?> relative
           ? relative.hasUnlevelledInput.get()
           : !(input instanceof AbstractFactory)
       )
     );
 
   /**
-   * @param factoryClass a relative factory class
+   * @param factoryClass a derived factory class
    * @return the read methods of its properties that hold inputs
    * @throws IllegalStateException naming the class and the property, if a
    *                               property typed as a factory cannot be told
    *                               to be an input or a held child
    */
   public static List<Method> inputReadMethodsOf(
-    final Class<? extends RelativeScopeFactory<?, ?>> factoryClass
+    final Class<? extends DerivedLevelFactory<?, ?>> factoryClass
   ) {
     return INPUT_READ_METHODS.get(factoryClass);
   }
@@ -131,20 +131,20 @@ public abstract class RelativeScopeFactory<
   }
 
   /**
-   * @throws UnsupportedOperationException always: a relative factory's level
+   * @throws UnsupportedOperationException always: a derived factory's level
    *                                       is derived from its inputs (see
    *                                       {@link #levelFor}), not declared
    */
   @Override
   protected Class<S> scopeClass() {
     throw new UnsupportedOperationException(
-      "Relative scope factories do not declare a level"
+      "Derived factories do not declare a level"
     );
   }
 
   private static Class<? extends Scope> levelOf(final Object input) {
     return switch (input) {
-      case final RelativeScopeFactory<
+      case final DerivedLevelFactory<
         ?,
         ?
       > relative -> relative.inputLevel.get();
@@ -157,7 +157,7 @@ public abstract class RelativeScopeFactory<
     return INPUT_READ_METHODS.get(getClass())
       .stream()
       .map(this::read)
-      .flatMap(RelativeScopeFactory::factoriesIn);
+      .flatMap(DerivedLevelFactory::factoriesIn);
   }
 
   private Object read(final Method readMethod) {
@@ -174,10 +174,10 @@ public abstract class RelativeScopeFactory<
       case final Map<?, ?> map -> map
         .values()
         .stream()
-        .flatMap(RelativeScopeFactory::factoriesIn);
+        .flatMap(DerivedLevelFactory::factoriesIn);
       case final Collection<?> collection -> collection
         .stream()
-        .flatMap(RelativeScopeFactory::factoriesIn);
+        .flatMap(DerivedLevelFactory::factoriesIn);
       default -> Stream.of(value);
     };
   }
@@ -200,7 +200,7 @@ public abstract class RelativeScopeFactory<
   ) {
     final TypeToken<?> classType = TypeToken.of(factoryClass);
     final Type scopeVariable = classType
-      .resolveType(RelativeScopeFactory.class.getTypeParameters()[0])
+      .resolveType(DerivedLevelFactory.class.getTypeParameters()[0])
       .getType();
     return ReadableProperties.of(factoryClass)
       .stream()

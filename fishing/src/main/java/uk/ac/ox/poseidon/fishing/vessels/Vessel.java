@@ -47,6 +47,7 @@ import org.joda.money.Money;
 import sim.portrayal.Oriented2D;
 import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;

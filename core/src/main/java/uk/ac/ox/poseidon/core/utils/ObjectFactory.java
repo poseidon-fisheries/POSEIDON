@@ -26,11 +26,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} that always resolves to the given value,
+ * A {@link GlobalLevelFactory} that always resolves to the given value,
  * unchanged. No separate plain component class here: the produced value is
  * passed through as-is, with nothing to wrap. Built via {@link Factories
  * Factories.object(...)/Factories.listOf(...)}. The value must be a
@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ObjectFactory<P> extends GlobalScopeFactory<P> {
+public class ObjectFactory<P> extends GlobalLevelFactory<P> {
 
   private final P value;
 
@@ -53,7 +53,7 @@ public class ObjectFactory<P> extends GlobalScopeFactory<P> {
     P,
     C extends ObjectFactory<P>,
     B extends ObjectFactoryBuilder<P, C, B>
-  > extends GlobalScopeFactory.GlobalScopeFactoryBuilder<P, C, B> {
+  > extends GlobalLevelFactory.GlobalLevelFactoryBuilder<P, C, B> {
 
     /**
      * @throws IllegalArgumentException if the value is not a literal

@@ -35,7 +35,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
    *         simulation's {@link EventManager}
    * @see EventManagerFactory
    */
@@ -45,7 +45,7 @@ public final class Factories {
 
   /**
    * @param eventAccumulator factory for the accumulator to periodically clear
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link EventClearer} over the resolved accumulator
    * @see EventClearer
    */

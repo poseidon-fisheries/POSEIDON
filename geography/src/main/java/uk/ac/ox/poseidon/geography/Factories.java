@@ -33,7 +33,7 @@ public final class Factories {
   /**
    * @param longitude the longitude, in degrees
    * @param latitude  the latitude, in degrees
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link Coordinate}
    * @see Coordinate
    */
@@ -51,7 +51,7 @@ public final class Factories {
    * @param minY one of the envelope's y bounds (ordered with {@code maxY}
    *             automatically)
    * @param maxY the other y bound
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
    *         {@link Envelope}
    * @see Envelope
    */

@@ -28,12 +28,12 @@ import lombok.*;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link PermittedIf}. Built via
+ * A {@link DerivedLevelFactory} for a {@link PermittedIf}. Built via
  * {@link Factories#permittedIf}.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
 public class PermittedIfFactory<
   S extends Scope,
   A extends Action<?>
-> extends RelativeScopeFactory<S, PermittedIf<A>> {
+> extends DerivedLevelFactory<S, PermittedIf<A>> {
 
   private final ReporterFactory<
     ? super S,

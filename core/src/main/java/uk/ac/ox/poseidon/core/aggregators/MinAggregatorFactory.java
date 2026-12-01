@@ -27,11 +27,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link MinAggregator}, built via
+ * A {@link GlobalLevelFactory} counterpart of {@link MinAggregator}, built via
  * {@link Factories#minAggregator()}.
  */
 @Getter
@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MinAggregatorFactory extends GlobalScopeFactory<MinAggregator> {
+public class MinAggregatorFactory extends GlobalLevelFactory<MinAggregator> {
 
   @Override
   protected MinAggregator newInstance(final Scope scope) {

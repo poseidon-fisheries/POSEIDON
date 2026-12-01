@@ -31,12 +31,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for the numeric value, in kilograms, of a
+ * A {@link DerivedLevelFactory} for the numeric value, in kilograms, of a
  * resolved {@link Mass} quantity — a convenience unwrapper for code that wants
  * a plain {@code double} rather than a JSR-385 {@link Quantity}. No separate
  * plain component class here: the produced value is a bare {@link Double}, with
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class KilogramsFactory<S extends Scope> extends RelativeScopeFactory<
+public class KilogramsFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   Double
 > {

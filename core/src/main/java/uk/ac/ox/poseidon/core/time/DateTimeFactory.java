@@ -28,11 +28,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} for a fixed {@link LocalDateTime}. No separate
+ * A {@link GlobalLevelFactory} for a fixed {@link LocalDateTime}. No separate
  * plain component class here: the produced value is a bare JDK type, with no
  * wrapper to carry documentation. Built via {@link Factories} —
  * {@code startOf(LocalDate)} or {@code dateTime(LocalDateTime)}.
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DateTimeFactory extends GlobalScopeFactory<LocalDateTime> {
+public class DateTimeFactory extends GlobalLevelFactory<LocalDateTime> {
 
   private final Integer year;
   private final Integer month;

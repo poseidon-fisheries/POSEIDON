@@ -30,12 +30,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link Path} resolved against another
+ * A {@link DerivedLevelFactory} for a {@link Path} resolved against another
  * {@link PathFactory}'s resolved path, built via {@link PathFactory#plus}.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RelativePathFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Path>
+  extends DerivedLevelFactory<S, Path>
   implements PathFactory<S>
 {
 

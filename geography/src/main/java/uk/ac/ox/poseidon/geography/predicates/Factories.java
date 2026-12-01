@@ -45,7 +45,7 @@ public final class Factories {
 
   /**
    * @param bathymetricGrid factory for the grid to test cells against
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link IsActiveWaterCell}
    * @see IsActiveWaterCell
    */
@@ -82,7 +82,7 @@ public final class Factories {
 
   /**
    * @param envelope factory for the bounding box to test coordinates against
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link InRectangularArea}
    * @see InRectangularArea
    */
@@ -94,7 +94,7 @@ public final class Factories {
 
   /**
    * @param geometries factory for the geometries to test coordinates against
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link InGeometries}
    * @see InGeometries
    */

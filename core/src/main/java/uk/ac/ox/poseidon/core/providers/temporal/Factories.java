@@ -150,7 +150,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
    *         date-time the simulation's clock starts at
    * @see StartingDateTimeFactory
    */

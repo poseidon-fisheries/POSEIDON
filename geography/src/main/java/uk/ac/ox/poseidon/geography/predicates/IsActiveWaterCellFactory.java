@@ -27,8 +27,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link IsActiveWaterCell},
+ * A {@link DerivedLevelFactory} counterpart of {@link IsActiveWaterCell},
  * built via {@link Factories#isActiveWaterCell(Factory)}.
  */
 @Getter
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class IsActiveWaterCellFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Object, Cell, Boolean>>
+  extends DerivedLevelFactory<S, Reporter<Object, Cell, Boolean>>
   implements ReporterFactory<S, Object, Cell, Boolean>
 {
 

@@ -27,13 +27,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link ContextProperty}. Each
+ * A {@link GlobalLevelFactory} counterpart of {@link ContextProperty}. Each
  * subclass fixes the class the property path starts from, so that only the path
  * appears in a scenario.
  *
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public abstract class ContextPropertyFactory<C, R>
-  extends GlobalScopeFactory<Reporter<C, Object, R>>
+  extends GlobalLevelFactory<Reporter<C, Object, R>>
   implements ReporterFactory<Scope, C, Object, R>
 {
 

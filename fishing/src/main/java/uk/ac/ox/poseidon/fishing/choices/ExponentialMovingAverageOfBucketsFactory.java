@@ -27,11 +27,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of
+ * A {@link GlobalLevelFactory} counterpart of
  * {@link ExponentialMovingAverageOfBuckets}, built via
  * {@link Factories#exponentialMovingAverageOfBuckets(double)}.
  */
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ExponentialMovingAverageOfBucketsFactory
-  extends GlobalScopeFactory<ExponentialMovingAverageOfBuckets>
+  extends GlobalLevelFactory<ExponentialMovingAverageOfBuckets>
 {
 
   private final double alpha;

@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
  * {@link PortGridFactory}, {@link RandomCellsPortGridFactory},
  * {@link PortsFromTableFactory}, or {@code MutablePortGrid.createPort}) or via
  * {@link Factories#port(String, String)} for a standalone
- * {@link uk.ac.ox.poseidon.core.GlobalScopeFactory}-resolved instance; a
+ * {@link uk.ac.ox.poseidon.core.GlobalLevelFactory}-resolved instance; a
  * {@code Port} carries no location of its own — that's tracked by whichever
  * {@link PortGrid} it's placed on.
  */

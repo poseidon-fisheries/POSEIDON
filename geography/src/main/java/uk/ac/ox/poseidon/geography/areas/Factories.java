@@ -37,7 +37,7 @@ public final class Factories {
   /**
    * @param modelGrid factory for the grid, in degrees of longitude and
    *                  latitude, to measure the cells of
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link SphericalCellAreaCalculator}
    * @see SphericalCellAreaCalculator
    */

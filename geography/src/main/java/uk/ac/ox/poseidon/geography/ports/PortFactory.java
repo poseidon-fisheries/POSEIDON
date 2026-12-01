@@ -27,11 +27,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link Port}, built via
+ * A {@link GlobalLevelFactory} counterpart of {@link Port}, built via
  * {@link Factories#port(String, String)}. Produces a standalone port not placed
  * on any {@link PortGrid} — most ports are created as a side effect of building
  * a grid instead (via {@link PortGridFactory},
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PortFactory extends GlobalScopeFactory<Port> {
+public class PortFactory extends GlobalLevelFactory<Port> {
 
   private final String code;
   private final String name;

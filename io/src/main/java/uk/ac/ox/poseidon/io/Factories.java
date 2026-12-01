@@ -38,7 +38,7 @@ public final class Factories {
    * @param target         factory for the directory to delete
    * @param ignoreIfAbsent whether a missing target is silently ignored rather
    *                       than an error
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DirectoryRemover} over the resolved target
    * @see DirectoryRemover
    */

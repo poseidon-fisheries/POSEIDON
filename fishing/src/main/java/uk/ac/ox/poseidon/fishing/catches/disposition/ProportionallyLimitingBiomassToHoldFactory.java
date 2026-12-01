@@ -27,11 +27,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of
+ * A {@link GlobalLevelFactory} counterpart of
  * {@link ProportionallyLimitingBiomassToHold}, built via
  * {@link Factories#proportionallyLimitingBiomassToHold()}.
  */
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ProportionallyLimitingBiomassToHoldFactory
-  extends GlobalScopeFactory<ProportionallyLimitingBiomassToHold>
+  extends GlobalLevelFactory<ProportionallyLimitingBiomassToHold>
 {
 
   @Override

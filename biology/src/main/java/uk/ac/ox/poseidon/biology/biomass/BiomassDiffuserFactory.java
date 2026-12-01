@@ -29,11 +29,11 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} for a {@link BiomassDiffuser}. Built via
+ * A {@link SimulationLevelFactory} for a {@link BiomassDiffuser}. Built via
  * {@link Factories#biomassDiffuser}.
  */
 @Getter
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class BiomassDiffuserFactory
-  extends SimulationScopeFactory<BiomassDiffuser>
+  extends SimulationLevelFactory<BiomassDiffuser>
 {
 
   private final Factory<

@@ -27,14 +27,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
 /**
- * A {@link GlobalScopeFactory} for an {@link InYear}. Built via
+ * A {@link GlobalLevelFactory} for an {@link InYear}. Built via
  * {@link Factories#inYear}.
  */
 @Getter
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.regulations.TemporalAction;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class InYearFactory
-  extends GlobalScopeFactory<Reporter<Object, TemporalAction<?>, Boolean>>
+  extends GlobalLevelFactory<Reporter<Object, TemporalAction<?>, Boolean>>
   implements ReporterFactory<Scope, Object, TemporalAction<?>, Boolean>
 {
 

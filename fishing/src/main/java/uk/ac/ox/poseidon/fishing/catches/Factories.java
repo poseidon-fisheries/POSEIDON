@@ -35,7 +35,7 @@ public final class Factories {
 
   /**
    * @param code the category's code
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link CatchCategory}
    * @see CatchCategory
    */
@@ -44,7 +44,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for
    *         {@link CatchCategory#UNCATEGORISED}
    * @see CatchCategory
    */
@@ -54,7 +54,7 @@ public final class Factories {
 
   /**
    * @param catchCategory the category every bucket gets sorted into
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link UniformCatchCategoriser}
    * @see UniformCatchCategoriser
    */

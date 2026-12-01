@@ -33,13 +33,13 @@ import sim.portrayal.LocationWrapper;
 import sim.portrayal.SimplePortrayal2D;
 import sim.portrayal.grid.ObjectGridPortrayal2D;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link SimulationScopeFactory} that shows each cell's lon/lat coordinate as
+ * A {@link SimulationLevelFactory} that shows each cell's lon/lat coordinate as
  * a tooltip, formatted to a fixed number of decimal places, with no visible
  * mark of its own.
  */
@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CoordinatesPortrayalFactory
-  extends SimulationScopeFactory<ObjectGridPortrayal2D>
+  extends SimulationLevelFactory<ObjectGridPortrayal2D>
 {
 
   private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;

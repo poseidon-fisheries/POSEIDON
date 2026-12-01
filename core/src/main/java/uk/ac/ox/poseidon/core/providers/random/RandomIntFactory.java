@@ -31,11 +31,11 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link RandomInt}, built via
+ * A {@link SimulationLevelFactory} counterpart of {@link RandomInt}, built via
  * {@link Factories#randomInt(int, int)}.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomIntFactory
-  extends SimulationScopeFactory<Reporter<Object, Object, Integer>>
+  extends SimulationLevelFactory<Reporter<Object, Object, Integer>>
   implements ReporterFactory<SimulationScope, Object, Object, Integer>
 {
 

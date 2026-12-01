@@ -29,15 +29,15 @@ import lombok.*;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.aggregators.Aggregator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link RelativeScopeFactory} base for building a
+ * A {@link DerivedLevelFactory} base for building a
  * {@link DefaultBathymetricGrid} from raw elevation samples: subclasses supply
  * the samples, grouped by grid cell (via {@link #readElevationValues}, since a
  * cell may receive several raw values, e.g. from an unaligned source grid);
@@ -52,7 +52,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public abstract class BathymetricGridFactory<S extends Scope> extends RelativeScopeFactory<
+public abstract class BathymetricGridFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   BathymetricGrid
 > {

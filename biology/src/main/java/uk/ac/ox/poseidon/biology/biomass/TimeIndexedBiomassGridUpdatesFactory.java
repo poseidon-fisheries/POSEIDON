@@ -34,8 +34,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -53,7 +53,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TimeIndexedBiomassGridUpdatesFactory<S extends Scope> extends RelativeScopeFactory<
+public class TimeIndexedBiomassGridUpdatesFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   List<Entry<LocalDateTime, BiomassGridUpdate>>
 > {

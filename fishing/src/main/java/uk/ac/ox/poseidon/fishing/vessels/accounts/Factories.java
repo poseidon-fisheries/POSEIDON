@@ -44,7 +44,7 @@ public final class Factories {
    * @param fleet         the fleet whose present vessels get charged
    * @param cost computes the amount to subtract from each vessel's
    *                      account
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FixedCostCollector}
    * @see FixedCostCollector
    */

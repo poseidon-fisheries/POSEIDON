@@ -20,14 +20,14 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.fishing.vessels;
+package uk.ac.ox.poseidon.core;
 
 import java.util.Map;
 
 /**
- * Something that has a vessel's attributes: the vessel itself, which has its
- * current ones, or an action it made, which keeps the ones it had when it made
- * the action.
+ * Something that has attributes: an agent, which has its current ones, or
+ * something it made, such as an action or a sale, which keeps the ones the
+ * agent had when it made it.
  */
 public interface HasAttributes {
   /**

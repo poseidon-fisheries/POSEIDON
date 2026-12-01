@@ -33,8 +33,8 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.field.grid.SparseGrid2D;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Pair;
 import uk.ac.ox.poseidon.geography.Coordinate;
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link RelativeScopeFactory} for an {@link ImmutablePortGrid} built from a
+ * A {@link DerivedLevelFactory} for an {@link ImmutablePortGrid} built from a
  * fixed list of (port, coordinate) pairs: each port's coordinate is snapped to
  * a valid land cell — its own cell if suitable, otherwise the closest suitable
  * land neighbour by resolved {@link DistanceCalculator}. Built via
@@ -55,7 +55,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PortGridFactory<S extends Scope> extends RelativeScopeFactory<
+public class PortGridFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   ImmutablePortGrid
 > {

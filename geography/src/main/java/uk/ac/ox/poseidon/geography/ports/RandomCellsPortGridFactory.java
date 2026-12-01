@@ -37,14 +37,14 @@ import lombok.experimental.SuperBuilder;
 import sim.field.grid.SparseGrid2D;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link SimulationScopeFactory} for a {@link MutablePortGrid} with a fixed
+ * A {@link SimulationLevelFactory} for a {@link MutablePortGrid} with a fixed
  * number of ports placed on randomly-chosen suitable land cells (land cells
  * with at least {@code minimumAdjacentWaterTiles} water neighbours),
  * using the simulation's own random stream. There's no separate plain component
@@ -60,7 +60,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomCellsPortGridFactory
-  extends SimulationScopeFactory<PortGrid>
+  extends SimulationLevelFactory<PortGrid>
 {
 
   private final Factory<

@@ -21,16 +21,16 @@ The model is built around a declarative configuration → runtime object pattern
 - When creating a new factory, extend `AbstractFactory`
   (`core/.../AbstractFactory.java`) rather than implementing `Factory` directly
   unless you have a specific reason not to.
-- **`RelativeScopeFactory` is the default level for every factory, and a fixed
-  level (`GlobalScopeFactory`, `SimulationScopeFactory`, `VesselScopeFactory`)
+- **`DerivedLevelFactory` is the default level for every factory, and a fixed
+  level (`GlobalLevelFactory`, `SimulationLevelFactory`, `VesselScopeFactory`)
   needs a reason tying the product to it.** There are three:
   - **the product holds mutable state** of its own (a memory, a network, an
-    accumulator). A relative factory whose inputs are all global would be global
+    accumulator). A derived factory whose inputs are all global would be global
     too, and would share that state across simulations. A product that only
     holds a reference to a mutable object it was given isn't stateful on that
     account: the state belongs to whatever built that object. A cache is not
-    state of a run: its values depend only on the factory's inputs, so a
-    relative factory is right and gives the cache the level of its inputs
+    state of a run: its values depend only on the factory's inputs, so a derived
+    factory is right and gives the cache the level of its inputs
     (`DefaultPathCacheFactory`). Everything the cached values depend on must
     then be an input of the factory, even one it never reads, so that a derived
     scenario gets a new cache, and the cache must be safe to use from several
@@ -40,7 +40,7 @@ The model is built around a declarative configuration → runtime object pattern
     (`PathLengthCalculatorFactory`);
   - **`newInstance` uses the scope itself**: it registers its product through
     the scope (`scope.addListener`, `scope.register`, `scope.addFinalProcess`).
-    A relative factory with global inputs would build it once, from the first
+    A derived factory with global inputs would build it once, from the first
     scope it was given;
   - **`newInstance` has side effects**, such as changing the objects its inputs
     give it (`InitialPricesFactory` sets the prices of the markets it is given;
@@ -48,8 +48,8 @@ The model is built around a declarative configuration → runtime object pattern
     how many times the side effect runs, so it shouldn't depend on what the
     inputs happen to resolve at.
 
-  A relative factory takes the narrowest level of its inputs, global if it has
-  none; which properties count as its inputs is in `RelativeScopeFactory`'s
+  A derived factory takes the narrowest level of its inputs, global if it has
+  none; which properties count as its inputs is in `DerivedLevelFactory`'s
   Javadoc. Type it `<S extends Scope>`, like `NetOptionValuesFactory`.
 
 - `Scenario` is an immutable (Lombok `@Builder`) bag of named component

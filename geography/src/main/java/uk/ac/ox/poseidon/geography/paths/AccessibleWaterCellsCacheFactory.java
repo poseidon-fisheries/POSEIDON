@@ -27,14 +27,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of
+ * A {@link DerivedLevelFactory} counterpart of
  * {@link AccessibleWaterCellsCache}, built via
  * {@link Factories#accessibleWaterCellsCache(Factory, Factory)}. Its fields are
  * never read when building the cache: as in {@link DefaultPathCacheFactory},
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class AccessibleWaterCellsCacheFactory<S extends Scope> extends RelativeScopeFactory<
+public class AccessibleWaterCellsCacheFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   AccessibleWaterCellsCache
 > {

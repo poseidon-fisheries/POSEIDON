@@ -33,13 +33,13 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link DefaultBathymetricGrid} built
+ * A {@link DerivedLevelFactory} for a {@link DefaultBathymetricGrid} built
  * directly from one literal elevation value per cell (no aggregation, unlike
  * {@link BathymetricGridFactory}'s subclasses): {@code elevationValues} must
  * have exactly one entry per grid cell, in row-major (x-then-y) order. Built
@@ -51,7 +51,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class BathymetricGridFromElevationValuesFactory<S extends Scope> extends RelativeScopeFactory<
+public class BathymetricGridFromElevationValuesFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   BathymetricGrid
 > {

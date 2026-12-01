@@ -28,8 +28,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link FishingCellLegalityChecker}.
+ * A {@link DerivedLevelFactory} for a {@link FishingCellLegalityChecker}.
  * Built via {@link Factories#fishingCellLegalityChecker}.
  */
 @Getter
@@ -50,7 +50,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FishingCellLegalityCheckerFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Vessel, Cell, Boolean>>
+  extends DerivedLevelFactory<S, Reporter<Vessel, Cell, Boolean>>
   implements ReporterFactory<S, Vessel, Cell, Boolean>
 {
 

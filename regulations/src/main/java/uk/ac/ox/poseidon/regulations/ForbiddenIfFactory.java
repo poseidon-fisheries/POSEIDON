@@ -29,12 +29,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link ForbiddenIf}. Built via
+ * A {@link DerivedLevelFactory} for a {@link ForbiddenIf}. Built via
  * {@link Factories#forbiddenIf}.
  */
 @Getter
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.Scope;
 public class ForbiddenIfFactory<
   S extends Scope,
   A extends Action<?>
-> extends RelativeScopeFactory<S, ForbiddenIf<A>> {
+> extends DerivedLevelFactory<S, ForbiddenIf<A>> {
 
   private final ReporterFactory<
     ? super S,

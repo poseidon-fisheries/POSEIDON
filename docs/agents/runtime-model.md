@@ -20,11 +20,11 @@ for its products, the last made first.
 
 A factory's **level** says which owner its product belongs to: global (`Scope`),
 a simulation (`SimulationScope`) or a vessel (`VesselScope`). A level base class
-declares it (`GlobalScopeFactory`, `SimulationScopeFactory`,
-`VesselScopeFactory`); a `RelativeScopeFactory` derives it. `get` refuses a
-scope wider than the factory's level, and widens a narrower one by constructing
-a scope of exactly that level over the same owners, so a build receives nothing
-a narrower scope offers, and its registrations go to the store that holds its
+declares it (`GlobalLevelFactory`, `SimulationLevelFactory`,
+`VesselScopeFactory`); a `DerivedLevelFactory` derives it. `get` refuses a scope
+wider than the factory's level, and widens a narrower one by constructing a
+scope of exactly that level over the same owners, so a build receives nothing a
+narrower scope offers, and its registrations go to the store that holds its
 product.
 
 ## Simulations
@@ -215,8 +215,8 @@ clock (`clock()`, `now()`, `startingDateTime()`), its event manager
 (`eventManager()`) and the run's id (`runId()`). A scope does not offer the
 simulation to a build: `SimulationScope`'s accessor is package-private, and the
 only readers, all in `core`, are the services' own factories, the store routing
-(`SimulationScopeFactory`, `PerSimulationFactory`), the scope's registration
-methods and the `SchedulingScope`. A service is simulation-level, so a relative
+(`SimulationLevelFactory`, `PerSimulationFactory`), the scope's registration
+methods and the `SchedulingScope`. A service is simulation-level, so a derived
 factory that takes one is at least simulation-level.
 
 ## Scheduling
@@ -226,7 +226,7 @@ core's scheduling wrappers (`scheduledOnce`, `scheduledRepeating`,
 `scheduledByDateTime` and the rest, in `core/.../schedule/Factories.java`) and
 the fleet factories. They extend `SchedulingFactory`, whose build receives a
 `SchedulingScope` offering the simulation's schedule. A
-`SimulationScopeFactory`'s build always receives a plain `SimulationScope`, and
+`SimulationLevelFactory`'s build always receives a plain `SimulationScope`, and
 a wrapper's input is typed `Factory<? super SimulationScope, ...>`, which no
 factory typed in `SchedulingScope` is, so the steppable a wrapper schedules
 cannot schedule anything itself.

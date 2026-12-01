@@ -28,15 +28,15 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link FixedCostCollector},
+ * A {@link DerivedLevelFactory} counterpart of {@link FixedCostCollector},
  * built via {@link Factories#fixedCostCollector}.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FixedCostCollectorFactory<S extends Scope> extends RelativeScopeFactory<
+public class FixedCostCollectorFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   FixedCostCollector
 > {

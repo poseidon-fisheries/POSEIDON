@@ -34,13 +34,13 @@ import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A {@link SimulationScopeFactory} creating one {@link FuelStation} per port in
+ * A {@link SimulationLevelFactory} creating one {@link FuelStation} per port in
  * {@code portGrid}, all sharing the same price per litre, which each station
  * reads for itself, and the same pump rate. Built via
  * {@link Factories#oneFuelStationPerPort}.
@@ -51,7 +51,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class OneFuelStationPerPortFactory
-  extends SimulationScopeFactory<List<FuelStation>>
+  extends SimulationLevelFactory<List<FuelStation>>
 {
 
   private final Factory<? super SimulationScope, ? extends PortGrid> portGrid;

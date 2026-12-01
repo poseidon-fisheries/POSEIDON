@@ -29,14 +29,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link DurationUntilTimeWindowOpens}.
+ * A {@link DerivedLevelFactory} for a {@link DurationUntilTimeWindowOpens}.
  * Built via
  * {@link Factories Factories.durationUntilTimeWindowOpens(...)}.
  */
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DurationUntilTimeWindowOpensFactory<S extends Scope, C, T>
-  extends RelativeScopeFactory<S, Reporter<C, T, Duration>>
+  extends DerivedLevelFactory<S, Reporter<C, T, Duration>>
   implements ReporterFactory<S, C, T, Duration>
 {
 

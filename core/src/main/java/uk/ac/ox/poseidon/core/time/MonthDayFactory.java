@@ -29,11 +29,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} for a fixed {@link MonthDay} (a
+ * A {@link GlobalLevelFactory} for a fixed {@link MonthDay} (a
  * month/day-of-month pair with no year, e.g. for recurring yearly dates). No
  * separate plain component class here: the produced value is a bare JDK type,
  * with no wrapper to carry documentation. Not currently reachable via
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MonthDayFactory extends GlobalScopeFactory<MonthDay> {
+public class MonthDayFactory extends GlobalLevelFactory<MonthDay> {
 
   private final int month;
   private final int dayOfMonth;

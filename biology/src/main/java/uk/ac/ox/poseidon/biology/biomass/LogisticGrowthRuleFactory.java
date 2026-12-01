@@ -27,11 +27,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} for a {@link LogisticGrowthRule}. Built via
+ * A {@link GlobalLevelFactory} for a {@link LogisticGrowthRule}. Built via
  * {@link Factories#logisticGrowthRule}.
  */
 @Getter
@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class LogisticGrowthRuleFactory
-  extends GlobalScopeFactory<LogisticGrowthRule>
+  extends GlobalLevelFactory<LogisticGrowthRule>
 {
 
   private final double growthRate;

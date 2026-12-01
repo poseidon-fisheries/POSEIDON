@@ -31,13 +31,13 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.Table;
 import tech.tablesaw.io.csv.CsvReadOptions;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.io.sources.DataSource;
 
 /**
- * A {@link RelativeScopeFactory} that parses a resolved {@link DataSource}'s
+ * A {@link DerivedLevelFactory} that parses a resolved {@link DataSource}'s
  * content as CSV into a {@code tablesaw} {@link Table}, inferring column types
  * (sampling disabled, so the whole file is scanned). There's no separate plain
  * component class here: the produced {@link Table} is returned as-is, with no
@@ -52,7 +52,7 @@ import uk.ac.ox.poseidon.io.sources.DataSource;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TableFromCsvFactory<S extends Scope> extends RelativeScopeFactory<
+public class TableFromCsvFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   Table
 > {

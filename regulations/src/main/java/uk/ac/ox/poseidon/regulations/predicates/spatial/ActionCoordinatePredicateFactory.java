@@ -29,7 +29,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.regulations.SpatialAction;
 
 /**
- * A {@link RelativeScopeFactory} for an {@link ActionCoordinatePredicate}.
+ * A {@link DerivedLevelFactory} for an {@link ActionCoordinatePredicate}.
  * Built via {@link Factories#actionCoordinatePredicate}.
  */
 @Getter
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.regulations.SpatialAction;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ActionCoordinatePredicateFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Object, SpatialAction<?>, Boolean>>
+  extends DerivedLevelFactory<S, Reporter<Object, SpatialAction<?>, Boolean>>
   implements ReporterFactory<S, Object, SpatialAction<?>, Boolean>
 {
 

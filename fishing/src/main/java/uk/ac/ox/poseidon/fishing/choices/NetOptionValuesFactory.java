@@ -27,12 +27,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link NetOptionValues},
+ * A {@link DerivedLevelFactory} counterpart of {@link NetOptionValues},
  * built via {@link Factories#netOptionValues(Factory, Factory)}.
  * @param <S> the scope type
  * @param <O> the option type
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.Scope;
 public class NetOptionValuesFactory<
   S extends Scope,
   O
-> extends RelativeScopeFactory<S, NetOptionValues<O>> {
+> extends DerivedLevelFactory<S, NetOptionValues<O>> {
 
   private final Factory<? super S, ? extends OptionValues<O>> optionValues;
   private final Factory<? super S, ? extends Cost<? super O>> cost;

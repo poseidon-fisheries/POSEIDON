@@ -32,11 +32,11 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} for a fixed {@link Money} amount. Built via
+ * A {@link GlobalLevelFactory} for a fixed {@link Money} amount. Built via
  * {@link Factories#money}.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MoneyFactory extends GlobalScopeFactory<Money> {
+public class MoneyFactory extends GlobalLevelFactory<Money> {
 
   private final double amount;
   private final String currencyCode;

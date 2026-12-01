@@ -33,11 +33,11 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} for a per-simulation subdirectory of a
+ * A {@link SimulationLevelFactory} for a per-simulation subdirectory of a
  * resolved parent path, named after the simulation's id and created on disk (if
  * absent) at resolution time. Built via
  * {@link Factories#simulationFolder(Factory)}.
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SimulationFolderFactory
-  extends SimulationScopeFactory<Path>
+  extends SimulationLevelFactory<Path>
   implements PathFactory<SimulationScope>
 {
 

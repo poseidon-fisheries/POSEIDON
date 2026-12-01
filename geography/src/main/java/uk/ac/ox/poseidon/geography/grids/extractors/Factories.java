@@ -36,7 +36,7 @@ public final class Factories {
 
   /**
    * @param grid factory for the grid to read from
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link GridReading} over the resolved grid
    * @see GridReading
    */

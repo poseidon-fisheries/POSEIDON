@@ -35,7 +35,7 @@ import lombok.experimental.SuperBuilder;
  */
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
-public abstract class SchedulingFactory<P> extends SimulationScopeFactory<P> {
+public abstract class SchedulingFactory<P> extends SimulationLevelFactory<P> {
 
   /**
    * Builds the product with {@link #newInstance(SchedulingScope)}, under a

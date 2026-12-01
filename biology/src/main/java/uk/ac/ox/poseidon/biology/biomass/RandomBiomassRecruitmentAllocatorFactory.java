@@ -29,11 +29,11 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} for a
+ * A {@link SimulationLevelFactory} for a
  * {@link RandomBiomassRecruitmentAllocator}, seeded from the simulation's own
  * random stream. Built via {@link Factories#randomBiomassRecruitmentAllocator}.
  */
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomBiomassRecruitmentAllocatorFactory
-  extends SimulationScopeFactory<BiomassRecruitmentAllocator>
+  extends SimulationLevelFactory<BiomassRecruitmentAllocator>
 {
 
   private final Factory<

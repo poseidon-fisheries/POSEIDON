@@ -29,12 +29,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link TableFromMap}, built via
+ * A {@link DerivedLevelFactory} counterpart of {@link TableFromMap}, built via
  * {@link Factories#tableFromMap(Factory, Factory)}.
  */
 @Getter
@@ -46,7 +46,7 @@ public class TableFromMapFactory<
   S extends Scope,
   K,
   V
-> extends RelativeScopeFactory<S, TableFromMap<K, V>> {
+> extends DerivedLevelFactory<S, TableFromMap<K, V>> {
 
   private final Factory<? super S, ? extends TableDefinition> tableDefinition;
   private final Factory<? super S, ? extends Supplier<Map<K, V>>> mapSupplier;

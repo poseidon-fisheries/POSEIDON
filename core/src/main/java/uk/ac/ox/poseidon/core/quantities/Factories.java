@@ -45,7 +45,7 @@ public final class Factories {
 
   /**
    * @param mass factory for the mass to unwrap
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         resolved mass's value in kilograms
    * @see KilogramsFactory
    */
@@ -57,7 +57,7 @@ public final class Factories {
 
   /**
    * @param value the mass in kilograms
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the given
    *         value in kilograms
    * @see KilogramsFactory
    */
@@ -68,7 +68,7 @@ public final class Factories {
   /**
    * @param value the numeric mass value
    * @param unit  the unit the value is expressed in
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         mass
    * @see MassFactory
    */
@@ -77,7 +77,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         mass
    * @see MassFactory
    */
@@ -88,7 +88,7 @@ public final class Factories {
   /**
    * @param quantity a mass quantity string in the format produced by
    *                 {@code Quantity.toString()} (e.g. {@code "3.5 kg"})
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the parsed
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
    *         mass
    * @see MassFactory
    */
@@ -100,7 +100,7 @@ public final class Factories {
   /**
    * @param value the numeric volume value
    * @param unit  the unit the value is expressed in
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         volume
    * @see VolumeFactory
    */
@@ -112,7 +112,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         volume
    * @see VolumeFactory
    */
@@ -123,7 +123,7 @@ public final class Factories {
   /**
    * @param quantity a volume quantity string in the format produced by
    *                 {@code Quantity.toString()} (e.g. {@code "3.5 l"})
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the parsed
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
    *         volume
    * @see VolumeFactory
    */
@@ -133,7 +133,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         speed
    * @see SpeedFactory
    */
@@ -147,7 +147,7 @@ public final class Factories {
   /**
    * @param value the numeric speed value
    * @param unit  the unit the value is expressed in
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         speed
    * @see SpeedFactory
    */
@@ -161,7 +161,7 @@ public final class Factories {
   /**
    * @param quantity a speed quantity string in the format produced by
    *                 {@code Quantity.toString()} (e.g. {@code "3.5 m/s"})
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the parsed
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
    *         speed
    * @see SpeedFactory
    */
@@ -173,7 +173,7 @@ public final class Factories {
   /**
    * @param value the numeric flow rate value
    * @param unit  the unit the value is expressed in
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         volumetric flow rate
    * @see VolumetricFlowRateFactory
    */
@@ -185,7 +185,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         volumetric flow rate
    * @see VolumetricFlowRateFactory
    */
@@ -202,7 +202,7 @@ public final class Factories {
    * @param quantity a volumetric flow rate quantity string in the format
    *                 produced by {@code Quantity.toString()} (e.g.
    *                 {@code "3.5 l/h"})
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the parsed
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
    *         volumetric flow rate
    * @see VolumetricFlowRateFactory
    */

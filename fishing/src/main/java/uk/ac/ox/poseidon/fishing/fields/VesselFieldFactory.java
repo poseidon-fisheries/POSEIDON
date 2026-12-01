@@ -28,12 +28,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link SimulationScopeFactory} for a {@link VesselField}. Built via
+ * A {@link SimulationLevelFactory} for a {@link VesselField}. Built via
  * {@link Factories#vesselField}.
  */
 @Getter
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class VesselFieldFactory extends SimulationScopeFactory<VesselField> {
+public class VesselFieldFactory extends SimulationLevelFactory<VesselField> {
 
   private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
 

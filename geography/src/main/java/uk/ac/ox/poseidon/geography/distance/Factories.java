@@ -36,7 +36,7 @@ public final class Factories {
 
   /**
    * @param modelGrid factory for the grid to measure distances over
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link EquirectangularDistanceCalculator}
    * @see EquirectangularDistanceCalculator
    */
@@ -48,7 +48,7 @@ public final class Factories {
 
   /**
    * @param modelGrid factory for the grid to measure distances over
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link HaversineDistanceCalculator}
    * @see HaversineDistanceCalculator
    */
@@ -61,7 +61,7 @@ public final class Factories {
   /**
    * @param modelGrid    factory for the grid to measure distances over
    * @param cellSizeInKm the length, in kilometres, of one grid cell's side
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CartesianDistanceCalculator}
    * @see CartesianDistanceCalculator
    */

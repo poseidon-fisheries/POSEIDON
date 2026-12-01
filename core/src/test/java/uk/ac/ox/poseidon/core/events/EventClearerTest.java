@@ -28,7 +28,7 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 class EventClearerTest {
@@ -63,7 +63,7 @@ class EventClearerTest {
     assertThat(accumulator.getEvents()).isEmpty();
   }
 
-  private static final class HeldAccumulator<E> extends GlobalScopeFactory<
+  private static final class HeldAccumulator<E> extends GlobalLevelFactory<
     EventAccumulator<E>
   > {
 

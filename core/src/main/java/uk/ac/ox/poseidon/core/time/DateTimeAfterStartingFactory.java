@@ -30,11 +30,11 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} for a {@link LocalDateTime} computed as the
+ * A {@link SimulationLevelFactory} for a {@link LocalDateTime} computed as the
  * simulation's starting date-time plus a resolved {@link TemporalAmount}. No
  * separate plain component class here: the produced value is a bare JDK type,
  * with no wrapper to carry documentation. Built via
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DateTimeAfterStartingFactory
-  extends SimulationScopeFactory<LocalDateTime>
+  extends SimulationLevelFactory<LocalDateTime>
 {
 
   final Factory<? super SimulationScope, ? extends TemporalAmount> amountToAdd;

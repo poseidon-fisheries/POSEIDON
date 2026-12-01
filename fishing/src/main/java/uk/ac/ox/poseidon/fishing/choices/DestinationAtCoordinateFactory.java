@@ -28,8 +28,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link DestinationAtCoordinate},
+ * A {@link DerivedLevelFactory} counterpart of {@link DestinationAtCoordinate},
  * built via {@link Factories#destinationAtCoordinate}.
  */
 @Getter
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DestinationAtCoordinateFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Reporter<C, Object, Optional<Cell>>>
+  extends DerivedLevelFactory<S, Reporter<C, Object, Optional<Cell>>>
   implements ReporterFactory<S, C, Object, Optional<Cell>>
 {
 

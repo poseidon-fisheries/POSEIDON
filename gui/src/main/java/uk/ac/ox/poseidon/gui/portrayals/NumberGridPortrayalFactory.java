@@ -35,15 +35,15 @@ import sim.portrayal.grid.ValueGridPortrayal2D;
 import sim.portrayal.simple.ValuePortrayal2D;
 import sim.util.gui.ColorMap;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 import uk.ac.ox.poseidon.geography.grids.MutableGrid;
 import uk.ac.ox.poseidon.gui.palettes.PaletteColorMap;
 
 /**
- * A {@link SimulationScopeFactory} that portrays a {@link DoubleGrid} as a
+ * A {@link SimulationLevelFactory} that portrays a {@link DoubleGrid} as a
  * colour-mapped raster, ranged from {@code 0} to the grid's current maximum
  * value. Subclasses (e.g. {@link DivergingNumberGridPortrayalFactory},
  * {@link NumberGridWithCapacityPortrayalFactory}) override {@link #newColorMap}
@@ -55,7 +55,7 @@ import uk.ac.ox.poseidon.gui.palettes.PaletteColorMap;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NumberGridPortrayalFactory
-  extends SimulationScopeFactory<FastValueGridPortrayal2D>
+  extends SimulationLevelFactory<FastValueGridPortrayal2D>
 {
 
   private final String paletteName;

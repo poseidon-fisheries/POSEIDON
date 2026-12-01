@@ -27,11 +27,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} base for {@link Listener}s that must be
+ * A {@link SimulationLevelFactory} base for {@link Listener}s that must be
  * registered with the simulation's
  * {@link uk.ac.ox.poseidon.core.events.EventManager} as soon as they're built,
  * so they start receiving events from resolution time onward. Subclasses supply
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public abstract class SimulationEventListenerFactory<T extends Listener<?>> extends SimulationScopeFactory<T> {
+public abstract class SimulationEventListenerFactory<T extends Listener<?>> extends SimulationLevelFactory<T> {
 
   /**
    * @param scope the scope being resolved against

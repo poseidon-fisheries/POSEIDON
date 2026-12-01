@@ -38,12 +38,12 @@ import org.geotools.api.data.DataStoreFinder;
 import org.geotools.data.simple.SimpleFeatureCollection;
 import org.geotools.data.simple.SimpleFeatureIterator;
 import org.locationtech.jts.geom.Geometry;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} that reads every feature's geometry out of an
+ * A {@link DerivedLevelFactory} that reads every feature's geometry out of an
  * ESRI shapefile (via GeoTools) into an immutable list. There's no separate
  * plain component class here: the produced {@link Collection} is returned
  * as-is, with no wrapper type to carry documentation, so this factory carries
@@ -55,7 +55,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class GeometriesFromShapeFileFactory<S extends Scope> extends RelativeScopeFactory<
+public class GeometriesFromShapeFileFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   Collection<Geometry>
 > {

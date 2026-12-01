@@ -29,12 +29,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.engine.Steppable;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link DirectoryRemover}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link DirectoryRemover}, built
  * via {@link Factories#directoryRemover(Factory, boolean)}.
  */
 @Getter
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DirectoryRemoverFactory<S extends Scope> extends RelativeScopeFactory<
+public class DirectoryRemoverFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   Steppable
 > {

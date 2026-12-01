@@ -43,7 +43,7 @@ public final class Factories {
    * @param rateFunction the proportion of retained catch to discard, per
    *                     species; evaluated once when built, so later input
    *                     changes are not seen
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link IndexedDiscardRates}
    * @see IndexedDiscardRates
    */
@@ -76,7 +76,7 @@ public final class Factories {
    * @param species      the species to index rates over
    * @param rateFunction the discard mortality rate, per species; evaluated
    *                     once when built, so later input changes are not seen
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link IndexedDiscardMortality}
    * @see IndexedDiscardMortality
    */
@@ -94,7 +94,7 @@ public final class Factories {
 
   /**
    * @param steps the steps to chain, in order
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CompositeCatchSorting}
    * @see CompositeCatchSorting
    */
@@ -107,7 +107,7 @@ public final class Factories {
 
   /**
    * @param selectedSpecies the species allowed to stay retained
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link SelectedSpeciesRetention}
    * @see SelectedSpeciesRetention
    */
@@ -122,7 +122,7 @@ public final class Factories {
 
   /**
    * @param mortalityRate the fraction of discards that dies, in [0, 1]
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link UniformDiscardMortality}
    * @see UniformDiscardMortality
    */
@@ -135,7 +135,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link ProportionallyLimitingBiomassToHold}
    * @see ProportionallyLimitingBiomassToHold
    */

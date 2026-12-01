@@ -55,7 +55,7 @@ public final class Factories {
    * @param modelGrid the grid the coordinate is placed in
    * @param longitude the longitude of the destination, a reporter of the vessel
    * @param latitude  the latitude of the destination, a reporter of the vessel
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DestinationAtCoordinate}
    * @see DestinationAtCoordinate
    */
@@ -84,7 +84,7 @@ public final class Factories {
    * @param modelGrid the grid the coordinate is placed in
    * @param longitude the longitude of the destination
    * @param latitude  the latitude of the destination
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DestinationAtCoordinate} at the same coordinate for every
    *         vessel
    * @see DestinationAtCoordinate
@@ -106,7 +106,7 @@ public final class Factories {
 
   /**
    * @param alpha the weight of a new observation, between 0 and 1
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link UpdateRule} that is a species-by-species exponential
    *         moving average of {@link uk.ac.ox.poseidon.biology.buckets.Bucket}s
    * @see ExponentialMovingAverageOfBuckets
@@ -152,7 +152,7 @@ public final class Factories {
 
   /**
    * @param <T> the observed and remembered type
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
    *         keep-last-received rule
    * @see KeepLastReceived
    */
@@ -161,7 +161,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
    *         {@link FishingCell}
    * @see FishingCell
    */
@@ -170,7 +170,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
    *         {@link RetainedCatch}
    * @see RetainedCatch
    */
@@ -179,7 +179,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
    *         {@link DestinationCell}
    * @see DestinationCell
    */
@@ -188,7 +188,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
    *         {@link ProfitPerHour}
    * @see ProfitPerHour
    */
@@ -205,7 +205,7 @@ public final class Factories {
    * @param <K> the entry key type
    * @param <T> the observation type
    * @param <M> the remembered type
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a recorder
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a recorder
    * @see EventRecorder
    */
   public static <S extends Scope, K, T, M> EventRecorderFactory<
@@ -255,7 +255,7 @@ public final class Factories {
    * @param <K> the entry key type
    * @param <T> the observation type
    * @param <M> the remembered type
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a recorder
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a recorder
    * @see EventRecorder
    */
   public static <S extends Scope, K, T, M> EventRecorderFactory<
@@ -332,7 +332,7 @@ public final class Factories {
   /**
    * @param memorySelector selects the vessel's remembered outcomes
    * @param valuation values an outcome in the receiver's circumstances
-   * @return a relative-scope factory for memory-based option values
+   * @return a derived factory for memory-based option values
    * @see MemoryBasedOptionValues
    */
   public static <S extends Scope, O, M> MemoryBasedOptionValuesFactory<
@@ -357,7 +357,7 @@ public final class Factories {
    * Reads remembered numbers that already express the preference and unit
    * being compared; no identity valuation is exposed to scenario code.
    * @param memorySelector selects the vessel's remembered returns
-   * @return a relative-scope factory for direct reading of remembered worth
+   * @return a derived factory for direct reading of remembered worth
    * @see MemoryBasedOptionValues
    */
   public static <S extends Scope, O> MemoryBasedOptionValuesFactory<
@@ -380,7 +380,7 @@ public final class Factories {
   /**
    * @param optionValues the values before cost subtraction
    * @param cost the cost in the same unit, subtracted once per visited option
-   * @return a relative-scope factory for net option values
+   * @return a derived factory for net option values
    * @see NetOptionValues
    */
   public static <S extends Scope, O> NetOptionValuesFactory<
@@ -542,7 +542,7 @@ public final class Factories {
 
   /**
    * @param pickers the pickers to try in order
-   * @return a relative-scope factory for picking with explicit fallback
+   * @return a derived factory for picking with explicit fallback
    * @see FallbackPicker
    */
   @SafeVarargs

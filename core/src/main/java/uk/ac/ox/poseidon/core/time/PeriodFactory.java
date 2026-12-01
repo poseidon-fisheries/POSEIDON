@@ -28,11 +28,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} for a fixed {@link Period}. No separate plain
+ * A {@link GlobalLevelFactory} for a fixed {@link Period}. No separate plain
  * component class here: the produced value is a bare JDK type, with no wrapper
  * to carry documentation. Built via {@link Factories Factories.period(...)}.
  */
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PeriodFactory extends GlobalScopeFactory<Period> {
+public class PeriodFactory extends GlobalLevelFactory<Period> {
 
   private final int years;
   private final int months;

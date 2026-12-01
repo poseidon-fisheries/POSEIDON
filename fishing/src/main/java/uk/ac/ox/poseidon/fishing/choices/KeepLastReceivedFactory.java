@@ -27,11 +27,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link KeepLastReceived},
+ * A {@link GlobalLevelFactory} counterpart of {@link KeepLastReceived},
  * built via {@link Factories#keepLastReceived()}.
  * @param <T> the observed and remembered type
  */
@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class KeepLastReceivedFactory<T> extends GlobalScopeFactory<
+public class KeepLastReceivedFactory<T> extends GlobalLevelFactory<
   KeepLastReceived<T>
 > {
 

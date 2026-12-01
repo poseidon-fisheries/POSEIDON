@@ -29,7 +29,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link SimulationScopeFactory} for the id of the simulation run, given
+ * A {@link SimulationLevelFactory} for the id of the simulation run, given
  * when the run starts. A factory that needs the id takes this as an input
  * rather than reading the simulation. Built via
  * {@link uk.ac.ox.poseidon.core.utils.Factories#runId()}.
@@ -38,7 +38,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class RunIdFactory extends SimulationScopeFactory<UUID> {
+public class RunIdFactory extends SimulationLevelFactory<UUID> {
 
   @Override
   protected UUID newInstance(final SimulationScope scope) {

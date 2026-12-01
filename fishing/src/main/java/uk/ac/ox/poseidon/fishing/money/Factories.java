@@ -33,7 +33,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a fixed
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a fixed
    *         {@link org.joda.money.Money} amount
    * @see MoneyFactory
    */
@@ -45,7 +45,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link MoneyFromRow}
    * @see MoneyFromRowFactory
    */

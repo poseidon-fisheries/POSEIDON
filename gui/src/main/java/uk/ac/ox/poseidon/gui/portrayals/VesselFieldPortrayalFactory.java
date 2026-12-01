@@ -34,12 +34,12 @@ import sim.portrayal.SimplePortrayal2D;
 import sim.portrayal.continuous.ContinuousPortrayal2D;
 import sim.portrayal.simple.OrientedPortrayal2D;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 
 /**
- * A {@link SimulationScopeFactory} that portrays a {@link VesselField} as
+ * A {@link SimulationLevelFactory} that portrays a {@link VesselField} as
  * oriented compass markers.
  */
 @Getter
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.fishing.fields.VesselField;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class VesselFieldPortrayalFactory
-  extends SimulationScopeFactory<ContinuousPortrayal2D>
+  extends SimulationLevelFactory<ContinuousPortrayal2D>
 {
 
   private static final double SCALE = 0.5;

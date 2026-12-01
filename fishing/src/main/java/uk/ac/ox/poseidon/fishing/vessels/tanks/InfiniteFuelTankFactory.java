@@ -25,18 +25,18 @@ package uk.ac.ox.poseidon.fishing.vessels.tanks;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link InfiniteFuelTank}, built
+ * A {@link GlobalLevelFactory} counterpart of {@link InfiniteFuelTank}, built
  * via {@link Factories#infiniteTank()}.
  */
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class InfiniteFuelTankFactory
-  extends GlobalScopeFactory<InfiniteFuelTank>
+  extends GlobalLevelFactory<InfiniteFuelTank>
 {
 
   @Override

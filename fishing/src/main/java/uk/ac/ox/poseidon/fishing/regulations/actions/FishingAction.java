@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
-import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
+import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.regulations.Action;
 

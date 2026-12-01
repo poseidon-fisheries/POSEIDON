@@ -31,7 +31,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link FishingEventListenerTable}
    * @see FishingEventListenerTable
    */
@@ -40,7 +40,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link MarketSalesListenerTable}
    * @see MarketSalesListenerTable
    */

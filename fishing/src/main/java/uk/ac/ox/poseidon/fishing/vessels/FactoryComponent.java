@@ -27,7 +27,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 public final class FactoryComponent<T>
-  extends GlobalScopeFactory<Reporter<Vessel, Object, T>>
+  extends GlobalLevelFactory<Reporter<Vessel, Object, T>>
   implements VesselComponent<T>
 {
 

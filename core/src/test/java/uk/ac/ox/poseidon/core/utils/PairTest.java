@@ -29,7 +29,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 class PairTest {
@@ -73,7 +73,7 @@ class PairTest {
   @Getter
   @AllArgsConstructor
   @SuperBuilder(toBuilder = true)
-  private static final class Value<R> extends GlobalScopeFactory<R> {
+  private static final class Value<R> extends GlobalLevelFactory<R> {
 
     private final R value;
 

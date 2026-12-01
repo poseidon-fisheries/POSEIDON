@@ -40,7 +40,7 @@ public final class Factories {
 
   /**
    * @param path the literal absolute path
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for
    *         {@code path}
    * @see RootPathFactory
    */
@@ -51,7 +51,7 @@ public final class Factories {
   /**
    * @param first the first path segment
    * @param more  further path segments, joined with {@code first}
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for the joined
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the joined
    *         literal absolute path
    * @see RootPathFactory
    */
@@ -62,7 +62,7 @@ public final class Factories {
   /**
    * @param parent factory for the parent directory the per-simulation
    *               subdirectory is created under
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
    *         resolved simulation's subdirectory
    * @see SimulationFolderFactory
    */

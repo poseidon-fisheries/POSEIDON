@@ -30,12 +30,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link SocialNetwork}, built
+ * A {@link SimulationLevelFactory} counterpart of {@link SocialNetwork}, built
  * via {@link Factories#socialNetwork}. The network starts with no ties, takes
  * the fleet's vessels as its candidates, and listens to the fleet for exits,
  * so that an exited vessel has no tie left.
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SocialNetworkFactory
-  extends SimulationScopeFactory<SocialNetwork>
+  extends SimulationLevelFactory<SocialNetwork>
 {
 
   private final Factory<? super SimulationScope, ? extends Fleet> fleet;

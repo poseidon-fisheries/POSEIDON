@@ -45,7 +45,7 @@ public final class Factories {
   /**
    * @param fleet the fleet whose vessels ties can be made with; an exit from
    *              it removes every tie in and out of the vessel
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link SocialNetwork} with no ties
    * @see SocialNetwork
    */

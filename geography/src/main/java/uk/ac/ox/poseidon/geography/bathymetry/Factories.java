@@ -48,7 +48,7 @@ public final class Factories {
    * @param modelGrid      factory for the grid this bathymetry is defined over
    * @param aggregator     factory for the aggregator combining a cell's samples
    * @param inverted       whether to negate every sample value
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DefaultBathymetricGrid}
    * @see BathymetricGridFromElevationTableFactory
    */
@@ -70,7 +70,7 @@ public final class Factories {
    * @param modelGrid       factory for the grid this bathymetry is defined over
    * @param elevationValues one literal elevation value per cell, in row-major
    *                        (x-then-y) order
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DefaultBathymetricGrid}
    * @see BathymetricGridFromElevationValuesFactory
    */
@@ -89,7 +89,7 @@ public final class Factories {
    * @param modelGrid  factory for the grid this bathymetry is defined over
    * @param aggregator factory for the aggregator combining a cell's samples
    * @param inverted   whether to negate every sample value
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DefaultBathymetricGrid}
    * @see BathymetricGridFromGridFileFactory
    */
@@ -126,7 +126,7 @@ public final class Factories {
    * @param probabilityOfFlippingLandToWater the per-cell, per-pass probability
    *                                         a land cell adjacent to water flips
    *                                         to water
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         synthetic {@link DefaultBathymetricGrid}
    * @see RoughCoastalBathymetricGridFactory
    */
@@ -156,7 +156,7 @@ public final class Factories {
   /**
    * @param modelGrid factory for the grid this bathymetry is defined over
    * @param depth     the depth every cell is set to (positive means water)
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a flat,
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a flat,
    *         all-water {@link DefaultBathymetricGrid}
    * @see UniformBathymetricGridFactory
    */

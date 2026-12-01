@@ -38,7 +38,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ForbiddenIf}
    * @see ForbiddenIfFactory
    */
@@ -57,7 +57,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link PermittedIf}
    * @see PermittedIfFactory
    */
@@ -77,7 +77,7 @@ public final class Factories {
 
   /**
    * @param regulations the rules to combine
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link AllOfRegulations} of the given rules, itself a rule
    * @see AllOfRegulations
    */

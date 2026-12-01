@@ -27,14 +27,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link ProfitPerHour},
+ * A {@link GlobalLevelFactory} counterpart of {@link ProfitPerHour},
  * built via {@link Factories#profitPerHour()}.
  */
 @Getter
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ProfitPerHourFactory
-  extends GlobalScopeFactory<Reporter<Object, TripEndEvent, Double>>
+  extends GlobalLevelFactory<Reporter<Object, TripEndEvent, Double>>
   implements ReporterFactory<Scope, Object, TripEndEvent, Double>
 {
 

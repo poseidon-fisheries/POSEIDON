@@ -29,11 +29,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link Species}. Note the field
+ * A {@link GlobalLevelFactory} counterpart of {@link Species}. Note the field
  * order here ({@code code}, {@code name}, {@code lifeStage}) doesn't match
  * {@link Species}'s own constructor order ({@code code}, {@code lifeStage},
  * {@code name}) — {@link #newInstance} maps between them by name, but take care
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SpeciesFactory extends GlobalScopeFactory<Species> {
+public class SpeciesFactory extends GlobalLevelFactory<Species> {
 
   private static final String PREFIX = "Species";
 

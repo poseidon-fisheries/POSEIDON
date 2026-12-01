@@ -50,7 +50,7 @@ public final class Factories {
   /**
    * @param code the port's unique code
    * @param name the port's display name
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         standalone {@link Port}
    * @see Port
    */
@@ -65,7 +65,7 @@ public final class Factories {
    * @param distanceCalculator factory for the calculator used to find the
    *                           closest suitable land cell when a port's own
    *                           coordinate isn't valid
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link ImmutablePortGrid}
    * @see PortGridFactory
    */
@@ -83,7 +83,7 @@ public final class Factories {
    * @param portNameColumnName  the name of the column holding port names
    * @param longitudeColumnName the name of the column holding port longitudes
    * @param latitudeColumnName  the name of the column holding port latitudes
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the list
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the list
    *         of (port, coordinate) pairs read from the resolved table
    * @see PortsFromTableFactory
    */
@@ -108,7 +108,7 @@ public final class Factories {
    * @param modelGrid factory for the model grid the cells belong to
    * @param code      factory for the code of the port on a cell, called once
    *                  per cell
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the list
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the list
    *         of (port, coordinate) pairs, one per cell, at the cell's centre
    * @see PortsFromCellsFactory
    */
@@ -134,7 +134,7 @@ public final class Factories {
    * @param minimumAdjacentWaterTiles the minimum number of water
    *                                  neighbours a land cell must have to be a
    *                                  candidate port cell
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link MutablePortGrid} with randomly-placed ports
    * @see RandomCellsPortGridFactory
    */

@@ -32,12 +32,12 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link CurrentTimeAtSea}, built
+ * A {@link SimulationLevelFactory} counterpart of {@link CurrentTimeAtSea}, built
  * via {@link Factories#currentTimeAtSea()}.
  */
 @Getter
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CurrentTimeAtSeaFactory
-  extends SimulationScopeFactory<Reporter<Vessel, Object, Duration>>
+  extends SimulationLevelFactory<Reporter<Vessel, Object, Duration>>
   implements ReporterFactory<SimulationScope, Vessel, Object, Duration>
 {
 

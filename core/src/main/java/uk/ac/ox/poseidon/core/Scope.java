@@ -35,7 +35,7 @@ public class Scope {
   /**
    * The single global scope instance, used by factories whose output is shared
    * across every simulation built from a scenario (see
-   * {@code GlobalScopeFactory}).
+   * {@code GlobalLevelFactory}).
    */
   @SuppressWarnings("InstantiationOfUtilityClass")
   public static final Scope GLOBAL_SCOPE = new Scope();

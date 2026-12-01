@@ -27,11 +27,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} for a {@link MoneyFromRow}. Built via
+ * A {@link GlobalLevelFactory} for a {@link MoneyFromRow}. Built via
  * {@link Factories#moneyFromRow}.
  */
 @Getter
@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MoneyFromRowFactory extends GlobalScopeFactory<MoneyFromRow> {
+public class MoneyFromRowFactory extends GlobalLevelFactory<MoneyFromRow> {
 
   private final String currencyColumnName;
   private final String amountColumnName;

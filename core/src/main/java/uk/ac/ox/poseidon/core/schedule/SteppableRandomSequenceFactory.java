@@ -32,11 +32,11 @@ import lombok.experimental.SuperBuilder;
 import sim.engine.RandomSequence;
 import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} for a MASON {@link RandomSequence} that runs
+ * A {@link SimulationLevelFactory} for a MASON {@link RandomSequence} that runs
  * the resolved steppables, in a freshly shuffled order, on every step. No separate plain component class here: the produced value is a bare
  * MASON type, with no wrapper to carry documentation. Built via
  * {@link Factories#steppableRandomSequence}.
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SteppableRandomSequenceFactory
-  extends SimulationScopeFactory<RandomSequence>
+  extends SimulationLevelFactory<RandomSequence>
 {
 
   @Singular

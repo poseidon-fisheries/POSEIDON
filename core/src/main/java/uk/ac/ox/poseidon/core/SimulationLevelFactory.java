@@ -34,12 +34,12 @@ import lombok.experimental.SuperBuilder;
  * its own, its build registers through the scope, or its build has side effects
  * on what its inputs give it. A product that only uses the simulation's
  * services (its random number generator, its clock, its event manager) takes
- * them as inputs of a {@link RelativeScopeFactory}, which is then
+ * them as inputs of a {@link DerivedLevelFactory}, which is then
  * simulation-level anyway.
  */
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
-public abstract class SimulationScopeFactory<P> extends AbstractFactory<
+public abstract class SimulationLevelFactory<P> extends AbstractFactory<
   SimulationScope,
   P
 > {

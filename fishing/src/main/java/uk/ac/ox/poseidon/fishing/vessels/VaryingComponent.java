@@ -31,7 +31,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.Singular;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 public final class VaryingComponent<T>
-  extends GlobalScopeFactory<Reporter<Vessel, Object, T>>
+  extends GlobalLevelFactory<Reporter<Vessel, Object, T>>
   implements VesselComponent<T>
 {
 

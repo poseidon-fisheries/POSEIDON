@@ -42,7 +42,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid} over the
    *         resolved stations
    * @see FuelStationGridFactory
@@ -59,7 +59,7 @@ public final class Factories {
    * @param pricePerLitre             gives the non-negative price per litre,
    *                                  read for each station on each sale
    * @param pumpRateInLitresPerMinute the strictly positive pump rate
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for one
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for one
    *         {@link FuelStation} per port in {@code portGrid}
    * @see OneFuelStationPerPortFactory
    */
@@ -85,7 +85,7 @@ public final class Factories {
    * @param portGrid                  the ports to put a station at
    * @param pricePerLitre             the non-negative price per litre
    * @param pumpRateInLitresPerMinute the strictly positive pump rate
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for one
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for one
    *         {@link FuelStation} per port in {@code portGrid}, with a fixed
    *         price per litre
    * @see OneFuelStationPerPortFactory

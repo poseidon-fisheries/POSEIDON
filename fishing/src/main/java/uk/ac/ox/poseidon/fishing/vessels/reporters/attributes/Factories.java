@@ -32,7 +32,7 @@ public final class Factories {
 
   /**
    * @param name the name of the attribute to read
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link DoubleAttribute} reading the attribute named {@code name}
    */
   public static DoubleAttributeFactory doubleAttribute(final String name) {
@@ -41,7 +41,7 @@ public final class Factories {
 
   /**
    * @param name the name of the attribute to read
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link StringAttribute} reading the attribute named {@code name}
    */
   public static StringAttributeFactory stringAttribute(final String name) {

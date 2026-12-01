@@ -28,8 +28,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link AccessibleWaterCells},
+ * A {@link DerivedLevelFactory} counterpart of {@link AccessibleWaterCells},
  * built via {@link Factories#accessibleWaterCells}.
  */
 @Getter
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class AccessibleWaterCellsFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Vessel, Object, List<Cell>>>
+  extends DerivedLevelFactory<S, Reporter<Vessel, Object, List<Cell>>>
   implements ReporterFactory<S, Vessel, Object, List<Cell>>
 {
 

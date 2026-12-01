@@ -27,8 +27,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link DefaultPathCache}, built via
+ * A {@link DerivedLevelFactory} for a {@link DefaultPathCache}, built via
  * {@link Factories#pathCache(Factory, Factory, Factory)}. {@link #newInstance}
  * builds an empty {@link DefaultPathCache} over the cells of
  * {@code bathymetricGrid}'s model grid; {@code portGrid} and {@code distance}
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DefaultPathCacheFactory<S extends Scope> extends RelativeScopeFactory<
+public class DefaultPathCacheFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   PathCache<Cell>
 > {

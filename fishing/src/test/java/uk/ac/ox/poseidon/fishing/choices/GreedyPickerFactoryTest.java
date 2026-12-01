@@ -30,7 +30,7 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
 
 import ec.util.MersenneTwisterFast;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -66,7 +66,7 @@ class GreedyPickerFactoryTest {
   }
 
   private static final class OptionValuesFactory
-    extends GlobalScopeFactory<OptionValues<String>>
+    extends GlobalLevelFactory<OptionValues<String>>
   {
 
     @Override

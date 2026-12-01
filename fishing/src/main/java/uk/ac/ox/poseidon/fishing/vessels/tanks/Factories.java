@@ -85,7 +85,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
    *         {@link InfiniteFuelTank}
    * @see InfiniteFuelTank
    */

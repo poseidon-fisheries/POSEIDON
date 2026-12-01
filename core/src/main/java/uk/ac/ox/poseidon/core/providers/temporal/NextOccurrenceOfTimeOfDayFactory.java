@@ -31,14 +31,14 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of
+ * A {@link DerivedLevelFactory} counterpart of
  * {@link NextOccurrenceOfTimeOfDay}, built via
  * {@link Factories#nextOccurrenceAfter(ReporterFactory, Factory...)}.
  */
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NextOccurrenceOfTimeOfDayFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Reporter<C, Object, LocalDateTime>>
+  extends DerivedLevelFactory<S, Reporter<C, Object, LocalDateTime>>
   implements ReporterFactory<S, C, Object, LocalDateTime>
 {
 

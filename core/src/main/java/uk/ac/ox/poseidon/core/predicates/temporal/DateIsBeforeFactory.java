@@ -28,13 +28,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link DateIsBefore}, built via
+ * A {@link DerivedLevelFactory} counterpart of {@link DateIsBefore}, built via
  * {@link Factories#dateIsBefore(uk.ac.ox.poseidon.core.ReporterFactory)}.
  */
 @Getter
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DateIsBeforeFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Reporter<C, LocalDate, Boolean>>
+  extends DerivedLevelFactory<S, Reporter<C, LocalDate, Boolean>>
   implements ReporterFactory<S, C, LocalDate, Boolean>
 {
 

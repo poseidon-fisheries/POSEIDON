@@ -35,12 +35,12 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.field.grid.DoubleGrid2D;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link SimulationScopeFactory} for a synthetic
+ * A {@link SimulationLevelFactory} for a synthetic
  * {@link DefaultBathymetricGrid}, generated (using the simulation's own random
  * stream, so it varies run to run but not on repeated calls within a run)
  * rather than read from real data: a randomly-elevated ocean/land split along
@@ -60,7 +60,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RoughCoastalBathymetricGridFactory
-  extends SimulationScopeFactory<BathymetricGrid>
+  extends SimulationLevelFactory<BathymetricGrid>
 {
 
   @NonNull

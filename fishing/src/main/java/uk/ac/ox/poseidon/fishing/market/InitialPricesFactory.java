@@ -35,11 +35,11 @@ import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} that applies the resolved
+ * A {@link SimulationLevelFactory} that applies the resolved
  * {@link MarketPrice}s as soon as it is built, so that markets have them from
  * the start of the simulation, and returns them. Prices are applied when the
  * simulation is built rather than scheduled at its start, so that prices set
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class InitialPricesFactory
-  extends SimulationScopeFactory<List<MarketPrice>>
+  extends SimulationLevelFactory<List<MarketPrice>>
 {
 
   @Singular

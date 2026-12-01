@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Factory;
  * holds mutable state of its own, its build registers through the vessel's
  * scope, or its build has side effects on what its inputs give it. A stateless
  * product that only reads a vessel's state is a {@link
- * uk.ac.ox.poseidon.core.RelativeScopeFactory}, per vessel when an input is.
+ * uk.ac.ox.poseidon.core.DerivedLevelFactory}, per vessel when an input is.
  */
 @Getter
 @ToString

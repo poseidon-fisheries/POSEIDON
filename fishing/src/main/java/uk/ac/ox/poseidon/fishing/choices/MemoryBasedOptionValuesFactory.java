@@ -27,14 +27,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link MemoryBasedOptionValues},
+ * A {@link DerivedLevelFactory} counterpart of {@link MemoryBasedOptionValues},
  * built via {@link Factories#memoryBasedOptionValues(Factory, Factory)} or
  * {@link Factories#memoryBasedOptionValues(Factory)} for remembered returns.
  * @param <S> the scope type
@@ -50,7 +50,7 @@ public class MemoryBasedOptionValuesFactory<
   S extends Scope,
   O,
   M
-> extends RelativeScopeFactory<S, MemoryBasedOptionValues<O, M>> {
+> extends DerivedLevelFactory<S, MemoryBasedOptionValues<O, M>> {
 
   private final Factory<
     ? super S,

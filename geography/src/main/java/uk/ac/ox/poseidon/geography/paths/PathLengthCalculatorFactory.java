@@ -28,12 +28,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link PathLengthCalculator},
+ * A {@link SimulationLevelFactory} counterpart of {@link PathLengthCalculator},
  * built via {@link Factories#pathLengthCalculator(Factory, Factory)}.
  */
 @Getter
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PathLengthCalculatorFactory
-  extends SimulationScopeFactory<PathLengthCalculator>
+  extends SimulationLevelFactory<PathLengthCalculator>
 {
 
   private final Factory<

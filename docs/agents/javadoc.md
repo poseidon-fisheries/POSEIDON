@@ -31,9 +31,9 @@ documented in one place, and every doc comment except the component's and the
   nowhere else.
 - **The `Factory` subclass** (the YAML bean) gets a one-line pointer and no
   behaviour:
-  `A {@link GlobalScopeFactory} counterpart of {@link Component}, built via {@link Factories#method(Factory)}.`
-  Name the `*ScopeFactory` the class's ancestry is rooted in
-  (`GlobalScopeFactory`, `SimulationScopeFactory`, `RelativeScopeFactory` in
+  `A {@link GlobalLevelFactory} counterpart of {@link Component}, built via {@link Factories#method(Factory)}.`
+  Name the level factory the class's ancestry is rooted in
+  (`GlobalLevelFactory`, `SimulationLevelFactory`, `DerivedLevelFactory` in
   `core`; `VesselScopeFactory` in `fishing`), walking past any intermediate
   template base that is not itself one (`RelativeDateTimeFactory`,
   `AbstractQuantityFactory`). The "built via" half is a real `{@link}`, not
@@ -51,10 +51,10 @@ documented in one place, and every doc comment except the component's and the
   class-level link.
 
 - **Scope semantics** are explained once, on each `*ScopeFactory` base class,
-  never restated on a leaf factory: the `{@link GlobalScopeFactory}` in the
+  never restated on a leaf factory: the `{@link GlobalLevelFactory}` in the
   pointer is enough, with no separate "Scope:" line. The helper's `@return`
   links the same way:
-  `@return a {@link GlobalScopeFactory} for a {@link Component} that always returns {@code true}`.
+  `@return a {@link GlobalLevelFactory} for a {@link Component} that always returns {@code true}`.
 - **The static `Factories` helper method** is what scenario code calls and
   autocomplete surfaces. Document `@param` and `@return`, plus `@see Component`
   for the behaviour.

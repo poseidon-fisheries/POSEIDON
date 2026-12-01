@@ -28,11 +28,11 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.ColumnType;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link ColumnDefinition}, built
+ * A {@link GlobalLevelFactory} counterpart of {@link ColumnDefinition}, built
  * via {@link Factories#columnDefinition(String, String)}.
  */
 @Getter
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ColumnDefinitionFactory
-  extends GlobalScopeFactory<ColumnDefinition>
+  extends GlobalLevelFactory<ColumnDefinition>
 {
 
   private final String columnName;

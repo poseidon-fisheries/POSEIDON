@@ -48,8 +48,8 @@ import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Measurements;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
@@ -72,7 +72,7 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PriceUpdatesFromTableFactory<S extends Scope> extends RelativeScopeFactory<
+public class PriceUpdatesFromTableFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   List<Entry<LocalDateTime, PriceUpdate>>
 > {

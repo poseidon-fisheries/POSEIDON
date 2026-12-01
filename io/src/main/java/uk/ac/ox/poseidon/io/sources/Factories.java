@@ -36,7 +36,7 @@ public final class Factories {
 
   /**
    * @param data the literal string content
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link StringDataSource} over {@code data}
    * @see StringDataSource
    */
@@ -47,7 +47,7 @@ public final class Factories {
   /**
    * @param pathFactory factory for the file to read, using the default UTF-8
    *                    encoding
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FileDataSource} over the resolved file
    * @see FileDataSource
    */
@@ -60,7 +60,7 @@ public final class Factories {
   /**
    * @param pathFactory factory for the file to read
    * @param encoding    the character encoding to read the file with
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FileDataSource} over the resolved file
    * @see FileDataSource
    */
@@ -75,7 +75,7 @@ public final class Factories {
    * @param pathFactory factory for the zip archive to read
    * @param entry       the name of the entry to read within the archive, using
    *                    the default UTF-8 encoding
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ZipEntryDataSource} over the resolved archive entry
    * @see ZipEntryDataSource
    */
@@ -90,7 +90,7 @@ public final class Factories {
    * @param pathFactory factory for the zip archive to read
    * @param entry       the name of the entry to read within the archive
    * @param encoding    the character encoding to read the entry with
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ZipEntryDataSource} over the resolved archive entry
    * @see ZipEntryDataSource
    */

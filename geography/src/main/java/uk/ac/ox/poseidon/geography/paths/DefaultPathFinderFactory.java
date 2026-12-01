@@ -28,15 +28,15 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A {@link SimulationScopeFactory} for this package's default
+ * A {@link SimulationLevelFactory} for this package's default
  * {@link GridPathFinder}: a {@link BresenhamPathFinder} heuristic falling back
  * to an {@link AStarPathFinder} (via {@link FallbackGridPathfinder}), wrapped
  * in a {@link CachingGridPathFinder} backed by the resolved {@link PathCache}
@@ -52,7 +52,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DefaultPathFinderFactory
-  extends SimulationScopeFactory<GridPathFinder>
+  extends SimulationLevelFactory<GridPathFinder>
 {
 
   private final Factory<

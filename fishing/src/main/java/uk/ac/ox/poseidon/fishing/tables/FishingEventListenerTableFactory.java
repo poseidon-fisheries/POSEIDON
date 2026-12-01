@@ -31,7 +31,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimulationEventListenerFactory;
 
 /**
- * A {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} counterpart of
+ * A {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} counterpart of
  * {@link FishingEventListenerTable}, registering it with the
  * {@code EventManager} (see {@link SimulationEventListenerFactory}), built via
  * {@link Factories#fishingEventListenerTable}.

@@ -31,12 +31,12 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of
+ * A {@link SimulationLevelFactory} counterpart of
  * {@link CreateVesselsAtPort}, built via
  * {@link Factories#createVesselsAtPort}.
  */
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CreateVesselsAtPortFactory
-  extends SimulationScopeFactory<CreateVesselsAtPort>
+  extends SimulationLevelFactory<CreateVesselsAtPort>
 {
 
   private final Factory<

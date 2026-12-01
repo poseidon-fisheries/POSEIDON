@@ -54,7 +54,7 @@ public final class Factories {
    * @param expectedDuration      how long one fishing event is expected to
    *                              take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FixedBiomassProportionGear}
    * @see FixedBiomassProportionGear
    */
@@ -92,7 +92,7 @@ public final class Factories {
    * @param expectedDuration      how long one fishing event is expected to
    *                              take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FixedBiomassProportionGear}, with a fixed proportion
    * @see FixedBiomassProportionGear
    */
@@ -130,7 +130,7 @@ public final class Factories {
    *                              species
    * @param minimumCatchThreshold per-species catch below this is discarded down
    *                              to zero
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link IndexedBiomassCatchabilityGear}
    * @see IndexedBiomassCatchabilityGear
    */

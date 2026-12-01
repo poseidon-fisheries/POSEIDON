@@ -31,12 +31,12 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of
+ * A {@link DerivedLevelFactory} counterpart of
  * {@link CompositeCatchSorting}, built via
  * {@link Factories#compositeCatchSorting}.
  */
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CompositeCatchSortingFactory<S extends Scope> extends RelativeScopeFactory<
+public class CompositeCatchSortingFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   CompositeCatchSorting
 > {

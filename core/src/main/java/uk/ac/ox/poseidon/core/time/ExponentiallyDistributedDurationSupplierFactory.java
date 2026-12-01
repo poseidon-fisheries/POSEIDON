@@ -30,11 +30,11 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of
+ * A {@link SimulationLevelFactory} counterpart of
  * {@link ExponentiallyDistributedDuration}, built via
  * {@link Factories#exponentiallyDistributedDuration(Factory)}.
  */
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ExponentiallyDistributedDurationSupplierFactory
-  extends SimulationScopeFactory<ExponentiallyDistributedDuration>
+  extends SimulationLevelFactory<ExponentiallyDistributedDuration>
 {
 
   private final Factory<

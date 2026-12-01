@@ -30,8 +30,8 @@ import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
@@ -49,7 +49,7 @@ public final class Factories {
    * @param marketCode   the market's code; the port's own code is used if this
    *                     is null
    * @param currencyCode the code of the currency the market trades in
-   * @return a {@link SimulationScopeFactory} for a {@link BiomassMarket},
+   * @return a {@link SimulationLevelFactory} for a {@link BiomassMarket},
    *         without prices
    * @see BiomassMarket
    */
@@ -67,7 +67,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link SimulationScopeFactory} for a
+   * @return a {@link SimulationLevelFactory} for a
    *         {@link BiomassSaleAccumulator}
    * @see BiomassSaleAccumulator
    */
@@ -96,7 +96,7 @@ public final class Factories {
 
   /**
    * @param marketPrices the market prices to apply, concatenated in order
-   * @return a {@link SimulationScopeFactory} for the {@link MarketPrice}s,
+   * @return a {@link SimulationLevelFactory} for the {@link MarketPrice}s,
    *         applied when the simulation is built
    * @see InitialPricesFactory
    */
@@ -113,7 +113,7 @@ public final class Factories {
   /**
    * @param portGrid locates each market's port
    * @param markets  the markets to place
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link ImmutableMarketGrid}
    * @see MarketGridFactory
    */
@@ -127,7 +127,7 @@ public final class Factories {
   /**
    * @param market       the market the prices apply to
    * @param priceEntries the (category, species) prices at that market
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for one
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for one
    *         {@link MarketPrice} per entry, all at {@code market}
    * @see MarketPricesFactory
    */
@@ -142,7 +142,7 @@ public final class Factories {
    * @param marketGrid   the markets the prices apply to
    * @param priceEntries the (category, species) prices, the same at every
    *                     market
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for one
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for one
    *         {@link MarketPrice} per market and entry
    * @see UniformMarketPricesFactory
    */
@@ -156,7 +156,7 @@ public final class Factories {
   /**
    * @param portGrid     the ports to build one market per
    * @param currencyCode the code of the currency every market trades in
-   * @return a {@link SimulationScopeFactory} for a list of
+   * @return a {@link SimulationLevelFactory} for a list of
    *         {@link BiomassMarket}s, one per port, without prices
    * @see OneBiomassMarketPerPortFactory
    */
@@ -182,7 +182,7 @@ public final class Factories {
    * @param measurementUnitColumn column giving each row's unit of mass
    * @param marketGrid            the markets whose prices the table updates
    * @param species               the species to match row species codes against
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         table's price updates, each dated at its row's date
    * @see PriceUpdatesFromTableFactory
    */
@@ -216,7 +216,7 @@ public final class Factories {
    * @param catchCategory the entry's catch category
    * @param species       the entry's species
    * @param price         the entry's price
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link PriceEntry}
    * @see PriceEntry
    */
@@ -232,7 +232,7 @@ public final class Factories {
    * @param amount       the amount paid per {@code massUnit}
    * @param currencyCode the code of the currency {@code amount} is in
    * @param massUnit     the unit of mass {@code amount} is quoted per
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link Price}
    * @see Price
    */

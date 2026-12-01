@@ -333,7 +333,7 @@ class ScenarioTest {
 
   @Getter
   @SuperBuilder(toBuilder = true)
-  static class NumberFactory extends GlobalScopeFactory<Double> {
+  static class NumberFactory extends GlobalLevelFactory<Double> {
 
     private final double value;
 
@@ -345,7 +345,7 @@ class ScenarioTest {
 
   @Getter
   @SuperBuilder(toBuilder = true)
-  static class PairFactory extends GlobalScopeFactory<List<Object>> {
+  static class PairFactory extends GlobalLevelFactory<List<Object>> {
 
     private final Factory<? super Scope, ?> first;
     private final Factory<? super Scope, ?> second;
@@ -358,7 +358,7 @@ class ScenarioTest {
 
   @Getter
   @SuperBuilder(toBuilder = true)
-  static class NumbersFactory extends GlobalScopeFactory<List<Double>> {
+  static class NumbersFactory extends GlobalLevelFactory<List<Double>> {
 
     private final List<Double> values;
 
@@ -376,7 +376,7 @@ class ScenarioTest {
 
   @Getter
   @SuperBuilder(toBuilder = true)
-  static class SetFactory extends GlobalScopeFactory<Set<Object>> {
+  static class SetFactory extends GlobalLevelFactory<Set<Object>> {
 
     private final Set<Object> members;
 
@@ -388,7 +388,7 @@ class ScenarioTest {
 
   @Getter
   @SuperBuilder(toBuilder = true)
-  static class LatchedNumberFactory extends SimulationScopeFactory<Double> {
+  static class LatchedNumberFactory extends SimulationLevelFactory<Double> {
 
     private final double value;
     private final CountDownLatch latch;

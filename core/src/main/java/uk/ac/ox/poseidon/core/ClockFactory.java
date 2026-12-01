@@ -28,7 +28,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link SimulationScopeFactory} for the simulation's {@link Clock}: its
+ * A {@link SimulationLevelFactory} for the simulation's {@link Clock}: its
  * {@link uk.ac.ox.poseidon.core.schedule.TemporalSchedule}, seen as a read-only
  * clock. Built via
  * {@link uk.ac.ox.poseidon.core.providers.temporal.Factories#clock()}.
@@ -37,7 +37,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ClockFactory extends SimulationScopeFactory<Clock> {
+public class ClockFactory extends SimulationLevelFactory<Clock> {
 
   @Override
   protected Clock newInstance(final SimulationScope scope) {

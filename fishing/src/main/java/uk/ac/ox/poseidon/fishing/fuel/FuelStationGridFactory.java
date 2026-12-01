@@ -31,13 +31,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A {@link RelativeScopeFactory} for an {@link ImmutableFuelStationGrid}
+ * A {@link DerivedLevelFactory} for an {@link ImmutableFuelStationGrid}
  * placing each resolved {@link FuelStation} at its own port's cell in
  * {@code portGrid}. Built via {@link Factories#fuelStationGrid}.
  */
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FuelStationGridFactory<S extends Scope> extends RelativeScopeFactory<
+public class FuelStationGridFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   FuelStationGrid
 > {

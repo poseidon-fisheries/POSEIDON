@@ -30,12 +30,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for the same {@link MarketPrice}s at every
+ * A {@link DerivedLevelFactory} for the same {@link MarketPrice}s at every
  * {@link BiomassMarket} of {@link #marketGrid}: one per market and entry in
  * {@link #priceEntries}. Built via {@link Factories#uniformMarketPrices}.
  */
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class UniformMarketPricesFactory<S extends Scope> extends RelativeScopeFactory<
+public class UniformMarketPricesFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   List<MarketPrice>
 > {

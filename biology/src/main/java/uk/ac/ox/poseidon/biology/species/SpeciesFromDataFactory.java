@@ -29,12 +29,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} that reads one {@link Species} per row of a
+ * A {@link DerivedLevelFactory} that reads one {@link Species} per row of a
  * resolved {@code tablesaw} table, taking the code/name from named columns, and
  * the life stage from a named column too if {@code lifeStageColumn} is given
  * (otherwise every row gets no life stage). There's no separate plain component
@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SpeciesFromDataFactory<S extends Scope> extends RelativeScopeFactory<
+public class SpeciesFromDataFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   List<Species>
 > {

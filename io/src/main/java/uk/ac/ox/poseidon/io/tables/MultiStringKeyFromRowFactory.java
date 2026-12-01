@@ -29,11 +29,11 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link MultiStringKeyFromRow},
+ * A {@link GlobalLevelFactory} counterpart of {@link MultiStringKeyFromRow},
  * built via {@link Factories#multiStringKeyFromRow(String...)}.
  */
 @Getter
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MultiStringKeyFromRowFactory
-  extends GlobalScopeFactory<MultiStringKeyFromRow>
+  extends GlobalLevelFactory<MultiStringKeyFromRow>
 {
 
   @Singular

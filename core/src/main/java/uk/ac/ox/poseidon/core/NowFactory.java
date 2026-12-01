@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.providers.temporal.Now;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NowFactory
-  extends SimulationScopeFactory<Reporter<Object, Object, LocalDateTime>>
+  extends SimulationLevelFactory<Reporter<Object, Object, LocalDateTime>>
   implements ReporterFactory<SimulationScope, Object, Object, LocalDateTime>
 {
 

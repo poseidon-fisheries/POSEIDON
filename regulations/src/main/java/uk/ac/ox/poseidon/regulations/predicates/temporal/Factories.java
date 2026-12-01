@@ -38,7 +38,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link BetweenDates}
    * @see BetweenDatesFactory
    */
@@ -50,7 +50,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link BetweenYearlyDates}
    * @see BetweenYearlyDatesFactory
    */
@@ -66,7 +66,7 @@ public final class Factories {
    *              {@link MonthDayFactory#parse}
    * @param end   the inclusive end of the range, parsed via
    *              {@link MonthDayFactory#parse}
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link BetweenYearlyDates}, resolvable against any {@link Scope}
    * @see BetweenYearlyDatesFactory
    */
@@ -81,7 +81,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
    *         {@link InYear}
    * @see InYearFactory
    */

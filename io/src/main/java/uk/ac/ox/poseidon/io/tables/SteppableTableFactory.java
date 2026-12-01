@@ -34,11 +34,11 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link SteppableTable}, built
+ * A {@link SimulationLevelFactory} counterpart of {@link SteppableTable}, built
  * via {@link Factories#steppableTable(Factory, ReporterFactory[])}. Each column's
  * reporter is asked with no context.
  */
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SteppableTableFactory
-  extends SimulationScopeFactory<SteppableTable>
+  extends SimulationLevelFactory<SteppableTable>
 {
 
   private final Factory<

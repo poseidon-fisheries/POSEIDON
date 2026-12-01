@@ -27,7 +27,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link ComponentProperty},
+ * A {@link GlobalLevelFactory} counterpart of {@link ComponentProperty},
  * built via {@link Factories#componentProperty}.
  *
  * @param <R> the type of the property; not checked
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ComponentPropertyFactory<R>
-  extends GlobalScopeFactory<Reporter<Vessel, Object, R>>
+  extends GlobalLevelFactory<Reporter<Vessel, Object, R>>
   implements ReporterFactory<Scope, Vessel, Object, R>
 {
 

@@ -33,7 +33,7 @@ public final class Factories {
 
   /**
    * @param path factory for the shapefile to read
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the list
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the list
    *         of geometries read from the resolved shapefile
    * @see GeometriesFromShapeFileFactory
    */

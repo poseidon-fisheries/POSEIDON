@@ -36,11 +36,11 @@ import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
 import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} that portrays several species'
+ * A {@link SimulationLevelFactory} that portrays several species'
  * {@link BiomassGrid}s at once, one {@link NamedPortrayal} per species.
  * {@link #biomassGrids} and {@link #carryingCapacityGrids} must each resolve to
  * either exactly one grid (broadcast to every species) or as many grids as
@@ -52,7 +52,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SpeciesBiomassFieldsPortrayalFactory
-  extends SimulationScopeFactory<List<NamedPortrayal>>
+  extends SimulationLevelFactory<List<NamedPortrayal>>
 {
 
   private final Factory<

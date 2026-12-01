@@ -29,12 +29,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link ModelGrid} whose width, height,
+ * A {@link DerivedLevelFactory} for a {@link ModelGrid} whose width, height,
  * and envelope are read straight from a raster grid file's own metadata (via
  * {@link CoverageWrapper}), rather than specified by hand — keeping the grid
  * aligned with a bathymetry/elevation source file without duplicating its
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ModelGridFromGridFileFactory<S extends Scope> extends RelativeScopeFactory<
+public class ModelGridFromGridFileFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   ModelGrid
 > {

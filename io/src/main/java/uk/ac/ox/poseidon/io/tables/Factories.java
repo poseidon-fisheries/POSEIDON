@@ -55,7 +55,7 @@ public final class Factories {
 
   /**
    * @param data the literal CSV content
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Table} parsed from {@code data}
    * @see TableFromCsvFactory
    */
@@ -67,7 +67,7 @@ public final class Factories {
 
   /**
    * @param pathFactory factory for the CSV file to read
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Table} parsed from the resolved file
    * @see TableFromCsvFactory
    */
@@ -79,7 +79,7 @@ public final class Factories {
 
   /**
    * @param dataSourceFactory factory for the CSV content to read
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Table} parsed from the resolved data source
    * @see TableFromCsvFactory
    */
@@ -97,7 +97,7 @@ public final class Factories {
    *                          overwrite it
    * @param clearAfterWriting whether to clear the table's rows immediately
    *                          after each write
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CsvTableWriter}
    * @see CsvTableWriter
    */
@@ -119,7 +119,7 @@ public final class Factories {
    * @param tableDefinition factory for the shape of the table to build
    * @param mapSupplier     factory for the supplier of the map to build the
    *                        table from
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TableFromMap}
    * @see TableFromMap
    */
@@ -138,7 +138,7 @@ public final class Factories {
    * @param tableDefinition factory for the shape of the table to grow
    * @param columns         one reporter per column, in column order, each
    *                        asked with no context
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link SteppableTable}
    * @see SteppableTable
    */
@@ -162,7 +162,7 @@ public final class Factories {
    * @param columnName the name of the column
    * @param columnType the {@code tablesaw} {@code ColumnType} name (e.g.
    *                   {@code "STRING"}, {@code "DOUBLE"})
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link ColumnDefinition}
    * @see ColumnDefinition
    */
@@ -175,7 +175,7 @@ public final class Factories {
 
   /**
    * @param columnDefinitions factories for the table's columns, in column order
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TableDefinition} over the resolved columns
    * @see TableDefinition
    */
@@ -194,7 +194,7 @@ public final class Factories {
   /**
    * @param columnDefinitions factory for the list of the table's columns, in
    *                          column order
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TableDefinition} over the resolved columns
    * @see TableDefinition
    */
@@ -211,7 +211,7 @@ public final class Factories {
    * @param table        factory for the table to read
    * @param keyBuilder   factory for the function deriving each row's map key
    * @param valueBuilder factory for the function deriving each row's map value
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         immutable map built from the resolved table's rows
    * @see MapFromTableFactory
    */
@@ -236,7 +236,7 @@ public final class Factories {
   /**
    * @param keyColumnNames the non-empty list of columns whose values are joined
    *                       into the key
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link MultiStringKeyFromRow} over the given columns
    * @see MultiStringKeyFromRow
    */
@@ -250,7 +250,7 @@ public final class Factories {
 
   /**
    * @param columnName the column to read as a {@code double}
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link DoubleFromRow} over {@code columnName}
    * @see DoubleFromRow
    */

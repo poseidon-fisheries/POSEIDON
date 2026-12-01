@@ -36,8 +36,8 @@ import org.joda.money.Money;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
@@ -76,7 +76,7 @@ public final class Factories {
   /**
    * @param vesselField the field vessels move within
    * @param portGrid    the fleet's ports
-   * @return a {@link SimulationScopeFactory} for a {@link Fleet}
+   * @return a {@link SimulationLevelFactory} for a {@link Fleet}
    * @see Fleet
    */
   public static FleetFactory fleet(
@@ -91,7 +91,7 @@ public final class Factories {
    * @param behaviour  the component that is the behaviour each vessel steps
    * @param components the vessel's other components as name and component
    *                   entries, in the order they are built
-   * @return a {@link SimulationScopeFactory} for a
+   * @return a {@link SimulationLevelFactory} for a
    *         {@link VesselSpecification}
    * @throws IllegalArgumentException if a component name is given twice
    * @see VesselSpecification
@@ -119,7 +119,7 @@ public final class Factories {
    *                            is created at; called once per vessel
    * @param port                the vessels' home port
    * @param numberOfVessels     how many vessels to create
-   * @return a {@link SimulationScopeFactory} for a
+   * @return a {@link SimulationLevelFactory} for a
    *         {@link CreateVesselsAtPort}, which creates the vessels when it is
    *         stepped
    * @see CreateVesselsAtPort
@@ -170,7 +170,7 @@ public final class Factories {
    * @param creationCodes       the codes of rows that create a vessel; not empty
    * @param changeCodes         the codes of rows that change a vessel
    * @param exitCodes           the codes of rows that make a vessel exit
-   * @return a {@link SimulationScopeFactory} for the register's statements,
+   * @return a {@link SimulationLevelFactory} for the register's statements,
    *         dated; pass it to
    *         {@link uk.ac.ox.poseidon.core.schedule.Factories#scheduledByDateTime(Factory)}
    * @throws IllegalArgumentException if there is no creation code, or a code is

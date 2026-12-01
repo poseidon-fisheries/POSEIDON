@@ -31,13 +31,13 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.CurrencyUnit;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link BiomassMarket}, built
+ * A {@link SimulationLevelFactory} counterpart of {@link BiomassMarket}, built
  * via {@link Factories#biomassMarket}. If {@link #marketCode} isn't set, the
  * port's own code is used. {@link #currencyCode} is the code of the currency
  * the market trades in.
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class BiomassMarketFactory
-  extends SimulationScopeFactory<BiomassMarket>
+  extends SimulationLevelFactory<BiomassMarket>
 {
 
   private final Factory<? super SimulationScope, ? extends Port> port;

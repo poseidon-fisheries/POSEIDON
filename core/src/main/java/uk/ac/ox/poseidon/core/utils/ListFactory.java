@@ -28,12 +28,12 @@ import lombok.*;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link List} of resolved values from the
+ * A {@link DerivedLevelFactory} for a {@link List} of resolved values from the
  * given component factories, in order. No separate plain component class here:
  * the produced value is a bare {@link List}, with no wrapper to carry
  * documentation. Built via {@link Factories Factories.listOf(...)}.
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.core.Scope;
 public class ListFactory<
   S extends Scope,
   P
-> extends RelativeScopeFactory<S, List<P>> {
+> extends DerivedLevelFactory<S, List<P>> {
 
   @Singular
   private final ImmutableList<Factory<? super S, ? extends P>> factories;

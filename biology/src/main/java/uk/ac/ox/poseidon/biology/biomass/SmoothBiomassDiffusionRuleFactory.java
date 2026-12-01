@@ -27,11 +27,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} for a {@link SmoothBiomassDiffusionRule}. Built
+ * A {@link GlobalLevelFactory} for a {@link SmoothBiomassDiffusionRule}. Built
  * via {@link Factories#smoothBiomassDiffusionRule}.
  */
 @Getter
@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SmoothBiomassDiffusionRuleFactory
-  extends GlobalScopeFactory<SmoothBiomassDiffusionRule>
+  extends GlobalLevelFactory<SmoothBiomassDiffusionRule>
 {
 
   /**

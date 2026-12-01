@@ -40,7 +40,7 @@ public final class Factories {
   /**
    * @param code the species' code; name defaults to {@code "Species <code>"},
    *             no life stage
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link Species}
    */
   public static SpeciesFactory species(final String code) {
@@ -51,7 +51,7 @@ public final class Factories {
    * @param code      the species' code
    * @param name      the display name
    * @param lifeStage the life stage, or {@code null} for the species as a whole
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link Species}
    */
   public static SpeciesFactory species(
@@ -68,7 +68,7 @@ public final class Factories {
    * @param speciesNameColumn the name of the column holding species names
    * @param lifeStageColumn   the name of the column holding life stages, or
    *                          {@code null} if the table has none
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the list
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the list
    *         of species read from the resolved table
    * @see SpeciesFromDataFactory
    */
@@ -89,7 +89,7 @@ public final class Factories {
   /**
    * @param speciesCodes factory for the codes to keep
    * @param speciesList  factory for the list of species to filter
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         resolved species list, narrowed to the resolved codes
    * @see SpeciesByCodeFactory
    */
@@ -102,7 +102,7 @@ public final class Factories {
 
   /**
    * @param speciesFactory factory for the species to index
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link SpeciesIndex} over the resolved species
    * @see SpeciesIndexFactory
    */

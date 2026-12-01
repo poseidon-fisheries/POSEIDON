@@ -33,11 +33,11 @@ import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
 import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} that portrays a single species'
+ * A {@link SimulationLevelFactory} that portrays a single species'
  * {@link BiomassGrid} as a {@link NamedPortrayal}, named after the species and
  * coloured relative to {@link #carryingCapacityGrid}'s maximum.
  */
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SpeciesBiomassFieldPortrayalFactory
-  extends SimulationScopeFactory<NamedPortrayal>
+  extends SimulationLevelFactory<NamedPortrayal>
 {
 
   private final Factory<

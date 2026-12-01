@@ -26,8 +26,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
 /**
  * Reads the attribute named {@code name} as a {@link Double}: the vessel's

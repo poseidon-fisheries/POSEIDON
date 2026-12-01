@@ -36,11 +36,11 @@ import si.uom.NonSI;
 import tech.units.indriya.format.SimpleQuantityFormat;
 import tech.units.indriya.format.SimpleUnitFormat;
 import tech.units.indriya.quantity.Quantities;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} that parses a unit string (e.g. {@code "kg"},
+ * A {@link GlobalLevelFactory} that parses a unit string (e.g. {@code "kg"},
  * {@code "m/s"}) and a numeric value into a {@link Quantity} of the declared
  * type {@code Q}. No separate plain component class here: the produced value is
  * a bare JSR-385 {@link Quantity}, with no domain wrapper to carry
@@ -57,7 +57,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public abstract class AbstractQuantityFactory<Q extends Quantity<Q>> extends GlobalScopeFactory<
+public abstract class AbstractQuantityFactory<Q extends Quantity<Q>> extends GlobalLevelFactory<
   Quantity<Q>
 > {
 

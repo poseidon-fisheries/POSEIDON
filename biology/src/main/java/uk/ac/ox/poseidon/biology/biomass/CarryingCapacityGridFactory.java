@@ -27,13 +27,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link CarryingCapacityGrid} wrapping
+ * A {@link DerivedLevelFactory} for a {@link CarryingCapacityGrid} wrapping
  * the resolved {@code grid}. Built via {@link Factories#carryingCapacityGrid},
  * {@link Factories#uniformCarryingCapacityGrid}, and
  * {@link Factories#totalCarryingCapacityGrid}.
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CarryingCapacityGridFactory<S extends Scope> extends RelativeScopeFactory<
+public class CarryingCapacityGridFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   CarryingCapacityGrid
 > {

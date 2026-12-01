@@ -29,7 +29,7 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.events.EventManager;
 
 /**
- * A {@link SimulationScopeFactory} for the simulation's {@link EventManager}:
+ * A {@link SimulationLevelFactory} for the simulation's {@link EventManager}:
  * the one its products broadcast their events on. A factory whose product
  * publishes events takes this as an input rather than reading the simulation.
  * Built via {@link uk.ac.ox.poseidon.core.events.Factories#eventManager()}.
@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class EventManagerFactory extends SimulationScopeFactory<EventManager> {
+public class EventManagerFactory extends SimulationLevelFactory<EventManager> {
 
   @Override
   protected EventManager newInstance(final SimulationScope scope) {

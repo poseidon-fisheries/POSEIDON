@@ -31,12 +31,12 @@ import lombok.experimental.SuperBuilder;
  * across every simulation that reaches this factory object.
  * <p>
  * Use it for a product built from plain values only, with no state of its own.
- * A factory with {@link Factory}-typed inputs is a {@link RelativeScopeFactory}
+ * A factory with {@link Factory}-typed inputs is a {@link DerivedLevelFactory}
  * instead, which is global when its inputs are and narrower when one is not.
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
-public abstract class GlobalScopeFactory<P> extends AbstractFactory<Scope, P> {
+public abstract class GlobalLevelFactory<P> extends AbstractFactory<Scope, P> {
 
   @Override
   protected Class<Scope> scopeClass() {

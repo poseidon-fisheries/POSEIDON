@@ -27,13 +27,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link Not}, built via
+ * A {@link DerivedLevelFactory} counterpart of {@link Not}, built via
  * {@link Factories Factories.not(...)}.
  */
 @Getter
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NotFactory<S extends Scope, C, T>
-  extends RelativeScopeFactory<S, Reporter<C, T, Boolean>>
+  extends DerivedLevelFactory<S, Reporter<C, T, Boolean>>
   implements ReporterFactory<S, C, T, Boolean>
 {
 

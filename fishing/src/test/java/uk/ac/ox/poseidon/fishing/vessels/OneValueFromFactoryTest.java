@@ -28,7 +28,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf
 
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -82,7 +82,7 @@ class OneValueFromFactoryTest {
 
   /** A value counting how many times it is asked. */
   private static final class CountingFactory
-    extends GlobalScopeFactory<Reporter<Object, Object, Integer>>
+    extends GlobalLevelFactory<Reporter<Object, Object, Integer>>
     implements ReporterFactory<Scope, Object, Object, Integer>
   {
 

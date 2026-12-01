@@ -28,7 +28,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link TotalLandingsPerYearAccumulator}
    * @see TotalLandingsPerYearAccumulator
    */

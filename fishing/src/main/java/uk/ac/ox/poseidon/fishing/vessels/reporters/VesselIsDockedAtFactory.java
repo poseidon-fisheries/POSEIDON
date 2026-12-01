@@ -27,7 +27,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link VesselIsDockedAt}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link VesselIsDockedAt}, built
  * via {@link Factories#vesselIsDockedAt}.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class VesselIsDockedAtFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Vessel, Object, Boolean>>
+  extends DerivedLevelFactory<S, Reporter<Vessel, Object, Boolean>>
   implements ReporterFactory<S, Vessel, Object, Boolean>
 {
 

@@ -43,7 +43,7 @@ public final class Factories {
    *                          matching cells
    * @param cellPredicate     factory for the predicate deciding which cells are
    *                          allocated to
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FilteredAllocator}
    * @see FilteredAllocator
    */
@@ -61,7 +61,7 @@ public final class Factories {
 
   /**
    * @param weight the reporter of every cell's weight, asked with no context
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link SupplierAllocator}
    * @see SupplierAllocator
    */

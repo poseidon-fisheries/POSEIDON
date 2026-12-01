@@ -28,8 +28,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link TravelTimeHomeFromCell},
+ * A {@link DerivedLevelFactory} counterpart of {@link TravelTimeHomeFromCell},
  * built via {@link Factories#travelTimeHomeFromCell(VesselComponent, Factory)}.
  */
 @Getter
@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TravelTimeHomeFromCellFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Vessel, Cell, Duration>>
+  extends DerivedLevelFactory<S, Reporter<Vessel, Cell, Duration>>
   implements ReporterFactory<S, Vessel, Cell, Duration>
 {
 

@@ -63,7 +63,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link FishingEventAccumulator}
    * @see FishingEventAccumulator
    */
@@ -75,7 +75,7 @@ public final class Factories {
    * @param propertyPath the dotted path of properties to follow from the
    *                     fishing event, e.g. {@code "action.gear"} for the gear
    *                     the fishing action was made with
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
    *         {@link uk.ac.ox.poseidon.core.functions.ObjectProperty} of a
    *         fishing event
    * @see FishingEventPropertyFactory

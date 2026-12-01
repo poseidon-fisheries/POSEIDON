@@ -28,12 +28,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.portrayal.FieldPortrayal2D;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} that wraps a resolved {@link FieldPortrayal2D}
+ * A {@link DerivedLevelFactory} that wraps a resolved {@link FieldPortrayal2D}
  * as a {@link NamedPortrayal}.
  */
 @Getter
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SimpleFieldPortrayalFactory<S extends Scope> extends RelativeScopeFactory<
+public class SimpleFieldPortrayalFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   NamedPortrayal
 > {

@@ -33,7 +33,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
    *         simulation's random number generator
    * @see RandomNumberGeneratorFactory
    */
@@ -42,7 +42,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link RandomBoolean} with an even (0.5) probability of returning
    *         {@code true}
    * @see RandomBoolean
@@ -54,7 +54,7 @@ public final class Factories {
   /**
    * @param probability the probability, in {@code [0, 1]}, that the resulting
    *                    provider returns {@code true}
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link RandomBoolean} with the given probability
    * @see RandomBoolean
    */
@@ -65,7 +65,7 @@ public final class Factories {
   /**
    * @param minimum inclusive lower bound of the returned values
    * @param maximum exclusive upper bound of the returned values
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link RandomDouble} uniformly distributed over the range
    * @see RandomDouble
    */
@@ -79,7 +79,7 @@ public final class Factories {
   /**
    * @param minimum inclusive lower bound of the returned values
    * @param maximum inclusive upper bound of the returned values
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link RandomInt} uniformly distributed over the range
    * @see RandomInt
    */
@@ -93,7 +93,7 @@ public final class Factories {
   /**
    * @param mean the mean of the Poisson distribution the resulting provider
    *             draws from
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link RandomPoisson} with the given mean
    * @see RandomPoisson
    */

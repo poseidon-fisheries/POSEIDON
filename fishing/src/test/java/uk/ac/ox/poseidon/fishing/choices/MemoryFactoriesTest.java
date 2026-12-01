@@ -27,7 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -70,7 +70,7 @@ class MemoryFactoriesTest {
   }
 
   private static final class FirstLetterFactory
-    extends GlobalScopeFactory<Reporter<String, Object, String>>
+    extends GlobalLevelFactory<Reporter<String, Object, String>>
     implements ReporterFactory<Scope, String, Object, String>
   {
 

@@ -33,13 +33,13 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.geography.allocators.Allocator;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link SimulationScopeFactory} for one {@link BiomassGrid} per configured
+ * A {@link SimulationLevelFactory} for one {@link BiomassGrid} per configured
  * species. {@code biomassAllocators} must have either one entry (reused for
  * every species) or exactly one entry per species. Built via
  * {@link Factories#biomassGrids}.
@@ -50,7 +50,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class BiomassGridsFactory
-  extends SimulationScopeFactory<List<BiomassGrid>>
+  extends SimulationLevelFactory<List<BiomassGrid>>
 {
 
   private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;

@@ -25,9 +25,9 @@
  * declarative configuration-to-runtime-object producer at the heart of the
  * Factory/Scenario pattern (see {@code docs/agents/architecture.md}), its
  * {@link uk.ac.ox.poseidon.core.AbstractFactory} base and {@code *ScopeFactory}
- * caching variants ({@link uk.ac.ox.poseidon.core.GlobalScopeFactory},
- * {@link uk.ac.ox.poseidon.core.SimulationScopeFactory},
- * {@link uk.ac.ox.poseidon.core.RelativeScopeFactory}), the scopes a build
+ * caching variants ({@link uk.ac.ox.poseidon.core.GlobalLevelFactory},
+ * {@link uk.ac.ox.poseidon.core.SimulationLevelFactory},
+ * {@link uk.ac.ox.poseidon.core.DerivedLevelFactory}), the scopes a build
  * receives ({@link uk.ac.ox.poseidon.core.Scope},
  * {@link uk.ac.ox.poseidon.core.SimulationScope}, and the
  * {@link uk.ac.ox.poseidon.core.SchedulingScope} of a

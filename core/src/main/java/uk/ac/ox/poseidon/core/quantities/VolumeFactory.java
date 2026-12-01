@@ -29,7 +29,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for {@link Volume}
+ * A {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for {@link Volume}
  * quantities, built via {@link Factories Factories.volumeOf(...)}.
  */
 @Getter

@@ -33,7 +33,7 @@ import lombok.experimental.SuperBuilder;
 import si.uom.quantity.VolumetricFlowRate;
 
 /**
- * A {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for
+ * A {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for
  * {@link VolumetricFlowRate} quantities, built via {@link Factories
  * Factories.volumetricFlowRateOf(...)}.
  */

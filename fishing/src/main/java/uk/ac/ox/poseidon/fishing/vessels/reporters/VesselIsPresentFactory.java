@@ -24,20 +24,20 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link VesselIsPresent}, built
+ * A {@link GlobalLevelFactory} counterpart of {@link VesselIsPresent}, built
  * via {@link Factories#vesselIsPresent()}.
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class VesselIsPresentFactory
-  extends GlobalScopeFactory<Reporter<Vessel, Object, Boolean>>
+  extends GlobalLevelFactory<Reporter<Vessel, Object, Boolean>>
   implements ReporterFactory<Scope, Vessel, Object, Boolean>
 {
 

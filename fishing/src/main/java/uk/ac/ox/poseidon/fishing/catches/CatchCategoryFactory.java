@@ -27,11 +27,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link CatchCategory}, built via
+ * A {@link GlobalLevelFactory} counterpart of {@link CatchCategory}, built via
  * {@link Factories#catchCategory}.
  */
 @Getter
@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CatchCategoryFactory extends GlobalScopeFactory<CatchCategory> {
+public class CatchCategoryFactory extends GlobalLevelFactory<CatchCategory> {
 
   private final String code;
 

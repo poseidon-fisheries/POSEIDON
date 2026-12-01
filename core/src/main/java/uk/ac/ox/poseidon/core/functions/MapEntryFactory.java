@@ -28,13 +28,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Literals;
 
 /**
- * A {@link RelativeScopeFactory} that resolves a fixed key against a resolved
+ * A {@link DerivedLevelFactory} that resolves a fixed key against a resolved
  * {@link Map} and returns the corresponding value, once, at resolution time —
  * unlike {@link MapLookup}/{@link MapLookupFactory}, which resolve the map
  * once but look up the key on every call. There's no separate
@@ -52,7 +52,7 @@ public class MapEntryFactory<
   S extends Scope,
   K,
   V
-> extends RelativeScopeFactory<S, V> {
+> extends DerivedLevelFactory<S, V> {
 
   private final Factory<? super S, ? extends Map<? super K, ? extends V>> map;
   private final K key;
@@ -68,7 +68,7 @@ public class MapEntryFactory<
     V,
     C extends MapEntryFactory<S, K, V>,
     B extends MapEntryFactoryBuilder<S, K, V, C, B>
-  > extends RelativeScopeFactory.RelativeScopeFactoryBuilder<S, V, C, B> {
+  > extends DerivedLevelFactory.DerivedLevelFactoryBuilder<S, V, C, B> {
 
     /**
      * @throws IllegalArgumentException if the key is not a literal

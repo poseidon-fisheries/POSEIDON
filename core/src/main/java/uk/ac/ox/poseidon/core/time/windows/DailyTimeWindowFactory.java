@@ -28,12 +28,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link DailyTimeWindow}. Built via
+ * A {@link DerivedLevelFactory} for a {@link DailyTimeWindow}. Built via
  * {@link Factories#dailyTimeWindow(ReporterFactory, ReporterFactory)}.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
 public class DailyTimeWindowFactory<
   S extends Scope,
   C
-> extends RelativeScopeFactory<S, TimeWindow<C>> {
+> extends DerivedLevelFactory<S, TimeWindow<C>> {
 
   private final ReporterFactory<
     ? super S,

@@ -37,7 +37,8 @@ public final class Factories {
    * @param cruisingSpeed     this engine's cruising speed
    * @param fuelConsumedPerKm this engine's fuel consumption rate, per kilometre
    *                          travelled
-   * @return a {@link VesselScope}-relative factory for a {@link SimpleEngine}
+   * @return a derived factory for a {@link SimpleEngine}, at the level of its
+   *         inputs (the vessel level when they are all vessel-level)
    * @see SimpleEngine
    */
   public static SimpleEngineFactory<VesselScope> simpleEngine(

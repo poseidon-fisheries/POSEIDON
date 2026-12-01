@@ -28,12 +28,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link ElevationTable}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link ElevationTable}, built
  * via {@link Factories#elevationTable(Factory, String, String, String)}.
  */
 @Getter
@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ElevationTableFactory<S extends Scope> extends RelativeScopeFactory<
+public class ElevationTableFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   ElevationTable
 > {

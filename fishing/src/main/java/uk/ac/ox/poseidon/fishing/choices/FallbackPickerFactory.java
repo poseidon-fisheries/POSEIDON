@@ -30,14 +30,14 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link FallbackPicker}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link FallbackPicker}, built
  * via {@link Factories#fallbackPicker(ReporterFactory...)}.
  * @param <S> the scope type
  * @param <O> the option type
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FallbackPickerFactory<S extends Scope, O>
-  extends RelativeScopeFactory<S, Reporter<Vessel, Object, Optional<O>>>
+  extends DerivedLevelFactory<S, Reporter<Vessel, Object, Optional<O>>>
   implements ReporterFactory<S, Vessel, Object, Optional<O>>
 {
 

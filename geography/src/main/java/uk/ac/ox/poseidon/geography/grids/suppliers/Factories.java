@@ -35,7 +35,7 @@ public final class Factories {
 
   /**
    * @param doubleGrid factory for the grid to sum
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link GridSumSupplier} over the resolved grid
    * @see GridSumSupplier
    */

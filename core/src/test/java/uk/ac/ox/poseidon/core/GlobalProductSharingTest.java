@@ -106,10 +106,10 @@ class GlobalProductSharingTest {
   }
 
   @Test
-  void aRelativeFactoryOverAGlobalInputCanBeCollectedWhileTheInputLives()
+  void aDerivedFactoryOverAGlobalInputCanBeCollectedWhileTheInputLives()
     throws InterruptedException {
     final NewObjectGlobalFactory input = new NewObjectGlobalFactory();
-    final WeakReference<NewObjectRelativeFactory<Scope>> factory = builtOver(
+    final WeakReference<NewObjectDerivedFactory<Scope>> factory = builtOver(
       input
     );
 
@@ -117,11 +117,11 @@ class GlobalProductSharingTest {
     Reference.reachabilityFence(input);
   }
 
-  private static WeakReference<NewObjectRelativeFactory<Scope>> builtOver(
+  private static WeakReference<NewObjectDerivedFactory<Scope>> builtOver(
     final NewObjectGlobalFactory input
   ) {
-    final NewObjectRelativeFactory<Scope> factory =
-      new NewObjectRelativeFactory<>(input);
+    final NewObjectDerivedFactory<Scope> factory =
+      new NewObjectDerivedFactory<>(input);
     factory.get(GLOBAL_SCOPE);
     return new WeakReference<>(factory);
   }
@@ -140,7 +140,7 @@ class GlobalProductSharingTest {
   @NoArgsConstructor
   @SuperBuilder(toBuilder = true)
   static final class NewObjectGlobalFactory
-    extends GlobalScopeFactory<Product>
+    extends GlobalLevelFactory<Product>
   {
 
     @Override
@@ -150,7 +150,7 @@ class GlobalProductSharingTest {
   }
 
   static final class NewObjectSimulationFactory
-    extends SimulationScopeFactory<Product>
+    extends SimulationLevelFactory<Product>
   {
 
     @Override
@@ -161,7 +161,7 @@ class GlobalProductSharingTest {
 
   @Getter
   @AllArgsConstructor
-  static final class NewObjectRelativeFactory<S extends Scope> extends RelativeScopeFactory<
+  static final class NewObjectDerivedFactory<S extends Scope> extends DerivedLevelFactory<
     S,
     Product
   > {

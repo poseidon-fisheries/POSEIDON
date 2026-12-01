@@ -31,7 +31,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
 /**
  * A {@link Scope} tied to a single {@link Simulation} run, used by factories
  * whose output must not be shared across simulations (see
- * {@code SimulationScopeFactory}). It offers a build the registrations it
+ * {@code SimulationLevelFactory}). It offers a build the registrations it
  * may make, and not the simulation itself. Holds the simulation via a
  * {@link WeakReference} so a scope kept alive elsewhere doesn't itself keep a
  * finished simulation from being garbage-collected. In tests, keep the

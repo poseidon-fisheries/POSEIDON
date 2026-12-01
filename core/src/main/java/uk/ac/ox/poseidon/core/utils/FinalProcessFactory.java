@@ -29,11 +29,11 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} that resolves the given steppable and
+ * A {@link SimulationLevelFactory} that resolves the given steppable and
  * registers it, through the scope, as a final process of the simulation (run
  * at {@code finish()}), then returns that same steppable. No separate plain component class here:
  * registering the final process is a side effect of building the factory, not a
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FinalProcessFactory<P extends Steppable> extends SimulationScopeFactory<P> {
+public class FinalProcessFactory<P extends Steppable> extends SimulationLevelFactory<P> {
 
   private final Factory<? super SimulationScope, P> process;
 

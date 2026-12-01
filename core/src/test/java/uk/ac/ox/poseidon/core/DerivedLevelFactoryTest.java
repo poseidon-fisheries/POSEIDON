@@ -31,12 +31,12 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * A relative factory reads its inputs from the bean properties typed in its
+ * A derived factory reads its inputs from the bean properties typed in its
  * own scope variable, whether held directly, in a collection or in a map, and
  * refuses factory-typed properties whose scope argument says neither input
  * nor held child.
  */
-class RelativeScopeFactoryTest {
+class DerivedLevelFactoryTest {
 
   @Test
   void aCollectionOfFactoriesInTheScopeVariableIsAnInput() {
@@ -77,7 +77,7 @@ class RelativeScopeFactoryTest {
   @Test
   void aCollectionWithAnUntypedFactoryElementIsRefused() {
     assertThatThrownBy(() ->
-      RelativeScopeFactory.inputReadMethodsOf(CollectionUntypedFactory.class)
+      DerivedLevelFactory.inputReadMethodsOf(CollectionUntypedFactory.class)
     )
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining(CollectionUntypedFactory.class.getName())
@@ -87,7 +87,7 @@ class RelativeScopeFactoryTest {
   @Test
   @SuppressWarnings({ "rawtypes", "unchecked" })
   void inputsAtLevelsNeitherOfWhichIsNarrowerAreRefused() {
-    final RelativeScopeFactory factory = new TwoScopesFactory(
+    final DerivedLevelFactory factory = new TwoScopesFactory(
       new LeftLevelFactory() {},
       new RightLevelFactory() {}
     );
@@ -98,9 +98,9 @@ class RelativeScopeFactoryTest {
   }
 
   private static List<String> inputReadMethodNamesOf(
-    final Class<? extends RelativeScopeFactory<?, ?>> factoryClass
+    final Class<? extends DerivedLevelFactory<?, ?>> factoryClass
   ) {
-    return RelativeScopeFactory.inputReadMethodsOf(factoryClass)
+    return DerivedLevelFactory.inputReadMethodsOf(factoryClass)
       .stream()
       .map(Method::getName)
       .toList();
@@ -108,7 +108,7 @@ class RelativeScopeFactoryTest {
 
   @SuppressWarnings("unused")
   static final class CollectionInputFactory
-    extends RelativeScopeFactory<Scope, Object>
+    extends DerivedLevelFactory<Scope, Object>
   {
 
     private final List<Factory<? super Scope, ?>> inputs = List.of();
@@ -125,7 +125,7 @@ class RelativeScopeFactoryTest {
 
   @SuppressWarnings("unused")
   static final class MapInputFactory
-    extends RelativeScopeFactory<Scope, Object>
+    extends DerivedLevelFactory<Scope, Object>
   {
 
     private final Map<String, Factory<? super Scope, ?>> inputs = Map.of();
@@ -142,7 +142,7 @@ class RelativeScopeFactoryTest {
 
   @SuppressWarnings("unused")
   static final class CollectionHeldFactory
-    extends RelativeScopeFactory<Scope, Object>
+    extends DerivedLevelFactory<Scope, Object>
   {
 
     private final List<Factory<? super SimulationScope, ?>> childFactories =
@@ -160,7 +160,7 @@ class RelativeScopeFactoryTest {
 
   @SuppressWarnings("unused")
   static final class PlainPropertyFactory
-    extends RelativeScopeFactory<Scope, Object>
+    extends DerivedLevelFactory<Scope, Object>
   {
 
     public String getName() {
@@ -175,7 +175,7 @@ class RelativeScopeFactoryTest {
 
   @SuppressWarnings("unused")
   static final class DirectInputFactory
-    extends RelativeScopeFactory<Scope, Object>
+    extends DerivedLevelFactory<Scope, Object>
   {
 
     private final Factory<? super Scope, ?> input = scope -> new Object();
@@ -192,7 +192,7 @@ class RelativeScopeFactoryTest {
 
   @SuppressWarnings("unused")
   static final class DirectHeldFactory
-    extends RelativeScopeFactory<Scope, Object>
+    extends DerivedLevelFactory<Scope, Object>
   {
 
     private final Factory<? super SimulationScope, ?> childFactory = scope ->
@@ -210,7 +210,7 @@ class RelativeScopeFactoryTest {
 
   @SuppressWarnings("unused")
   static final class CollectionUntypedFactory
-    extends RelativeScopeFactory<Scope, Object>
+    extends DerivedLevelFactory<Scope, Object>
   {
 
     private final List<Factory<?, ?>> inputs = List.of();
@@ -260,7 +260,7 @@ class RelativeScopeFactoryTest {
   }
 
   @SuppressWarnings("unused")
-  static final class TwoScopesFactory<S extends Scope> extends RelativeScopeFactory<
+  static final class TwoScopesFactory<S extends Scope> extends DerivedLevelFactory<
     S,
     Object
   > {

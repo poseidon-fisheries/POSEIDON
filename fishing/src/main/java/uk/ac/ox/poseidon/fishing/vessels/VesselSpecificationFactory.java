@@ -39,11 +39,11 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ScenarioCheck;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link VesselSpecification},
+ * A {@link SimulationLevelFactory} counterpart of {@link VesselSpecification},
  * built via {@link Factories#vesselSpecification}.
  * <p>
  * It checks, before a simulation starts, that every vessel component the
@@ -57,7 +57,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class VesselSpecificationFactory
-  extends SimulationScopeFactory<VesselSpecification>
+  extends SimulationLevelFactory<VesselSpecification>
   implements ScenarioCheck
 {
 

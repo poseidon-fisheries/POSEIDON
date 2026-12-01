@@ -42,7 +42,7 @@ public final class Factories {
    * @param carryingCapacityGrid factory for the grid to weigh cells by
    * @param proportion           the proportion (in {@code [0, 1]}) to weigh
    *                             each cell by, asked with no context
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ProportionOfCarryingCapacityAllocator}
    * @see ProportionOfCarryingCapacityAllocator
    */
@@ -87,7 +87,7 @@ public final class Factories {
 
   /**
    * @param carryingCapacityGrid factory for the grid to weigh cells by
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ProportionOfCarryingCapacityAllocator} weighing every cell
    *         by its full carrying capacity
    * @see ProportionOfCarryingCapacityAllocator

@@ -32,11 +32,11 @@ import sim.util.distribution.Poisson;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 
 /**
- * A {@link SimulationScopeFactory} counterpart of {@link RandomPoisson}, built
+ * A {@link SimulationLevelFactory} counterpart of {@link RandomPoisson}, built
  * via {@link Factories#randomPoisson(double)}.
  */
 @Getter
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomPoissonFactory
-  extends SimulationScopeFactory<Reporter<Object, Object, Integer>>
+  extends SimulationLevelFactory<Reporter<Object, Object, Integer>>
   implements ReporterFactory<SimulationScope, Object, Object, Integer>
 {
 

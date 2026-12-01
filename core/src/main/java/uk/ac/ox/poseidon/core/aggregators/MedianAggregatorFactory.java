@@ -27,11 +27,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link MedianAggregator}, built
+ * A {@link GlobalLevelFactory} counterpart of {@link MedianAggregator}, built
  * via {@link Factories#medianAggregator()}.
  */
 @Getter
@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MedianAggregatorFactory
-  extends GlobalScopeFactory<MedianAggregator>
+  extends GlobalLevelFactory<MedianAggregator>
 {
 
   @Override

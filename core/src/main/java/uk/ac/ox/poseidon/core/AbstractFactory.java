@@ -37,10 +37,10 @@ import lombok.experimental.SuperBuilder;
  * referencing one factory object from several places: two distinct factory
  * objects never share a product, however equal their values. A factory's
  * level says which owner it builds for: declared by a level base class
- * ({@link GlobalScopeFactory}, {@link SimulationScopeFactory} and the vessel
- * one), or derived from its inputs by {@link RelativeScopeFactory}.
+ * ({@link GlobalLevelFactory}, {@link SimulationLevelFactory} and the vessel
+ * one), or derived from its inputs by {@link DerivedLevelFactory}.
  * Subclasses supply the actual construction logic (via {@link #newInstance}).
- * Extend a level base class or {@link RelativeScopeFactory} rather than
+ * Extend a level base class or {@link DerivedLevelFactory} rather than
  * implementing {@link Factory} directly unless you have a specific reason not
  * to.
  *

@@ -27,8 +27,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.regulations.Action;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
- * A {@link RelativeScopeFactory} for an {@link IsPermittedPredicate}. Built via
+ * A {@link DerivedLevelFactory} for an {@link IsPermittedPredicate}. Built via
  * {@link Factories#isPermitted}.
  */
 @Getter
@@ -49,7 +49,7 @@ public class IsPermittedPredicateFactory<
     G,
     A extends Action<G>
   >
-  extends RelativeScopeFactory<S, Reporter<G, Object, Boolean>>
+  extends DerivedLevelFactory<S, Reporter<G, Object, Boolean>>
   implements ReporterFactory<S, G, Object, Boolean>
 {
 

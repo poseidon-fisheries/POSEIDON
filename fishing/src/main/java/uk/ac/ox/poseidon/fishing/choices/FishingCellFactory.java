@@ -28,7 +28,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link FishingCell},
+ * A {@link GlobalLevelFactory} counterpart of {@link FishingCell},
  * built via {@link Factories#fishingCell()}.
  */
 @Getter
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FishingCellFactory
-  extends GlobalScopeFactory<
+  extends GlobalLevelFactory<
     Reporter<Object, FishingActionEvent, Optional<Cell>>
   >
   implements ReporterFactory<Scope, Object, FishingActionEvent, Optional<Cell>>

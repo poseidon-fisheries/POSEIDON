@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -32,13 +32,13 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /**
- * A {@link GlobalScopeFactory} counterpart of {@link CurrentTripDestination},
+ * A {@link GlobalLevelFactory} counterpart of {@link CurrentTripDestination},
  * built via {@link Factories#currentTripDestination()}.
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class CurrentTripDestinationFactory
-  extends GlobalScopeFactory<Reporter<Vessel, Object, Destination>>
+  extends GlobalLevelFactory<Reporter<Vessel, Object, Destination>>
   implements ReporterFactory<Scope, Vessel, Object, Destination>
 {
 

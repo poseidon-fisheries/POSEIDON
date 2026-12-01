@@ -29,14 +29,14 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Pair;
 import uk.ac.ox.poseidon.geography.Coordinate;
 
 /**
- * A {@link RelativeScopeFactory} that reads one (port, coordinate) pair per row
+ * A {@link DerivedLevelFactory} that reads one (port, coordinate) pair per row
  * of a resolved {@code tablesaw} table, taking the port's code/name and
  * coordinate lon/lat from named columns. There's no separate plain component
  * class here: the produced {@link List} is returned as-is, with no wrapper type
@@ -51,7 +51,7 @@ import uk.ac.ox.poseidon.geography.Coordinate;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PortsFromTableFactory<S extends Scope> extends RelativeScopeFactory<
+public class PortsFromTableFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   List<Pair<Port, Coordinate>>
 > {

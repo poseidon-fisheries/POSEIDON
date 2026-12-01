@@ -29,13 +29,13 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link IntervalLabel}, with
+ * A {@link DerivedLevelFactory} counterpart of {@link IntervalLabel}, with
  * labels that are strings, built via
  * {@link Factories Factories.intervalLabel(...)}.
  */
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class IntervalLabelFactory<S extends Scope, C, T>
-  extends RelativeScopeFactory<S, Reporter<C, T, String>>
+  extends DerivedLevelFactory<S, Reporter<C, T, String>>
   implements ReporterFactory<S, C, T, String>
 {
 

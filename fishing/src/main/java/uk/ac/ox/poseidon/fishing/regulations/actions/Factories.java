@@ -34,7 +34,7 @@ public final class Factories {
 
   /**
    * @param gear the gear the vessel departs with
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link DepartNowActionFunction}
    * @see DepartNow
    */

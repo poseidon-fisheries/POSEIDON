@@ -77,8 +77,8 @@ class LevelsTest {
   }
 
   @Test
-  void aRelativeFactoryWithNoInputIsGlobal() {
-    final RelativeProductFactory<Scope> factory = new RelativeProductFactory<>(
+  void aDerivedFactoryWithNoInputIsGlobal() {
+    final DerivedProductFactory<Scope> factory = new DerivedProductFactory<>(
       null,
       null
     );
@@ -89,10 +89,10 @@ class LevelsTest {
   }
 
   @Test
-  void aRelativeFactoryTakesTheLevelOfItsNarrowestInput() {
-    final RelativeProductFactory<SimulationScope> factory =
-      new RelativeProductFactory<>(
-        new RelativeProductFactory<>(new SimulationProductFactory(), null),
+  void aDerivedFactoryTakesTheLevelOfItsNarrowestInput() {
+    final DerivedProductFactory<SimulationScope> factory =
+      new DerivedProductFactory<>(
+        new DerivedProductFactory<>(new SimulationProductFactory(), null),
         null
       );
 
@@ -103,8 +103,8 @@ class LevelsTest {
   }
 
   @Test
-  void aRelativeFactoryIgnoresTheLevelOfAChildItHolds() {
-    final RelativeProductFactory<Scope> factory = new RelativeProductFactory<>(
+  void aDerivedFactoryIgnoresTheLevelOfAChildItHolds() {
+    final DerivedProductFactory<Scope> factory = new DerivedProductFactory<>(
       new GlobalProductFactory(),
       new SimulationProductFactory()
     );
@@ -113,12 +113,9 @@ class LevelsTest {
   }
 
   @Test
-  void aRelativeFactoryWithAnInputOfNoReadableLevelTakesTheLevelOfItsScope() {
-    final RelativeProductFactory<SimulationScope> factory =
-      new RelativeProductFactory<>(
-        scope -> new Product(scope.getClass()),
-        null
-      );
+  void aDerivedFactoryWithAnInputOfNoReadableLevelTakesTheLevelOfItsScope() {
+    final DerivedProductFactory<SimulationScope> factory =
+      new DerivedProductFactory<>(scope -> new Product(scope.getClass()), null);
 
     assertThat(factory.get(firstScope)).isNotSameAs(factory.get(secondScope));
   }
@@ -138,7 +135,7 @@ class LevelsTest {
     Class<? extends Scope> scopeClass;
   }
 
-  static final class GlobalProductFactory extends GlobalScopeFactory<Product> {
+  static final class GlobalProductFactory extends GlobalLevelFactory<Product> {
 
     @Override
     protected Product newInstance(final Scope scope) {
@@ -147,7 +144,7 @@ class LevelsTest {
   }
 
   static final class SimulationProductFactory
-    extends SimulationScopeFactory<Product>
+    extends SimulationLevelFactory<Product>
   {
 
     @Override
@@ -157,7 +154,7 @@ class LevelsTest {
   }
 
   /** Builds its input, if any, and never its held child. */
-  static final class RelativeProductFactory<S extends Scope> extends RelativeScopeFactory<
+  static final class DerivedProductFactory<S extends Scope> extends DerivedLevelFactory<
     S,
     Product
   > {
@@ -165,7 +162,7 @@ class LevelsTest {
     private final Factory<? super S, ?> input;
     private final Factory<? super SimulationScope, ?> childFactory;
 
-    RelativeProductFactory(
+    DerivedProductFactory(
       final Factory<? super S, ?> input,
       final Factory<? super SimulationScope, ?> childFactory
     ) {
@@ -192,7 +189,7 @@ class LevelsTest {
 
   /** Holds a child whose type cannot tell an input from a held child. */
   static final class UntypedChildFactory
-    extends RelativeScopeFactory<Scope, Product>
+    extends DerivedLevelFactory<Scope, Product>
   {
 
     private final Factory<?, ?> child = new GlobalProductFactory();

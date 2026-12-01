@@ -54,8 +54,8 @@ import sim.engine.Steppable;
 import tech.tablesaw.api.Row;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.Exit;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.HomePortUpdate;
@@ -87,7 +87,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.HomePortUpdate;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class VesselRegisterFactory
-  extends SimulationScopeFactory<List<Entry<LocalDateTime, Steppable>>>
+  extends SimulationLevelFactory<List<Entry<LocalDateTime, Steppable>>>
 {
 
   /** The vessel register table. */

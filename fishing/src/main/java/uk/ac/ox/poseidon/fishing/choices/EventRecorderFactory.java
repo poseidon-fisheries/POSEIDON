@@ -30,15 +30,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.events.HasDateTime;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link EventRecorder}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link EventRecorder}, built
  * via {@link Factories Factories.fishingActionRecorder(...)/Factories.fishingTripEndRecorder(...)}.
  * @param <S> the scope type
  * @param <E> the event type
@@ -57,7 +57,7 @@ public class EventRecorderFactory<
   K,
   T,
   M
-> extends RelativeScopeFactory<S, EventRecorder<E, K, T, M>> {
+> extends DerivedLevelFactory<S, EventRecorder<E, K, T, M>> {
 
   private final String eventClass;
   private final ReporterFactory<

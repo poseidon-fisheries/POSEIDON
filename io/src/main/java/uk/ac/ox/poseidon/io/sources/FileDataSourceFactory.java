@@ -31,12 +31,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link FileDataSource}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link FileDataSource}, built
  * via
  * {@link Factories#fileDataSource(Factory)}/{@link Factories#fileDataSource(Factory, String)}.
  */
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FileDataSourceFactory<S extends Scope> extends RelativeScopeFactory<
+public class FileDataSourceFactory<S extends Scope> extends DerivedLevelFactory<
   S,
   FileDataSource
 > {

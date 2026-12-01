@@ -39,7 +39,7 @@ public final class Factories {
    * @param longitudeColumnName the name of the column holding longitude values
    * @param latitudeColumnName  the name of the column holding latitude values
    * @param elevationColumnName the name of the column holding elevation values
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link ElevationTable} over the resolved table
    * @see ElevationTable
    */
@@ -61,7 +61,7 @@ public final class Factories {
    * @param table               factory for the table to wrap
    * @param longitudeColumnName the name of the column holding longitude values
    * @param latitudeColumnName  the name of the column holding latitude values
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link LonLatTable} over the resolved table
    * @see LonLatTable
    */

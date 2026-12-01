@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.core.testing;
 
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -34,7 +34,7 @@ import uk.ac.ox.poseidon.core.Scope;
  * @param <P> the type of the object
  */
 @RequiredArgsConstructor
-public final class GlobalFactory<P> extends GlobalScopeFactory<P> {
+public final class GlobalFactory<P> extends GlobalLevelFactory<P> {
 
   private final P object;
 

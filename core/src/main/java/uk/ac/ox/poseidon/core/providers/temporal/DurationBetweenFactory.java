@@ -29,13 +29,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link DurationBetween}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link DurationBetween}, built
  * via {@link Factories#durationBetween(ReporterFactory, ReporterFactory)}.
  */
 @Getter
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DurationBetweenFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Reporter<C, Object, Duration>>
+  extends DerivedLevelFactory<S, Reporter<C, Object, Duration>>
   implements ReporterFactory<S, C, Object, Duration>
 {
 

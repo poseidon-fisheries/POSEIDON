@@ -28,7 +28,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link RelativeScopeFactory} for a {@link TimeAtSeaCost}. Built via
+ * A {@link DerivedLevelFactory} for a {@link TimeAtSeaCost}. Built via
  * {@link Factories#timeAtSeaCost}.
  */
 @Getter
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TimeAtSeaCostFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Reporter<Object, Trip, Money>>
+  extends DerivedLevelFactory<S, Reporter<Object, Trip, Money>>
   implements ReporterFactory<S, Object, Trip, Money>
 {
 

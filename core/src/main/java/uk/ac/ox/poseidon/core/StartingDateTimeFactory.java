@@ -29,7 +29,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link SimulationScopeFactory} for the date-time the simulation's clock
+ * A {@link SimulationLevelFactory} for the date-time the simulation's clock
  * starts at. Built via
  * {@link uk.ac.ox.poseidon.core.providers.temporal.Factories#startingDateTime()}.
  */
@@ -38,7 +38,7 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class StartingDateTimeFactory
-  extends SimulationScopeFactory<LocalDateTime>
+  extends SimulationLevelFactory<LocalDateTime>
 {
 
   @Override

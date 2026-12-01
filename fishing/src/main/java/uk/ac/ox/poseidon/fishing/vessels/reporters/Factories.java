@@ -46,7 +46,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link CurrentCell}
    * @see CurrentCell
    */
@@ -56,7 +56,7 @@ public final class Factories {
 
   /**
    * @param pathFinder finds which cells are reachable, and by what path
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link AccessibleWaterCells}
    * @see AccessibleWaterCells
    */
@@ -67,7 +67,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link HomePort}
    * @see HomePort
    */
@@ -76,7 +76,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link CurrentTripDestination}
    * @see CurrentTripDestination
    */
@@ -85,7 +85,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link CurrentTimeAtSea}
    * @see CurrentTimeAtSea
    */
@@ -94,7 +94,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link CurrentTripStartDateTime}
    * @see CurrentTripStartDateTime
    */
@@ -103,7 +103,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link VesselEventManager}
    * @see VesselEventManager
    */
@@ -112,7 +112,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link CurrentTripEventManager}
    * @see CurrentTripEventManager
    */
@@ -121,7 +121,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link VesselIsPresent}
    * @see VesselIsPresent
    */
@@ -160,7 +160,7 @@ public final class Factories {
   /**
    * @param port the port, read for the vessel tested, to test its docking
    *             against
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link VesselIsDockedAt}
    * @see VesselIsDockedAt
    */
@@ -174,7 +174,7 @@ public final class Factories {
    * @param hold       the hold to test
    * @param proportion the proportion of its capacity, in (0, 1], read for the
    *                   vessel tested, that the hold must have reached
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link VesselHoldIsFilledTo}
    * @see VesselHoldIsFilledTo
    */
@@ -217,7 +217,7 @@ public final class Factories {
 
   /**
    * @param hourlyCosts gives the hourly cost of a vessel at sea
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TimeAtSeaCost}, the cost of a finished trip's time at sea
    * @see TimeAtSeaCostFactory
    */
@@ -246,7 +246,7 @@ public final class Factories {
   /**
    * @param propertyPath the dotted path of properties to follow from the
    *                     vessel, e.g. {@code "id"} for the vessel's id
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link uk.ac.ox.poseidon.core.functions.ContextProperty} of a vessel
    * @see VesselPropertyFactory
    */
@@ -261,7 +261,7 @@ public final class Factories {
    * @param propertyPath the dotted path of properties to follow from the
    *                     component, e.g. {@code "availableCapacityInKg"} of a
    *                     hold
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link ComponentProperty} of a vessel
    * @see ComponentPropertyFactory
    */

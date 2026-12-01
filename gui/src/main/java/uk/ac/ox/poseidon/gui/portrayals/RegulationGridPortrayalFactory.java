@@ -47,8 +47,8 @@ import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -58,7 +58,7 @@ import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
- * A {@link SimulationScopeFactory} that overlays a checkered texture on cells
+ * A {@link SimulationLevelFactory} that overlays a checkered texture on cells
  * where fishing is currently forbidden for every present vessel of a fleet,
  * i.e. cells closed to the whole fleet, recomputed once per
  * {@link UpdateFrequency#EVERY_DAY day} rather than on every draw. Cells closed
@@ -72,7 +72,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RegulationGridPortrayalFactory
-  extends SimulationScopeFactory<ObjectGridPortrayal2D>
+  extends SimulationLevelFactory<ObjectGridPortrayal2D>
 {
 
   private final VesselComponent<? extends Gear> gear;

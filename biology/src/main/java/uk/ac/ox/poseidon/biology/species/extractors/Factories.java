@@ -36,7 +36,7 @@ public final class Factories {
    * @param propertyPath the dotted path of properties to follow from the
    *                     species, e.g. {@code "key"}, {@code "code"} or
    *                     {@code "lifeStage"}
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
    *         {@link uk.ac.ox.poseidon.core.functions.ObjectProperty} of a
    *         species
    * @see SpeciesPropertyFactory

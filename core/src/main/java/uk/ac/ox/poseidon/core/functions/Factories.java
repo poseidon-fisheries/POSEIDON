@@ -111,7 +111,7 @@ public final class Factories {
   /**
    * @param map factory for the map to look the value up in
    * @param key the fixed key to look up
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the value
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the value
    *         found under {@code key} in the resolved map, which throws when
    *         resolved if there is no such entry
    * @see MapEntryFactory
@@ -224,7 +224,7 @@ public final class Factories {
    * runs for the agent the call is for.
    *
    * @param reporter the reporter to run for the other agent
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link Other}
    * @see Other
    */

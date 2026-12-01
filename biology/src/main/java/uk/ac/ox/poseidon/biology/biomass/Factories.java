@@ -58,7 +58,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         single-species {@link BiomassGrid}
    * @see BiomassGridFactory
    */
@@ -71,7 +71,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for one
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for one
    *         {@link BiomassGrid} per species
    * @see BiomassGridsFactory
    */
@@ -90,7 +90,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FisheableBiomassGrids} over the resolved per-species grids
    * @see FisheableBiomassGridsFactory
    */
@@ -101,7 +101,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link BiomassDiffuser}
    * @see BiomassDiffuserFactory
    */
@@ -125,7 +125,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CarryingCapacityGrid} wrapping the resolved {@code grid}
    *         directly
    * @see CarryingCapacityGridFactory
@@ -137,7 +137,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CarryingCapacityGrid} giving every active water cell the
    *         same carrying capacity
    * @see CarryingCapacityGridFactory
@@ -159,7 +159,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CarryingCapacityGrid} spreading
    *         {@code totalCarryingCapacity} evenly across active water cells
    * @see CarryingCapacityGridFactory
@@ -182,7 +182,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link LogisticGrowthRule}
    * @see LogisticGrowthRuleFactory
    */
@@ -193,7 +193,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link SmoothBiomassDiffusionRule}
    * @see SmoothBiomassDiffusionRuleFactory
    */
@@ -208,7 +208,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CommonBiomassGrower}
    * @see CommonBiomassGrowerFactory
    */
@@ -233,7 +233,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link IndependentBiomassGrower}
    * @see IndependentBiomassGrowerFactory
    */
@@ -253,7 +253,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link RandomBiomassRecruitmentAllocator}
    * @see RandomBiomassRecruitmentAllocatorFactory
    */
@@ -262,7 +262,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for
    *         time-indexed, per-species {@link ImmutableBiomassGrid} snapshots
    *         read from a NetCDF file, splitting variable names on {@code "_"}
    * @see TimeIndexedBiomassGridsFromNetCdfFactory
@@ -281,7 +281,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for
    *         time-indexed, per-species {@link ImmutableBiomassGrid} snapshots
    *         read from a NetCDF file, splitting variable names on
    *         {@code separator}
@@ -302,7 +302,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for dated
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for dated
    *         updates replacing {@code biomassGrids}' contents with
    *         {@code timeIndexedBiomassGrids}' snapshots
    * @see TimeIndexedBiomassGridUpdatesFactory

@@ -31,12 +31,12 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.Row;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link RelativeScopeFactory} that builds an {@link ImmutableMap} from a
+ * A {@link DerivedLevelFactory} that builds an {@link ImmutableMap} from a
  * resolved {@code tablesaw} {@link Table}: each row's key and value are
  * computed by resolved row-to-value {@link Function}s. There's no separate
  * plain component class here: the produced map is returned as-is, with no
@@ -53,7 +53,7 @@ public class MapFromTableFactory<
   S extends Scope,
   K,
   V
-> extends RelativeScopeFactory<S, ImmutableMap<K, V>> {
+> extends DerivedLevelFactory<S, ImmutableMap<K, V>> {
 
   private final Factory<? super S, Table> table;
 

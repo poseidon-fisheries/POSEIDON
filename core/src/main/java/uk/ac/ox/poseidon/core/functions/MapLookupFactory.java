@@ -27,15 +27,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Literals;
 
 /**
- * A {@link RelativeScopeFactory} counterpart of {@link MapLookup}, built via
+ * A {@link DerivedLevelFactory} counterpart of {@link MapLookup}, built via
  * {@link Factories Factories.mapLookup(...)}. The lookup throws on a key with no
  * entry, unless a default value is given, which it returns instead.
  */
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.utils.Literals;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MapLookupFactory<S extends Scope, C, T, K, V>
-  extends RelativeScopeFactory<S, Reporter<C, T, V>>
+  extends DerivedLevelFactory<S, Reporter<C, T, V>>
   implements ReporterFactory<S, C, T, V>
 {
 
@@ -72,7 +72,7 @@ public class MapLookupFactory<S extends Scope, C, T, K, V>
     V,
     C2 extends MapLookupFactory<S, C, T, K, V>,
     B extends MapLookupFactoryBuilder<S, C, T, K, V, C2, B>
-  > extends RelativeScopeFactory.RelativeScopeFactoryBuilder<
+  > extends DerivedLevelFactory.DerivedLevelFactoryBuilder<
     S,
     Reporter<C, T, V>,
     C2,

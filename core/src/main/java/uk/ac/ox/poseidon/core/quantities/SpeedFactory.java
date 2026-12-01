@@ -30,7 +30,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for {@link Speed}
+ * A {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for {@link Speed}
  * quantities, built via {@link Factories Factories.speedOf(...)}.
  */
 @Getter

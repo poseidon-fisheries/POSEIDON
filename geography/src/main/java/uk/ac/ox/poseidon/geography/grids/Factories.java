@@ -47,7 +47,7 @@ public final class Factories {
    *                      columns and rows are; the file must cover the same
    *                      cells
    * @param includedValue the cell value to select
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the set
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the set
    *         of cells in the resolved file whose value equals
    *         {@code includedValue}
    * @see CellSetFromGridFileFactory
@@ -68,7 +68,7 @@ public final class Factories {
    * @param eastLongitude       the bounding box's eastern edge
    * @param southLatitude       the bounding box's southern edge
    * @param northLatitude       the bounding box's northern edge
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
    *         {@link ModelGrid}
    * @see ModelGridFactory
    */
@@ -92,7 +92,7 @@ public final class Factories {
    * @param modelGrid   factory for the grid to narrow
    * @param activeCells factory for the cells that should be active in the
    *                    resolved grid
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         resolved grid, narrowed to {@code activeCells}
    * @see ModelGridWithActiveCellsFactory
    */
@@ -109,7 +109,7 @@ public final class Factories {
    * @param gridWidthInCells    the width of the resulting grid, in cells
    * @param mapPaddingInDegrees the margin added around the coordinates'
    *                            bounding box, on every side
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ModelGrid} sized to fit the resolved table's coordinates
    * @see ModelGridFromLonLatTableFactory
    */
@@ -128,7 +128,7 @@ public final class Factories {
   /**
    * @param modelGrid factory for the grid to build over
    * @param allocator factory for the allocator assigning each cell's value
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         immutable {@link BaseDoubleGrid}
    * @see DoubleGridFromAllocatorFactory
    */
@@ -144,7 +144,7 @@ public final class Factories {
    * @param allocator  factory for the allocator assigning each cell's raw value
    * @param totalValue factory for the value the grid's values should sum to
    *                   once normalised
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         immutable, normalised {@link BaseDoubleGrid}
    * @see NormalisedDoubleGridFromAllocatorFactory
    */
@@ -163,7 +163,7 @@ public final class Factories {
   /**
    * @param modelGrid factory for the grid to build over
    * @param allocator factory for the allocator assigning each cell's value
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MutableDoubleGrid}
    * @see MutableDoubleGridFromAllocatorFactory
    */
@@ -179,7 +179,7 @@ public final class Factories {
    * @param allocator  factory for the allocator assigning each cell's raw value
    * @param totalValue factory for the value the grid's values should sum to
    *                   once normalised
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         normalised {@link MutableDoubleGrid}
    * @see NormalisedMutableDoubleGridFromAllocatorFactory
    */
@@ -197,7 +197,7 @@ public final class Factories {
 
   /**
    * @param gridFilePath factory for the raster grid file to read
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ModelGrid} sized to the resolved file's own extent and
    *         resolution
    * @see ModelGridFromGridFileFactory
@@ -216,7 +216,7 @@ public final class Factories {
    *                               variable
    * @param longitudeDimensionName the name of the longitude
    *                               dimension/coordinate variable
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         supplier of fresh {@link TimeIndexedNetCdfGridReader}s
    * @see TimeIndexedNetCdfGridReaderFactory
    */
@@ -240,7 +240,7 @@ public final class Factories {
    *                               variable
    * @param longitudeDimensionName the name of the longitude
    *                               dimension/coordinate variable
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         supplier of fresh {@link StaticNetCdfGridReader}s
    * @see StaticNetCdfGridReaderFactory
    */
@@ -261,7 +261,7 @@ public final class Factories {
    *                               align with
    * @param staticNetCdfGridReader factory for the supplier of the reader to
    *                               read from
-   * @return a {@link uk.ac.ox.poseidon.core.RelativeScopeFactory} for a map
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a map
    *         from NetCDF variable name to the corresponding {@link DoubleGrid}
    * @see StaticGridsFromNetCdfFactory
    */
