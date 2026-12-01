@@ -63,8 +63,9 @@ public final class Factories {
    * @see OneValueFromFactory
    */
   public static <R> OneValueFromFactory<R> oneValueFrom(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
+      ? super Void,
       ? super Void,
       ? extends R
     > delegate
@@ -274,9 +275,10 @@ public final class Factories {
    */
   @SafeVarargs
   public static TripBlockFactory trip(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Factory<
@@ -308,14 +310,16 @@ public final class Factories {
    */
   @SafeVarargs
   public static TripBlockFactory trip(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Trip,
+      ? super Void,
       ? extends Money
     > tripCost,
     final Factory<
@@ -345,9 +349,10 @@ public final class Factories {
    */
   @SafeVarargs
   public static FishingTripBlockFactory fishingTrip(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Factory<
@@ -379,14 +384,16 @@ public final class Factories {
    */
   @SafeVarargs
   public static FishingTripBlockFactory fishingTrip(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Trip,
+      ? super Void,
       ? extends Money
     > tripCost,
     final Factory<

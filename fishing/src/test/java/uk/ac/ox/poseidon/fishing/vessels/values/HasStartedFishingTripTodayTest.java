@@ -51,26 +51,26 @@ class HasStartedFishingTripTodayTest {
 
   @Test
   void isFalseForAVesselThatHasStartedNoFishingTrip() {
-    assertThat(hasStartedFishingTripToday.apply(vessel)).isFalse();
+    assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 
   @Test
   void isTrueWhenTheLastFishingTripStartedToday() {
     startFishingTrip(NOW.withHour(7));
-    assertThat(hasStartedFishingTripToday.apply(vessel)).isTrue();
+    assertThat(hasStartedFishingTripToday.apply(vessel, null)).isTrue();
   }
 
   @Test
   void isFalseWhenTheLastFishingTripStartedYesterday() {
     startFishingTrip(NOW.minusDays(1).withHour(23));
-    assertThat(hasStartedFishingTripToday.apply(vessel)).isFalse();
+    assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 
   @Test
   void readsTheLastFishingTripStarted() {
     startFishingTrip(NOW.withHour(7));
     startFishingTrip(NOW.plusDays(1).withHour(7));
-    assertThat(hasStartedFishingTripToday.apply(vessel)).isFalse();
+    assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 
   @Test
@@ -78,7 +78,7 @@ class HasStartedFishingTripTodayTest {
     final Trip relocation = mock(Trip.class);
     when(relocation.getStartDateTime()).thenReturn(NOW.withHour(7));
     eventManager.broadcast(new TripStartEvent(relocation));
-    assertThat(hasStartedFishingTripToday.apply(vessel)).isFalse();
+    assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 
   private void startFishingTrip(final LocalDateTime startDateTime) {

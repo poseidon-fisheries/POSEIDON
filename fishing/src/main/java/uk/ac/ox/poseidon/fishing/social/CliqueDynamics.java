@@ -30,7 +30,7 @@ import com.google.common.collect.ImmutableList;
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -45,13 +45,17 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 public class CliqueDynamics implements Listener<FishingTripStartEvent> {
 
   private final SocialNetwork network;
-  private final ImmutableList<Function<? super Vessel, ?>> groupingValues;
+  private final ImmutableList<
+    Reporter<? super Vessel, ? super Void, ?>
+  > groupingValues;
   private final int maximumCliqueSize;
   private final MersenneTwisterFast rng;
 
   CliqueDynamics(
     final SocialNetwork network,
-    final List<? extends Function<? super Vessel, ?>> groupingValues,
+    final List<
+      ? extends Reporter<? super Vessel, ? super Void, ?>
+    > groupingValues,
     final int maximumCliqueSize,
     final MersenneTwisterFast rng
   ) {
@@ -142,7 +146,9 @@ public class CliqueDynamics implements Listener<FishingTripStartEvent> {
       b.isPresent() &&
       groupingValues
         .stream()
-        .allMatch(value -> Objects.equals(value.apply(a), value.apply(b)))
+        .allMatch(value ->
+          Objects.equals(value.apply(a, null), value.apply(b, null))
+        )
     );
   }
 

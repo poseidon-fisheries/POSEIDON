@@ -27,7 +27,6 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan;
 
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -43,14 +42,14 @@ class ConditionFactoryTest {
   @Test
   void aConditionOnAValueIsAValue() {
     final ValueFactory<Scope, String, Double> contextLength = scope ->
-      context ->
+      (context, _) ->
         (double) context.length();
-    final Function<String, Boolean> value = condition(
+    final Reporter<String, Object, Boolean> value = condition(
       contextLength,
       greaterThan(2)
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("abc")).isTrue();
-    assertThat(value.apply("ab")).isFalse();
+    assertThat(value.apply("abc", null)).isTrue();
+    assertThat(value.apply("ab", null)).isFalse();
   }
 
   @Test

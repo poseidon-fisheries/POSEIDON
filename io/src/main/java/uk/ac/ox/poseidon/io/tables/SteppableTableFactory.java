@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.io.tables;
 
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier;
 
 import com.google.common.collect.ImmutableList;
@@ -32,13 +33,13 @@ import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link SimulationScopeFactory} counterpart of {@link SteppableTable}, built
- * via {@link Factories#steppableTable(Factory, ValueFactory[])}. Each column's
+ * via {@link Factories#steppableTable(Factory, ReporterFactory[])}. Each column's
  * value is asked with no context.
  */
 @Getter
@@ -57,7 +58,7 @@ public class SteppableTableFactory
 
   @Singular
   private final ImmutableList<
-    ValueFactory<? super SimulationScope, ? super Void, ?>
+    ReporterFactory<? super SimulationScope, ? super Void, ? super Void, ?>
   > values;
 
   @Override
@@ -66,7 +67,7 @@ public class SteppableTableFactory
       tableDefinition.get(scope),
       values
         .stream()
-        .map(value -> toSupplier(value.get(scope)))
+        .map(value -> toSupplier(toFunction(value.get(scope))))
         .toList()
     );
   }

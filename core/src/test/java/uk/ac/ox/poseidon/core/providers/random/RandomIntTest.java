@@ -45,7 +45,7 @@ class RandomIntTest {
 
   @Test
   void acceptsAMaximumEqualToTheMinimum() {
-    assertThat(new RandomInt(rng, 3, 3).apply(null)).isEqualTo(3);
+    assertThat(new RandomInt(rng, 3, 3).apply(null, null)).isEqualTo(3);
   }
 
   @Test
@@ -57,7 +57,7 @@ class RandomIntTest {
     );
 
     for (int i = 0; i < 100; i++) {
-      final int value = randomInt.apply(null);
+      final int value = randomInt.apply(null, null);
       assertThat(value)
         .isGreaterThanOrEqualTo(Integer.MIN_VALUE)
         .isLessThan(Integer.MIN_VALUE + Integer.MAX_VALUE);

@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -31,8 +30,9 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.HasDateTime;
 
 /**
@@ -58,11 +58,25 @@ public class EventRecorderFactory<
 > extends RelativeScopeFactory<S, EventRecorder<E, K, T, M>> {
 
   private final String eventClass;
-  private final ValueFactory<? super S, ? super E, ? extends Optional<K>> key;
-  private final ValueFactory<? super S, ? super E, ? extends T> observation;
+  private final ReporterFactory<
+    ? super S,
+    ? super E,
+    ? super Void,
+    ? extends Optional<K>
+  > key;
+  private final ReporterFactory<
+    ? super S,
+    ? super E,
+    ? super Void,
+    ? extends T
+  > observation;
   private final Factory<
     ? super S,
-    ? extends Function<? super E, ? extends MutableMemoryEntries<K, M>>
+    ? extends Reporter<
+      ? super E,
+      ? super Void,
+      ? extends MutableMemoryEntries<K, M>
+    >
   > memory;
   private final Factory<
     ? super S,

@@ -42,7 +42,7 @@ final class FactoriesTest {
     assertThat(
       gridSum(ignored -> grid)
         .get(GLOBAL_SCOPE)
-        .apply(null)
+        .apply(null, null)
     ).isEqualTo(12.5);
   }
 }

@@ -40,31 +40,36 @@ class FallbackPickerTest {
     final List<Integer> called = new ArrayList<>();
     final FallbackPicker<String> picker = new FallbackPicker<>(
       List.of(
-        receiver -> {
+        (receiver, _) -> {
           assertThat(receiver).isSameAs(vessel);
           called.add(1);
           return Optional.empty();
         },
-        receiver -> {
+        (receiver, _) -> {
           called.add(2);
           return Optional.of("answer");
         },
-        receiver -> {
+        (receiver, _) -> {
           throw new AssertionError("called a later picker");
         }
       )
     );
-    assertThat(picker.apply(vessel)).contains("answer");
+    assertThat(picker.apply(vessel, null)).contains("answer");
     assertThat(called).containsExactly(1, 2);
   }
 
   @Test
   void noAnswerOrNoPickersGivesNoOption() {
-    assertThat(new FallbackPicker<String>(List.of()).apply(vessel)).isEmpty();
+    assertThat(
+      new FallbackPicker<String>(List.of()).apply(vessel, null)
+    ).isEmpty();
     assertThat(
       new FallbackPicker<String>(
-        List.of(receiver -> Optional.empty(), receiver -> Optional.empty())
-      ).apply(vessel)
+        List.of(
+          (receiver, _) -> Optional.empty(),
+          (receiver, _) -> Optional.empty()
+        )
+      ).apply(vessel, null)
     ).isEmpty();
   }
 }

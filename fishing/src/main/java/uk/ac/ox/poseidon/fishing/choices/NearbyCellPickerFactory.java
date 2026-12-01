@@ -24,13 +24,13 @@ package uk.ac.ox.poseidon.fishing.choices;
 
 import ec.util.MersenneTwisterFast;
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NearbyCellPickerFactory
-  extends VesselComponentScopeFactory<Function<Vessel, Optional<Cell>>>
+  extends VesselComponentScopeFactory<Reporter<Vessel, Object, Optional<Cell>>>
   implements ValueFactory<VesselComponentScope, Vessel, Optional<Cell>>
 {
 
@@ -63,15 +63,17 @@ public class NearbyCellPickerFactory
     ? super Cell,
     Boolean
   > cellEligibilityCriteria;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselComponentScope,
     ? super Vessel,
+    ? super Void,
     Integer
   > searchRadius;
   private final int maximumWidening;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselComponentScope,
     ? super Vessel,
+    ? super Void,
     ? extends Optional<Cell>
   > searchCentre;
   private final Factory<
@@ -80,7 +82,7 @@ public class NearbyCellPickerFactory
   > rng;
 
   @Override
-  protected Function<Vessel, Optional<Cell>> newInstance(
+  protected Reporter<Vessel, Object, Optional<Cell>> newInstance(
     final VesselComponentScope scope
   ) {
     return new NearbyCellPicker(

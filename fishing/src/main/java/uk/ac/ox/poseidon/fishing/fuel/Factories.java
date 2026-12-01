@@ -28,9 +28,9 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import java.util.List;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.money.MoneyFactory;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
@@ -65,9 +65,10 @@ public final class Factories {
    */
   public static OneFuelStationPerPortFactory oneFuelStationPerPort(
     final Factory<? super SimulationScope, ? extends PortGrid> portGrid,
-    final ValueFactory<
+    final ReporterFactory<
       ? super SimulationScope,
       ? super FuelStation,
+      ? super Void,
       Money
     > pricePerLitre,
     final double pumpRateInLitresPerMinute

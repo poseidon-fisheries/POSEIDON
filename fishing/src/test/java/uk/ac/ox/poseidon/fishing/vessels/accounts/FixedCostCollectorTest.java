@@ -50,7 +50,7 @@ class FixedCostCollectorTest {
   );
   private final FixedCostCollector collector = new FixedCostCollector(
     fleet(),
-    costs::get
+    (vessel, _) -> costs.get(vessel)
   );
 
   @Test

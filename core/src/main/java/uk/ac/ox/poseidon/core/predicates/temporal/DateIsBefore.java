@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.core.predicates.temporal;
 
 import java.time.LocalDate;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -31,7 +30,7 @@ import uk.ac.ox.poseidon.core.Reporter;
 /**
  * A yes/no mapping that is true iff the date tested is strictly before a
  * reference date read under the context. Built via
- * {@link Factories#dateIsBefore(uk.ac.ox.poseidon.core.ValueFactory)} in this
+ * {@link Factories#dateIsBefore(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  *
  * @param <C> the type of the context the reference is read under
@@ -39,10 +38,14 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class DateIsBefore<C> implements Reporter<C, LocalDate, Boolean> {
 
-  private final @NonNull Function<? super C, ? extends LocalDate> referenceDate;
+  private final @NonNull Reporter<
+    ? super C,
+    ? super Void,
+    ? extends LocalDate
+  > referenceDate;
 
   @Override
   public Boolean apply(final C context, final LocalDate date) {
-    return date.isBefore(referenceDate.apply(context));
+    return date.isBefore(referenceDate.apply(context, null));
   }
 }

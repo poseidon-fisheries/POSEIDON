@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -30,6 +29,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -54,7 +54,11 @@ public class MemoryBasedOptionValuesFactory<
 
   private final Factory<
     ? super S,
-    ? extends Function<? super Vessel, ? extends MemoryEntries<O, M>>
+    ? extends Reporter<
+      ? super Vessel,
+      ? super Void,
+      ? extends MemoryEntries<O, M>
+    >
   > memorySelector;
   // Deliberate absence selects direct reading of remembered Double returns.
   private final Factory<? super S, ? extends Valuation<? super M>> valuation;

@@ -30,8 +30,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory;
 import uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory;
 
@@ -51,7 +51,7 @@ public final class Factories {
 
   /**
    * @param referenceTime the time the resulting predicate tests against
-   * @return the same as {@link #afterTime(ValueFactory)}, over a constant
+   * @return the same as {@link #afterTime(ReporterFactory)}, over a constant
    *         {@code referenceTime}
    */
   public static <S extends Scope> GreaterThanFactory<
@@ -68,21 +68,26 @@ public final class Factories {
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         predicate that is true iff the tested time is strictly after the
    *         resolved reference time. Delegates to
-   *         {@link uk.ac.ox.poseidon.core.predicates.comparable.Factories#greaterThan(ValueFactory)}.
+   *         {@link uk.ac.ox.poseidon.core.predicates.comparable.Factories#greaterThan(ReporterFactory)}.
    */
   public static <S extends Scope, C> GreaterThanFactory<
     S,
     C,
     LocalTime
   > afterTime(
-    final ValueFactory<? super S, ? super C, ? extends LocalTime> referenceTime
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends LocalTime
+    > referenceTime
   ) {
     return greaterThan(referenceTime);
   }
 
   /**
    * @param referenceDate the date the resulting predicate tests against
-   * @return the same as {@link #afterDate(ValueFactory)}, over a constant
+   * @return the same as {@link #afterDate(ReporterFactory)}, over a constant
    *         {@code referenceDate}
    */
   public static <S extends Scope> AfterDateFactory<S, Object> afterDate(
@@ -99,14 +104,19 @@ public final class Factories {
    * @see AfterDate
    */
   public static <S extends Scope, C> AfterDateFactory<S, C> afterDate(
-    final ValueFactory<? super S, ? super C, ? extends LocalDate> referenceDate
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends LocalDate
+    > referenceDate
   ) {
     return new AfterDateFactory<>(referenceDate);
   }
 
   /**
    * @param referenceDateTime the date-time the resulting predicate tests against
-   * @return the same as {@link #afterDateTime(ValueFactory)}, over a constant
+   * @return the same as {@link #afterDateTime(ReporterFactory)}, over a constant
    *         {@code referenceDateTime}
    */
   public static <S extends Scope> AfterDateTimeFactory<S, Object> afterDateTime(
@@ -124,9 +134,10 @@ public final class Factories {
    * @see AfterDateTime
    */
   public static <S extends Scope, C> AfterDateTimeFactory<S, C> afterDateTime(
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
+      ? super Void,
       ? extends LocalDateTime
     > referenceDateTime
   ) {
@@ -135,7 +146,7 @@ public final class Factories {
 
   /**
    * @param referenceTime the time the resulting predicate tests against
-   * @return the same as {@link #timeIsBefore(ValueFactory)}, over a constant
+   * @return the same as {@link #timeIsBefore(ReporterFactory)}, over a constant
    *         {@code referenceTime}
    */
   public static <S extends Scope> LessThanFactory<
@@ -152,21 +163,26 @@ public final class Factories {
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
    *         predicate that is true iff the tested time is strictly before the
    *         resolved reference time. Delegates to
-   *         {@link uk.ac.ox.poseidon.core.predicates.comparable.Factories#lessThan(ValueFactory)}.
+   *         {@link uk.ac.ox.poseidon.core.predicates.comparable.Factories#lessThan(ReporterFactory)}.
    */
   public static <S extends Scope, C> LessThanFactory<
     S,
     C,
     LocalTime
   > timeIsBefore(
-    final ValueFactory<? super S, ? super C, ? extends LocalTime> referenceTime
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends LocalTime
+    > referenceTime
   ) {
     return lessThan(referenceTime);
   }
 
   /**
    * @param referenceDate the date the resulting predicate tests against
-   * @return the same as {@link #dateIsBefore(ValueFactory)}, over a constant
+   * @return the same as {@link #dateIsBefore(ReporterFactory)}, over a constant
    *         {@code referenceDate}
    */
   public static <S extends Scope> DateIsBeforeFactory<S, Object> dateIsBefore(
@@ -183,14 +199,19 @@ public final class Factories {
    * @see DateIsBefore
    */
   public static <S extends Scope, C> DateIsBeforeFactory<S, C> dateIsBefore(
-    final ValueFactory<? super S, ? super C, ? extends LocalDate> referenceDate
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends LocalDate
+    > referenceDate
   ) {
     return new DateIsBeforeFactory<>(referenceDate);
   }
 
   /**
    * @param referenceDateTime the date-time the resulting predicate tests against
-   * @return the same as {@link #dateTimeIsBefore(ValueFactory)}, over a constant
+   * @return the same as {@link #dateTimeIsBefore(ReporterFactory)}, over a constant
    *         {@code referenceDateTime}
    */
   public static <S extends Scope> DateTimeIsBeforeFactory<
@@ -214,9 +235,10 @@ public final class Factories {
     S,
     C
   > dateTimeIsBefore(
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
+      ? super Void,
       ? extends LocalDateTime
     > referenceDateTime
   ) {

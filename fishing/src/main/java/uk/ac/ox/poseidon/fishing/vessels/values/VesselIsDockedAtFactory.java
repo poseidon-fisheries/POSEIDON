@@ -22,13 +22,14 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -44,14 +45,19 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class VesselIsDockedAtFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Function<Vessel, Boolean>>
+  extends RelativeScopeFactory<S, Reporter<Vessel, Object, Boolean>>
   implements ValueFactory<S, Vessel, Boolean>
 {
 
-  private final ValueFactory<? super S, ? super Vessel, Port> port;
+  private final ReporterFactory<
+    ? super S,
+    ? super Vessel,
+    ? super Void,
+    Port
+  > port;
 
   @Override
-  protected Function<Vessel, Boolean> newInstance(final S scope) {
+  protected Reporter<Vessel, Object, Boolean> newInstance(final S scope) {
     return new VesselIsDockedAt(port.get(scope));
   }
 }

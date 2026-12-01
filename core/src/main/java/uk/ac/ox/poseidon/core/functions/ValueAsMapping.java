@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -42,10 +41,10 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class ValueAsMapping<C, R> implements Reporter<C, Object, R> {
 
-  private final @NonNull Function<? super C, ? extends R> value;
+  private final @NonNull Reporter<? super C, ? super Void, ? extends R> value;
 
   @Override
   public R apply(final C context, final Object argument) {
-    return value.apply(context);
+    return value.apply(context, null);
   }
 }

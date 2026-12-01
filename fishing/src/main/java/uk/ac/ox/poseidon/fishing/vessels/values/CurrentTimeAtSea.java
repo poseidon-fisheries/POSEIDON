@@ -25,10 +25,10 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.Duration;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * trip read it.
  */
 @RequiredArgsConstructor
-public class CurrentTimeAtSea implements Function<Vessel, Duration> {
+public class CurrentTimeAtSea implements Reporter<Vessel, Object, Duration> {
 
   /** The clock, which gives the time at sea so far. */
   @NonNull
@@ -50,7 +50,7 @@ public class CurrentTimeAtSea implements Function<Vessel, Duration> {
    * @throws IllegalStateException if the vessel is not on a trip
    */
   @Override
-  public Duration apply(final Vessel vessel) {
+  public Duration apply(final Vessel vessel, final Object argument) {
     final Trip currentTrip = vessel.getCurrentTrip();
     checkState(
       currentTrip != null,

@@ -26,6 +26,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -51,7 +52,12 @@ public final class Factories {
       ? super S,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
-    final ValueFactory<? super S, ? super Void, Double> proportion
+    final ReporterFactory<
+      ? super S,
+      ? super Void,
+      ? super Void,
+      Double
+    > proportion
   ) {
     return new ProportionOfCarryingCapacityAllocatorFactory<>(
       carryingCapacityGrid,

@@ -28,7 +28,6 @@ import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -46,10 +45,10 @@ class NotFactoryTest {
 
   @Test
   void negatingAValueGivesAValue() {
-    final Function<Object, Boolean> value = not(constant(true)).get(
+    final Reporter<Object, Object, Boolean> value = not(constant(true)).get(
       Scope.GLOBAL_SCOPE
     );
-    assertThat(value.apply(null)).isFalse();
+    assertThat(value.apply(null, null)).isFalse();
   }
 
   @Test

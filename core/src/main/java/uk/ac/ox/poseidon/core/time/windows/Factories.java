@@ -71,8 +71,13 @@ public final class Factories {
     S,
     C
   > dailyTimeWindow(
-    final ValueFactory<? super S, ? super C, LocalTime> startTime,
-    final ValueFactory<? super S, ? super C, LocalTime> endTime
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalTime
+    > startTime,
+    final ReporterFactory<? super S, ? super C, ? super Void, LocalTime> endTime
   ) {
     return new DailyTimeWindowFactory<>(startTime, endTime);
   }

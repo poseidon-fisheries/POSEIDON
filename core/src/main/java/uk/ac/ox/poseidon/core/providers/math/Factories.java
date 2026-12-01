@@ -24,8 +24,8 @@ package uk.ac.ox.poseidon.core.providers.math;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * Factories for values computed from two other values via a basic math
@@ -45,8 +45,8 @@ public final class Factories {
    * @see MaxDouble
    */
   public static <S extends Scope, C> MaxDoubleFactory<S, C> maxDouble(
-    final ValueFactory<? super S, ? super C, Double> a,
-    final ValueFactory<? super S, ? super C, Double> b
+    final ReporterFactory<? super S, ? super C, ? super Void, Double> a,
+    final ReporterFactory<? super S, ? super C, ? super Void, Double> b
   ) {
     return new MaxDoubleFactory<>(a, b);
   }
@@ -54,11 +54,11 @@ public final class Factories {
   /**
    * @param a one of the two values to compare
    * @param b the other value to compare
-   * @return the same as {@link #maxDouble(ValueFactory, ValueFactory)}, with a
+   * @return the same as {@link #maxDouble(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
   public static <S extends Scope, C> MaxDoubleFactory<S, C> maxDouble(
-    final ValueFactory<? super S, ? super C, Double> a,
+    final ReporterFactory<? super S, ? super C, ? super Void, Double> a,
     final double b
   ) {
     return maxDouble(a, constant(b));
@@ -72,8 +72,8 @@ public final class Factories {
    * @see MaxInt
    */
   public static <S extends Scope, C> MaxIntFactory<S, C> maxInt(
-    final ValueFactory<? super S, ? super C, Integer> a,
-    final ValueFactory<? super S, ? super C, Integer> b
+    final ReporterFactory<? super S, ? super C, ? super Void, Integer> a,
+    final ReporterFactory<? super S, ? super C, ? super Void, Integer> b
   ) {
     return new MaxIntFactory<>(a, b);
   }
@@ -86,8 +86,8 @@ public final class Factories {
    * @see MinDouble
    */
   public static <S extends Scope, C> MinDoubleFactory<S, C> minDouble(
-    final ValueFactory<? super S, ? super C, Double> a,
-    final ValueFactory<? super S, ? super C, Double> b
+    final ReporterFactory<? super S, ? super C, ? super Void, Double> a,
+    final ReporterFactory<? super S, ? super C, ? super Void, Double> b
   ) {
     return new MinDoubleFactory<>(a, b);
   }
@@ -95,11 +95,11 @@ public final class Factories {
   /**
    * @param a one of the two values to compare
    * @param b the other value to compare
-   * @return the same as {@link #minDouble(ValueFactory, ValueFactory)}, with a
+   * @return the same as {@link #minDouble(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
   public static <S extends Scope, C> MinDoubleFactory<S, C> minDouble(
-    final ValueFactory<? super S, ? super C, Double> a,
+    final ReporterFactory<? super S, ? super C, ? super Void, Double> a,
     final double b
   ) {
     return minDouble(a, constant(b));
@@ -113,8 +113,8 @@ public final class Factories {
    * @see MinInt
    */
   public static <S extends Scope, C> MinIntFactory<S, C> minInt(
-    final ValueFactory<? super S, ? super C, Integer> a,
-    final ValueFactory<? super S, ? super C, Integer> b
+    final ReporterFactory<? super S, ? super C, ? super Void, Integer> a,
+    final ReporterFactory<? super S, ? super C, ? super Void, Integer> b
   ) {
     return new MinIntFactory<>(a, b);
   }
@@ -122,11 +122,11 @@ public final class Factories {
   /**
    * @param a one of the two values to compare
    * @param b the other value to compare
-   * @return the same as {@link #maxInt(ValueFactory, ValueFactory)}, with a
+   * @return the same as {@link #maxInt(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
   public static <S extends Scope, C> MaxIntFactory<S, C> maxInt(
-    final ValueFactory<? super S, ? super C, Integer> a,
+    final ReporterFactory<? super S, ? super C, ? super Void, Integer> a,
     final int b
   ) {
     return maxInt(a, constant(b));
@@ -135,11 +135,11 @@ public final class Factories {
   /**
    * @param a one of the two values to compare
    * @param b the other value to compare
-   * @return the same as {@link #minInt(ValueFactory, ValueFactory)}, with a
+   * @return the same as {@link #minInt(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
   public static <S extends Scope, C> MinIntFactory<S, C> minInt(
-    final ValueFactory<? super S, ? super C, Integer> a,
+    final ReporterFactory<? super S, ? super C, ? super Void, Integer> a,
     final int b
   ) {
     return minInt(a, constant(b));

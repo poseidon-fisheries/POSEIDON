@@ -37,9 +37,9 @@ class DateTimeBeforeTest {
   void subtractsTheAmountFromTheReference() {
     assertThat(
       new DateTimeBefore<>(
-        context -> NOW,
-        context -> Duration.ofHours(3)
-      ).apply(null)
+        (context, _) -> NOW,
+        (context, _) -> Duration.ofHours(3)
+      ).apply(null, null)
     ).isEqualTo(NOW.minusHours(3));
   }
 
@@ -48,11 +48,11 @@ class DateTimeBeforeTest {
     final AtomicReference<LocalDateTime> referenceDateTime =
       new AtomicReference<>(NOW);
     final DateTimeBefore<Object> dateTimeBefore = new DateTimeBefore<>(
-      context -> referenceDateTime.get(),
-      context -> Duration.ofHours(3)
+      (context, _) -> referenceDateTime.get(),
+      (context, _) -> Duration.ofHours(3)
     );
-    dateTimeBefore.apply(null);
+    dateTimeBefore.apply(null, null);
     referenceDateTime.set(NOW.plusHours(1));
-    assertThat(dateTimeBefore.apply(null)).isEqualTo(NOW.minusHours(2));
+    assertThat(dateTimeBefore.apply(null, null)).isEqualTo(NOW.minusHours(2));
   }
 }

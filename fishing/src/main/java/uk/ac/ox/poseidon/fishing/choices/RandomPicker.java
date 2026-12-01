@@ -27,7 +27,6 @@ import static uk.ac.ox.poseidon.core.MasonUtils.shuffledStream;
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -40,10 +39,11 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * @param <O> the option type
  */
 @RequiredArgsConstructor
-public class RandomPicker<O> implements Function<Vessel, Optional<O>> {
+public class RandomPicker<O> implements Reporter<Vessel, Object, Optional<O>> {
 
-  private final @NonNull Function<
+  private final @NonNull Reporter<
     ? super Vessel,
+    ? super Void,
     ? extends List<? extends O>
   > candidates;
   private final @NonNull Reporter<
@@ -54,10 +54,10 @@ public class RandomPicker<O> implements Function<Vessel, Optional<O>> {
   private final @NonNull MersenneTwisterFast rng;
 
   @Override
-  public Optional<O> apply(final Vessel vessel) {
+  public Optional<O> apply(final Vessel vessel, final Object argument) {
     return pickFrom(
       vessel,
-      candidates.apply(vessel),
+      candidates.apply(vessel, null),
       optionEligibilityCriteria,
       rng
     );

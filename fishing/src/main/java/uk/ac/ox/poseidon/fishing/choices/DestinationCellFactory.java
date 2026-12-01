@@ -23,13 +23,13 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
@@ -45,12 +45,14 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DestinationCellFactory
-  extends GlobalScopeFactory<Function<FishingTripEndEvent, Optional<Cell>>>
+  extends GlobalScopeFactory<
+    Reporter<FishingTripEndEvent, Object, Optional<Cell>>
+  >
   implements ValueFactory<Scope, FishingTripEndEvent, Optional<Cell>>
 {
 
   @Override
-  protected Function<FishingTripEndEvent, Optional<Cell>> newInstance(
+  protected Reporter<FishingTripEndEvent, Object, Optional<Cell>> newInstance(
     final Scope scope
   ) {
     return new DestinationCell();

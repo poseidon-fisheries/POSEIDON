@@ -40,6 +40,8 @@ class RandomPoissonTest {
     );
     final Poisson expected = new Poisson(20, new MersenneTwisterFast(42));
 
-    assertThat(random.apply(null)).isPositive().isEqualTo(expected.nextInt());
+    assertThat(random.apply(null, null))
+      .isPositive()
+      .isEqualTo(expected.nextInt());
   }
 }

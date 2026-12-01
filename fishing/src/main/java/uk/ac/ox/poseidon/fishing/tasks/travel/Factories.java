@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -85,14 +85,16 @@ public final class Factories {
       ? super VesselComponentScope,
       ? extends DistanceCalculator
     > distance,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Destination
     > destination,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       EventManager
     > eventManager
   ) {

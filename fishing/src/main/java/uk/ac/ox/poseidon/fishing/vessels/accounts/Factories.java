@@ -26,8 +26,8 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -50,7 +50,12 @@ public final class Factories {
    */
   public static <S extends Scope> FixedCostCollectorFactory<S> fixedCostCollector(
     final Factory<? super S, ? extends Fleet> fleet,
-    final ValueFactory<? super S, ? super Vessel, ? extends Money> cost
+    final ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super Void,
+      ? extends Money
+    > cost
   ) {
     return new FixedCostCollectorFactory<>(fleet, cost);
   }
@@ -58,7 +63,7 @@ public final class Factories {
   /**
    * @param fleet the fleet whose vessels pay the cost
    * @param cost  the cost, the same for every vessel
-   * @return the same as {@link #fixedCostCollector(Factory, ValueFactory)},
+   * @return the same as {@link #fixedCostCollector(Factory, ReporterFactory)},
    *         over a constant {@code cost}
    */
   public static <S extends Scope> FixedCostCollectorFactory<S> fixedCostCollector(

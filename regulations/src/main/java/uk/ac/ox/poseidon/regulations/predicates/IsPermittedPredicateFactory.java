@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.regulations.predicates;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -30,6 +29,8 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.regulations.Action;
@@ -49,18 +50,23 @@ public class IsPermittedPredicateFactory<
     G,
     A extends Action<G>
   >
-  extends RelativeScopeFactory<S, Function<G, Boolean>>
+  extends RelativeScopeFactory<S, Reporter<G, Object, Boolean>>
   implements ValueFactory<S, G, Boolean>
 {
 
-  private final ValueFactory<? super S, ? super G, ? extends A> actionFunction;
+  private final ReporterFactory<
+    ? super S,
+    ? super G,
+    ? super Void,
+    ? extends A
+  > actionFunction;
   private final Factory<
     ? super S,
     ? extends Regulations<? super A>
   > regulations;
 
   @Override
-  protected Function<G, Boolean> newInstance(final S scope) {
+  protected Reporter<G, Object, Boolean> newInstance(final S scope) {
     return new IsPermittedPredicate<>(
       actionFunction.get(scope),
       regulations.get(scope)

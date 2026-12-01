@@ -22,18 +22,18 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /** Provides a vessel's home port. */
-public class HomePort implements Function<Vessel, Port> {
+public class HomePort implements Reporter<Vessel, Object, Port> {
 
   /**
    * @throws IllegalStateException if the vessel has no modelled home port
    */
   @Override
-  public Port apply(final Vessel vessel) {
+  public Port apply(final Vessel vessel, final Object argument) {
     return vessel
       .getHomePort()
       .orElseThrow(() ->

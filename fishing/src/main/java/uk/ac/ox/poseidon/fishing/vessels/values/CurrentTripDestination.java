@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.Destination;
@@ -31,14 +31,16 @@ import uk.ac.ox.poseidon.geography.Destination;
  * Provides a vessel's current trip's destination, or {@code null} if it has no
  * current trip.
  */
-public class CurrentTripDestination implements Function<Vessel, Destination> {
+public class CurrentTripDestination
+  implements Reporter<Vessel, Object, Destination>
+{
 
   /**
    * @return the current trip's destination, or {@code null} if there is no
    *         current trip
    */
   @Override
-  public Destination apply(final Vessel vessel) {
+  public Destination apply(final Vessel vessel, final Object argument) {
     final Trip trip = vessel.getCurrentTrip();
     return trip != null ? trip.getDestination() : null;
   }

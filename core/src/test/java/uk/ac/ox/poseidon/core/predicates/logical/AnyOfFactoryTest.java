@@ -28,7 +28,6 @@ import static uk.ac.ox.poseidon.core.predicates.logical.Factories.anyOf;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.always;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -47,11 +46,11 @@ class AnyOfFactoryTest {
 
   @Test
   void combiningValuesGivesAValue() {
-    final Function<Object, Boolean> value = anyOf(
+    final Reporter<Object, Object, Boolean> value = anyOf(
       constant(true),
       constant(false)
     ).get(Scope.GLOBAL_SCOPE);
-    assertThat(value.apply(null)).isEqualTo(true);
+    assertThat(value.apply(null, null)).isEqualTo(true);
   }
 
   @Test

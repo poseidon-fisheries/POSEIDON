@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.core;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
@@ -42,12 +41,12 @@ import uk.ac.ox.poseidon.core.providers.temporal.Now;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NowFactory
-  extends SimulationScopeFactory<Function<Object, LocalDateTime>>
+  extends SimulationScopeFactory<Reporter<Object, Object, LocalDateTime>>
   implements ValueFactory<SimulationScope, Object, LocalDateTime>
 {
 
   @Override
-  protected Function<Object, LocalDateTime> newInstance(
+  protected Reporter<Object, Object, LocalDateTime> newInstance(
     final SimulationScope scope
   ) {
     return new Now(clock().get(scope));

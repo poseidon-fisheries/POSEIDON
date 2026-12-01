@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.choices;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -33,26 +33,27 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * not invoked once an option is found. An empty list gives no option.
  * @param <O> the option type
  */
-public class FallbackPicker<O> implements Function<Vessel, Optional<O>> {
+public class FallbackPicker<O> implements
+  Reporter<Vessel, Object, Optional<O>> {
 
   private final ImmutableList<
-    Function<? super Vessel, ? extends Optional<O>>
+    Reporter<? super Vessel, ? super Void, ? extends Optional<O>>
   > pickers;
 
   /** @param pickers the pickers to try in order */
   FallbackPicker(
     final List<
-      ? extends Function<? super Vessel, ? extends Optional<O>>
+      ? extends Reporter<? super Vessel, ? super Void, ? extends Optional<O>>
     > pickers
   ) {
     this.pickers = ImmutableList.copyOf(pickers);
   }
 
   @Override
-  public Optional<O> apply(final Vessel vessel) {
+  public Optional<O> apply(final Vessel vessel, final Object argument) {
     return pickers
       .stream()
-      .map(picker -> picker.apply(vessel))
+      .map(picker -> picker.apply(vessel, null))
       .flatMap(Optional::stream)
       .findFirst();
   }

@@ -58,7 +58,7 @@ class LandCatchesTest {
   private final Trip trip = mock(Trip.class);
   private final LandCatches landCatches = new LandCatches(
     componentGiving(vessel, mock(Hold.class)),
-    vessel -> Duration.ZERO,
+    (vessel, _) -> Duration.ZERO,
     () -> LocalDateTime.of(2026, 1, 1, 0, 0),
     marketGrid
   );

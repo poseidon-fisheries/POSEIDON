@@ -28,7 +28,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -50,7 +49,7 @@ class IntervalLabelFactoryTest {
 
   /** The length of the context, a string, as the number to place. */
   private final ValueFactory<Scope, String, Double> contextLength = scope ->
-    context ->
+    (context, _) ->
       (double) context.length();
 
   private Reporter<Object, Double, String> threeIntervals() {
@@ -134,14 +133,14 @@ class IntervalLabelFactoryTest {
 
   @Test
   void labelsAValue() {
-    final Function<String, String> label = intervalLabel(
+    final Reporter<String, Object, String> label = intervalLabel(
       contextLength,
       entry("short", 0.0),
       entry("long", 3.0)
     ).get(GLOBAL_SCOPE);
 
-    assertThat(label.apply("ab")).isEqualTo("short");
-    assertThat(label.apply("abc")).isEqualTo("long");
+    assertThat(label.apply("ab", null)).isEqualTo("short");
+    assertThat(label.apply("abc", null)).isEqualTo("long");
   }
 
   @Test

@@ -42,7 +42,10 @@ class DailyTimeWindowTest {
     final LocalTime startTime,
     final LocalTime endTime
   ) {
-    return new DailyTimeWindow<>(context -> startTime, context -> endTime);
+    return new DailyTimeWindow<>(
+      (context, _) -> startTime,
+      (context, _) -> endTime
+    );
   }
 
   private static LocalDateTime dateTimeAt(final int day, final int hour) {
@@ -163,8 +166,8 @@ class DailyTimeWindowTest {
   @Test
   void answersEachContextFromItsOwnEnds() {
     final DailyTimeWindow<Integer> timeWindow = new DailyTimeWindow<>(
-      startHour -> LocalTime.of(startHour, 0),
-      startHour -> LocalTime.of(startHour + 2, 0)
+      (startHour, _) -> LocalTime.of(startHour, 0),
+      (startHour, _) -> LocalTime.of(startHour + 2, 0)
     );
 
     assertThat(timeWindow.isOpenAt(8, dateTimeAt(1, 9))).isTrue();
@@ -212,8 +215,8 @@ class DailyTimeWindowTest {
       LocalTime.of(18, 0)
     );
     final DailyTimeWindow<Void> timeWindow = new DailyTimeWindow<>(
-      context -> LocalTime.of(6, 0),
-      context -> endTime.get()
+      (context, _) -> LocalTime.of(6, 0),
+      (context, _) -> endTime.get()
     );
     assertThat(timeWindow.isOpenAt(null, dateTimeAt(1, 7))).isTrue();
 

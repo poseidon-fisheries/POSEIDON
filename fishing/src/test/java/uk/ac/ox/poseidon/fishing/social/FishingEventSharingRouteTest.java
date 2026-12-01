@@ -250,7 +250,7 @@ class FishingEventSharingRouteTest {
   private void remember(final Vessel vessel, final double kg) {
     vesselMemory
       .get(scopeOf(vessel))
-      .apply(vessel)
+      .apply(vessel, null)
       .record(
         cell,
         Bucket.of(species, kg),
@@ -261,7 +261,9 @@ class FishingEventSharingRouteTest {
   }
 
   private Optional<Double> valueOfTheCellFor(final Vessel vessel) {
-    return valueOfTheCell(vesselMemory.get(scopeOf(vessel)).apply(vessel));
+    return valueOfTheCell(
+      vesselMemory.get(scopeOf(vessel)).apply(vessel, null)
+    );
   }
 
   private Optional<Double> valueOfTheCell(
@@ -392,7 +394,7 @@ class FishingEventSharingRouteTest {
     final Vessel b = vessel("B");
     final MemoryEntries<Cell, Bucket> valuesOfB = vesselMemory
       .get(scopeOf(b))
-      .apply(b);
+      .apply(b, null);
     final Trip trip = startFishingTrip(a, cell, now());
     assertThat(socialNetwork.getRecipients(a)).containsExactly(b);
 

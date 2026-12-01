@@ -25,8 +25,8 @@ package uk.ac.ox.poseidon.fishing.tasks.general;
 import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 
 import java.time.Duration;
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -37,12 +37,12 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @RequiredArgsConstructor
 public class WaitFor extends ExtendedTask {
 
-  final Function<? super Vessel, Duration> duration;
+  final Reporter<? super Vessel, ? super Void, Duration> duration;
 
   /** @return a fresh duration from {@link #duration} */
   @Override
   protected Duration getDuration() {
-    return duration.apply(getVessel());
+    return duration.apply(getVessel(), null);
   }
 
   /** @return always {@code SUCCEEDED} */

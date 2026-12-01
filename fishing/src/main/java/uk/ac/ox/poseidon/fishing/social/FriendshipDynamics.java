@@ -29,7 +29,6 @@ import static uk.ac.ox.poseidon.core.MasonUtils.reservoirSample;
 import ec.util.MersenneTwisterFast;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Function;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
@@ -45,8 +44,9 @@ public class FriendshipDynamics
 {
 
   private final SocialNetwork network;
-  private final Function<
+  private final Reporter<
     ? super Vessel,
+    ? super Void,
     ? extends Number
   > targetNumberOfFriends;
   private final Reporter<
@@ -58,7 +58,11 @@ public class FriendshipDynamics
 
   FriendshipDynamics(
     final SocialNetwork network,
-    final Function<? super Vessel, ? extends Number> targetNumberOfFriends,
+    final Reporter<
+      ? super Vessel,
+      ? super Void,
+      ? extends Number
+    > targetNumberOfFriends,
     final Reporter<? super Vessel, ? super Vessel, Boolean> friendshipCondition,
     final MersenneTwisterFast rng
   ) {
@@ -79,7 +83,7 @@ public class FriendshipDynamics
   @Override
   public void receive(final FishingTripStartEvent event) {
     final Vessel vessel = event.getVessel();
-    final int target = targetNumberOfFriends.apply(vessel).intValue();
+    final int target = targetNumberOfFriends.apply(vessel, null).intValue();
     checkArgument(
       target >= 0,
       "The target number of friends must not be negative, not %s.",

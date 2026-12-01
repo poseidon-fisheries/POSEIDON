@@ -41,7 +41,7 @@ final class CurrentTripEventManagerTest {
     when(vessel.getCurrentTrip()).thenReturn(trip);
     when(trip.getEventManager()).thenReturn(eventManager);
 
-    assertThat(new CurrentTripEventManager().apply(vessel)).isSameAs(
+    assertThat(new CurrentTripEventManager().apply(vessel, null)).isSameAs(
       eventManager
     );
   }

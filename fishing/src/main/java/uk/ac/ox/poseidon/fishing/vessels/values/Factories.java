@@ -26,8 +26,8 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
@@ -172,7 +172,12 @@ public final class Factories {
    * @see Other
    */
   public static <S extends Scope, R> OtherFactory<S, R> other(
-    final ValueFactory<? super S, ? super Vessel, ? extends R> value
+    final ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super Void,
+      ? extends R
+    > value
   ) {
     return new OtherFactory<>(value);
   }
@@ -185,7 +190,7 @@ public final class Factories {
    * @see VesselIsDockedAt
    */
   public static <S extends Scope> VesselIsDockedAtFactory<S> vesselIsDockedAt(
-    final ValueFactory<? super S, ? super Vessel, Port> port
+    final ReporterFactory<? super S, ? super Vessel, ? super Void, Port> port
   ) {
     return new VesselIsDockedAtFactory<>(port);
   }
@@ -200,7 +205,12 @@ public final class Factories {
    */
   public static <S extends Scope> VesselHoldIsFilledToFactory<S> vesselHoldIsFilledTo(
     final VesselComponent<? extends Hold> hold,
-    final ValueFactory<? super S, ? super Vessel, Double> proportion
+    final ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super Void,
+      Double
+    > proportion
   ) {
     return new VesselHoldIsFilledToFactory<>(hold, proportion);
   }
@@ -210,7 +220,7 @@ public final class Factories {
    * @param proportion the fixed proportion of its capacity, in (0, 1], that
    *                   the hold must have reached
    * @return the same as {@link #vesselHoldIsFilledTo(VesselComponent,
-   *         ValueFactory)}, over a constant {@code proportion}
+   *         ReporterFactory)}, over a constant {@code proportion}
    */
   public static <S extends Scope> VesselHoldIsFilledToFactory<S> vesselHoldIsFilledTo(
     final VesselComponent<? extends Hold> hold,
@@ -237,14 +247,19 @@ public final class Factories {
    * @see TimeAtSeaCostFactory
    */
   public static <S extends Scope> TimeAtSeaCostFactory<S> timeAtSeaCost(
-    final ValueFactory<? super S, ? super Vessel, ? extends Money> hourlyCosts
+    final ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super Void,
+      ? extends Money
+    > hourlyCosts
   ) {
     return new TimeAtSeaCostFactory<>(hourlyCosts);
   }
 
   /**
    * @param hourlyCosts the cost of an hour at sea, the same for every vessel
-   * @return the same as {@link #timeAtSeaCost(ValueFactory)}, over a constant
+   * @return the same as {@link #timeAtSeaCost(ReporterFactory)}, over a constant
    *         {@code hourlyCosts}
    */
   public static <S extends Scope> TimeAtSeaCostFactory<S> timeAtSeaCost(

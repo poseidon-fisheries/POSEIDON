@@ -27,7 +27,6 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
@@ -67,14 +66,14 @@ public final class Factories {
    * @see SupplierAllocator
    */
   public static <S extends Scope> SupplierAllocatorFactory<S> supplierAllocator(
-    final ValueFactory<? super S, ? super Void, Double> value
+    final ReporterFactory<? super S, ? super Void, ? super Void, Double> value
   ) {
     return new SupplierAllocatorFactory<>(value);
   }
 
   /**
    * @param value the value allocated to every cell
-   * @return the same as {@link #supplierAllocator(ValueFactory)}, with a
+   * @return the same as {@link #supplierAllocator(ReporterFactory)}, with a
    *         constant {@code value}
    */
   public static <S extends Scope> SupplierAllocatorFactory<S> supplierAllocator(

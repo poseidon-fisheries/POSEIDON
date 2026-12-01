@@ -39,8 +39,9 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void expectsTheDurationItIsGivenBesideAVaryingOne() {
-    final ValueFactory<Scope, Object, Duration> duration = scope -> context ->
-      Duration.ofHours(1);
+    final ValueFactory<Scope, Object, Duration> duration = scope ->
+      (context, _) ->
+        Duration.ofHours(1);
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(2, KILOGRAM),
@@ -71,8 +72,9 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void resolvesMinimumCatchThreshold() {
-    final ValueFactory<Scope, Object, Duration> duration = scope -> context ->
-      Duration.ofHours(1);
+    final ValueFactory<Scope, Object, Duration> duration = scope ->
+      (context, _) ->
+        Duration.ofHours(1);
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(2, KILOGRAM),
@@ -89,8 +91,9 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void rejectsNegativeThreshold() {
-    final ValueFactory<Scope, Object, Duration> duration = scope -> context ->
-      Duration.ofHours(1);
+    final ValueFactory<Scope, Object, Duration> duration = scope ->
+      (context, _) ->
+        Duration.ofHours(1);
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(-1, KILOGRAM),

@@ -23,8 +23,8 @@
 package uk.ac.ox.poseidon.regulations.predicates;
 
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.regulations.Action;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
@@ -49,7 +49,12 @@ public final class Factories {
     G,
     A extends Action<G>
   > IsPermittedPredicateFactory<S, G, A> isPermitted(
-    final ValueFactory<? super S, ? super G, ? extends A> actionFunction,
+    final ReporterFactory<
+      ? super S,
+      ? super G,
+      ? super Void,
+      ? extends A
+    > actionFunction,
     final Factory<? super S, ? extends Regulations<? super A>> regulations
   ) {
     return new IsPermittedPredicateFactory<>(actionFunction, regulations);

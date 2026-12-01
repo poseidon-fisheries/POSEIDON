@@ -29,8 +29,8 @@ import org.junit.jupiter.api.Test;
 
 class DateIsBeforeTest {
 
-  private final DateIsBefore<Object> predicate = new DateIsBefore<>(context ->
-    LocalDate.of(2025, 6, 15)
+  private final DateIsBefore<Object> predicate = new DateIsBefore<>(
+    (context, _) -> LocalDate.of(2025, 6, 15)
   );
 
   @Test

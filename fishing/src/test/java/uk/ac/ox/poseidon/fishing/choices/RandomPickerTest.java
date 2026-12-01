@@ -42,7 +42,7 @@ class RandomPickerTest {
   void readsCandidatesOnceAndTestsEligibilityForTheReceivingVessel() {
     final AtomicInteger reads = new AtomicInteger();
     final RandomPicker<Integer> picker = new RandomPicker<>(
-      receiver -> {
+      (receiver, _) -> {
         assertThat(receiver).isSameAs(vessel);
         reads.incrementAndGet();
         return List.of(1, 2);
@@ -50,7 +50,7 @@ class RandomPickerTest {
       (receiver, option) -> receiver == vessel && option == 2,
       new MersenneTwisterFast(0)
     );
-    assertThat(picker.apply(vessel)).contains(2);
+    assertThat(picker.apply(vessel, null)).contains(2);
     assertThat(reads).hasValue(1);
   }
 
@@ -58,30 +58,30 @@ class RandomPickerTest {
   void emptyOrIneligibleCandidatesGiveNoOption() {
     assertThat(
       new RandomPicker<Integer>(
-        receiver -> List.of(),
+        (receiver, _) -> List.of(),
         (receiver, option) -> true,
         new MersenneTwisterFast(0)
-      ).apply(vessel)
+      ).apply(vessel, null)
     ).isEmpty();
     assertThat(
       new RandomPicker<Integer>(
-        receiver -> List.of(1, 2),
+        (receiver, _) -> List.of(1, 2),
         (receiver, option) -> false,
         new MersenneTwisterFast(0)
-      ).apply(vessel)
+      ).apply(vessel, null)
     ).isEmpty();
   }
 
   @Test
   void drawsUniformlyAmongEligibleCandidates() {
     final RandomPicker<Integer> picker = new RandomPicker<>(
-      receiver -> List.of(0, 1, 2, 3),
+      (receiver, _) -> List.of(0, 1, 2, 3),
       (receiver, option) -> option != 0,
       new MersenneTwisterFast(42)
     );
     final Map<Integer, Integer> counts = new HashMap<>();
     for (int i = 0; i < 10_000; i++) counts.merge(
-      picker.apply(vessel).orElseThrow(),
+      picker.apply(vessel, null).orElseThrow(),
       1,
       Integer::sum
     );
@@ -97,31 +97,31 @@ class RandomPickerTest {
   void stopsTestingAfterTheFirstEligibleCandidate() {
     final AtomicInteger checks = new AtomicInteger();
     final RandomPicker<Integer> picker = new RandomPicker<>(
-      receiver -> List.of(1, 2, 3),
+      (receiver, _) -> List.of(1, 2, 3),
       (receiver, option) -> {
         checks.incrementAndGet();
         return true;
       },
       new MersenneTwisterFast(42)
     );
-    assertThat(picker.apply(vessel)).isPresent();
+    assertThat(picker.apply(vessel, null)).isPresent();
     assertThat(checks).hasValue(1);
   }
 
   @Test
   void theSameStableCandidateListAndSeedGiveTheSameSequence() {
     final RandomPicker<Integer> first = new RandomPicker<>(
-      receiver -> List.of(3, 1, 2),
+      (receiver, _) -> List.of(3, 1, 2),
       (receiver, option) -> true,
       new MersenneTwisterFast(42)
     );
     final RandomPicker<Integer> second = new RandomPicker<>(
-      receiver -> List.of(3, 1, 2),
+      (receiver, _) -> List.of(3, 1, 2),
       (receiver, option) -> true,
       new MersenneTwisterFast(42)
     );
-    for (int i = 0; i < 100; i++) assertThat(first.apply(vessel)).isEqualTo(
-      second.apply(vessel)
-    );
+    for (int i = 0; i < 100; i++) assertThat(
+      first.apply(vessel, null)
+    ).isEqualTo(second.apply(vessel, null));
   }
 }

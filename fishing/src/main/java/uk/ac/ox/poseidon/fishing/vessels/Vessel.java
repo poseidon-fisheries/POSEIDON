@@ -48,6 +48,7 @@ import sim.portrayal.Oriented2D;
 import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet.StepScheduler;
@@ -873,7 +874,9 @@ public class Vessel implements Oriented2D, HasAttributes {
    */
   void endTrip(
     final LocalDateTime endDateTime,
-    final List<? extends Function<? super Trip, ? extends Money>> tripCosts
+    final List<
+      ? extends Reporter<? super Trip, ? super Void, ? extends Money>
+    > tripCosts
   ) {
     currentTrip.endTrip(endDateTime, tripCosts);
     this.account.add(currentTrip.getAccount());

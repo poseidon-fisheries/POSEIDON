@@ -22,13 +22,13 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 public final class FactoryComponent<T>
-  extends GlobalScopeFactory<Function<Vessel, T>>
+  extends GlobalScopeFactory<Reporter<Vessel, Object, T>>
   implements VesselComponent<T>
 {
 
@@ -55,8 +55,8 @@ public final class FactoryComponent<T>
   private final Factory<? super VesselComponentScope, ? extends T> factory;
 
   @Override
-  protected Function<Vessel, T> newInstance(final Scope scope) {
-    return this::of;
+  protected Reporter<Vessel, Object, T> newInstance(final Scope scope) {
+    return (vessel, _) -> of(vessel);
   }
 
   /** @return whether {@code other} is this very component */

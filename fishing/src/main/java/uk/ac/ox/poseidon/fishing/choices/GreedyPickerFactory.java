@@ -24,13 +24,13 @@ package uk.ac.ox.poseidon.fishing.choices;
 
 import ec.util.MersenneTwisterFast;
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class GreedyPickerFactory<O>
-  extends VesselScopeFactory<Function<Vessel, Optional<O>>>
+  extends VesselScopeFactory<Reporter<Vessel, Object, Optional<O>>>
   implements ValueFactory<VesselScope, Vessel, Optional<O>>
 {
 
@@ -64,7 +64,9 @@ public class GreedyPickerFactory<O>
   private final Factory<? super VesselScope, ? extends MersenneTwisterFast> rng;
 
   @Override
-  protected Function<Vessel, Optional<O>> newInstance(final VesselScope scope) {
+  protected Reporter<Vessel, Object, Optional<O>> newInstance(
+    final VesselScope scope
+  ) {
     return new GreedyPicker<>(
       optionValues.get(scope),
       optionEligibilityCriteria.get(scope),

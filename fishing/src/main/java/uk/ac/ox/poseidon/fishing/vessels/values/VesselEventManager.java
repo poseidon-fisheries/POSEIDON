@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -30,10 +30,12 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * Gives a vessel's own event manager (as opposed to its current trip's, see
  * {@link CurrentTripEventManager}).
  */
-public class VesselEventManager implements Function<Vessel, EventManager> {
+public class VesselEventManager
+  implements Reporter<Vessel, Object, EventManager>
+{
 
   @Override
-  public EventManager apply(final Vessel vessel) {
+  public EventManager apply(final Vessel vessel, final Object argument) {
     return vessel.getEventManager();
   }
 }

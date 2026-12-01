@@ -39,24 +39,24 @@ class DoubleAttributeTest {
 
   @Test
   void readsANumber() {
-    assertThat(length.apply(withLength(12))).isEqualTo(12.0);
+    assertThat(length.apply(withLength(12), null)).isEqualTo(12.0);
   }
 
   @Test
   void parsesANumericString() {
-    assertThat(length.apply(withLength(" 12.5 "))).isEqualTo(12.5);
+    assertThat(length.apply(withLength(" 12.5 "), null)).isEqualTo(12.5);
   }
 
   @Test
   void throwsOnANonNumericString() {
     assertThatThrownBy(() ->
-      length.apply(withLength("not-a-number"))
+      length.apply(withLength("not-a-number"), null)
     ).isInstanceOf(NumberFormatException.class);
   }
 
   @Test
   void throwsWhenTheAttributeIsAbsent() {
-    assertThatThrownBy(() -> length.apply(Map::of))
+    assertThatThrownBy(() -> length.apply(Map::of, null))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("loa");
   }

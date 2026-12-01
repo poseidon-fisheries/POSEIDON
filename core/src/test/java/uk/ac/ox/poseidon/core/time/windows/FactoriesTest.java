@@ -34,7 +34,6 @@ import static uk.ac.ox.poseidon.core.time.windows.Factories.withinTimeWindow;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -71,7 +70,7 @@ class FactoriesTest {
   };
 
   private final ValueFactory<Scope, Object, LocalDateTime> dateTime = scope ->
-    context ->
+    (context, _) ->
       NOON;
 
   private final ReporterFactory<Scope, Object, Integer, LocalDateTime> arrival =
@@ -79,29 +78,27 @@ class FactoriesTest {
 
   @Test
   void withinTimeWindowTestsADateTimeUsedAsAPredicateOfACondition() {
-    final Function<Object, Boolean> noonIsInTheDaytime = condition(
+    final Reporter<Object, Object, Boolean> noonIsInTheDaytime = condition(
       dateTime,
       withinTimeWindow(dailyTimeWindow(time(6, 0, 0), time(18, 0, 0)))
     ).get(GLOBAL_SCOPE);
-    final Function<Object, Boolean> noonIsInTheNight = condition(
+    final Reporter<Object, Object, Boolean> noonIsInTheNight = condition(
       dateTime,
       withinTimeWindow(dailyTimeWindow(time(20, 0, 0), time(6, 0, 0)))
     ).get(GLOBAL_SCOPE);
 
-    assertThat(noonIsInTheDaytime.apply(null)).isTrue();
-    assertThat(noonIsInTheNight.apply(null)).isFalse();
+    assertThat(noonIsInTheDaytime.apply(null, null)).isTrue();
+    assertThat(noonIsInTheNight.apply(null, null)).isFalse();
   }
 
   @Test
   void durationUntilTimeWindowOpensIsZeroWhenOpenAndTheWaitWhenClosed() {
     final var night = dailyTimeWindow(time(20, 0, 0), time(6, 0, 0));
 
-    final Function<Object, Duration> fromNoon = durationUntilTimeWindowOpens(
-      dateTime,
-      night
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Object, Duration> fromNoon =
+      durationUntilTimeWindowOpens(dateTime, night).get(GLOBAL_SCOPE);
 
-    assertThat(fromNoon.apply(null)).isEqualTo(Duration.ofHours(8));
+    assertThat(fromNoon.apply(null, null)).isEqualTo(Duration.ofHours(8));
   }
 
   @Test
@@ -119,12 +116,12 @@ class FactoriesTest {
 
   @Test
   void durationUntilTimeWindowOpensNamesTheWindowAndDateTimeWhenItNeverOpens() {
-    final Function<Object, Duration> fromNoon = durationUntilTimeWindowOpens(
-      dateTime,
-      scope -> ONE_OFF
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Object, Duration> fromNoon =
+      durationUntilTimeWindowOpens(dateTime, scope -> ONE_OFF).get(
+        GLOBAL_SCOPE
+      );
 
-    assertThatThrownBy(() -> fromNoon.apply(null))
+    assertThatThrownBy(() -> fromNoon.apply(null, null))
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining(NOON.toString())
       .hasMessageContaining(ONE_OFF.getClass().getName());

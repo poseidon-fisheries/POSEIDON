@@ -109,7 +109,7 @@ class CliqueDynamicsPropertyTest {
     final SocialNetwork network = new SocialNetwork(() -> fleet);
     final CliqueDynamics dynamics = new CliqueDynamics(
       network,
-      List.of(keys::get),
+      List.of((vessel, _) -> keys.get(vessel)),
       maximumCliqueSize,
       new MersenneTwisterFast(seed)
     );

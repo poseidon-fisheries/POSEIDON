@@ -270,7 +270,12 @@ public final class Factories {
    * @see Some
    */
   public static <S extends Scope, C, T> SomeFactory<S, C, T> some(
-    final ValueFactory<? super S, ? super C, ? extends T> delegate
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends T
+    > delegate
   ) {
     return new SomeFactory<S, C, T>(delegate);
   }

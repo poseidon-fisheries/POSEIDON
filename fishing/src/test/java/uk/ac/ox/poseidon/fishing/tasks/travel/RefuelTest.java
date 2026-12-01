@@ -55,7 +55,7 @@ class RefuelTest {
       port,
       "F",
       eventManager,
-      ignored -> Money.of(EUR, 2.0),
+      (ignored, _) -> Money.of(EUR, 2.0),
       60.0
     );
   }

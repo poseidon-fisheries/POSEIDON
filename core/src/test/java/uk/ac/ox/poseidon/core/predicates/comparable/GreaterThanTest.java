@@ -34,7 +34,7 @@ class GreaterThanTest {
   void testValueAboveThresholdShouldReturnTrue() {
     final double threshold = 10.0;
     final GreaterThan<Object, Double> greaterThan = new GreaterThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(greaterThan.apply(null, 15.0)).isTrue();
@@ -44,7 +44,7 @@ class GreaterThanTest {
   void testValueBelowThresholdShouldReturnFalse() {
     final double threshold = 10.0;
     final GreaterThan<Object, Double> greaterThan = new GreaterThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(greaterThan.apply(null, 5.0)).isFalse();
@@ -54,7 +54,7 @@ class GreaterThanTest {
   void testValueEqualToThresholdShouldReturnFalse() {
     final double threshold = 10.0;
     final GreaterThan<Object, Double> greaterThan = new GreaterThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(greaterThan.apply(null, 10.0)).isFalse();
@@ -64,7 +64,7 @@ class GreaterThanTest {
   void testValueIsNotNull() {
     final double threshold = 10.0;
     final GreaterThan<Object, Double> greaterThan = new GreaterThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThatCode(() ->
@@ -76,7 +76,7 @@ class GreaterThanTest {
   void testValueIsNullShouldThrowException() {
     final double threshold = 10.0;
     final GreaterThan<Object, Double> greaterThan = new GreaterThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThatNullPointerException().isThrownBy(() ->

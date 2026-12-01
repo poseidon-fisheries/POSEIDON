@@ -33,8 +33,8 @@ import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.SimulationEventListenerFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -60,7 +60,7 @@ public class CliqueDynamicsFactory
 
   @Singular
   private final ImmutableList<
-    ValueFactory<? super SimulationScope, ? super Vessel, ?>
+    ReporterFactory<? super SimulationScope, ? super Vessel, ? super Void, ?>
   > groupingValues;
 
   private final int maximumCliqueSize;

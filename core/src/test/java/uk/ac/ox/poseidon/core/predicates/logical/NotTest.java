@@ -24,8 +24,8 @@ package uk.ac.ox.poseidon.core.predicates.logical;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.functions.MappingAsValue;
 import uk.ac.ox.poseidon.core.functions.ValueAsMapping;
 
@@ -40,11 +40,12 @@ class NotTest {
 
   @Test
   void valueNegatesItsComponentUnderTheSameContext() {
-    final Function<String, Boolean> isA = "a"::equals;
-    final Function<String, Boolean> notA = new MappingAsValue<>(
+    final Reporter<String, Object, Boolean> isA = (context, _) ->
+      "a".equals(context);
+    final Reporter<String, Object, Boolean> notA = new MappingAsValue<>(
       new Not<String, Void>(new ValueAsMapping<>(isA))
     );
-    assertThat(notA.apply("a")).isFalse();
-    assertThat(notA.apply("b")).isTrue();
+    assertThat(notA.apply("a", null)).isFalse();
+    assertThat(notA.apply("b", null)).isTrue();
   }
 }

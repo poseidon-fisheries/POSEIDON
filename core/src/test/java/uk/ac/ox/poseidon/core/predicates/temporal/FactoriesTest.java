@@ -57,13 +57,13 @@ class FactoriesTest {
   private final Factory<Scope, LocalDateTime> dateTimeFactory = scope ->
     DATE_TIME;
   private final ValueFactory<Scope, Object, LocalDate> dateValue = scope ->
-    context ->
+    (context, _) ->
       DATE;
   private final ValueFactory<Scope, Object, LocalTime> timeValue = scope ->
-    context ->
+    (context, _) ->
       TIME;
   private final ValueFactory<Scope, Object, LocalDateTime> dateTimeValue =
-    scope -> context -> DATE_TIME;
+    scope -> (context, _) -> DATE_TIME;
 
   @Test
   void afterTimeFromAConstantFactoryIsTrueOnlyAfterTheReference() {

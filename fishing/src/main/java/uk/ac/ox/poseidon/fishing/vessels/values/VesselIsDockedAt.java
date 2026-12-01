@@ -24,8 +24,8 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -34,17 +34,17 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * fresh on each call; does not hold for a vessel at sea or absent.
  */
 @RequiredArgsConstructor
-public class VesselIsDockedAt implements Function<Vessel, Boolean> {
+public class VesselIsDockedAt implements Reporter<Vessel, Object, Boolean> {
 
-  private final Function<? super Vessel, Port> port;
+  private final Reporter<? super Vessel, ? super Void, Port> port;
 
   /**
    * @throws NullPointerException if {@code port} returns {@code null}
    */
   @Override
-  public Boolean apply(final Vessel vessel) {
+  public Boolean apply(final Vessel vessel, final Object argument) {
     final Port port = checkNotNull(
-      this.port.apply(vessel),
+      this.port.apply(vessel, null),
       "No port to test vessel %s against.",
       vessel.getId()
     );

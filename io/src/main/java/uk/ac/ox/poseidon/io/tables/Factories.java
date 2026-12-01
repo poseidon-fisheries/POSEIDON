@@ -147,7 +147,12 @@ public final class Factories {
   @SafeVarargs
   public static SteppableTableFactory steppableTable(
     final Factory<? super SimulationScope, TableDefinition> tableDefinition,
-    final ValueFactory<? super SimulationScope, ? super Void, ?>... values
+    final ReporterFactory<
+      ? super SimulationScope,
+      ? super Void,
+      ? super Void,
+      ?
+    >... values
   ) {
     return new SteppableTableFactory(
       tableDefinition,

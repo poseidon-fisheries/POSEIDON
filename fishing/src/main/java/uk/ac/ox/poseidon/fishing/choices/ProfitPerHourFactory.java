@@ -22,13 +22,13 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
@@ -43,12 +43,14 @@ import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ProfitPerHourFactory
-  extends GlobalScopeFactory<Function<TripEndEvent, Double>>
+  extends GlobalScopeFactory<Reporter<TripEndEvent, Object, Double>>
   implements ValueFactory<Scope, TripEndEvent, Double>
 {
 
   @Override
-  protected Function<TripEndEvent, Double> newInstance(final Scope scope) {
+  protected Reporter<TripEndEvent, Object, Double> newInstance(
+    final Scope scope
+  ) {
     return new ProfitPerHour();
   }
 }

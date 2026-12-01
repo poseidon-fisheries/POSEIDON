@@ -22,14 +22,14 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /** Holds for a vessel that is present: docked or at sea, not absent. */
-public class VesselIsPresent implements Function<Vessel, Boolean> {
+public class VesselIsPresent implements Reporter<Vessel, Object, Boolean> {
 
   @Override
-  public Boolean apply(final Vessel vessel) {
+  public Boolean apply(final Vessel vessel, final Object argument) {
     return vessel.isPresent();
   }
 }

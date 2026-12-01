@@ -55,7 +55,7 @@ class VesselPropertyFactoryTest {
     when(vessel.getId()).thenReturn("V1");
 
     assertThat(
-      vesselProperty("id").get(Scope.GLOBAL_SCOPE).apply(vessel)
+      vesselProperty("id").get(Scope.GLOBAL_SCOPE).apply(vessel, null)
     ).isEqualTo("V1");
   }
 }

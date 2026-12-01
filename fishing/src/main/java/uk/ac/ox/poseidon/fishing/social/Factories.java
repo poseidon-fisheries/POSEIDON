@@ -30,7 +30,6 @@ import java.util.List;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
@@ -73,9 +72,10 @@ public final class Factories {
    */
   public static FriendshipDynamicsFactory friendshipDynamics(
     final Factory<? super SimulationScope, ? extends SocialNetwork> network,
-    final ValueFactory<
+    final ReporterFactory<
       ? super SimulationScope,
       ? super Vessel,
+      ? super Void,
       ? extends Number
     > targetNumberOfFriends,
     final ReporterFactory<
@@ -99,7 +99,7 @@ public final class Factories {
    * @param friendshipCondition   which other vessels count as friends of a
    *                              vessel: a mapping of the other vessel, read
    *                              with {@code other(...)}
-   * @return the same as {@link #friendshipDynamics(Factory, ValueFactory,
+   * @return the same as {@link #friendshipDynamics(Factory, ReporterFactory,
    *         ReporterFactory)}, with the target a constant
    */
   public static FriendshipDynamicsFactory friendshipDynamics(
@@ -135,7 +135,12 @@ public final class Factories {
   public static CliqueDynamicsFactory cliqueDynamics(
     final Factory<? super SimulationScope, ? extends SocialNetwork> network,
     final List<
-      ? extends ValueFactory<? super SimulationScope, ? super Vessel, ?>
+      ? extends ReporterFactory<
+        ? super SimulationScope,
+        ? super Vessel,
+        ? super Void,
+        ?
+      >
     > groupingValues,
     final int maximumCliqueSize
   ) {

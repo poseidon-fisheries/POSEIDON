@@ -22,9 +22,9 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import sim.util.distribution.Poisson;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is a Poisson-distributed random integer with the given mean on
@@ -32,12 +32,12 @@ import sim.util.distribution.Poisson;
  * {@link Factories#randomPoisson(double)} in this package.
  */
 @RequiredArgsConstructor
-public class RandomPoisson implements Function<Object, Integer> {
+public class RandomPoisson implements Reporter<Object, Object, Integer> {
 
   private final Poisson poisson;
 
   @Override
-  public Integer apply(final Object context) {
+  public Integer apply(final Object context, final Object argument) {
     return poisson.nextInt();
   }
 }

@@ -26,8 +26,8 @@ import static lombok.AccessLevel.PACKAGE;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A memory with independent entries for each partition, selected from its
@@ -44,14 +44,17 @@ public class PartitionedMemory<
   P,
   K,
   M
-> implements Function<T, MutableMemoryEntries<K, M>> {
+> implements Reporter<T, Object, MutableMemoryEntries<K, M>> {
 
-  private final Function<? super T, ? extends P> partitionKey;
+  private final Reporter<? super T, ? super Void, ? extends P> partitionKey;
   private final Map<P, MutableMemoryEntries<K, M>> partitions = new HashMap<>();
 
   @Override
-  public MutableMemoryEntries<K, M> apply(final T input) {
-    return partitions.computeIfAbsent(partitionKey.apply(input), _ ->
+  public MutableMemoryEntries<K, M> apply(
+    final T input,
+    final Object argument
+  ) {
+    return partitions.computeIfAbsent(partitionKey.apply(input, null), _ ->
       new MutableMemoryEntries<>()
     );
   }

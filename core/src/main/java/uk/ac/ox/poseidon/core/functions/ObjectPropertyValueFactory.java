@@ -22,13 +22,13 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public abstract class ObjectPropertyValueFactory<C, R>
-  extends GlobalScopeFactory<Function<C, R>>
+  extends GlobalScopeFactory<Reporter<C, Object, R>>
   implements ValueFactory<Scope, C, R>
 {
 
@@ -60,7 +60,7 @@ public abstract class ObjectPropertyValueFactory<C, R>
   protected abstract Class<C> rootClass();
 
   @Override
-  protected Function<C, R> newInstance(final Scope scope) {
+  protected Reporter<C, Object, R> newInstance(final Scope scope) {
     return new ObjectPropertyValue<>(rootClass(), propertyPath);
   }
 }

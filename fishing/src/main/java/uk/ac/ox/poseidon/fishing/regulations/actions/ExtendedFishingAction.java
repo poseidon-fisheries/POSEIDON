@@ -73,7 +73,7 @@ public class ExtendedFishingAction
   ) {
     super(vessel, startDateTime, duration, coordinate);
     this.attributes = ImmutableMap.copyOf(vessel.getAttributes());
-    this.homePort = new HomePort().apply(vessel);
+    this.homePort = new HomePort().apply(vessel, null);
     this.gear = gear;
   }
 

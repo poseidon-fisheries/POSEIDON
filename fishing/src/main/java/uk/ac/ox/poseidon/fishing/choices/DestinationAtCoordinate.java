@@ -23,9 +23,9 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -38,26 +38,27 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * @param <C> the type of the vessel the coordinate is read off
  */
 @RequiredArgsConstructor
-public class DestinationAtCoordinate<C> implements Function<C, Optional<Cell>> {
+public class DestinationAtCoordinate<C> implements
+  Reporter<C, Object, Optional<Cell>> {
 
   @NonNull
   private final ModelGrid modelGrid;
 
   @NonNull
-  private final Function<? super C, ? extends Double> longitude;
+  private final Reporter<? super C, ? super Void, ? extends Double> longitude;
 
   @NonNull
-  private final Function<? super C, ? extends Double> latitude;
+  private final Reporter<? super C, ? super Void, ? extends Double> latitude;
 
   /**
    * @throws IllegalArgumentException if the vessel's coordinate falls outside
    *                                  the grid
    */
   @Override
-  public Optional<Cell> apply(final C vessel) {
+  public Optional<Cell> apply(final C vessel, final Object argument) {
     final Coordinate coordinate = new Coordinate(
-      longitude.apply(vessel),
-      latitude.apply(vessel)
+      longitude.apply(vessel, null),
+      latitude.apply(vessel, null)
     );
     modelGrid.checkIsInGrid(coordinate);
     return Optional.of(modelGrid.toCell(coordinate));

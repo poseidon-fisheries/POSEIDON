@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Optional;
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
@@ -36,11 +36,14 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
  * outcome cannot be credited to several destinations.
  */
 public class DestinationCell
-  implements Function<FishingTripEndEvent, Optional<Cell>>
+  implements Reporter<FishingTripEndEvent, Object, Optional<Cell>>
 {
 
   @Override
-  public Optional<Cell> apply(final FishingTripEndEvent event) {
+  public Optional<Cell> apply(
+    final FishingTripEndEvent event,
+    final Object argument
+  ) {
     final var destinations = event
       .getTrip()
       .getDestinations()

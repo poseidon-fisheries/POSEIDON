@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -38,10 +37,10 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class Equal<C, T> implements Reporter<C, T, Boolean> {
 
-  private final @NonNull Function<? super C, ? extends T> value;
+  private final @NonNull Reporter<? super C, ? super Void, ? extends T> value;
 
   @Override
   public Boolean apply(final C context, final T argument) {
-    return value.apply(context).equals(argument);
+    return value.apply(context, null).equals(argument);
   }
 }

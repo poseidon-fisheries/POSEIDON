@@ -31,7 +31,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
 import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
@@ -56,9 +56,10 @@ public class FishingFactory extends TaskFactory<Fishing> {
   private final VesselComponent<? extends Gear> gear;
   private final VesselComponent<? extends Hold> hold;
   private final VesselComponent<? extends FuelTank> fuelTank;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselComponentScope,
     ? super Vessel,
+    ? super Void,
     Fisheable
   > fisheable;
   private final Factory<

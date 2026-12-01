@@ -48,30 +48,30 @@ class EpsilonGreedyPickerTest {
 
   private EpsilonGreedyPicker<String> chooser() {
     return new EpsilonGreedyPicker<>(
-      ignored -> epsilon.get(),
-      ignored -> Optional.of(EXPLORED),
-      ignored -> Optional.of(EXPLOITED),
+      (ignored, _) -> epsilon.get(),
+      (ignored, _) -> Optional.of(EXPLORED),
+      (ignored, _) -> Optional.of(EXPLOITED),
       rng
     );
   }
 
   @Test
   void epsilonOfZeroAlwaysExploits() {
-    assertThat(chooser().apply(vessel)).contains(EXPLOITED);
+    assertThat(chooser().apply(vessel, null)).contains(EXPLOITED);
   }
 
   @Test
   void epsilonOfOneAlwaysExplores() {
     epsilon.set(1.0);
-    assertThat(chooser().apply(vessel)).contains(EXPLORED);
+    assertThat(chooser().apply(vessel, null)).contains(EXPLORED);
   }
 
   @Test
   void epsilonIsReadOnEachChoice() {
     final EpsilonGreedyPicker<String> chooser = chooser();
-    assertThat(chooser.apply(vessel)).contains(EXPLOITED);
+    assertThat(chooser.apply(vessel, null)).contains(EXPLOITED);
     epsilon.set(1.0);
-    assertThat(chooser.apply(vessel)).contains(EXPLORED);
+    assertThat(chooser.apply(vessel, null)).contains(EXPLORED);
   }
 
   @Test
@@ -79,30 +79,30 @@ class EpsilonGreedyPickerTest {
     final EpsilonGreedyPicker<String> chooser = chooser();
     epsilon.set(1.5);
     assertThatIllegalArgumentException().isThrownBy(() ->
-      chooser.apply(vessel)
+      chooser.apply(vessel, null)
     );
   }
 
   @Test
   void exploiterWithNothingToOfferFallsBackToExploring() {
     final EpsilonGreedyPicker<String> chooser = new EpsilonGreedyPicker<>(
-      ignored -> 0.0,
-      ignored -> Optional.of(EXPLORED),
-      ignored -> Optional.empty(),
+      (ignored, _) -> 0.0,
+      (ignored, _) -> Optional.of(EXPLORED),
+      (ignored, _) -> Optional.empty(),
       rng
     );
-    assertThat(chooser.apply(vessel)).contains(EXPLORED);
+    assertThat(chooser.apply(vessel, null)).contains(EXPLORED);
   }
 
   @Test
   void chooserWithNothingToOfferPicksNothing() {
     final EpsilonGreedyPicker<String> chooser = new EpsilonGreedyPicker<>(
-      ignored -> 0.0,
-      ignored -> Optional.empty(),
-      ignored -> Optional.empty(),
+      (ignored, _) -> 0.0,
+      (ignored, _) -> Optional.empty(),
+      (ignored, _) -> Optional.empty(),
       rng
     );
-    assertThat(chooser.apply(vessel)).isEqualTo(Optional.empty());
+    assertThat(chooser.apply(vessel, null)).isEqualTo(Optional.empty());
   }
 
   @Test
@@ -115,24 +115,24 @@ class EpsilonGreedyPickerTest {
       rng
     );
     final EpsilonGreedyPicker<String> picker = new EpsilonGreedyPicker<>(
-      receiver -> 1.0,
-      receiver -> Optional.of(EXPLORED),
+      (receiver, _) -> 1.0,
+      (receiver, _) -> Optional.of(EXPLORED),
       exploiter,
       rng
     );
-    assertThat(picker.apply(vessel)).contains(EXPLORED);
+    assertThat(picker.apply(vessel, null)).contains(EXPLORED);
   }
 
   @Test
   void explorationReturningNothingDoesNotInvokeTheExploiter() {
     final EpsilonGreedyPicker<String> picker = new EpsilonGreedyPicker<>(
-      receiver -> 1.0,
-      receiver -> Optional.empty(),
-      receiver -> {
+      (receiver, _) -> 1.0,
+      (receiver, _) -> Optional.empty(),
+      (receiver, _) -> {
         throw new AssertionError("exploited after exploration");
       },
       rng
     );
-    assertThat(picker.apply(vessel)).isEmpty();
+    assertThat(picker.apply(vessel, null)).isEmpty();
   }
 }

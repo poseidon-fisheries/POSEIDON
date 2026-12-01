@@ -43,7 +43,7 @@ final class CurrentCellFisheableTest {
     final FisheableGrid grid = mock(FisheableGrid.class);
     when(grid.getFisheableCell(here)).thenReturn(fisheable);
 
-    assertThat(new CurrentCellFisheable(grid).apply(vessel)).isSameAs(
+    assertThat(new CurrentCellFisheable(grid).apply(vessel, null)).isSameAs(
       fisheable
     );
   }

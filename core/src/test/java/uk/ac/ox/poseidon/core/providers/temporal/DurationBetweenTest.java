@@ -33,9 +33,10 @@ class DurationBetweenTest {
   private static final LocalDateTime NOW = LocalDateTime.of(2025, 6, 1, 7, 0);
 
   private static Duration durationFromNowTo(final LocalDateTime endDateTime) {
-    return new DurationBetween<>(context -> NOW, context -> endDateTime).apply(
-      null
-    );
+    return new DurationBetween<>(
+      (context, _) -> NOW,
+      (context, _) -> endDateTime
+    ).apply(null, null);
   }
 
   @Test

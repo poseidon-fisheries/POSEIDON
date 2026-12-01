@@ -50,7 +50,7 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.9)).thenReturn(true);
 
     assertThat(
-      new VesselHoldIsFilledTo(holdComponent, v -> 0.9).apply(vessel)
+      new VesselHoldIsFilledTo(holdComponent, (v, _) -> 0.9).apply(vessel, null)
     ).isTrue();
   }
 
@@ -59,7 +59,7 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.9)).thenReturn(false);
 
     assertThat(
-      new VesselHoldIsFilledTo(holdComponent, v -> 0.9).apply(vessel)
+      new VesselHoldIsFilledTo(holdComponent, (v, _) -> 0.9).apply(vessel, null)
     ).isFalse();
   }
 
@@ -70,12 +70,12 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.5)).thenReturn(true);
     when(otherHold.isFilledTo(1.0)).thenReturn(false);
     giveComponent(other, holdComponent, otherHold);
-    final var filled = new VesselHoldIsFilledTo(holdComponent, v ->
+    final var filled = new VesselHoldIsFilledTo(holdComponent, (v, _) ->
       v == vessel ? 0.5 : 1.0
     );
 
-    assertThat(filled.apply(vessel)).isTrue();
-    assertThat(filled.apply(other)).isFalse();
+    assertThat(filled.apply(vessel, null)).isTrue();
+    assertThat(filled.apply(other, null)).isFalse();
   }
 
   @Test
@@ -83,7 +83,10 @@ class VesselHoldIsFilledToTest {
     final Vessel holdless = mock(Vessel.class);
 
     assertThatIllegalStateException().isThrownBy(() ->
-      new VesselHoldIsFilledTo(holdComponent, v -> 1.0).apply(holdless)
+      new VesselHoldIsFilledTo(holdComponent, (v, _) -> 1.0).apply(
+        holdless,
+        null
+      )
     );
   }
 
@@ -92,7 +95,9 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(1.0)).thenReturn(true);
 
     assertThat(
-      vesselHoldIsFull(holdComponent).get(Scope.GLOBAL_SCOPE).apply(vessel)
+      vesselHoldIsFull(holdComponent)
+        .get(Scope.GLOBAL_SCOPE)
+        .apply(vessel, null)
     ).isTrue();
   }
 }

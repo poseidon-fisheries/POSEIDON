@@ -25,10 +25,10 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static lombok.AccessLevel.PACKAGE;
 
 import it.unimi.dsi.fastutil.objects.ObjectDoubleBiConsumer;
-import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -43,8 +43,9 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @RequiredArgsConstructor(access = PACKAGE)
 public class MemoryBasedOptionValues<O, M> implements OptionValues<O> {
 
-  private final @NonNull Function<
+  private final @NonNull Reporter<
     ? super Vessel,
+    ? super Void,
     ? extends MemoryEntries<O, M>
   > memorySelector;
   private final @NonNull Valuation<? super M> valuation;
@@ -54,7 +55,7 @@ public class MemoryBasedOptionValues<O, M> implements OptionValues<O> {
     final Vessel vessel,
     final ObjectDoubleBiConsumer<? super O> consumer
   ) {
-    final MemoryEntries<O, M> memory = memorySelector.apply(vessel);
+    final MemoryEntries<O, M> memory = memorySelector.apply(vessel, null);
     final ToDoubleFunction<? super M> contextualisedValuation = valuation.by(
       vessel
     );

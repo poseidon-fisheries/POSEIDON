@@ -27,8 +27,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -42,10 +42,14 @@ class DestinationAtCoordinateTest {
     new Envelope(0, 3, 0, 1)
   );
 
-  private final Function<Map<String, Double>, Double> longitude = vessel ->
-    vessel.get("lon");
-  private final Function<Map<String, Double>, Double> latitude = vessel ->
-    vessel.get("lat");
+  private final Reporter<Map<String, Double>, Object, Double> longitude = (
+    vessel,
+    _
+  ) -> vessel.get("lon");
+  private final Reporter<Map<String, Double>, Object, Double> latitude = (
+    vessel,
+    _
+  ) -> vessel.get("lat");
 
   @Test
   void eachVesselGetsTheCellOfItsOwnCoordinate() {
@@ -54,12 +58,12 @@ class DestinationAtCoordinateTest {
       longitude,
       latitude
     );
-    assertThat(destination.apply(Map.of("lon", 0.5, "lat", 0.5))).isEqualTo(
-      Optional.of(new Cell(0, 0))
-    );
-    assertThat(destination.apply(Map.of("lon", 2.5, "lat", 0.5))).isEqualTo(
-      Optional.of(new Cell(2, 0))
-    );
+    assertThat(
+      destination.apply(Map.of("lon", 0.5, "lat", 0.5), null)
+    ).isEqualTo(Optional.of(new Cell(0, 0)));
+    assertThat(
+      destination.apply(Map.of("lon", 2.5, "lat", 0.5), null)
+    ).isEqualTo(Optional.of(new Cell(2, 0)));
   }
 
   @Test
@@ -70,7 +74,7 @@ class DestinationAtCoordinateTest {
       latitude
     );
     assertThatThrownBy(() ->
-      destination.apply(Map.of("lon", 5.0, "lat", 0.5))
+      destination.apply(Map.of("lon", 5.0, "lat", 0.5), null)
     ).isInstanceOf(IllegalArgumentException.class);
   }
 }

@@ -52,6 +52,8 @@ class RandomDoubleTest {
     );
     final MersenneTwisterFast expectedRng = new MersenneTwisterFast(42);
 
-    assertThat(random.apply(null)).isEqualTo(2 + expectedRng.nextDouble() * 3);
+    assertThat(random.apply(null, null)).isEqualTo(
+      2 + expectedRng.nextDouble() * 3
+    );
   }
 }

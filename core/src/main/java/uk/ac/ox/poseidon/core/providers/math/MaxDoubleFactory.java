@@ -22,19 +22,20 @@
 
 package uk.ac.ox.poseidon.core.providers.math;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link MaxDouble}, built via
- * {@link Factories#maxDouble(ValueFactory, ValueFactory)}.
+ * {@link Factories#maxDouble(ReporterFactory, ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -42,15 +43,15 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MaxDoubleFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Function<C, Double>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, Double>>
   implements ValueFactory<S, C, Double>
 {
 
-  private final ValueFactory<? super S, ? super C, Double> a;
-  private final ValueFactory<? super S, ? super C, Double> b;
+  private final ReporterFactory<? super S, ? super C, ? super Void, Double> a;
+  private final ReporterFactory<? super S, ? super C, ? super Void, Double> b;
 
   @Override
-  protected Function<C, Double> newInstance(final S scope) {
+  protected Reporter<C, Object, Double> newInstance(final S scope) {
     return new MaxDouble<>(a.get(scope), b.get(scope));
   }
 }

@@ -58,14 +58,16 @@ class CurrentPortStayStartDateTimeTest {
 
   @Test
   void isTheCreationDateTimeForAVesselThatHasNotDocked() {
-    assertThat(currentPortStayStartDateTime.apply(vessel)).isEqualTo(CREATION);
+    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
+      CREATION
+    );
   }
 
   @Test
   void isTheLastDockingDateTime() {
     dock(CREATION.plusDays(1));
     dock(CREATION.plusDays(3));
-    assertThat(currentPortStayStartDateTime.apply(vessel)).isEqualTo(
+    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
       CREATION.plusDays(3)
     );
   }
@@ -76,7 +78,7 @@ class CurrentPortStayStartDateTimeTest {
     eventManager.broadcast(
       new BecamePresentEvent(vessel, mock(Port.class), CREATION.plusDays(2))
     );
-    assertThat(currentPortStayStartDateTime.apply(vessel)).isEqualTo(
+    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
       CREATION.plusDays(2)
     );
   }
@@ -85,7 +87,7 @@ class CurrentPortStayStartDateTimeTest {
   void throwsForAVesselAtSea() {
     when(vessel.isDocked()).thenReturn(false);
     assertThatIllegalStateException().isThrownBy(() ->
-      currentPortStayStartDateTime.apply(vessel)
+      currentPortStayStartDateTime.apply(vessel, null)
     );
   }
 

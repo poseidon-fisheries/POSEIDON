@@ -51,7 +51,7 @@ class FuelStationTest {
       mock(Port.class),
       "F1",
       eventManager,
-      ignored -> price.get(),
+      (ignored, _) -> price.get(),
       60.0
     );
   }
@@ -63,7 +63,7 @@ class FuelStationTest {
         mock(Port.class),
         "F1",
         mock(EventManager.class),
-        ignored -> Money.of(EUR, 2.0),
+        (ignored, _) -> Money.of(EUR, 2.0),
         0.0
       )
     ).isInstanceOf(IllegalArgumentException.class);

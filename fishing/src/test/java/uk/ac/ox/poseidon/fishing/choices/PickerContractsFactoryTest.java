@@ -76,7 +76,7 @@ class PickerContractsFactoryTest {
     final Cell cell = new Cell(2, 3);
     memory
       .get(scope)
-      .apply(vessel)
+      .apply(vessel, null)
       .record(
         cell,
         -4.0,
@@ -87,7 +87,9 @@ class PickerContractsFactoryTest {
     final Map<Cell, Double> visited = new LinkedHashMap<>();
     values.get(scope).forEachEntry(vessel, visited::put);
     assertThat(visited).containsExactly(Map.entry(cell, -4.0));
-    assertThat(greedyPicker(values).get(scope).apply(vessel)).contains(cell);
+    assertThat(greedyPicker(values).get(scope).apply(vessel, null)).contains(
+      cell
+    );
   }
 
   @Test
@@ -102,12 +104,12 @@ class PickerContractsFactoryTest {
     assertThat(
       factory
         .newInstance(mock(VesselComponentScope.class, CALLS_REAL_METHODS))
-        .apply(vessel)
+        .apply(vessel, null)
     ).contains(7);
     assertThat(
       randomPicker(constant(List.of(7)))
         .get(scope)
-        .apply(vessel)
+        .apply(vessel, null)
     ).contains(7);
   }
 

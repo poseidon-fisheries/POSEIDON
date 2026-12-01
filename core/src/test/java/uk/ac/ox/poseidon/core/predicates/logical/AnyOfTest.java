@@ -26,7 +26,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.functions.MappingAsValue;
@@ -40,8 +39,10 @@ class AnyOfTest {
 
   private static final Reporter<Object, Object, Boolean> YES = (c, t) -> true;
   private static final Reporter<Object, Object, Boolean> NO = (c, t) -> false;
-  private static final Function<Object, Boolean> YES_VALUE = c -> true;
-  private static final Function<Object, Boolean> NO_VALUE = c -> false;
+  private static final Reporter<Object, Object, Boolean> YES_VALUE = (c, _) ->
+    true;
+  private static final Reporter<Object, Object, Boolean> NO_VALUE = (c, _) ->
+    false;
 
   @Test
   void mappingIsTrueWhenEveryComponentIs() {
@@ -84,32 +85,38 @@ class AnyOfTest {
 
   @Test
   void valueWithOneTrueComponentAmongFalseOnes() {
-    assertThat(anyOfValues(List.of(NO_VALUE, YES_VALUE)).apply(null)).isEqualTo(
-      true
-    );
+    assertThat(
+      anyOfValues(List.of(NO_VALUE, YES_VALUE)).apply(null, null)
+    ).isEqualTo(true);
   }
 
   @Test
   void valueIsTrueWhenEveryComponentIs() {
-    assertThat(anyOfValues(List.of(YES_VALUE, YES_VALUE)).apply(null)).isTrue();
+    assertThat(
+      anyOfValues(List.of(YES_VALUE, YES_VALUE)).apply(null, null)
+    ).isTrue();
   }
 
   @Test
   void valueWithNoComponents() {
     assertThat(
-      anyOfValues(List.<Function<Object, Boolean>>of()).apply(null)
+      anyOfValues(List.<Reporter<Object, Object, Boolean>>of()).apply(
+        null,
+        null
+      )
     ).isEqualTo(false);
   }
 
   @Test
   void valuePassesTheContextToItsComponents() {
-    final Function<String, Boolean> isA = "a"::equals;
-    assertThat(anyOfValues(List.of(isA)).apply("a")).isTrue();
-    assertThat(anyOfValues(List.of(isA)).apply("b")).isFalse();
+    final Reporter<String, Object, Boolean> isA = (context, _) ->
+      "a".equals(context);
+    assertThat(anyOfValues(List.of(isA)).apply("a", null)).isTrue();
+    assertThat(anyOfValues(List.of(isA)).apply("b", null)).isFalse();
   }
 
-  private static <C> Function<C, Boolean> anyOfValues(
-    final List<? extends Function<? super C, Boolean>> values
+  private static <C> Reporter<C, Object, Boolean> anyOfValues(
+    final List<? extends Reporter<? super C, ? super Void, Boolean>> values
   ) {
     return new MappingAsValue<>(
       new AnyOf<C, Void>(values.stream().map(ValueAsMapping::new).toList())

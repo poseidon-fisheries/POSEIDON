@@ -56,7 +56,7 @@ final class DepartNowActionFunctionTest {
     final DepartNow action = new DepartNowActionFunction(
       gearComponent,
       () -> NOW
-    ).apply(vessel);
+    ).apply(vessel, null);
 
     assertThat(action.getAgent()).isSameAs(vessel);
     assertThat(action.getStartDateTime()).isEqualTo(NOW);

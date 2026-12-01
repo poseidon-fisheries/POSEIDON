@@ -44,7 +44,7 @@ class MemoryBasedOptionValuesTest {
   private final AtomicInteger memoryReads = new AtomicInteger();
   private final MemoryBasedOptionValues<String, Double> values =
     new MemoryBasedOptionValues<>(
-      pickedFor -> {
+      (pickedFor, _) -> {
         memoryReads.incrementAndGet();
         return memory;
       },
@@ -113,7 +113,7 @@ class MemoryBasedOptionValuesTest {
   void emptyMemoryStillThrowsWhenCircumstancesCannotBeRead() {
     final MemoryBasedOptionValues<String, Double> unvaluable =
       new MemoryBasedOptionValues<>(
-        pickedFor -> memory,
+        (pickedFor, _) -> memory,
         pickedFor -> {
           throw new IllegalStateException("no home port");
         }
@@ -128,13 +128,15 @@ class MemoryBasedOptionValuesTest {
     final Vessel otherVessel = mock(Vessel.class);
     final AtomicReference<String> gear = new AtomicReference<>("trawl");
     final PartitionedMemory<Vessel, String, String, Double> partitions =
-      new PartitionedMemory<>(pickedFor ->
+      new PartitionedMemory<>((pickedFor, _) ->
         pickedFor == vessel ? gear.get() : "seine"
       );
     final LocalDateTime time = LocalDateTime.of(2026, 1, 1, 0, 0);
-    partitions.apply(vessel).record("A", 1.0, time, new KeepLastReceived<>());
     partitions
-      .apply(otherVessel)
+      .apply(vessel, null)
+      .record("A", 1.0, time, new KeepLastReceived<>());
+    partitions
+      .apply(otherVessel, null)
       .record("B", 2.0, time, new KeepLastReceived<>());
     final MemoryBasedOptionValues<String, Double> partitionedValues =
       new MemoryBasedOptionValues<>(

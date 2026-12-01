@@ -25,8 +25,8 @@ package uk.ac.ox.poseidon.fishing.tasks.general;
 import static com.badlogic.gdx.ai.btree.Task.Status.FAILED;
 import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @RequiredArgsConstructor
 public class VesselPredicateTask extends VesselTask {
 
-  private final Function<? super Vessel, Boolean> predicate;
+  private final Reporter<? super Vessel, ? super Void, Boolean> predicate;
 
   /**
    * @return {@code SUCCEEDED} if {@code predicate} holds for the vessel,
@@ -45,6 +45,6 @@ public class VesselPredicateTask extends VesselTask {
    */
   @Override
   public Status execute() {
-    return predicate.apply(getVessel()) ? SUCCEEDED : FAILED;
+    return predicate.apply(getVessel(), null) ? SUCCEEDED : FAILED;
   }
 }

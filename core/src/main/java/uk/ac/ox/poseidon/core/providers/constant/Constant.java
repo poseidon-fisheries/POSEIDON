@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.constant;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is the same whatever the context it is asked under. Built via
@@ -33,12 +33,12 @@ import lombok.RequiredArgsConstructor;
  * @param <R> the type of the value
  */
 @RequiredArgsConstructor
-public class Constant<R> implements Function<Object, R> {
+public class Constant<R> implements Reporter<Object, Object, R> {
 
   private final R value;
 
   @Override
-  public R apply(final Object context) {
+  public R apply(final Object context, final Object argument) {
     return value;
   }
 }

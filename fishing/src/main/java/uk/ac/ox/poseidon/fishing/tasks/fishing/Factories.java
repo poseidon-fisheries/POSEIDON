@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.tasks.fishing;
 
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
 import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
@@ -101,9 +101,10 @@ public final class Factories {
     final VesselComponent<? extends Gear> gear,
     final VesselComponent<? extends Hold> hold,
     final VesselComponent<? extends FuelTank> fuelTank,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       Fisheable
     > fisheable,
     final Factory<

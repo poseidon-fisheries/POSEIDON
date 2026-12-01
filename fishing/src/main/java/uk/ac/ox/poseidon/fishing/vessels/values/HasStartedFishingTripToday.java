@@ -23,10 +23,10 @@
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
 import java.time.LocalDate;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  */
 @RequiredArgsConstructor
 public class HasStartedFishingTripToday
-  implements Function<Vessel, Boolean>, Listener<FishingTripStartEvent>
+  implements Reporter<Vessel, Object, Boolean>, Listener<FishingTripStartEvent>
 {
 
   /** The clock, which gives the current date. */
@@ -64,7 +64,7 @@ public class HasStartedFishingTripToday
   }
 
   @Override
-  public Boolean apply(final Vessel vessel) {
+  public Boolean apply(final Vessel vessel, final Object argument) {
     return (
       lastFishingTripStartDate != null &&
       lastFishingTripStartDate.equals(clock.now().toLocalDate())

@@ -26,7 +26,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.time.Duration;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
@@ -51,9 +51,10 @@ public final class Factories {
    */
   public static LandCatchesFactory landCatches(
     final VesselComponent<? extends Hold> hold,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       Duration
     > duration,
     final Factory<? super VesselComponentScope, ? extends MarketGrid> marketGrid
@@ -66,7 +67,7 @@ public final class Factories {
    * @param duration   how long landing takes
    * @param marketGrid the markets the catch is sold to, by port
    * @return the same as
-   *         {@link #landCatches(VesselComponent, ValueFactory, Factory)}, over
+   *         {@link #landCatches(VesselComponent, ReporterFactory, Factory)}, over
    *         a constant {@code duration}
    */
   public static LandCatchesFactory landCatches(

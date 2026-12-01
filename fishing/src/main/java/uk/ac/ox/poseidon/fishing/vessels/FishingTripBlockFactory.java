@@ -26,7 +26,6 @@ import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -34,7 +33,8 @@ import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.geography.Destination;
 
@@ -56,15 +56,17 @@ public class FishingTripBlockFactory extends TripBlockFactory {
    * @param children           the tasks run in sequence during the trip
    */
   public FishingTripBlockFactory(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final ImmutableList<
-      ? extends ValueFactory<
+      ? extends ReporterFactory<
         ? super VesselComponentScope,
         ? super Trip,
+        ? super Void,
         ? extends Money
       >
     > tripCosts,
@@ -77,12 +79,15 @@ public class FishingTripBlockFactory extends TripBlockFactory {
 
   @Override
   FishingTripBlock newTripBlock(
-    final Function<
+    final Reporter<
       ? super Vessel,
+      ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,
-    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
+    final List<
+      ? extends Reporter<? super Trip, ? super Void, ? extends Money>
+    > tripCosts,
     final List<? extends Task<Vessel>> children
   ) {
     return new FishingTripBlock(initialDestination, clock, tripCosts, children);

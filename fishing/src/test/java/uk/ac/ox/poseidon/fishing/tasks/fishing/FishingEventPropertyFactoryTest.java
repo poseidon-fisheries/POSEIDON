@@ -42,7 +42,7 @@ class FishingEventPropertyFactoryTest {
     assertThat(
       fishingEventProperty("action.gear")
         .get(Scope.GLOBAL_SCOPE)
-        .apply(new FishingActionEvent(action, null))
+        .apply(new FishingActionEvent(action, null), null)
     ).isSameAs(gear);
   }
 }

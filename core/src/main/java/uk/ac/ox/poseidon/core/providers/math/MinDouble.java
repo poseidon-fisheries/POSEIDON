@@ -22,29 +22,29 @@
 
 package uk.ac.ox.poseidon.core.providers.math;
 
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is the smaller of two double values, both asked under the same
  * context, recomputed on every call, as by {@link Math#min}. Built via
- * {@link Factories#minDouble(uk.ac.ox.poseidon.core.ValueFactory, uk.ac.ox.poseidon.core.ValueFactory)}
+ * {@link Factories#minDouble(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  *
  * @param <C> the type of the context
  */
 @RequiredArgsConstructor
-public class MinDouble<C> implements Function<C, Double> {
+public class MinDouble<C> implements Reporter<C, Object, Double> {
 
   @NonNull
-  private final Function<? super C, Double> a;
+  private final Reporter<? super C, ? super Void, Double> a;
 
   @NonNull
-  private final Function<? super C, Double> b;
+  private final Reporter<? super C, ? super Void, Double> b;
 
   @Override
-  public Double apply(final C context) {
-    return Math.min(a.apply(context), b.apply(context));
+  public Double apply(final C context, final Object argument) {
+    return Math.min(a.apply(context, null), b.apply(context, null));
   }
 }

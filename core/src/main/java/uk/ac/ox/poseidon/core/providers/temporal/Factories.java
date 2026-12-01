@@ -74,7 +74,12 @@ public final class Factories {
    * @see DateOf
    */
   public static <S extends Scope, C> DateOfFactory<S, C> dateOf(
-    final ValueFactory<? super S, ? super C, LocalDateTime> dateTime
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > dateTime
   ) {
     return new DateOfFactory<>(dateTime);
   }
@@ -85,7 +90,12 @@ public final class Factories {
    * @see YearOf
    */
   public static <S extends Scope, C> YearOfFactory<S, C> yearOf(
-    final ValueFactory<? super S, ? super C, LocalDateTime> dateTime
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > dateTime
   ) {
     return new YearOfFactory<>(dateTime);
   }
@@ -96,7 +106,12 @@ public final class Factories {
    * @see TimeOfDayOf
    */
   public static <S extends Scope, C> TimeOfDayOfFactory<S, C> timeOfDayOf(
-    final ValueFactory<? super S, ? super C, LocalDateTime> dateTime
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > dateTime
   ) {
     return new TimeOfDayOfFactory<>(dateTime);
   }
@@ -107,7 +122,12 @@ public final class Factories {
    * @see DayOfWeekOf
    */
   public static <S extends Scope, C> DayOfWeekOfFactory<S, C> dayOfWeekOf(
-    final ValueFactory<? super S, ? super C, LocalDateTime> dateTime
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > dateTime
   ) {
     return new DayOfWeekOfFactory<>(dateTime);
   }
@@ -155,7 +175,12 @@ public final class Factories {
     S,
     C
   > nextOccurrenceAfter(
-    final ValueFactory<? super S, ? super C, LocalDateTime> referenceDateTime,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > referenceDateTime,
     final Factory<? super S, ? extends LocalTime>... times
   ) {
     return new NextOccurrenceOfTimeOfDayFactory<>(
@@ -176,8 +201,18 @@ public final class Factories {
     S,
     C
   > durationBetween(
-    final ValueFactory<? super S, ? super C, LocalDateTime> startDateTime,
-    final ValueFactory<? super S, ? super C, LocalDateTime> endDateTime
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > startDateTime,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > endDateTime
   ) {
     return new DurationBetweenFactory<>(startDateTime, endDateTime);
   }
@@ -322,10 +357,16 @@ public final class Factories {
    * @see DateTimeBefore
    */
   public static <S extends Scope, C> DateTimeBeforeFactory<S, C> dateTimeBefore(
-    final ValueFactory<? super S, ? super C, LocalDateTime> referenceDateTime,
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
+      ? super Void,
+      LocalDateTime
+    > referenceDateTime,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
       ? extends TemporalAmount
     > amountToSubtract
   ) {
@@ -340,7 +381,12 @@ public final class Factories {
    * @see DateTimeBefore
    */
   public static <S extends Scope, C> DateTimeBeforeFactory<S, C> dateTimeBefore(
-    final ValueFactory<? super S, ? super C, LocalDateTime> referenceDateTime,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > referenceDateTime,
     final DurationFactory amountToSubtract
   ) {
     return dateTimeBefore(referenceDateTime, constant(amountToSubtract));
@@ -354,7 +400,12 @@ public final class Factories {
    * @see DateTimeBefore
    */
   public static <S extends Scope, C> DateTimeBeforeFactory<S, C> dateTimeBefore(
-    final ValueFactory<? super S, ? super C, LocalDateTime> referenceDateTime,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      LocalDateTime
+    > referenceDateTime,
     final PeriodFactory amountToSubtract
   ) {
     return dateTimeBefore(referenceDateTime, constant(amountToSubtract));

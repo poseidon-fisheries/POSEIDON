@@ -117,7 +117,7 @@ class TripBlockTest {
     final Task<Vessel>... children
   ) {
     return new TripBlock(
-      _ -> initialDestination,
+      (_, _) -> initialDestination,
       () -> NOW,
       List.of(),
       List.of(children)
@@ -179,7 +179,7 @@ class TripBlockTest {
 
     treeOver(
       new FishingTripBlock(
-        _ -> Optional.of(DESTINATION),
+        (_, _) -> Optional.of(DESTINATION),
         () -> NOW,
         List.of(),
         List.of(
@@ -197,11 +197,11 @@ class TripBlockTest {
   void chargesItsTripCostsInOrderAsItClosesTheTrip() {
     final ScriptedTask task = new ScriptedTask(SUCCEEDED);
     final TripBlock tripBlock = new TripBlock(
-      _ -> Optional.of(DESTINATION),
+      (_, _) -> Optional.of(DESTINATION),
       () -> NOW,
       List.of(
-        _ -> Money.of(CurrencyUnit.EUR, 5),
-        _ -> Money.of(CurrencyUnit.EUR, 2)
+        (_, _) -> Money.of(CurrencyUnit.EUR, 5),
+        (_, _) -> Money.of(CurrencyUnit.EUR, 2)
       ),
       List.of(
         task,
@@ -221,7 +221,7 @@ class TripBlockTest {
   void opensATripToADestinationThatAlwaysExists() {
     final Port otherPort = mock(Port.class);
     final TripBlock tripBlock = new TripBlock(
-      new Some<>(_ -> otherPort),
+      new Some<>((_, _) -> otherPort),
       () -> NOW,
       List.of(),
       List.of(new ScriptedTask(RUNNING))
@@ -325,7 +325,7 @@ class TripBlockTest {
   void invokesItsDestinationPickerOnceAcrossRunningChildren() {
     final AtomicInteger picks = new AtomicInteger();
     final TripBlock block = new TripBlock(
-      receiver -> {
+      (receiver, _) -> {
         picks.incrementAndGet();
         return Optional.of(DESTINATION);
       },
@@ -348,7 +348,7 @@ class TripBlockTest {
   void invokesItsDestinationPickerOnceWhenThereIsNoAnswer() {
     final AtomicInteger picks = new AtomicInteger();
     final TripBlock block = new TripBlock(
-      receiver -> {
+      (receiver, _) -> {
         picks.incrementAndGet();
         return Optional.empty();
       },

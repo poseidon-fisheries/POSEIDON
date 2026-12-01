@@ -62,8 +62,8 @@ final class TripBlockFactoryTest {
   @Test
   void buildsATripBlockWithItsChildren() {
     final TripBlockFactory factory = new TripBlockFactory(
-      _ -> _ -> Optional.empty(),
-      ImmutableList.of(_ -> _ -> Money.of(CurrencyUnit.EUR, 1.0)),
+      _ -> (_, _) -> Optional.empty(),
+      ImmutableList.of(_ -> (_, _) -> Money.of(CurrencyUnit.EUR, 1.0)),
       ImmutableList.of(_ -> child)
     );
 
@@ -77,7 +77,7 @@ final class TripBlockFactoryTest {
   @Test
   void buildsAFishingTripBlockWithItsChildren() {
     final TripBlockFactory factory = new FishingTripBlockFactory(
-      _ -> _ -> Optional.empty(),
+      _ -> (_, _) -> Optional.empty(),
       ImmutableList.of(),
       ImmutableList.of(_ -> child)
     );

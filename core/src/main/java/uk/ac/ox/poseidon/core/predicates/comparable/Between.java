@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -39,15 +38,19 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class Between<C, T> implements Reporter<C, Comparable<T>, Boolean> {
 
-  private final @NonNull Function<? super C, ? extends T> minimum;
-  private final @NonNull Function<? super C, ? extends T> maximum;
+  private final @NonNull Reporter<? super C, ? super Void, ? extends T> minimum;
+  private final @NonNull Reporter<? super C, ? super Void, ? extends T> maximum;
   private final boolean includeMinimum;
   private final boolean includeMaximum;
 
   @Override
   public Boolean apply(final C context, final Comparable<T> argument) {
-    final int comparedToMinimum = argument.compareTo(minimum.apply(context));
-    final int comparedToMaximum = argument.compareTo(maximum.apply(context));
+    final int comparedToMinimum = argument.compareTo(
+      minimum.apply(context, null)
+    );
+    final int comparedToMaximum = argument.compareTo(
+      maximum.apply(context, null)
+    );
     return (
       (includeMinimum ? comparedToMinimum >= 0 : comparedToMinimum > 0) &&
       (includeMaximum ? comparedToMaximum <= 0 : comparedToMaximum < 0)

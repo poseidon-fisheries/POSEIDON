@@ -49,7 +49,7 @@ class TimeCostTest {
       travellingVessel == vessel
         ? Duration.ofMinutes(cell.getX())
         : Duration.ofMinutes(cell.getX() * 2L),
-    costedVessel ->
+    (costedVessel, _) ->
       costedVessel == vessel ? hourlyCost.get() : Money.of(EUR, 100)
   );
 

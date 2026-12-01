@@ -27,9 +27,9 @@ import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.ValueFactory;
@@ -53,10 +53,10 @@ class OneValueFromFactoryTest {
 
   @Test
   void returnedValueIsStable() {
-    final Function<Object, Integer> value = factory.get(scopeA);
-    assertThat(value.apply(null)).isEqualTo(1);
-    assertThat(value.apply(null)).isEqualTo(1);
-    assertThat(value.apply(null)).isEqualTo(1);
+    final Reporter<Object, Object, Integer> value = factory.get(scopeA);
+    assertThat(value.apply(null, null)).isEqualTo(1);
+    assertThat(value.apply(null, null)).isEqualTo(1);
+    assertThat(value.apply(null, null)).isEqualTo(1);
   }
 
   @Test
@@ -68,21 +68,21 @@ class OneValueFromFactoryTest {
 
   @Test
   void eachComponentAsksTheValueOnceForItself() {
-    assertThat(factory.get(scopeA).apply(null)).isEqualTo(1);
-    assertThat(factory.get(scopeB).apply(null)).isEqualTo(2);
+    assertThat(factory.get(scopeA).apply(null, null)).isEqualTo(1);
+    assertThat(factory.get(scopeB).apply(null, null)).isEqualTo(2);
   }
 
   @Test
   void returnsConstant() {
     assertThat(factory.get(scopeA))
       .isInstanceOf(Constant.class)
-      .extracting(value -> value.apply(null))
+      .extracting(value -> value.apply(null, null))
       .isEqualTo(1);
   }
 
   /** A value counting how many times it is asked. */
   private static final class CountingFactory
-    extends GlobalScopeFactory<Function<Object, Integer>>
+    extends GlobalScopeFactory<Reporter<Object, Object, Integer>>
     implements ValueFactory<Scope, Object, Integer>
   {
 
@@ -93,8 +93,8 @@ class OneValueFromFactoryTest {
     }
 
     @Override
-    protected Function<Object, Integer> newInstance(final Scope scope) {
-      return context -> counter.incrementAndGet();
+    protected Reporter<Object, Object, Integer> newInstance(final Scope scope) {
+      return (context, _) -> counter.incrementAndGet();
     }
   }
 }

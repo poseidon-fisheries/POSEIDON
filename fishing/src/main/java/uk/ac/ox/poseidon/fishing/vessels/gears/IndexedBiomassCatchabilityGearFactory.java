@@ -42,7 +42,6 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of
@@ -59,7 +58,12 @@ public class IndexedBiomassCatchabilityGearFactory<S extends Scope> extends Rela
   IndexedBiomassCatchabilityGear
 > {
 
-  private final ValueFactory<? super S, ? super Void, Duration> duration;
+  private final ReporterFactory<
+    ? super S,
+    ? super Void,
+    ? super Void,
+    Duration
+  > duration;
   private final Factory<? super S, ? extends Duration> expectedDuration;
   private final Factory<
     ? super S,
@@ -85,7 +89,7 @@ public class IndexedBiomassCatchabilityGearFactory<S extends Scope> extends Rela
         checkUnitRange(function.apply(s), "proportion")
       ),
       minimumCatchThreshold.get(scope).to(KILOGRAM).getValue().doubleValue(),
-      toSupplier(duration.get(scope)),
+      toSupplier(toFunction(duration.get(scope))),
       expectedDuration.get(scope)
     );
   }

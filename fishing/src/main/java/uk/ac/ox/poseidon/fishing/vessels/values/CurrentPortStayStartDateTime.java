@@ -25,9 +25,9 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.vessels.PortStayStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -42,7 +42,9 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  */
 @AllArgsConstructor
 public class CurrentPortStayStartDateTime
-  implements Function<Vessel, LocalDateTime>, Listener<PortStayStartEvent>
+  implements
+    Reporter<Vessel, Object, LocalDateTime>,
+    Listener<PortStayStartEvent>
 {
 
   /** When the vessel's current, or last, stay at port started. */
@@ -63,7 +65,7 @@ public class CurrentPortStayStartDateTime
    * @throws IllegalStateException if the vessel is not docked
    */
   @Override
-  public LocalDateTime apply(final Vessel vessel) {
+  public LocalDateTime apply(final Vessel vessel, final Object argument) {
     checkState(vessel.isDocked(), "Vessel %s is not docked.", vessel.getId());
     return portStayStartDateTime;
   }

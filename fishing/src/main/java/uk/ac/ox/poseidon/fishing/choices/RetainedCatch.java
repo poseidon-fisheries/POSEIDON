@@ -22,17 +22,19 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import java.util.function.Function;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 
 /**
  * The retained catch of a completed fishing action, including an empty catch.
  */
-public class RetainedCatch implements Function<FishingActionEvent, Bucket> {
+public class RetainedCatch
+  implements Reporter<FishingActionEvent, Object, Bucket>
+{
 
   @Override
-  public Bucket apply(final FishingActionEvent event) {
+  public Bucket apply(final FishingActionEvent event, final Object argument) {
     return event.getOutcome().getDisposition().getRetained();
   }
 }

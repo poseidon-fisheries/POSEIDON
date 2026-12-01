@@ -31,7 +31,6 @@ import it.unimi.dsi.fastutil.doubles.DoubleArrays;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.IntStream;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +46,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * @param <O> the option type
  */
 @RequiredArgsConstructor(access = PACKAGE)
-public class GreedyPicker<O> implements Function<Vessel, Optional<O>> {
+public class GreedyPicker<O> implements Reporter<Vessel, Object, Optional<O>> {
 
   private final @NonNull OptionValues<O> optionValues;
   private final @NonNull Reporter<
@@ -58,7 +57,7 @@ public class GreedyPicker<O> implements Function<Vessel, Optional<O>> {
   private final @NonNull MersenneTwisterFast rng;
 
   @Override
-  public Optional<O> apply(final Vessel vessel) {
+  public Optional<O> apply(final Vessel vessel, final Object argument) {
     final ObjectArrayList<O> entries = new ObjectArrayList<>();
     final DoubleArrayList values = new DoubleArrayList();
     final ObjectArrayList<O> best = new ObjectArrayList<>();

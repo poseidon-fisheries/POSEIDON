@@ -24,14 +24,15 @@ package uk.ac.ox.poseidon.core.functions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 
 class ValueAsMappingTest {
 
   @Test
   void readsTheValueUnderTheContext() {
-    final Function<String, Integer> length = String::length;
+    final Reporter<String, Object, Integer> length = (context, _) ->
+      context.length();
     assertThat(new ValueAsMapping<>(length).apply("abc", null)).isEqualTo(3);
   }
 }

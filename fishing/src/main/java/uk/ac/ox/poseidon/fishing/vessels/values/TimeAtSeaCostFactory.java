@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -30,6 +29,8 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
@@ -45,18 +46,19 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TimeAtSeaCostFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Function<Trip, Money>>
+  extends RelativeScopeFactory<S, Reporter<Trip, Object, Money>>
   implements ValueFactory<S, Trip, Money>
 {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super S,
     ? super Vessel,
+    ? super Void,
     ? extends Money
   > hourlyCosts;
 
   @Override
-  protected Function<Trip, Money> newInstance(final S scope) {
+  protected Reporter<Trip, Object, Money> newInstance(final S scope) {
     return new TimeAtSeaCost(hourlyCosts.get(scope));
   }
 }

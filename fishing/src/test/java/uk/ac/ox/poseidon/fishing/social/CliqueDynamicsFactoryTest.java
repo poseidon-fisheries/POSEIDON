@@ -56,7 +56,7 @@ class CliqueDynamicsFactoryTest {
   private final Vessel b = vessel(simulationEventManager);
   private final Fleet fleet = fleetOf(a, b);
   private final ValueFactory<Scope, Vessel, String> groupingValue = scope ->
-    vessel ->
+    (vessel, _) ->
       "X";
   private final SocialNetworkFactory network = socialNetwork(_ -> fleet);
   private final CliqueDynamicsFactory factory = cliqueDynamics(

@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.functions.ObjectProperty;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
  *
  * @param <R> the type of the property; not checked
  */
-public class ComponentProperty<R> implements Function<Vessel, R> {
+public class ComponentProperty<R> implements Reporter<Vessel, Object, R> {
 
   private final VesselComponent<?> component;
   private final String propertyPath;
@@ -65,7 +65,7 @@ public class ComponentProperty<R> implements Function<Vessel, R> {
   }
 
   @Override
-  public R apply(final Vessel vessel) {
+  public R apply(final Vessel vessel, final Object argument) {
     final Object value = component.of(vessel);
     return properties.get(value.getClass()).apply(null, value);
   }

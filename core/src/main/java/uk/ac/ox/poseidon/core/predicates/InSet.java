@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.core.predicates;
 
 import java.util.Collection;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -31,7 +30,7 @@ import uk.ac.ox.poseidon.core.Reporter;
 /**
  * A yes/no mapping that is true iff the thing tested is a member of a
  * collection read under the context. Built via
- * {@link Factories#in(uk.ac.ox.poseidon.core.ValueFactory)} in this package.
+ * {@link Factories#in(uk.ac.ox.poseidon.core.ReporterFactory)} in this package.
  *
  * @param <C> the type of the context the reference is read under
  * @param <T> the type of the thing tested
@@ -39,13 +38,14 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class InSet<C, T> implements Reporter<C, T, Boolean> {
 
-  private final @NonNull Function<
+  private final @NonNull Reporter<
     ? super C,
+    ? super Void,
     ? extends Collection<? extends T>
   > values;
 
   @Override
   public Boolean apply(final C context, final T argument) {
-    return values.apply(context).contains(argument);
+    return values.apply(context, null).contains(argument);
   }
 }

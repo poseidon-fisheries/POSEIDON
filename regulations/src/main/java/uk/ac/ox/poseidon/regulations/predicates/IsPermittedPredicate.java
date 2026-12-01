@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.regulations.predicates;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.regulations.Action;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
@@ -39,13 +39,13 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 public class IsPermittedPredicate<
   G,
   A extends Action<G>
-> implements Function<G, Boolean> {
+> implements Reporter<G, Object, Boolean> {
 
-  private final Function<? super G, ? extends A> actionFunction;
+  private final Reporter<? super G, ? super Void, ? extends A> actionFunction;
   private final Regulations<? super A> regulations;
 
   @Override
-  public Boolean apply(final G agent) {
-    return regulations.isPermitted(actionFunction.apply(agent));
+  public Boolean apply(final G agent, final Object argument) {
+    return regulations.isPermitted(actionFunction.apply(agent, null));
   }
 }

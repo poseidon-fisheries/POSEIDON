@@ -31,13 +31,13 @@ import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
 import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
@@ -85,7 +85,7 @@ class FishingTest {
       componentGiving(vessel, gear),
       componentGiving(vessel, hold),
       componentGiving(vessel, mock(FuelTank.class)),
-      v -> fisheable,
+      (v, _) -> fisheable,
       catchSorting,
       (discards, fishingAction) -> {
         assertThat(fishingAction).isSameAs(action);
@@ -141,7 +141,7 @@ class FishingTest {
       componentGiving(vessel, gear),
       componentGiving(vessel, hold),
       componentGiving(vessel, mock(FuelTank.class)),
-      v -> fisheable,
+      (v, _) -> fisheable,
       catchSorting,
       new UniformDiscardMortality(0.5)
     );
@@ -176,7 +176,7 @@ class FishingTest {
       componentGiving(vessel, mock(Gear.class)),
       componentGiving(vessel, mock(Hold.class)),
       componentGiving(vessel, mock(FuelTank.class)),
-      v -> mock(Fisheable.class),
+      (v, _) -> mock(Fisheable.class),
       mock(CatchSorting.class),
       new UniformDiscardMortality(0.5)
     );
@@ -193,7 +193,7 @@ class FishingTest {
       final VesselComponent<Gear> gear,
       final VesselComponent<Hold> hold,
       final VesselComponent<FuelTank> fuelTank,
-      final Function<? super Vessel, Fisheable> fisheable,
+      final Reporter<? super Vessel, ? super Void, Fisheable> fisheable,
       final CatchSorting catchSorting,
       final DiscardMortality discardMortality
     ) {

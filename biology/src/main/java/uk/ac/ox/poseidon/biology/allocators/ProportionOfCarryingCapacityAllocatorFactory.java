@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.biology.allocators;
 
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier;
 
 import lombok.AllArgsConstructor;
@@ -32,13 +33,13 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of
  * {@link ProportionOfCarryingCapacityAllocator}, built via
- * {@link Factories#proportionOfCarryingCapacityAllocator(Factory, ValueFactory)}/
+ * {@link Factories#proportionOfCarryingCapacityAllocator(Factory, ReporterFactory)}/
  * {@link Factories#fullCarryingCapacityAllocator(Factory)}.
  */
 @Getter
@@ -55,13 +56,18 @@ public class ProportionOfCarryingCapacityAllocatorFactory<S extends Scope> exten
     ? super S,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
-  private final ValueFactory<? super S, ? super Void, Double> proportion;
+  private final ReporterFactory<
+    ? super S,
+    ? super Void,
+    ? super Void,
+    Double
+  > proportion;
 
   @Override
   protected ProportionOfCarryingCapacityAllocator newInstance(final S scope) {
     return new ProportionOfCarryingCapacityAllocator(
       carryingCapacityGrid.get(scope),
-      toSupplier(proportion.get(scope))
+      toSupplier(toFunction(proportion.get(scope)))
     );
   }
 }

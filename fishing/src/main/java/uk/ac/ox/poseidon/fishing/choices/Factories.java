@@ -29,12 +29,11 @@ import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -66,8 +65,18 @@ public final class Factories {
     C
   > destinationAtCoordinate(
     final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final ValueFactory<? super S, ? super C, ? extends Double> longitude,
-    final ValueFactory<? super S, ? super C, ? extends Double> latitude
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends Double
+    > longitude,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends Double
+    > latitude
   ) {
     return new DestinationAtCoordinateFactory<>(modelGrid, longitude, latitude);
   }
@@ -132,7 +141,12 @@ public final class Factories {
     Cell,
     Bucket
   > catchesByCellPartitionedBy(
-    final ValueFactory<? super VesselScope, ? super T, ? extends P> partitionKey
+    final ReporterFactory<
+      ? super VesselScope,
+      ? super T,
+      ? super Void,
+      ? extends P
+    > partitionKey
   ) {
     return new PartitionedMemoryFactory<>(partitionKey);
   }
@@ -202,20 +216,23 @@ public final class Factories {
     T,
     M
   > fishingActionRecorder(
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super FishingActionEvent,
+      ? super Void,
       ? extends Optional<K>
     > key,
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super FishingActionEvent,
+      ? super Void,
       ? extends T
     > observation,
     final Factory<
       ? super S,
-      ? extends Function<
+      ? extends Reporter<
         ? super FishingActionEvent,
+        ? super Void,
         ? extends MutableMemoryEntries<K, M>
       >
     > memory,
@@ -249,20 +266,23 @@ public final class Factories {
     T,
     M
   > fishingTripEndRecorder(
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super FishingTripEndEvent,
+      ? super Void,
       ? extends Optional<K>
     > key,
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super FishingTripEndEvent,
+      ? super Void,
       ? extends T
     > observation,
     final Factory<
       ? super S,
-      ? extends Function<
+      ? extends Reporter<
         ? super FishingTripEndEvent,
+        ? super Void,
         ? extends MutableMemoryEntries<K, M>
       >
     > memory,
@@ -323,7 +343,11 @@ public final class Factories {
   > memoryBasedOptionValues(
     final Factory<
       ? super S,
-      ? extends Function<? super Vessel, ? extends MemoryEntries<O, M>>
+      ? extends Reporter<
+        ? super Vessel,
+        ? super Void,
+        ? extends MemoryEntries<O, M>
+      >
     > memorySelector,
     final Factory<? super S, ? extends Valuation<? super M>> valuation
   ) {
@@ -344,7 +368,11 @@ public final class Factories {
   > memoryBasedOptionValues(
     final Factory<
       ? super S,
-      ? extends Function<? super Vessel, ? extends MemoryEntries<O, Double>>
+      ? extends Reporter<
+        ? super Vessel,
+        ? super Void,
+        ? extends MemoryEntries<O, Double>
+      >
     > memorySelector
   ) {
     return new MemoryBasedOptionValuesFactory<>(memorySelector, null);
@@ -373,9 +401,10 @@ public final class Factories {
    * @see RandomPicker
    */
   public static <O> RandomPickerFactory<O> randomPicker(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselScope,
       ? super Vessel,
+      ? super Void,
       ? extends List<? extends O>
     > candidates,
     final ReporterFactory<
@@ -398,9 +427,10 @@ public final class Factories {
    * @see RandomPicker
    */
   public static <O> RandomPickerFactory<O> randomPicker(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselScope,
       ? super Vessel,
+      ? super Void,
       ? extends List<? extends O>
     > candidates
   ) {
@@ -427,15 +457,17 @@ public final class Factories {
       ? super Cell,
       Boolean
     > cellEligibilityCriteria,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       Integer
     > searchRadius,
     final int maximumWidening,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<Cell>
     > searchCentre
   ) {
@@ -457,19 +489,22 @@ public final class Factories {
    * @see EpsilonGreedyPicker
    */
   public static <O> EpsilonGreedyPickerFactory<O> epsilonGreedyPicker(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       Double
     > epsilon,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<O>
     > explorer,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<O>
     > exploiter
   ) {
@@ -490,14 +525,16 @@ public final class Factories {
    */
   public static <O> EpsilonGreedyPickerFactory<O> epsilonGreedyPicker(
     final double epsilon,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<O>
     > explorer,
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<O>
     > exploiter
   ) {
@@ -512,9 +549,10 @@ public final class Factories {
   @SafeVarargs
   @SuppressWarnings("varargs")
   public static <S extends Scope, O> FallbackPickerFactory<S, O> fallbackPicker(
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super Vessel,
+      ? super Void,
       ? extends Optional<O>
     >... pickers
   ) {

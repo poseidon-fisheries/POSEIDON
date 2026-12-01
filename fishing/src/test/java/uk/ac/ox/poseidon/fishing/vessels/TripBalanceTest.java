@@ -185,7 +185,7 @@ class TripBalanceTest {
       port,
       "fuel",
       events,
-      _ -> Money.of(CurrencyUnit.EUR, 2),
+      (_, _) -> Money.of(CurrencyUnit.EUR, 2),
       46
     );
     final FuelStationGrid stations = mock(FuelStationGrid.class);
@@ -207,16 +207,16 @@ class TripBalanceTest {
       proportionallyLimitingBiomassToHold()
     ).get(GLOBAL_SCOPE);
     final var tripBlock = new FishingTripBlock(
-      _ -> Optional.of(FISHING_CELL),
+      (_, _) -> Optional.of(FISHING_CELL),
       () -> now.get(),
-      List.of(_ -> Money.of(CurrencyUnit.EUR, 8)),
+      List.of((_, _) -> Money.of(CurrencyUnit.EUR, 8)),
       List.of(
         travel(vessel, engineComponent, tankComponent, scope),
         new Fishing(
           gearComponent,
           holdComponent,
           tankComponent,
-          _ -> stock,
+          (_, _) -> stock,
           disposition,
           uniformDiscardMortality(0.5).get(GLOBAL_SCOPE),
           () -> now.get()
@@ -226,7 +226,7 @@ class TripBalanceTest {
         new DockAtDestination(() -> now.get()),
         new LandCatches(
           holdComponent,
-          _ -> Duration.ofMinutes(30),
+          (_, _) -> Duration.ofMinutes(30),
           () -> now.get(),
           markets
         ),
@@ -331,8 +331,8 @@ class TripBalanceTest {
       tank,
       _ -> pathFinder,
       _ -> distance,
-      _ -> givenVessel -> givenVessel.getCurrentTrip().getDestination(),
-      _ -> givenVessel -> givenVessel.getCurrentTrip().getEventManager()
+      _ -> (givenVessel, _) -> givenVessel.getCurrentTrip().getDestination(),
+      _ -> (givenVessel, _) -> givenVessel.getCurrentTrip().getEventManager()
     ).get(
       new VesselComponentScope(
         new VesselScope(scope, vessel),

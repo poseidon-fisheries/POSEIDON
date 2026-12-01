@@ -78,7 +78,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
     final ProportionOfCarryingCapacityAllocator allocator =
       proportionOfCarryingCapacityAllocator(
         s -> capacityGrid,
-        s -> context -> proportion.get()
+        s -> (context, _) -> proportion.get()
       ).get(Scope.GLOBAL_SCOPE);
 
     assertThat(allocator.applyAsDouble(CELL)).isEqualTo(20);

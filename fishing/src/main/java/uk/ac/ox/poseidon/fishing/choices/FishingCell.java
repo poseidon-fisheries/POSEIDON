@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import java.util.Optional;
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
@@ -32,11 +32,14 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
  * The key is always present.
  */
 public class FishingCell
-  implements Function<FishingActionEvent, Optional<Cell>>
+  implements Reporter<FishingActionEvent, Object, Optional<Cell>>
 {
 
   @Override
-  public Optional<Cell> apply(final FishingActionEvent event) {
+  public Optional<Cell> apply(
+    final FishingActionEvent event,
+    final Object argument
+  ) {
     return Optional.of(
       event
         .getVessel()

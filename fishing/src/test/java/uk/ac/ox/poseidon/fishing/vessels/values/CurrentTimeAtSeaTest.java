@@ -47,7 +47,7 @@ class CurrentTimeAtSeaTest {
     when(vessel.getCurrentTrip()).thenReturn(null);
 
     assertThatIllegalStateException().isThrownBy(() ->
-      currentTimeAtSea.apply(vessel)
+      currentTimeAtSea.apply(vessel, null)
     );
   }
 
@@ -60,6 +60,8 @@ class CurrentTimeAtSeaTest {
       Duration.ofHours(3)
     );
 
-    assertThat(currentTimeAtSea.apply(vessel)).isEqualTo(Duration.ofHours(3));
+    assertThat(currentTimeAtSea.apply(vessel, null)).isEqualTo(
+      Duration.ofHours(3)
+    );
   }
 }

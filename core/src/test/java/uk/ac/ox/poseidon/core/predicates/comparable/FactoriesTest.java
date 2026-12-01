@@ -38,13 +38,13 @@ class FactoriesTest {
 
   private final Factory<Scope, Double> thresholdFactory = scope -> 1.5;
   private final ValueFactory<Scope, Object, Double> thresholdValue = scope ->
-    context ->
+    (context, _) ->
       1.5;
   private final ValueFactory<Scope, Object, Double> minimum = scope ->
-    context ->
+    (context, _) ->
       1.0;
   private final ValueFactory<Scope, Object, Double> maximum = scope ->
-    context ->
+    (context, _) ->
       2.0;
 
   @Test

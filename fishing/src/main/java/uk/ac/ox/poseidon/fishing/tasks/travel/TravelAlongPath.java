@@ -31,9 +31,9 @@ import static uk.ac.ox.poseidon.geography.distance.DistanceCalculator.travelDura
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -59,11 +59,16 @@ public class TravelAlongPath extends VesselTask {
   private final VesselComponent<? extends FuelTank> fuelTank;
   private final PathFinder<Cell> pathFinder;
   private final DistanceCalculator distanceCalculator;
-  private final Function<
+  private final Reporter<
     ? super Vessel,
+    ? super Void,
     ? extends Destination
   > destinationSource;
-  private final Function<? super Vessel, EventManager> eventManager;
+  private final Reporter<
+    ? super Vessel,
+    ? super Void,
+    EventManager
+  > eventManager;
   private final Clock clock;
   private List<Cell> currentPath;
 
@@ -91,7 +96,7 @@ public class TravelAlongPath extends VesselTask {
   @Override
   public void start() {
     final Vessel vessel = getVessel();
-    destination = checkNotNull(destinationSource.apply(vessel)).getCell(
+    destination = checkNotNull(destinationSource.apply(vessel, null)).getCell(
       vessel.getPortGrid()
     );
     startDateTime = clock.now();
@@ -143,7 +148,7 @@ public class TravelAlongPath extends VesselTask {
 
   private Status arrive(final Vessel vessel) {
     eventManager
-      .apply(vessel)
+      .apply(vessel, null)
       .broadcast(
         new TravelEvent(
           getVessel(),

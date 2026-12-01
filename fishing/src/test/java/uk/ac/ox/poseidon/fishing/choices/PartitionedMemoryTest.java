@@ -36,30 +36,36 @@ class PartitionedMemoryTest {
   @Test
   void inputsSelectingTheSamePartitionReachTheSameEntries() {
     final var memory = new PartitionedMemory<String, String, String, Double>(
-      input -> input.substring(0, 1)
+      (input, _) -> input.substring(0, 1)
     );
-    memory.apply("trawl").record("A", 3.0, TIME, new KeepLastReceived<>());
-    memory.apply("seine").record("A", 5.0, TIME, new KeepLastReceived<>());
+    memory
+      .apply("trawl", null)
+      .record("A", 3.0, TIME, new KeepLastReceived<>());
+    memory
+      .apply("seine", null)
+      .record("A", 5.0, TIME, new KeepLastReceived<>());
 
-    assertThat(memory.apply("troll")).isSameAs(memory.apply("trawl"));
-    assertThat(contents(memory.apply("troll"))).containsExactly(
+    assertThat(memory.apply("troll", null)).isSameAs(
+      memory.apply("trawl", null)
+    );
+    assertThat(contents(memory.apply("troll", null))).containsExactly(
       Map.entry("A", 3.0)
     );
-    assertThat(contents(memory.apply("seine"))).containsExactly(
+    assertThat(contents(memory.apply("seine", null))).containsExactly(
       Map.entry("A", 5.0)
     );
-    assertThat(contents(memory.apply("longline"))).isEmpty();
+    assertThat(contents(memory.apply("longline", null))).isEmpty();
   }
 
   @Test
   void nullPartitionKeysHaveIndependentEntriesToo() {
     final var memory = new PartitionedMemory<String, String, String, Double>(
-      input -> input
+      (input, _) -> input
     );
-    memory.apply(null).record("A", 3.0, TIME, new KeepLastReceived<>());
-    assertThat(contents(memory.apply(null))).containsExactly(
+    memory.apply(null, null).record("A", 3.0, TIME, new KeepLastReceived<>());
+    assertThat(contents(memory.apply(null, null))).containsExactly(
       Map.entry("A", 3.0)
     );
-    assertThat(contents(memory.apply("trawl"))).isEmpty();
+    assertThat(contents(memory.apply("trawl", null))).isEmpty();
   }
 }

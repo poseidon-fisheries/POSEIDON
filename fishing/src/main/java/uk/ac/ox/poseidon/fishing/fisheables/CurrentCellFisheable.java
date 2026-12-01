@@ -24,10 +24,10 @@ package uk.ac.ox.poseidon.fishing.fisheables;
 
 import static lombok.AccessLevel.PACKAGE;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.FisheableGrid;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -36,12 +36,14 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * single cell at construction time.
  */
 @RequiredArgsConstructor(access = PACKAGE)
-public class CurrentCellFisheable implements Function<Vessel, Fisheable> {
+public class CurrentCellFisheable
+  implements Reporter<Vessel, Object, Fisheable>
+{
 
   private final FisheableGrid fisheableGrid;
 
   @Override
-  public Fisheable apply(final Vessel vessel) {
+  public Fisheable apply(final Vessel vessel, final Object argument) {
     return fisheableGrid.getFisheableCell(vessel.getCell());
   }
 }

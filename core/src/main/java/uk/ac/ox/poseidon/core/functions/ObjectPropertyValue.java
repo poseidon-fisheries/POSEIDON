@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that reads a property of the context, such as a vessel, by following
@@ -33,7 +33,7 @@ import java.util.function.Function;
  * @param <C> the type of the context read
  * @param <R> the type of the property; not checked
  */
-public class ObjectPropertyValue<C, R> implements Function<C, R> {
+public class ObjectPropertyValue<C, R> implements Reporter<C, Object, R> {
 
   private final ObjectProperty<C, R> property;
 
@@ -53,7 +53,7 @@ public class ObjectPropertyValue<C, R> implements Function<C, R> {
    *                              {@code null}
    */
   @Override
-  public R apply(final C context) {
+  public R apply(final C context, final Object argument) {
     return property.read(context);
   }
 }

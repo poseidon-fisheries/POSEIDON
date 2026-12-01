@@ -42,11 +42,13 @@ class HomePortTest {
     final Port port = mock(Port.class);
     when(vessel.getHomePort()).thenReturn(Optional.of(port));
 
-    assertThat(homePort.apply(vessel)).isSameAs(port);
+    assertThat(homePort.apply(vessel, null)).isSameAs(port);
   }
 
   @Test
   void throwsForAVesselWithoutAHomePort() {
-    assertThatIllegalStateException().isThrownBy(() -> homePort.apply(vessel));
+    assertThatIllegalStateException().isThrownBy(() ->
+      homePort.apply(vessel, null)
+    );
   }
 }

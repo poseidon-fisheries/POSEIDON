@@ -26,13 +26,13 @@ import static com.google.common.base.Preconditions.checkState;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Singular;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 public final class VaryingComponent<T>
-  extends GlobalScopeFactory<Function<Vessel, T>>
+  extends GlobalScopeFactory<Reporter<Vessel, Object, T>>
   implements VesselComponent<T>
 {
 
@@ -82,8 +82,8 @@ public final class VaryingComponent<T>
   }
 
   @Override
-  protected Function<Vessel, T> newInstance(final Scope scope) {
-    return this::of;
+  protected Reporter<Vessel, Object, T> newInstance(final Scope scope) {
+    return (vessel, _) -> of(vessel);
   }
 
   /** @return whether {@code other} is this very component */

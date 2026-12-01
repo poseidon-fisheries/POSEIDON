@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -31,6 +30,8 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -46,16 +47,26 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DestinationAtCoordinateFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Function<C, Optional<Cell>>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, Optional<Cell>>>
   implements ValueFactory<S, C, Optional<Cell>>
 {
 
   private final Factory<? super S, ? extends ModelGrid> modelGrid;
-  private final ValueFactory<? super S, ? super C, ? extends Double> longitude;
-  private final ValueFactory<? super S, ? super C, ? extends Double> latitude;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    ? extends Double
+  > longitude;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    ? extends Double
+  > latitude;
 
   @Override
-  protected Function<C, Optional<Cell>> newInstance(final S scope) {
+  protected Reporter<C, Object, Optional<Cell>> newInstance(final S scope) {
     return new DestinationAtCoordinate<>(
       modelGrid.get(scope),
       longitude.get(scope),

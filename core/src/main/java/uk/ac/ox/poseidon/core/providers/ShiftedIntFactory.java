@@ -22,19 +22,20 @@
 
 package uk.ac.ox.poseidon.core.providers;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link ShiftedInt}, built via
- * {@link Factories#shiftedInt(ValueFactory, int)}.
+ * {@link Factories#shiftedInt(ReporterFactory, int)}.
  */
 @Getter
 @ToString
@@ -42,15 +43,20 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ShiftedIntFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Function<C, Integer>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, Integer>>
   implements ValueFactory<S, C, Integer>
 {
 
-  private final ValueFactory<? super S, ? super C, Integer> delegate;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    Integer
+  > delegate;
   private final int shift;
 
   @Override
-  protected Function<C, Integer> newInstance(final S scope) {
+  protected Reporter<C, Object, Integer> newInstance(final S scope) {
     return new ShiftedInt<>(delegate.get(scope), shift);
   }
 }

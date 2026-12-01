@@ -44,7 +44,7 @@ class RandomBooleanTest {
     );
 
     final Set<Boolean> drawn = IntStream.range(0, 100)
-      .mapToObj(i -> random.apply(null))
+      .mapToObj(i -> random.apply(null, null))
       .collect(toSet());
 
     assertThat(drawn).containsExactlyInAnyOrder(false, true);

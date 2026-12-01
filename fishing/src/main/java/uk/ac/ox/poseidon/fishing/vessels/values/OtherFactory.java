@@ -31,12 +31,11 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link Other}, built via
- * {@link Factories#other(ValueFactory)}.
+ * {@link Factories#other(ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -48,7 +47,12 @@ public class OtherFactory<S extends Scope, R>
   implements ReporterFactory<S, Object, Vessel, R>
 {
 
-  private final ValueFactory<? super S, ? super Vessel, ? extends R> value;
+  private final ReporterFactory<
+    ? super S,
+    ? super Vessel,
+    ? super Void,
+    ? extends R
+  > value;
 
   @Override
   protected Reporter<Object, Vessel, R> newInstance(final S scope) {

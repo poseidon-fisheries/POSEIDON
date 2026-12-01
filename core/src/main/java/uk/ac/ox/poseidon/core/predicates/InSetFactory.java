@@ -32,11 +32,10 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link InSet}, built via
- * {@link Factories#in(uk.ac.ox.poseidon.core.ValueFactory)}.
+ * {@link Factories#in(uk.ac.ox.poseidon.core.ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -48,9 +47,10 @@ public class InSetFactory<S extends Scope, C, T>
   implements ReporterFactory<S, C, T, Boolean>
 {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
+    ? super Void,
     ? extends Collection<? extends T>
   > values;
 

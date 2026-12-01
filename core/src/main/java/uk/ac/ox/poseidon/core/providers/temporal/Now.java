@@ -23,10 +23,10 @@
 package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is the present date-time, whatever the context, read live from
@@ -34,12 +34,12 @@ import uk.ac.ox.poseidon.core.Clock;
  * {@link Factories#now()} in this package.
  */
 @RequiredArgsConstructor
-public class Now implements Function<Object, LocalDateTime> {
+public class Now implements Reporter<Object, Object, LocalDateTime> {
 
   private final @NonNull Clock clock;
 
   @Override
-  public LocalDateTime apply(final Object context) {
+  public LocalDateTime apply(final Object context, final Object argument) {
     return clock.now();
   }
 }

@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.allocators;
 
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier;
 
 import lombok.AllArgsConstructor;
@@ -30,12 +31,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link SupplierAllocator},
- * built via {@link Factories#supplierAllocator(ValueFactory)}.
+ * built via {@link Factories#supplierAllocator(ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -47,10 +48,15 @@ public class SupplierAllocatorFactory<S extends Scope> extends RelativeScopeFact
   SupplierAllocator
 > {
 
-  private final ValueFactory<? super S, ? super Void, Double> value;
+  private final ReporterFactory<
+    ? super S,
+    ? super Void,
+    ? super Void,
+    Double
+  > value;
 
   @Override
   protected SupplierAllocator newInstance(final S scope) {
-    return new SupplierAllocator(toSupplier(value.get(scope)));
+    return new SupplierAllocator(toSupplier(toFunction(value.get(scope))));
   }
 }

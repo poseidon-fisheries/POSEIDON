@@ -97,7 +97,7 @@ public class Sale implements HasAttributes, HasVessel {
     this.items = items;
     this.unsold = unsold;
     this.attributes = ImmutableMap.copyOf(vessel.getAttributes());
-    this.homePort = new HomePort().apply(vessel);
+    this.homePort = new HomePort().apply(vessel, null);
   }
 
   /**

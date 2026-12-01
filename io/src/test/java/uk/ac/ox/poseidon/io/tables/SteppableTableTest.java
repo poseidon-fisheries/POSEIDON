@@ -47,14 +47,16 @@ class SteppableTableTest {
     when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
     final var readsOfName = new AtomicInteger();
     final var readsOfValue = new AtomicInteger();
-    final ValueFactory<SimulationScope, Void, String> name = _ -> context -> {
-      assertThat(context).isNull();
-      return "row " + readsOfName.incrementAndGet();
-    };
-    final ValueFactory<SimulationScope, Void, Double> value = _ -> context -> {
-      assertThat(context).isNull();
-      return readsOfValue.incrementAndGet() * 1.25;
-    };
+    final ValueFactory<SimulationScope, Void, String> name = _ ->
+      (context, _) -> {
+        assertThat(context).isNull();
+        return "row " + readsOfName.incrementAndGet();
+      };
+    final ValueFactory<SimulationScope, Void, Double> value = _ ->
+      (context, _) -> {
+        assertThat(context).isNull();
+        return readsOfValue.incrementAndGet() * 1.25;
+      };
     final var factory = steppableTable(
       tableDefinition(
         columnDefinition("name", "STRING"),

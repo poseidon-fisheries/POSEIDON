@@ -33,7 +33,7 @@ class MappingAsValueTest {
   void asksTheMappingUnderTheContextWithNothingToMap() {
     final Reporter<String, Void, String> describe = (context, nothing) ->
       context + (nothing == null ? " with nothing" : " with something");
-    assertThat(new MappingAsValue<>(describe).apply("a")).isEqualTo(
+    assertThat(new MappingAsValue<>(describe).apply("a", null)).isEqualTo(
       "a with nothing"
     );
   }

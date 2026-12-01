@@ -31,7 +31,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link Between}, built via
@@ -47,8 +46,18 @@ public class BetweenFactory<S extends Scope, C, T>
   implements ReporterFactory<S, C, Comparable<T>, Boolean>
 {
 
-  private final ValueFactory<? super S, ? super C, ? extends T> minimum;
-  private final ValueFactory<? super S, ? super C, ? extends T> maximum;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    ? extends T
+  > minimum;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    ? extends T
+  > maximum;
   private final boolean includeMinimum;
   private final boolean includeMaximum;
 

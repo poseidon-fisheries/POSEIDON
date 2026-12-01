@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 class DateTimeIsBeforeTest {
 
   private final DateTimeIsBefore<Object> predicate = new DateTimeIsBefore<>(
-    context -> LocalDateTime.of(2025, 6, 15, 12, 0)
+    (context, _) -> LocalDateTime.of(2025, 6, 15, 12, 0)
   );
 
   @Test

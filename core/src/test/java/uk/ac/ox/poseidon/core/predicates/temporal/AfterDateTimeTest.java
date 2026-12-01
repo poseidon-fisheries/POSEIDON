@@ -42,11 +42,11 @@ class AfterDateTimeTest {
   );
 
   private final ValueFactory<Scope, Object, LocalDateTime> reference = scope ->
-    context ->
+    (context, _) ->
       REFERENCE;
 
   private final AfterDateTime<Object> predicate = new AfterDateTime<>(
-    context -> REFERENCE
+    (context, _) -> REFERENCE
   );
 
   @Test

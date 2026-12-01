@@ -23,10 +23,10 @@
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -38,12 +38,14 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class CurrentTripStartDateTimeFactory
-  extends GlobalScopeFactory<Function<Vessel, LocalDateTime>>
+  extends GlobalScopeFactory<Reporter<Vessel, Object, LocalDateTime>>
   implements ValueFactory<Scope, Vessel, LocalDateTime>
 {
 
   @Override
-  protected Function<Vessel, LocalDateTime> newInstance(final Scope scope) {
+  protected Reporter<Vessel, Object, LocalDateTime> newInstance(
+    final Scope scope
+  ) {
     return new CurrentTripStartDateTime();
   }
 }

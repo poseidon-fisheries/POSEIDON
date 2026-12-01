@@ -38,6 +38,8 @@ final class VesselEventManagerTest {
     final EventManager eventManager = mock(EventManager.class);
     when(vessel.getEventManager()).thenReturn(eventManager);
 
-    assertThat(new VesselEventManager().apply(vessel)).isSameAs(eventManager);
+    assertThat(new VesselEventManager().apply(vessel, null)).isSameAs(
+      eventManager
+    );
   }
 }

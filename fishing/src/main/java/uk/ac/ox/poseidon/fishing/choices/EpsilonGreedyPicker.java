@@ -27,7 +27,7 @@ import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 
 import ec.util.MersenneTwisterFast;
 import java.util.Optional;
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -35,11 +35,20 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * explorer); otherwise exploits (asks the exploiter), falling back to exploring
  * if the exploiter has nothing to offer.
  */
-public class EpsilonGreedyPicker<O> implements Function<Vessel, Optional<O>> {
+public class EpsilonGreedyPicker<O> implements
+  Reporter<Vessel, Object, Optional<O>> {
 
-  private final Function<? super Vessel, Double> epsilon;
-  private final Function<? super Vessel, ? extends Optional<O>> explorer;
-  private final Function<? super Vessel, ? extends Optional<O>> exploiter;
+  private final Reporter<? super Vessel, ? super Void, Double> epsilon;
+  private final Reporter<
+    ? super Vessel,
+    ? super Void,
+    ? extends Optional<O>
+  > explorer;
+  private final Reporter<
+    ? super Vessel,
+    ? super Void,
+    ? extends Optional<O>
+  > exploiter;
   private final MersenneTwisterFast rng;
 
   /**
@@ -50,9 +59,17 @@ public class EpsilonGreedyPicker<O> implements Function<Vessel, Optional<O>> {
    * @param rng       the RNG to draw the explore/exploit decision from
    */
   EpsilonGreedyPicker(
-    final Function<? super Vessel, Double> epsilon,
-    final Function<? super Vessel, ? extends Optional<O>> explorer,
-    final Function<? super Vessel, ? extends Optional<O>> exploiter,
+    final Reporter<? super Vessel, ? super Void, Double> epsilon,
+    final Reporter<
+      ? super Vessel,
+      ? super Void,
+      ? extends Optional<O>
+    > explorer,
+    final Reporter<
+      ? super Vessel,
+      ? super Void,
+      ? extends Optional<O>
+    > exploiter,
     final MersenneTwisterFast rng
   ) {
     this.epsilon = checkNotNull(epsilon);
@@ -70,15 +87,15 @@ public class EpsilonGreedyPicker<O> implements Function<Vessel, Optional<O>> {
    *                                  {@code [0, 1]}
    */
   @Override
-  public Optional<O> apply(final Vessel vessel) {
+  public Optional<O> apply(final Vessel vessel, final Object argument) {
     final double epsilon = checkUnitRange(
-      this.epsilon.apply(vessel),
+      this.epsilon.apply(vessel, null),
       "epsilon"
     );
     final boolean explore = rng.nextBoolean(epsilon);
     final Optional<O> exploited = explore
       ? Optional.empty()
-      : exploiter.apply(vessel);
-    return exploited.or(() -> explorer.apply(vessel));
+      : exploiter.apply(vessel, null);
+    return exploited.or(() -> explorer.apply(vessel, null));
   }
 }

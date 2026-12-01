@@ -34,7 +34,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.TemporalField;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Function;
 import javax.imageio.ImageIO;
 import lombok.*;
 import lombok.Getter;
@@ -46,9 +45,10 @@ import sim.portrayal.grid.ObjectGridPortrayal2D;
 import sim.portrayal.simple.ImagePortrayal2D;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -84,9 +84,10 @@ public class RegulationGridPortrayalFactory
     ? super SimulationScope,
     ? extends VesselField
   > vesselField;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super SimulationScope,
     ? super Vessel,
+    ? super Void,
     Boolean
   > fleet;
   private final Factory<
@@ -147,7 +148,7 @@ public class RegulationGridPortrayalFactory
     private final Clock clock;
     private final Regulations<? super ExtendedFishingAction> regulations;
     private final VesselField vesselField;
-    private final Function<? super Vessel, Boolean> fleet;
+    private final Reporter<? super Vessel, ? super Void, Boolean> fleet;
     private final BathymetricGrid bathymetricGrid;
     private final ObjectGrid2D grid;
     private final UpdateFrequency updateFrequency;
@@ -158,7 +159,7 @@ public class RegulationGridPortrayalFactory
       final Clock clock,
       final Regulations<? super ExtendedFishingAction> regulations,
       final VesselField vesselField,
-      final Function<? super Vessel, Boolean> fleet,
+      final Reporter<? super Vessel, ? super Void, Boolean> fleet,
       final BathymetricGrid bathymetricGrid,
       final UpdateFrequency updateFrequency,
       final int displayWidth,
@@ -210,7 +211,7 @@ public class RegulationGridPortrayalFactory
         Vessel.class
       )
         .filter(Vessel::isPresent)
-        .filter(fleet::apply)
+        .filter(vessel -> fleet.apply(vessel, null))
         .toList();
       bathymetricGrid.getActiveWaterCells().forEach(cell -> {
         final boolean forbidden =

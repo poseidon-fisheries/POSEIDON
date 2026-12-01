@@ -28,9 +28,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A {@link TimeWindow} that comes back every day between a start and an end
@@ -53,12 +53,24 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DailyTimeWindow<C> implements TimeWindow<C> {
 
-  private final @NonNull Function<? super C, ? extends LocalTime> startTime;
-  private final @NonNull Function<? super C, ? extends LocalTime> endTime;
+  private final @NonNull Reporter<
+    ? super C,
+    ? super Void,
+    ? extends LocalTime
+  > startTime;
+  private final @NonNull Reporter<
+    ? super C,
+    ? super Void,
+    ? extends LocalTime
+  > endTime;
 
   @Override
   public boolean isOpenAt(final C context, final LocalDateTime dateTime) {
-    return isOpen(startTime.apply(context), endTime.apply(context), dateTime);
+    return isOpen(
+      startTime.apply(context, null),
+      endTime.apply(context, null),
+      dateTime
+    );
   }
 
   private static boolean isOpen(
@@ -86,9 +98,9 @@ public class DailyTimeWindow<C> implements TimeWindow<C> {
     final C context,
     final LocalDateTime dateTime
   ) {
-    final LocalTime start = startTime.apply(context);
+    final LocalTime start = startTime.apply(context, null);
     final LocalDateTime earliest;
-    if (isOpen(start, endTime.apply(context), dateTime)) {
+    if (isOpen(start, endTime.apply(context, null), dateTime)) {
       earliest = dateTime;
     } else {
       final LocalDate day = dateTime.toLocalDate();

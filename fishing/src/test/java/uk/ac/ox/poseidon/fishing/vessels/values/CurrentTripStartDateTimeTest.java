@@ -43,7 +43,7 @@ class CurrentTripStartDateTimeTest {
     when(vessel.getCurrentTrip()).thenReturn(null);
 
     assertThatThrownBy(() ->
-      new CurrentTripStartDateTime().apply(vessel)
+      new CurrentTripStartDateTime().apply(vessel, null)
     ).isInstanceOf(IllegalStateException.class);
   }
 
@@ -53,7 +53,7 @@ class CurrentTripStartDateTimeTest {
     when(trip.getStartDateTime()).thenReturn(NOW.minusHours(5));
     when(vessel.getCurrentTrip()).thenReturn(trip);
 
-    assertThat(new CurrentTripStartDateTime().apply(vessel)).isEqualTo(
+    assertThat(new CurrentTripStartDateTime().apply(vessel, null)).isEqualTo(
       NOW.minusHours(5)
     );
   }

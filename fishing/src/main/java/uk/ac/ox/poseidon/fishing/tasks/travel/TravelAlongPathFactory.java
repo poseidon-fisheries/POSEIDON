@@ -30,7 +30,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -64,14 +64,16 @@ public class TravelAlongPathFactory extends TaskFactory<TravelAlongPath> {
     ? super VesselComponentScope,
     ? extends DistanceCalculator
   > distance;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselComponentScope,
     ? super Vessel,
+    ? super Void,
     ? extends Destination
   > destination;
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselComponentScope,
     ? super Vessel,
+    ? super Void,
     EventManager
   > eventManager;
 

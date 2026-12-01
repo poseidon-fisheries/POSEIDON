@@ -75,9 +75,9 @@ class SharedTripLearningTest {
     fishingTripEndSharer(network);
   private final MemoryFactory<Cell, Double> memory = new MemoryFactory<>();
   private final ValueFactory<Scope, Object, Optional<Cell>> destinationCell =
-    _ -> _ -> Optional.of(cell);
+    _ -> (_, _) -> Optional.of(cell);
   private final ValueFactory<Scope, FishingTripEndEvent, Double> hoursAtSea =
-    _ -> event -> (double) event.getTrip().getTotalTimeAtSea().toHours();
+    _ -> (event, _) -> (double) event.getTrip().getTotalTimeAtSea().toHours();
   private final VesselComponentScope scopeB;
 
   SharedTripLearningTest() {
@@ -126,7 +126,7 @@ class SharedTripLearningTest {
 
   private Map<Cell, Double> remembered() {
     final Map<Cell, Double> entries = new HashMap<>();
-    memory.get(scopeB).apply(null).forEachEntry(entries::put);
+    memory.get(scopeB).apply(null, null).forEachEntry(entries::put);
     return entries;
   }
 

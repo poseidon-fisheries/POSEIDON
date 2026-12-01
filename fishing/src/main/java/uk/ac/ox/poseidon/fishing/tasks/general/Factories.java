@@ -29,7 +29,6 @@ import com.badlogic.gdx.ai.btree.Task;
 import java.time.Duration;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
@@ -49,9 +48,10 @@ public final class Factories {
    * @see VesselPredicateTask
    */
   public static VesselPredicateTaskFactory checkThat(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       Boolean
     > predicate
   ) {
@@ -67,7 +67,12 @@ public final class Factories {
    * @see VesselPredicateTask
    */
   public static <T> VesselPredicateTaskFactory checkThat(
-    final ValueFactory<? super VesselComponentScope, ? super Vessel, T> subject,
+    final ReporterFactory<
+      ? super VesselComponentScope,
+      ? super Vessel,
+      ? super Void,
+      T
+    > subject,
     final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
@@ -86,9 +91,10 @@ public final class Factories {
    * @see WaitFor
    */
   public static WaitForFactory waitFor(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       Duration
     > duration
   ) {
@@ -97,7 +103,7 @@ public final class Factories {
 
   /**
    * @param duration the duration to wait
-   * @return the same as {@link #waitFor(ValueFactory)}, over a constant
+   * @return the same as {@link #waitFor(ReporterFactory)}, over a constant
    *         {@code duration}
    */
   public static WaitForFactory waitFor(

@@ -26,10 +26,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -70,13 +70,13 @@ class MemoryFactoriesTest {
   }
 
   private static final class FirstLetterFactory
-    extends GlobalScopeFactory<Function<String, String>>
+    extends GlobalScopeFactory<Reporter<String, Object, String>>
     implements ValueFactory<Scope, String, String>
   {
 
     @Override
-    protected Function<String, String> newInstance(final Scope scope) {
-      return input -> input.substring(0, 1);
+    protected Reporter<String, Object, String> newInstance(final Scope scope) {
+      return (input, _) -> input.substring(0, 1);
     }
   }
 
@@ -97,11 +97,11 @@ class MemoryFactoriesTest {
       new PartitionedMemoryFactory<>(new FirstLetterFactory());
 
     assertThat(factory.get(scopeA)).isNotNull().isSameAs(factory.get(scopeA));
-    assertThat(factory.get(scopeA).apply("Trawl")).isNotSameAs(
-      factory.get(scopeB).apply("Trawl")
+    assertThat(factory.get(scopeA).apply("Trawl", null)).isNotSameAs(
+      factory.get(scopeB).apply("Trawl", null)
     );
-    assertThat(factory.get(scopeA).apply("Trawl")).isNotSameAs(
-      factory.get(scopeInOtherSimulation).apply("Trawl")
+    assertThat(factory.get(scopeA).apply("Trawl", null)).isNotSameAs(
+      factory.get(scopeInOtherSimulation).apply("Trawl", null)
     );
   }
 
@@ -112,8 +112,8 @@ class MemoryFactoriesTest {
     final PartitionedMemoryFactory<String, String, String, Double> reader =
       new PartitionedMemoryFactory<>(new FirstLetterFactory());
 
-    assertThat(writer.get(scopeA).apply("Trawl")).isNotSameAs(
-      reader.get(scopeA).apply("Trawl")
+    assertThat(writer.get(scopeA).apply("Trawl", null)).isNotSameAs(
+      reader.get(scopeA).apply("Trawl", null)
     );
   }
 }

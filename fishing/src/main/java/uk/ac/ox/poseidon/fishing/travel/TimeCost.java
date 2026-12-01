@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.travel;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.Duration;
-import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -55,7 +54,11 @@ public class TimeCost<T> implements Cost<T> {
     ? super T,
     ? extends Duration
   > travelTime;
-  private final @NonNull Function<? super Vessel, ? extends Money> hourlyCost;
+  private final @NonNull Reporter<
+    ? super Vessel,
+    ? super Void,
+    ? extends Money
+  > hourlyCost;
 
   /**
    * @param vessel the vessel that would travel
@@ -67,7 +70,7 @@ public class TimeCost<T> implements Cost<T> {
   @Override
   public ToDoubleFunction<T> forVessel(final Vessel vessel) {
     final Money costPerHour = checkNotNull(
-      hourlyCost.apply(vessel),
+      hourlyCost.apply(vessel, null),
       "Unable to extract hourly cost for Vessel %s.",
       vessel
     );

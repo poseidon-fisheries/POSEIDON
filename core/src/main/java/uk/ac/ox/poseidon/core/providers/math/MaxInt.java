@@ -22,29 +22,29 @@
 
 package uk.ac.ox.poseidon.core.providers.math;
 
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is the greater of two integer values, both asked under the same
  * context, recomputed on every call, as by {@link Math#max}. Built via
- * {@link Factories#maxInt(uk.ac.ox.poseidon.core.ValueFactory, uk.ac.ox.poseidon.core.ValueFactory)}
+ * {@link Factories#maxInt(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  *
  * @param <C> the type of the context
  */
 @RequiredArgsConstructor
-public class MaxInt<C> implements Function<C, Integer> {
+public class MaxInt<C> implements Reporter<C, Object, Integer> {
 
   @NonNull
-  private final Function<? super C, Integer> a;
+  private final Reporter<? super C, ? super Void, Integer> a;
 
   @NonNull
-  private final Function<? super C, Integer> b;
+  private final Reporter<? super C, ? super Void, Integer> b;
 
   @Override
-  public Integer apply(final C context) {
-    return Math.max(a.apply(context), b.apply(context));
+  public Integer apply(final C context, final Object argument) {
+    return Math.max(a.apply(context, null), b.apply(context, null));
   }
 }

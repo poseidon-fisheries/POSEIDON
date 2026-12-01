@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.fishing.tasks.destinations;
 
 import java.util.Optional;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -40,9 +40,10 @@ public final class Factories {
    * @see ChooseNextDestination
    */
   public static ChooseNextDestinationFactory chooseNextDestination(
-    final ValueFactory<
+    final ReporterFactory<
       ? super VesselComponentScope,
       ? super Vessel,
+      ? super Void,
       Optional<Cell>
     > destination
   ) {

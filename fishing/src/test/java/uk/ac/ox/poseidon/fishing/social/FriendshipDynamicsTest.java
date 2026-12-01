@@ -31,7 +31,6 @@ import ec.util.MersenneTwisterFast;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -65,14 +64,17 @@ class FriendshipDynamicsTest {
   }
 
   private FriendshipDynamics dynamics(
-    final Function<? super Vessel, ? extends Number> target,
+    final Reporter<? super Vessel, ? super Void, ? extends Number> target,
     final Reporter<? super Vessel, ? super Vessel, Boolean> condition
   ) {
     return new FriendshipDynamics(network, target, condition, rng);
   }
 
   private FriendshipDynamics dynamicsOfPresentFriends(final int target) {
-    return dynamics(vessel -> target, (vessel, other) -> other.isPresent());
+    return dynamics(
+      (vessel, _) -> target,
+      (vessel, other) -> other.isPresent()
+    );
   }
 
   private static FishingTrip tripOf(final Vessel vessel) {
@@ -122,7 +124,7 @@ class FriendshipDynamicsTest {
 
     startTrip(
       dynamics(
-        vessel -> 3,
+        (vessel, _) -> 3,
         (vessel, other) ->
           (vessel == self && other == sameGroup) ||
           (vessel != self && other == otherGroup)
@@ -186,7 +188,7 @@ class FriendshipDynamicsTest {
     addCandidates(5);
     final int[] target = { 4 };
     final FriendshipDynamics dynamics = dynamics(
-      vessel -> target[0],
+      (vessel, _) -> target[0],
       (vessel, other) -> other.isPresent()
     );
     startTrip(dynamics, self);
@@ -203,7 +205,7 @@ class FriendshipDynamicsTest {
     addCandidates(5);
     final int[] target = { 2 };
     final FriendshipDynamics dynamics = dynamics(
-      vessel -> target[0],
+      (vessel, _) -> target[0],
       (vessel, other) -> other.isPresent()
     );
     startTrip(dynamics, self);
@@ -222,7 +224,7 @@ class FriendshipDynamicsTest {
 
     startTrip(
       dynamics(
-        vessel -> {
+        (vessel, _) -> {
           asked.add(vessel);
           reads.incrementAndGet();
           return 2;

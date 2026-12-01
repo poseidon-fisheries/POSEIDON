@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -40,10 +39,14 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @RequiredArgsConstructor
 public class Other<R> implements Reporter<Object, Vessel, R> {
 
-  private final @NonNull Function<? super Vessel, ? extends R> value;
+  private final @NonNull Reporter<
+    ? super Vessel,
+    ? super Void,
+    ? extends R
+  > value;
 
   @Override
   public R apply(final Object context, final Vessel otherVessel) {
-    return value.apply(otherVessel);
+    return value.apply(otherVessel, null);
   }
 }

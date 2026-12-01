@@ -69,7 +69,7 @@ public class InstantFishingAction
   ) {
     super(vessel, dateTime, dateTime, coordinate);
     this.attributes = ImmutableMap.copyOf(vessel.getAttributes());
-    this.homePort = new HomePort().apply(vessel);
+    this.homePort = new HomePort().apply(vessel, null);
     this.gear = gear;
   }
 

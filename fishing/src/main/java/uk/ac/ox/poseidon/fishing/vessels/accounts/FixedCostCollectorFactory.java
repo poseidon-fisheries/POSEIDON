@@ -30,8 +30,8 @@ import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -50,7 +50,12 @@ public class FixedCostCollectorFactory<S extends Scope> extends RelativeScopeFac
 > {
 
   private final Factory<? super S, ? extends Fleet> fleet;
-  private final ValueFactory<? super S, ? super Vessel, ? extends Money> cost;
+  private final ReporterFactory<
+    ? super S,
+    ? super Vessel,
+    ? super Void,
+    ? extends Money
+  > cost;
 
   @Override
   protected FixedCostCollector newInstance(final S scope) {

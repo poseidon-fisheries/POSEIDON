@@ -22,13 +22,13 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MappingAsValueFactory<S extends Scope, C, R>
-  extends RelativeScopeFactory<S, Function<C, R>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, R>>
   implements ValueFactory<S, C, R>
 {
 
@@ -56,7 +56,7 @@ public class MappingAsValueFactory<S extends Scope, C, R>
   > mapping;
 
   @Override
-  protected Function<C, R> newInstance(final S scope) {
+  protected Reporter<C, Object, R> newInstance(final S scope) {
     return new MappingAsValue<>(mapping.get(scope));
   }
 }

@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.fisheables;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -31,6 +30,7 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.FisheableGrid;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CurrentCellFisheableFactory
-  extends VesselScopeFactory<Function<Vessel, Fisheable>>
+  extends VesselScopeFactory<Reporter<Vessel, Object, Fisheable>>
   implements ValueFactory<VesselScope, Vessel, Fisheable>
 {
 
@@ -57,7 +57,9 @@ public class CurrentCellFisheableFactory
   > fisheableGrid;
 
   @Override
-  protected Function<Vessel, Fisheable> newInstance(final VesselScope scope) {
+  protected Reporter<Vessel, Object, Fisheable> newInstance(
+    final VesselScope scope
+  ) {
     return new CurrentCellFisheable(fisheableGrid.get(scope));
   }
 }

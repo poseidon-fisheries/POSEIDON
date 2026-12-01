@@ -22,11 +22,11 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.accounts;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.joda.money.Money;
 import sim.engine.SimState;
 import sim.engine.Steppable;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 public class FixedCostCollector implements Steppable {
 
   private final Fleet fleet;
-  private final Function<? super Vessel, ? extends Money> cost;
+  private final Reporter<? super Vessel, ? super Void, ? extends Money> cost;
 
   /**
    * Subtracts {@code cost}'s result from every present vessel's
@@ -51,7 +51,7 @@ public class FixedCostCollector implements Steppable {
       .stream()
       .filter(Vessel::isPresent)
       .forEach(vessel -> {
-        vessel.getAccount().subtract(cost.apply(vessel));
+        vessel.getAccount().subtract(cost.apply(vessel, null));
       });
   }
 }

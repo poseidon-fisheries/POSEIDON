@@ -41,17 +41,17 @@ class StringAttributeTest {
 
   @Test
   void readsAString() {
-    assertThat(country.apply(withCountry("FRA"))).isEqualTo("FRA");
+    assertThat(country.apply(withCountry("FRA"), null)).isEqualTo("FRA");
   }
 
   @Test
   void readsAnyOtherValueAsItsString() {
-    assertThat(country.apply(withCountry(250))).isEqualTo("250");
+    assertThat(country.apply(withCountry(250), null)).isEqualTo("250");
   }
 
   @Test
   void throwsWhenTheAttributeIsAbsent() {
-    assertThatThrownBy(() -> country.apply(Map::of))
+    assertThatThrownBy(() -> country.apply(Map::of, null))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("country_of_registration");
   }

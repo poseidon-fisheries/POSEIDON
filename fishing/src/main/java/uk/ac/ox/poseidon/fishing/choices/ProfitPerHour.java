@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.choices;
 
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 
 /**
@@ -32,10 +32,10 @@ import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
  * time at sea, excluding time docked. An empty account gives zero; multiple
  * currencies or no positive time at sea are rejected.
  */
-public class ProfitPerHour implements Function<TripEndEvent, Double> {
+public class ProfitPerHour implements Reporter<TripEndEvent, Object, Double> {
 
   @Override
-  public Double apply(final TripEndEvent event) {
+  public Double apply(final TripEndEvent event, final Object argument) {
     final var trip = event.getTrip();
     final var balances = trip.getAccount().getBalances();
     checkState(

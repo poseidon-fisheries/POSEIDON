@@ -32,11 +32,10 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link DateIsBefore}, built via
- * {@link Factories#dateIsBefore(uk.ac.ox.poseidon.core.ValueFactory)}.
+ * {@link Factories#dateIsBefore(uk.ac.ox.poseidon.core.ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -48,9 +47,10 @@ public class DateIsBeforeFactory<S extends Scope, C>
   implements ReporterFactory<S, C, LocalDate, Boolean>
 {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
+    ? super Void,
     ? extends LocalDate
   > referenceDate;
 

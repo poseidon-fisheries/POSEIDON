@@ -30,7 +30,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 /**
  * An {@link Allocator} that ignores the cell entirely and returns the same
  * resolved {@link Supplier}'s value for every cell. Built via
- * {@link Factories#supplierAllocator(uk.ac.ox.poseidon.core.ValueFactory)} in this
+ * {@link Factories#supplierAllocator(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */
 @RequiredArgsConstructor

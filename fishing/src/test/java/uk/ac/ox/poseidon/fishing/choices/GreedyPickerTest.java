@@ -75,8 +75,8 @@ class GreedyPickerTest {
       rng
     );
 
-    assertThat(picker.apply(vessel).orElse(null)).isEqualTo("B");
-    assertThat(picker.apply(otherVessel).orElse(null)).isEqualTo("D");
+    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo("B");
+    assertThat(picker.apply(otherVessel, null).orElse(null)).isEqualTo("D");
   }
 
   @Test
@@ -86,7 +86,7 @@ class GreedyPickerTest {
       option -> true
     );
 
-    assertThat(picker.apply(vessel).orElse(null)).isEqualTo("B");
+    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo("B");
   }
 
   @Test
@@ -96,7 +96,7 @@ class GreedyPickerTest {
       option -> !option.equals("B")
     );
 
-    assertThat(picker.apply(vessel).orElse(null)).isEqualTo("C");
+    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo("C");
   }
 
   @Test
@@ -106,14 +106,14 @@ class GreedyPickerTest {
       option -> false
     );
 
-    assertThat(picker.apply(vessel).orElse(null)).isNull();
+    assertThat(picker.apply(vessel, null).orElse(null)).isNull();
   }
 
   @Test
   void givesNoOptionWhenThereAreNoOptions() {
     assertThat(
       picker(Map.of(), option -> true)
-        .apply(vessel)
+        .apply(vessel, null)
         .orElse(null)
     ).isNull();
   }
@@ -125,7 +125,7 @@ class GreedyPickerTest {
       option -> true
     );
 
-    assertThat(picker.apply(vessel).orElse(null)).isEqualTo("B");
+    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo("B");
   }
 
   @Test
@@ -136,7 +136,7 @@ class GreedyPickerTest {
     );
     final Set<String> picked = new HashSet<>();
     for (int i = 0; i < 100; i++) {
-      picked.add(picker.apply(vessel).orElse(null));
+      picked.add(picker.apply(vessel, null).orElse(null));
     }
 
     assertThat(picked).containsExactlyInAnyOrder("A", "B");
@@ -153,7 +153,7 @@ class GreedyPickerTest {
       }
     );
 
-    assertThat(picker.apply(vessel).orElse(null)).isEqualTo("D");
+    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo("D");
     assertThat(tested).doesNotContain("A", "C");
   }
 
@@ -168,7 +168,7 @@ class GreedyPickerTest {
       }
     );
 
-    picker.apply(vessel);
+    picker.apply(vessel, null);
 
     assertThat(tested).hasSize(1);
   }
@@ -181,7 +181,7 @@ class GreedyPickerTest {
       option -> true
     );
 
-    assertThatThrownBy(() -> picker.apply(vessel))
+    assertThatThrownBy(() -> picker.apply(vessel, null))
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("A")
       .hasMessageContaining("NaN");
@@ -195,7 +195,7 @@ class GreedyPickerTest {
       option -> true
     );
 
-    assertThatThrownBy(() -> picker.apply(vessel))
+    assertThatThrownBy(() -> picker.apply(vessel, null))
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("B")
       .hasMessageContaining("NaN");
@@ -214,12 +214,12 @@ class GreedyPickerTest {
 
     assertThat(
       picker(values, option -> true)
-        .apply(vessel)
+        .apply(vessel, null)
         .orElse(null)
     ).isEqualTo("A");
     assertThat(
       picker(values, option -> option.equals("C"))
-        .apply(vessel)
+        .apply(vessel, null)
         .orElse(null)
     ).isEqualTo("C");
   }
@@ -238,7 +238,7 @@ class GreedyPickerTest {
       (receiver, option) -> option.equals("eligible"),
       rng
     );
-    assertThat(picker.apply(vessel)).contains("eligible");
+    assertThat(picker.apply(vessel, null)).contains("eligible");
     assertThat(visits).hasValue(1);
   }
 
@@ -250,7 +250,7 @@ class GreedyPickerTest {
     );
     final Set<String> selected = new HashSet<>();
     for (int i = 0; i < 100; i++) selected.add(
-      picker.apply(vessel).orElseThrow()
+      picker.apply(vessel, null).orElseThrow()
     );
     assertThat(selected).containsExactlyInAnyOrder("A", "B");
   }
@@ -263,7 +263,7 @@ class GreedyPickerTest {
     );
     final Set<String> picked = new HashSet<>();
     for (int i = 0; i < 100; i++) {
-      picked.add(picker.apply(vessel).orElse(null));
+      picked.add(picker.apply(vessel, null).orElse(null));
     }
 
     assertThat(picked).containsExactlyInAnyOrder("C", "D");
@@ -277,7 +277,7 @@ class GreedyPickerTest {
     );
     final Set<String> picked = new HashSet<>();
     for (int i = 0; i < 100; i++) {
-      picked.add(picker.apply(vessel).orElse(null));
+      picked.add(picker.apply(vessel, null).orElse(null));
     }
 
     assertThat(picked).containsExactlyInAnyOrder("A", "B");

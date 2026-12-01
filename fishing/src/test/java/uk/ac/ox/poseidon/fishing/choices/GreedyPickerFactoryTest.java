@@ -87,6 +87,6 @@ class GreedyPickerFactoryTest {
 
     assertThat(factory.get(scopeA)).isNotNull().isSameAs(factory.get(scopeA));
     assertThat(factory.get(scopeA)).isNotSameAs(factory.get(scopeB));
-    assertThat(factory.get(scopeA).apply(vesselA)).contains("B");
+    assertThat(factory.get(scopeA).apply(vesselA, null)).contains("B");
   }
 }

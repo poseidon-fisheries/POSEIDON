@@ -24,12 +24,12 @@ package uk.ac.ox.poseidon.fishing.regulations.actions;
 
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
@@ -47,14 +47,14 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 @AllArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class DepartNowActionFunctionFactory
-  extends SimulationScopeFactory<Function<Vessel, DepartNow>>
+  extends SimulationScopeFactory<Reporter<Vessel, Object, DepartNow>>
   implements ValueFactory<SimulationScope, Vessel, DepartNow>
 {
 
   private final VesselComponent<? extends Gear> gear;
 
   @Override
-  protected Function<Vessel, DepartNow> newInstance(
+  protected Reporter<Vessel, Object, DepartNow> newInstance(
     final SimulationScope scope
   ) {
     return new DepartNowActionFunction(gear, clock().get(scope));

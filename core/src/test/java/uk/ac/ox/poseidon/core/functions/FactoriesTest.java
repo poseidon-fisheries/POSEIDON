@@ -41,7 +41,6 @@ import java.util.NavigableMap;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.TreeMap;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -58,7 +57,8 @@ class FactoriesTest {
 
   /** The length of the context, a string. */
   private final ValueFactory<Scope, String, Integer> contextLength = scope ->
-    String::length;
+    (context, _) ->
+      context.length();
 
   /** The thing mapped, an integer, plus the length of the context. */
   private final ReporterFactory<Scope, String, Integer, Integer> plusLength =
@@ -70,11 +70,12 @@ class FactoriesTest {
 
   @Test
   void lookingUpAValueGivesAValue() {
-    final Function<String, String> value = mapLookup(contextLength, names).get(
-      GLOBAL_SCOPE
-    );
-    assertThat(value.apply("abc")).isEqualTo("three");
-    assertThatThrownBy(() -> value.apply("ab"))
+    final Reporter<String, Object, String> value = mapLookup(
+      contextLength,
+      names
+    ).get(GLOBAL_SCOPE);
+    assertThat(value.apply("abc", null)).isEqualTo("three");
+    assertThatThrownBy(() -> value.apply("ab", null))
       .isInstanceOf(NoSuchElementException.class)
       .hasMessageContaining("2");
   }
@@ -93,13 +94,13 @@ class FactoriesTest {
 
   @Test
   void aValueLookupFallsBackOnItsDefault() {
-    final Function<String, String> value = mapLookup(
+    final Reporter<String, Object, String> value = mapLookup(
       contextLength,
       names,
       "none"
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("abc")).isEqualTo("three");
-    assertThat(value.apply("ab")).isEqualTo("none");
+    assertThat(value.apply("abc", null)).isEqualTo("three");
+    assertThat(value.apply("ab", null)).isEqualTo("none");
   }
 
   @Test
@@ -119,15 +120,15 @@ class FactoriesTest {
 
   @Test
   void aFloorLookupOfAValueFindsTheNearestEarlierEntry() {
-    final Function<String, String> value = floorMapLookup(
+    final Reporter<String, Object, String> value = floorMapLookup(
       contextLength,
       series
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("abc")).isEqualTo("three");
-    assertThat(value.apply("abcd")).isEqualTo("three");
-    assertThat(value.apply("abcde")).isEqualTo("five");
-    assertThat(value.apply("abcdefgh")).isEqualTo("five");
-    assertThatThrownBy(() -> value.apply("ab"))
+    assertThat(value.apply("abc", null)).isEqualTo("three");
+    assertThat(value.apply("abcd", null)).isEqualTo("three");
+    assertThat(value.apply("abcde", null)).isEqualTo("five");
+    assertThat(value.apply("abcdefgh", null)).isEqualTo("five");
+    assertThatThrownBy(() -> value.apply("ab", null))
       .isInstanceOf(NoSuchElementException.class)
       .hasMessageContaining("2");
   }
@@ -148,7 +149,7 @@ class FactoriesTest {
 
   @Test
   void aFloorLookupReturnsAnEntrysNullValue() {
-    final Function<String, String> value = floorMapLookup(
+    final Reporter<String, Object, String> value = floorMapLookup(
       contextLength,
       (Factory<Scope, NavigableMap<Integer, String>>) scope -> {
         final NavigableMap<Integer, String> map = new TreeMap<>();
@@ -156,7 +157,7 @@ class FactoriesTest {
         return map;
       }
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("abc")).isNull();
+    assertThat(value.apply("abc", null)).isNull();
   }
 
   @Test
@@ -192,22 +193,22 @@ class FactoriesTest {
 
   @Test
   void aLookupReturnsAnEntrysNullValueRatherThanItsDefault() {
-    final Function<String, String> value = mapLookup(
+    final Reporter<String, Object, String> value = mapLookup(
       contextLength,
       withNullValue,
       "none"
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("ab")).isNull();
-    assertThat(value.apply("abc")).isEqualTo("none");
+    assertThat(value.apply("ab", null)).isNull();
+    assertThat(value.apply("abc", null)).isEqualTo("none");
   }
 
   @Test
   void aLookupWithoutDefaultReturnsAnEntrysNullValue() {
-    final Function<String, String> value = mapLookup(
+    final Reporter<String, Object, String> value = mapLookup(
       contextLength,
       withNullValue
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("ab")).isNull();
+    assertThat(value.apply("ab", null)).isNull();
   }
 
   @Test
@@ -231,13 +232,13 @@ class FactoriesTest {
   @Test
   void durationsOfValuesAddUp() {
     final ValueFactory<Scope, String, Duration> contextLengthInHours = scope ->
-      context ->
+      (context, _) ->
         Duration.ofHours(context.length());
-    final Function<String, Duration> value = combinedDuration(
+    final Reporter<String, Object, Duration> value = combinedDuration(
       contextLengthInHours,
       constant(_ -> Duration.ofHours(1))
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("ab")).isEqualTo(Duration.ofHours(3));
+    assertThat(value.apply("ab", null)).isEqualTo(Duration.ofHours(3));
   }
 
   @Test
@@ -254,20 +255,20 @@ class FactoriesTest {
 
   @Test
   void someAlwaysHoldsTheResolvedValue() {
-    final Function<String, Optional<Integer>> value = some(contextLength).get(
-      GLOBAL_SCOPE
-    );
+    final Reporter<String, Object, Optional<Integer>> value = some(
+      contextLength
+    ).get(GLOBAL_SCOPE);
 
-    assertThat(value.apply("abc")).contains(3);
+    assertThat(value.apply("abc", null)).contains(3);
   }
 
   @Test
   void aKeyFromValuesJoinsThem() {
-    final Function<String, String> value = multiStringKeyFromFunctions(
+    final Reporter<String, Object, String> value = multiStringKeyFromFunctions(
       contextLength,
       constant("x")
     ).get(GLOBAL_SCOPE);
-    assertThat(value.apply("abc")).isEqualTo(
+    assertThat(value.apply("abc", null)).isEqualTo(
       uk.ac.ox.poseidon.core.utils.Utils.multiStringKey(3, "x")
     );
   }

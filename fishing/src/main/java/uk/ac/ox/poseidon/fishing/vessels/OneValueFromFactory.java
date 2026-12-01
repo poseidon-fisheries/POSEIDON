@@ -22,12 +22,13 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.core.providers.constant.Constant;
 
@@ -40,7 +41,7 @@ import uk.ac.ox.poseidon.core.providers.constant.Constant;
  * with no context. Its level
  * is declared, not derived: asking the value can change what gave it (a draw
  * moves the random number generator), so the level says how many times it is
- * asked. Built via {@link Factories#oneValueFrom(ValueFactory)}.
+ * asked. Built via {@link Factories#oneValueFrom(ReporterFactory)}.
  *
  * @param <R> the type of the value
  */
@@ -50,18 +51,21 @@ import uk.ac.ox.poseidon.core.providers.constant.Constant;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class OneValueFromFactory<R>
-  extends VesselComponentScopeFactory<Function<Object, R>>
+  extends VesselComponentScopeFactory<Reporter<Object, Object, R>>
   implements ValueFactory<VesselComponentScope, Object, R>
 {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselComponentScope,
+    ? super Void,
     ? super Void,
     ? extends R
   > delegate;
 
   @Override
-  protected Function<Object, R> newInstance(final VesselComponentScope scope) {
-    return new Constant<>(delegate.get(scope).apply(null));
+  protected Reporter<Object, Object, R> newInstance(
+    final VesselComponentScope scope
+  ) {
+    return new Constant<>(delegate.get(scope).apply(null, null));
   }
 }

@@ -31,8 +31,8 @@ class BetweenTest {
   @Test
   void inclusiveBoundsIncludeEndpoints() {
     final Between<Object, Double> between = new Between<>(
-      context -> 0.0,
-      context -> 10.0,
+      (context, _) -> 0.0,
+      (context, _) -> 10.0,
       true,
       true
     );
@@ -47,8 +47,8 @@ class BetweenTest {
   @Test
   void exclusiveMinimumExcludesLowerEndpointOnly() {
     final Between<Object, Double> between = new Between<>(
-      context -> 0.0,
-      context -> 10.0,
+      (context, _) -> 0.0,
+      (context, _) -> 10.0,
       false,
       true
     );
@@ -61,8 +61,8 @@ class BetweenTest {
   @Test
   void exclusiveMaximumExcludesUpperEndpointOnly() {
     final Between<Object, Double> between = new Between<>(
-      context -> 0.0,
-      context -> 10.0,
+      (context, _) -> 0.0,
+      (context, _) -> 10.0,
       true,
       false
     );
@@ -75,8 +75,8 @@ class BetweenTest {
   @Test
   void exclusiveBothBoundsExcludeBothEndpoints() {
     final Between<Object, Double> between = new Between<>(
-      context -> 0.0,
-      context -> 10.0,
+      (context, _) -> 0.0,
+      (context, _) -> 10.0,
       false,
       false
     );

@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -34,12 +34,12 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * trip read it.
  */
 public class CurrentTripStartDateTime
-  implements Function<Vessel, LocalDateTime>
+  implements Reporter<Vessel, Object, LocalDateTime>
 {
 
   /** @throws IllegalStateException if the vessel is not on a trip */
   @Override
-  public LocalDateTime apply(final Vessel vessel) {
+  public LocalDateTime apply(final Vessel vessel, final Object argument) {
     final Trip currentTrip = vessel.getCurrentTrip();
     checkState(
       currentTrip != null,

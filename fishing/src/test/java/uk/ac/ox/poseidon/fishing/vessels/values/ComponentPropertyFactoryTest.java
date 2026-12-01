@@ -54,8 +54,8 @@ class ComponentPropertyFactoryTest {
       "availableCapacityInKg"
     ).get(Scope.GLOBAL_SCOPE);
 
-    assertThat(property.apply(vessel)).isEqualTo(1.0);
-    assertThat(property.apply(otherVessel)).isEqualTo(2.0);
+    assertThat(property.apply(vessel, null)).isEqualTo(1.0);
+    assertThat(property.apply(otherVessel, null)).isEqualTo(2.0);
   }
 
   @Test
@@ -72,7 +72,9 @@ class ComponentPropertyFactoryTest {
       "availableCapacityInKg"
     ).get(Scope.GLOBAL_SCOPE);
 
-    assertThat(property.apply(vessel)).isEqualTo(1.0);
-    assertThat(property.apply(otherVessel)).isEqualTo(Double.POSITIVE_INFINITY);
+    assertThat(property.apply(vessel, null)).isEqualTo(1.0);
+    assertThat(property.apply(otherVessel, null)).isEqualTo(
+      Double.POSITIVE_INFINITY
+    );
   }
 }

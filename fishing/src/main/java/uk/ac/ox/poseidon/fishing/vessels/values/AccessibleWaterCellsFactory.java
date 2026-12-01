@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
 import java.util.List;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -31,6 +30,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -47,14 +47,14 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class AccessibleWaterCellsFactory<S extends Scope>
-  extends RelativeScopeFactory<S, Function<Vessel, List<Cell>>>
+  extends RelativeScopeFactory<S, Reporter<Vessel, Object, List<Cell>>>
   implements ValueFactory<S, Vessel, List<Cell>>
 {
 
   private final Factory<? super S, ? extends GridPathFinder> pathFinder;
 
   @Override
-  protected Function<Vessel, List<Cell>> newInstance(final S scope) {
+  protected Reporter<Vessel, Object, List<Cell>> newInstance(final S scope) {
     return new AccessibleWaterCells(pathFinder.get(scope));
   }
 }

@@ -22,15 +22,15 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /** Provides a vessel's current cell. */
-public class CurrentCell implements Function<Vessel, Cell> {
+public class CurrentCell implements Reporter<Vessel, Object, Cell> {
 
   @Override
-  public Cell apply(final Vessel vessel) {
+  public Cell apply(final Vessel vessel, final Object argument) {
     return vessel.getCell();
   }
 }

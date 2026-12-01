@@ -33,7 +33,7 @@ class LessThanTest {
   void testValueLessThanThreshold() {
     final double threshold = 10.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(lessThan.apply(null, 5.0)).isTrue();
@@ -43,7 +43,7 @@ class LessThanTest {
   void testValueEqualsThreshold() {
     final double threshold = 10.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(lessThan.apply(null, 10.0)).isFalse();
@@ -53,7 +53,7 @@ class LessThanTest {
   void testValueAboveThreshold() {
     final double threshold = 10.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(lessThan.apply(null, 15.0)).isFalse();
@@ -63,7 +63,7 @@ class LessThanTest {
   void testNegativeValueLessThanNegativeThreshold() {
     final double threshold = -5.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(lessThan.apply(null, -10.0)).isTrue();
@@ -73,7 +73,7 @@ class LessThanTest {
   void testNegativeValueEqualsNegativeThreshold() {
     final double threshold = -5.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(lessThan.apply(null, -5.0)).isFalse();
@@ -83,7 +83,7 @@ class LessThanTest {
   void testNegativeValueGreaterThanNegativeThreshold() {
     final double threshold = -10.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(lessThan.apply(null, -5.0)).isFalse();
@@ -93,7 +93,7 @@ class LessThanTest {
   void testWithZeroValue() {
     final double threshold = 0.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThat(lessThan.apply(null, -1.0)).isTrue();
@@ -103,7 +103,7 @@ class LessThanTest {
   void testValueIsNull() {
     final double threshold = 10.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
-      context -> threshold
+      (context, _) -> threshold
     );
 
     assertThatNullPointerException().isThrownBy(() ->

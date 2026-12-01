@@ -26,12 +26,12 @@ import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.Duration;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
 import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
 import uk.ac.ox.poseidon.fishing.catches.disposition.Disposition;
@@ -66,7 +66,7 @@ public class Fishing extends ExtendedTripTask {
   private final VesselComponent<? extends FuelTank> fuelTank;
 
   @NonNull
-  private final Function<? super Vessel, Fisheable> fisheable;
+  private final Reporter<? super Vessel, ? super Void, Fisheable> fisheable;
 
   @NonNull
   private final CatchSorting catchSorting;
@@ -128,7 +128,7 @@ public class Fishing extends ExtendedTripTask {
    */
   @Override
   protected Status complete() {
-    final Fisheable fisheable = this.fisheable.apply(getVessel());
+    final Fisheable fisheable = this.fisheable.apply(getVessel(), null);
     final Gear gear = this.gear.of(getVessel());
     final Bucket grossCatch = gear.fish(fisheable);
     final Hold hold = this.hold.of(getVessel());

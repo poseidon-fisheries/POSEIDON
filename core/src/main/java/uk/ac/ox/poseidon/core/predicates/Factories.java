@@ -103,7 +103,7 @@ public final class Factories {
    * @see Equal
    */
   public static <S extends Scope, C, T> EqualFactory<S, C, T> equal(
-    final ValueFactory<? super S, ? super C, ? extends T> value
+    final ReporterFactory<? super S, ? super C, ? super Void, ? extends T> value
   ) {
     return new EqualFactory<>(value);
   }
@@ -116,9 +116,10 @@ public final class Factories {
    * @see InSet
    */
   public static <S extends Scope, C, T> InSetFactory<S, C, T> in(
-    final ValueFactory<
+    final ReporterFactory<
       ? super S,
       ? super C,
+      ? super Void,
       ? extends Collection<? extends T>
     > values
   ) {
@@ -127,7 +128,7 @@ public final class Factories {
 
   /**
    * @param values factory for the values the tested value must be among
-   * @return the same as {@link #in(ValueFactory)}, over a constant
+   * @return the same as {@link #in(ReporterFactory)}, over a constant
    *         {@code values}
    */
   public static <S extends Scope, T> InSetFactory<S, Object, T> in(

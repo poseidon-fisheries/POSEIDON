@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.choices;
 
 import com.google.common.collect.ImmutableList;
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -32,13 +31,15 @@ import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link FallbackPicker}, built
- * via {@link Factories#fallbackPicker(ValueFactory...)}.
+ * via {@link Factories#fallbackPicker(ReporterFactory...)}.
  * @param <S> the scope type
  * @param <O> the option type
  */
@@ -48,13 +49,18 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FallbackPickerFactory<S extends Scope, O>
-  extends RelativeScopeFactory<S, Function<Vessel, Optional<O>>>
+  extends RelativeScopeFactory<S, Reporter<Vessel, Object, Optional<O>>>
   implements ValueFactory<S, Vessel, Optional<O>>
 {
 
   @Singular
   private final ImmutableList<
-    ValueFactory<? super S, ? super Vessel, ? extends Optional<O>>
+    ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super Void,
+      ? extends Optional<O>
+    >
   > pickers;
 
   @Override

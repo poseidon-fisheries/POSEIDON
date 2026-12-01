@@ -45,7 +45,7 @@ final class AccessibleWaterCellsTest {
     );
 
     assertThat(
-      new AccessibleWaterCells(pathFinder).apply(vessel)
+      new AccessibleWaterCells(pathFinder).apply(vessel, null)
     ).containsExactly(new Cell(1, 3), new Cell(2, 2));
   }
 }

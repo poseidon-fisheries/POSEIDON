@@ -25,8 +25,8 @@ package uk.ac.ox.poseidon.core.predicates.comparable;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * Factories for yes/no mappings that compare a tested value against one or two
@@ -51,7 +51,7 @@ public final class Factories {
 
   /**
    * @param value factory for the value the resulting predicate tests against
-   * @return the same as {@link #lessThan(ValueFactory)}, over a constant
+   * @return the same as {@link #lessThan(ReporterFactory)}, over a constant
    *         {@code value}
    */
   public static <
@@ -70,7 +70,7 @@ public final class Factories {
    * @see LessThan
    */
   public static <S extends Scope, C, T> LessThanFactory<S, C, T> lessThan(
-    final ValueFactory<? super S, ? super C, ? extends T> value
+    final ReporterFactory<? super S, ? super C, ? super Void, ? extends T> value
   ) {
     return new LessThanFactory<>(value);
   }
@@ -91,7 +91,7 @@ public final class Factories {
 
   /**
    * @param value factory for the value the resulting predicate tests against
-   * @return the same as {@link #greaterThan(ValueFactory)}, over a constant
+   * @return the same as {@link #greaterThan(ReporterFactory)}, over a constant
    *         {@code value}
    */
   public static <
@@ -110,7 +110,7 @@ public final class Factories {
    * @see GreaterThan
    */
   public static <S extends Scope, C, T> GreaterThanFactory<S, C, T> greaterThan(
-    final ValueFactory<? super S, ? super C, ? extends T> value
+    final ReporterFactory<? super S, ? super C, ? super Void, ? extends T> value
   ) {
     return new GreaterThanFactory<>(value);
   }
@@ -162,8 +162,18 @@ public final class Factories {
    * @see Between
    */
   public static <S extends Scope, C, T> BetweenFactory<S, C, T> between(
-    final ValueFactory<? super S, ? super C, ? extends T> minimum,
-    final ValueFactory<? super S, ? super C, ? extends T> maximum
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends T
+    > minimum,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends T
+    > maximum
   ) {
     return between(minimum, maximum, true, true);
   }
@@ -180,8 +190,18 @@ public final class Factories {
    * @see Between
    */
   public static <S extends Scope, C, T> BetweenFactory<S, C, T> between(
-    final ValueFactory<? super S, ? super C, ? extends T> minimum,
-    final ValueFactory<? super S, ? super C, ? extends T> maximum,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends T
+    > minimum,
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      ? extends T
+    > maximum,
     final boolean includeMinimum,
     final boolean includeMaximum
   ) {

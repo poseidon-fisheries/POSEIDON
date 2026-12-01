@@ -62,7 +62,7 @@ class CliqueDynamicsTest {
   private CliqueDynamics dynamics(final int maximumCliqueSize) {
     return new CliqueDynamics(
       network,
-      List.of(ports::get),
+      List.of((vessel, _) -> ports.get(vessel)),
       maximumCliqueSize,
       new MersenneTwisterFast(0)
     );
@@ -105,7 +105,10 @@ class CliqueDynamicsTest {
     final Map<Vessel, String> gears = Map.of(a, "G", b, "G", c, "H", d, "H");
     final CliqueDynamics dynamics = new CliqueDynamics(
       network,
-      List.of(ports::get, gears::get),
+      List.of(
+        (vessel, _) -> ports.get(vessel),
+        (vessel, _) -> gears.get(vessel)
+      ),
       5,
       new MersenneTwisterFast(0)
     );
@@ -218,7 +221,7 @@ class CliqueDynamicsTest {
     final SocialNetwork network = new SocialNetwork(() -> List.of(a));
     final CliqueDynamics dynamics = new CliqueDynamics(
       network,
-      List.of(ports::get),
+      List.of((vessel, _) -> ports.get(vessel)),
       5,
       new MersenneTwisterFast(0)
     );
@@ -266,7 +269,7 @@ class CliqueDynamicsTest {
     final SocialNetwork network = new SocialNetwork(() -> fleet);
     final CliqueDynamics dynamics = new CliqueDynamics(
       network,
-      List.of(vessel -> "X"),
+      List.of((vessel, _) -> "X"),
       3,
       new MersenneTwisterFast(42)
     );
@@ -319,7 +322,7 @@ class CliqueDynamicsTest {
     final SocialNetwork network = new SocialNetwork(() -> fleet);
     final CliqueDynamics dynamics = new CliqueDynamics(
       network,
-      List.of(ports::get),
+      List.of((vessel, _) -> ports.get(vessel)),
       3,
       new MersenneTwisterFast(0)
     );

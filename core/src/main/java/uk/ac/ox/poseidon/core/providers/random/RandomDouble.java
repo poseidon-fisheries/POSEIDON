@@ -26,15 +26,15 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import ec.util.MersenneTwisterFast;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.util.function.Function;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is a uniformly distributed random value in {@code [minimum,
  * maximum)} on each call, drawn from the simulation's shared RNG. Built via
  * {@link Factories#randomDouble(double, double)} in this package.
  */
-public class RandomDouble implements Function<Object, Double> {
+public class RandomDouble implements Reporter<Object, Object, Double> {
 
   private final MersenneTwisterFast rng;
   private final double minimum;
@@ -59,7 +59,7 @@ public class RandomDouble implements Function<Object, Double> {
   }
 
   @Override
-  public Double apply(final Object context) {
+  public Double apply(final Object context, final Object argument) {
     return minimum + rng.nextDouble() * (maximum - minimum);
   }
 }

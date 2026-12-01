@@ -25,12 +25,12 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
@@ -53,12 +53,12 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CurrentPortStayStartDateTimeFactory
-  extends VesselScopeFactory<Function<Vessel, LocalDateTime>>
+  extends VesselScopeFactory<Reporter<Vessel, Object, LocalDateTime>>
   implements ValueFactory<VesselScope, Vessel, LocalDateTime>
 {
 
   @Override
-  protected Function<Vessel, LocalDateTime> newInstance(
+  protected Reporter<Vessel, Object, LocalDateTime> newInstance(
     final VesselScope scope
   ) {
     final CurrentPortStayStartDateTime currentPortStayStartDateTime =

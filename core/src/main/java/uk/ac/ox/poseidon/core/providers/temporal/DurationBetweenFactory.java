@@ -24,19 +24,20 @@ package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link DurationBetween}, built
- * via {@link Factories#durationBetween(ValueFactory, ValueFactory)}.
+ * via {@link Factories#durationBetween(ReporterFactory, ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -44,15 +45,25 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DurationBetweenFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Function<C, Duration>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, Duration>>
   implements ValueFactory<S, C, Duration>
 {
 
-  private final ValueFactory<? super S, ? super C, LocalDateTime> startDateTime;
-  private final ValueFactory<? super S, ? super C, LocalDateTime> endDateTime;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    LocalDateTime
+  > startDateTime;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    LocalDateTime
+  > endDateTime;
 
   @Override
-  protected Function<C, Duration> newInstance(final S scope) {
+  protected Reporter<C, Object, Duration> newInstance(final S scope) {
     return new DurationBetween<>(
       startDateTime.get(scope),
       endDateTime.get(scope)

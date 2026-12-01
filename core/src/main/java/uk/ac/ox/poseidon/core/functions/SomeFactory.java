@@ -23,13 +23,14 @@
 package uk.ac.ox.poseidon.core.functions;
 
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -43,14 +44,19 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SomeFactory<S extends Scope, C, T>
-  extends RelativeScopeFactory<S, Function<C, Optional<T>>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, Optional<T>>>
   implements ValueFactory<S, C, Optional<T>>
 {
 
-  private final ValueFactory<? super S, ? super C, ? extends T> delegate;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    ? extends T
+  > delegate;
 
   @Override
-  protected Function<C, Optional<T>> newInstance(final S scope) {
+  protected Reporter<C, Object, Optional<T>> newInstance(final S scope) {
     return new Some<>(delegate.get(scope));
   }
 }

@@ -24,9 +24,9 @@ package uk.ac.ox.poseidon.fishing.vessels.values.attributes;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 
 /**
@@ -36,7 +36,9 @@ import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
  * parsed from its trimmed string form.
  */
 @RequiredArgsConstructor
-public class DoubleAttribute implements Function<HasAttributes, Double> {
+public class DoubleAttribute
+  implements Reporter<HasAttributes, Object, Double>
+{
 
   @NonNull
   private final String name;
@@ -48,7 +50,7 @@ public class DoubleAttribute implements Function<HasAttributes, Double> {
    *                                  parse as one
    */
   @Override
-  public Double apply(final HasAttributes subject) {
+  public Double apply(final HasAttributes subject, final Object argument) {
     final Object value = subject.getAttributes().get(name);
     checkArgument(value != null, "No attribute %s in %s", name, subject);
     return value instanceof final Number number

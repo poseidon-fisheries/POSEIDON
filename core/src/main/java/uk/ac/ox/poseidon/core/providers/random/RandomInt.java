@@ -26,15 +26,15 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import ec.util.MersenneTwisterFast;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
-import java.util.function.Function;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is a uniformly distributed random integer in the inclusive range
  * {@code [minimum, maximum]} on each call, drawn from the simulation's shared
  * RNG. Built via {@link Factories#randomInt(int, int)} in this package.
  */
-public class RandomInt implements Function<Object, Integer> {
+public class RandomInt implements Reporter<Object, Object, Integer> {
 
   private final @NonNull MersenneTwisterFast rng;
   private final int minimum;
@@ -70,7 +70,7 @@ public class RandomInt implements Function<Object, Integer> {
   }
 
   @Override
-  public Integer apply(final Object context) {
+  public Integer apply(final Object context, final Object argument) {
     return minimum + rng.nextInt(range);
   }
 }

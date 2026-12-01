@@ -28,10 +28,10 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -60,7 +60,7 @@ class CurrentPortStayStartDateTimeFactoryTest {
   private LocalDateTime now = BUILD;
   private final CurrentPortStayStartDateTimeFactory factory =
     new CurrentPortStayStartDateTimeFactory();
-  private Function<Vessel, LocalDateTime> currentPortStayStartDateTime;
+  private Reporter<Vessel, Object, LocalDateTime> currentPortStayStartDateTime;
 
   @BeforeEach
   void buildForTheVessel() {
@@ -83,7 +83,9 @@ class CurrentPortStayStartDateTimeFactoryTest {
   @Test
   void startsTheFirstStayWhenItIsBuilt() {
     now = BUILD.plusHours(5);
-    assertThat(currentPortStayStartDateTime.apply(vessel)).isEqualTo(BUILD);
+    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
+      BUILD
+    );
   }
 
   @Test
@@ -91,7 +93,7 @@ class CurrentPortStayStartDateTimeFactoryTest {
     vesselEventManager.broadcast(
       new DockingEvent(vessel, mock(Port.class), BUILD.plusDays(2))
     );
-    assertThat(currentPortStayStartDateTime.apply(vessel)).isEqualTo(
+    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
       BUILD.plusDays(2)
     );
   }
@@ -101,7 +103,7 @@ class CurrentPortStayStartDateTimeFactoryTest {
     vesselEventManager.broadcast(
       new BecamePresentEvent(vessel, mock(Port.class), BUILD.plusDays(3))
     );
-    assertThat(currentPortStayStartDateTime.apply(vessel)).isEqualTo(
+    assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
       BUILD.plusDays(3)
     );
   }
@@ -109,6 +111,8 @@ class CurrentPortStayStartDateTimeFactoryTest {
   @Test
   void aComponentBuiltLaterReadsTheSameRecord() {
     now = BUILD.plusDays(1);
-    assertThat(factory.get(componentScope()).apply(vessel)).isEqualTo(BUILD);
+    assertThat(factory.get(componentScope()).apply(vessel, null)).isEqualTo(
+      BUILD
+    );
   }
 }

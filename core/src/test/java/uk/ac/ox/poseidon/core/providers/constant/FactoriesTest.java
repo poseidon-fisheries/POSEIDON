@@ -29,7 +29,6 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 
 import java.time.Duration;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 
@@ -41,9 +40,11 @@ class FactoriesTest {
 
   @Test
   void aConstantIsTheSameWhateverTheContext() {
-    final Function<Object, String> value = constant("x").get(GLOBAL_SCOPE);
-    assertThat(value.apply("a")).isEqualTo("x");
-    assertThat(value.apply(null)).isEqualTo("x");
+    final Reporter<Object, Object, String> value = constant("x").get(
+      GLOBAL_SCOPE
+    );
+    assertThat(value.apply("a", null)).isEqualTo("x");
+    assertThat(value.apply(null, null)).isEqualTo("x");
   }
 
   @Test

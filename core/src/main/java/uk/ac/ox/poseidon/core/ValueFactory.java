@@ -22,28 +22,23 @@
 
 package uk.ac.ox.poseidon.core;
 
-import java.util.function.Function;
-
 /**
- * A {@link Factory} of a value of a context: a {@link Function} from the
- * context its caller passes, such as the vessel a task runs for, to the value.
- * A value that does not depend on the context, such as a constant or the
- * current date, has {@code Object} as its context and fits wherever a value of
- * any context is expected.
+ * A factory of a reporter without input. The reporter reads the context its
+ * caller supplies and ignores its input. A reporter that does not depend on
+ * its context, such as a constant or the current date, declares {@code Object}
+ * as its context and fits wherever any context is supplied.
  *
  * <p>
- * A building block whose result can be a value or a mapping (a condition, a
- * conjunction, a negation) has one overload per shape, told apart by these
- * factory types. A helper method returning a live value must therefore
- * declare its result as a {@code ValueFactory} (or a subtype): declared as a
- * plain {@link Factory}, it compiles, but every use of it fails, at the use.
+ * This specialised factory type preserves the value overloads of combinators:
+ * all-value arguments select the value overload, while a mix of values and
+ * other reporters selects the reporter overload.
  *
  * @param <S> the scope this factory resolves against
  * @param <C> the type of the context
- * @param <R> the type of the value
+ * @param <R> the type of the result
  */
 public interface ValueFactory<
   S extends Scope,
   C,
   R
-> extends Factory<S, Function<C, R>> {}
+> extends ReporterFactory<S, C, Object, R> {}

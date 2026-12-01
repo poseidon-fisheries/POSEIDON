@@ -32,14 +32,14 @@ class EqualTest {
 
   @Test
   void testEqualValueShouldReturnTrue() {
-    final Equal<Object, String> equal = new Equal<>(context -> "foo");
+    final Equal<Object, String> equal = new Equal<>((context, _) -> "foo");
 
     assertThat(equal.apply(null, "foo")).isTrue();
   }
 
   @Test
   void testDifferentValueShouldReturnFalse() {
-    final Equal<Object, String> equal = new Equal<>(context -> "foo");
+    final Equal<Object, String> equal = new Equal<>((context, _) -> "foo");
 
     assertThat(equal.apply(null, "bar")).isFalse();
   }

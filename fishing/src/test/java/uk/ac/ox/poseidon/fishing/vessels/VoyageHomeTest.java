@@ -101,7 +101,7 @@ class VoyageHomeTest {
 
     @Override
     public Status execute() {
-      return dockedAtHomePort.apply(getVessel())
+      return dockedAtHomePort.apply(getVessel(), null)
         ? Status.SUCCEEDED
         : Status.FAILED;
     }

@@ -31,11 +31,11 @@ import static uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory.Up
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import sim.field.continuous.Continuous2D;
 import sim.util.Double2D;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.FactoryComponent;
@@ -67,7 +67,7 @@ class RegulationGridPortrayalFactoryTest {
   @Test
   void marksOnlyCellsClosedToEveryVesselOfTheFleet() {
     final RegulationGridPortrayalFactory.Portrayal portrayal = portrayal(
-      Set.of(seiner1, seiner2)::contains
+      (vessel, _) -> Set.of(seiner1, seiner2).contains(vessel)
     );
 
     portrayal.updateGrid();
@@ -80,7 +80,7 @@ class RegulationGridPortrayalFactoryTest {
   @Test
   void marksNothingWhenNoVesselOfTheFleetIsActive() {
     final RegulationGridPortrayalFactory.Portrayal portrayal = portrayal(
-      _ -> false
+      (_, _) -> false
     );
 
     portrayal.updateGrid();
@@ -94,7 +94,7 @@ class RegulationGridPortrayalFactoryTest {
    * to both seiners.
    */
   private RegulationGridPortrayalFactory.Portrayal portrayal(
-    final Function<? super Vessel, Boolean> fleet
+    final Reporter<? super Vessel, ? super Void, Boolean> fleet
   ) {
     final Regulations<ExtendedFishingAction> regulations = action -> {
       final Cell cell = modelGrid.toCell(action.getStartCoordinate());

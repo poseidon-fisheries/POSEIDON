@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that adds a fixed integer shift to a delegate value, asked under the
@@ -32,13 +32,13 @@ import lombok.RequiredArgsConstructor;
  * @param <C> the type of the context
  */
 @RequiredArgsConstructor
-public class ShiftedInt<C> implements Function<C, Integer> {
+public class ShiftedInt<C> implements Reporter<C, Object, Integer> {
 
-  private final Function<? super C, Integer> delegate;
+  private final Reporter<? super C, ? super Void, Integer> delegate;
   private final int shift;
 
   @Override
-  public Integer apply(final C context) {
-    return delegate.apply(context) + shift;
+  public Integer apply(final C context, final Object argument) {
+    return delegate.apply(context, null) + shift;
   }
 }

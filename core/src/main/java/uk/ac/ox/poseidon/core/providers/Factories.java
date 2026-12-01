@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.core.providers;
 
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
@@ -39,7 +40,7 @@ public final class Factories {
    * @see ShiftedIntFactory
    */
   public static <S extends Scope, C> ShiftedIntFactory<S, C> shiftedInt(
-    final ValueFactory<? super S, ? super C, Integer> delegate,
+    final ReporterFactory<? super S, ? super C, ? super Void, Integer> delegate,
     final int shift
   ) {
     return new ShiftedIntFactory<>(delegate, shift);

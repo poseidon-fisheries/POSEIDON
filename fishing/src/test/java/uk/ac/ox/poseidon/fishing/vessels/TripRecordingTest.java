@@ -81,7 +81,9 @@ class TripRecordingTest {
       UnsupportedOperationException.class
     );
     assertThat(
-      destinationCell().get(GLOBAL_SCOPE).apply(new FishingTripEndEvent(trip))
+      destinationCell()
+        .get(GLOBAL_SCOPE)
+        .apply(new FishingTripEndEvent(trip), null)
     ).contains(CELL);
   }
 
@@ -103,12 +105,16 @@ class TripRecordingTest {
   void portsGiveNoKeyAndSeveralDistinctCellsFail() {
     final FishingTrip trip = trip(false);
     assertThat(
-      destinationCell().get(GLOBAL_SCOPE).apply(new FishingTripEndEvent(trip))
+      destinationCell()
+        .get(GLOBAL_SCOPE)
+        .apply(new FishingTripEndEvent(trip), null)
     ).isEmpty();
     trip.setDestination(CELL);
     trip.setDestination(new Cell(2, 2));
     assertThatIllegalStateException().isThrownBy(() ->
-      destinationCell().get(GLOBAL_SCOPE).apply(new FishingTripEndEvent(trip))
+      destinationCell()
+        .get(GLOBAL_SCOPE)
+        .apply(new FishingTripEndEvent(trip), null)
     );
   }
 
@@ -143,7 +149,7 @@ class TripRecordingTest {
       .getEventManager()
       .addListener(
         new SimpleListener<>(FishingTripEndEvent.class, event ->
-          profits.add(profitPerHour().get(GLOBAL_SCOPE).apply(event))
+          profits.add(profitPerHour().get(GLOBAL_SCOPE).apply(event, null))
         )
       );
     dock(trip, START.plusMinutes(30));
@@ -153,7 +159,7 @@ class TripRecordingTest {
     dock(trip, START.plusHours(2).plusMinutes(15));
     trip.endTrip(
       START.plusHours(3),
-      List.of(_ -> Money.of(CurrencyUnit.EUR, 20))
+      List.of((_, _) -> Money.of(CurrencyUnit.EUR, 20))
     );
     assertThat(profits).containsExactly(50.0);
 
@@ -161,7 +167,7 @@ class TripRecordingTest {
     when(shortTrip.getTotalTimeAtSea()).thenReturn(Duration.ofSeconds(36));
     when(shortTrip.getAccount()).thenReturn(trip.getAccount());
     assertThat(
-      profitPerHour().get(GLOBAL_SCOPE).apply(new TripEndEvent(shortTrip))
+      profitPerHour().get(GLOBAL_SCOPE).apply(new TripEndEvent(shortTrip), null)
     ).isEqualTo(10_000.0);
   }
 
@@ -171,13 +177,13 @@ class TripRecordingTest {
     dock(trip, START.plusHours(2));
     trip.endTrip(START.plusHours(3), List.of());
     assertThat(
-      profitPerHour().get(GLOBAL_SCOPE).apply(new TripEndEvent(trip))
+      profitPerHour().get(GLOBAL_SCOPE).apply(new TripEndEvent(trip), null)
     ).isZero();
     final FishingTrip noTime = trip(true);
     dock(noTime, START);
     noTime.endTrip(START, List.of());
     assertThatIllegalStateException().isThrownBy(() ->
-      profitPerHour().get(GLOBAL_SCOPE).apply(new TripEndEvent(noTime))
+      profitPerHour().get(GLOBAL_SCOPE).apply(new TripEndEvent(noTime), null)
     );
   }
 
@@ -189,7 +195,7 @@ class TripRecordingTest {
     dock(trip, START.plusHours(1));
     trip.endTrip(START.plusHours(2), List.of());
     assertThatIllegalStateException().isThrownBy(() ->
-      profitPerHour().get(GLOBAL_SCOPE).apply(new TripEndEvent(trip))
+      profitPerHour().get(GLOBAL_SCOPE).apply(new TripEndEvent(trip), null)
     );
   }
 }

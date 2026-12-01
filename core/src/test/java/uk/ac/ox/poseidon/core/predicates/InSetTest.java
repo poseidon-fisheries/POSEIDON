@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 
 class InSetTest {
 
-  private final InSet<Object, String> predicate = new InSet<>(context ->
+  private final InSet<Object, String> predicate = new InSet<>((context, _) ->
     List.of("a", "b", "c")
   );
 
@@ -52,7 +52,7 @@ class InSetTest {
 
   @Test
   void anEmptySetContainsNothing() {
-    final InSet<Object, String> empty = new InSet<>(context -> List.of());
+    final InSet<Object, String> empty = new InSet<>((context, _) -> List.of());
 
     assertThat(empty.apply(null, "a")).isFalse();
   }
@@ -60,7 +60,7 @@ class InSetTest {
   @Test
   void factoryBuildsTheSamePredicateOverAConstantCollection() {
     final ValueFactory<Scope, Object, Collection<String>> values = scope ->
-      context ->
+      (context, _) ->
         List.of("a", "b", "c");
 
     assertThat(in(values).get(GLOBAL_SCOPE).apply(null, "a")).isTrue();

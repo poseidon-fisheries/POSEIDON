@@ -90,29 +90,33 @@ class FactoriesTest {
 
   @Test
   void nowIsTheSimulationsClock() {
-    assertThat(now().get(scope).apply(null)).isEqualTo(START);
+    assertThat(now().get(scope).apply(null, null)).isEqualTo(START);
   }
 
   @Test
   void todayIsTheClockDate() {
-    assertThat(today().get(scope).apply(null)).isEqualTo(START.toLocalDate());
+    assertThat(today().get(scope).apply(null, null)).isEqualTo(
+      START.toLocalDate()
+    );
   }
 
   @Test
   void timeOfDayIsTheClockTimeOfDay() {
-    assertThat(timeOfDay().get(scope).apply(null)).isEqualTo(
+    assertThat(timeOfDay().get(scope).apply(null, null)).isEqualTo(
       START.toLocalTime()
     );
   }
 
   @Test
   void thisYearIsTheClockYear() {
-    assertThat(thisYear().get(scope).apply(null)).isEqualTo(START.getYear());
+    assertThat(thisYear().get(scope).apply(null, null)).isEqualTo(
+      START.getYear()
+    );
   }
 
   @Test
   void dayOfWeekIsTheClockDayOfWeek() {
-    assertThat(dayOfWeek().get(scope).apply(null)).isEqualTo(
+    assertThat(dayOfWeek().get(scope).apply(null, null)).isEqualTo(
       START.getDayOfWeek()
     );
   }
@@ -129,18 +133,18 @@ class FactoriesTest {
 
   @Test
   void theExtractorsTakeAnyDateTime() {
-    assertThat(dateOf(REFERENCE_FACTORY).get(scope).apply(null)).isEqualTo(
-      REFERENCE.toLocalDate()
-    );
-    assertThat(yearOf(REFERENCE_FACTORY).get(scope).apply(null)).isEqualTo(
-      2025
-    );
-    assertThat(timeOfDayOf(REFERENCE_FACTORY).get(scope).apply(null)).isEqualTo(
-      REFERENCE.toLocalTime()
-    );
-    assertThat(dayOfWeekOf(REFERENCE_FACTORY).get(scope).apply(null)).isEqualTo(
-      REFERENCE.getDayOfWeek()
-    );
+    assertThat(
+      dateOf(REFERENCE_FACTORY).get(scope).apply(null, null)
+    ).isEqualTo(REFERENCE.toLocalDate());
+    assertThat(
+      yearOf(REFERENCE_FACTORY).get(scope).apply(null, null)
+    ).isEqualTo(2025);
+    assertThat(
+      timeOfDayOf(REFERENCE_FACTORY).get(scope).apply(null, null)
+    ).isEqualTo(REFERENCE.toLocalTime());
+    assertThat(
+      dayOfWeekOf(REFERENCE_FACTORY).get(scope).apply(null, null)
+    ).isEqualTo(REFERENCE.getDayOfWeek());
   }
 
   @Test
@@ -154,14 +158,14 @@ class FactoriesTest {
         time(22, 0, 0)
       )
         .get(scope)
-        .apply(null)
+        .apply(null, null)
     ).isEqualTo(LocalDateTime.of(2025, 6, 2, 6, 0));
   }
 
   @Test
   void durationBetweenIsTheTimeFromTheStartToTheEnd() {
     assertThat(
-      durationBetween(now(), REFERENCE_FACTORY).get(scope).apply(null)
+      durationBetween(now(), REFERENCE_FACTORY).get(scope).apply(null, null)
     ).isEqualTo(Duration.between(START, REFERENCE));
   }
 
@@ -170,7 +174,7 @@ class FactoriesTest {
     assertThat(
       dateTimeAfter(REFERENCE_FACTORY, constant(_ -> Duration.ofHours(2)))
         .get(scope)
-        .apply(null)
+        .apply(null, null)
     ).isEqualTo(REFERENCE.plusHours(2));
   }
 
@@ -179,14 +183,16 @@ class FactoriesTest {
     assertThat(
       dateTimeAfter(REFERENCE_FACTORY, duration(0, 2, 0, 0))
         .get(scope)
-        .apply(null)
+        .apply(null, null)
     ).isEqualTo(REFERENCE.plusHours(2));
   }
 
   @Test
   void dateTimeAfterAddsAConstantPeriod() {
     assertThat(
-      dateTimeAfter(REFERENCE_FACTORY, period("P1M")).get(scope).apply(null)
+      dateTimeAfter(REFERENCE_FACTORY, period("P1M"))
+        .get(scope)
+        .apply(null, null)
     ).isEqualTo(REFERENCE.plusMonths(1));
   }
 
@@ -219,7 +225,7 @@ class FactoriesTest {
     assertThat(
       dateTimeBefore(REFERENCE_FACTORY, constant(_ -> Duration.ofHours(2)))
         .get(scope)
-        .apply(null)
+        .apply(null, null)
     ).isEqualTo(REFERENCE.minusHours(2));
   }
 
@@ -228,14 +234,16 @@ class FactoriesTest {
     assertThat(
       dateTimeBefore(REFERENCE_FACTORY, duration(0, 2, 0, 0))
         .get(scope)
-        .apply(null)
+        .apply(null, null)
     ).isEqualTo(REFERENCE.minusHours(2));
   }
 
   @Test
   void dateTimeBeforeSubtractsAConstantPeriod() {
     assertThat(
-      dateTimeBefore(REFERENCE_FACTORY, period("P1M")).get(scope).apply(null)
+      dateTimeBefore(REFERENCE_FACTORY, period("P1M"))
+        .get(scope)
+        .apply(null, null)
     ).isEqualTo(REFERENCE.minusMonths(1));
   }
 }

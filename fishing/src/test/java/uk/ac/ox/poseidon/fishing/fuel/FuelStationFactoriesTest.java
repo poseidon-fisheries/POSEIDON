@@ -70,7 +70,7 @@ final class FuelStationFactoriesTest {
 
     final List<FuelStation> fuelStations = new OneFuelStationPerPortFactory(
       _ -> portGrid,
-      _ -> _ -> price,
+      _ -> (_, _) -> price,
       20.0,
       _ -> eventManager
     ).get(scope);

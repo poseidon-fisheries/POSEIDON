@@ -31,7 +31,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link ValueAsMapping}, built
@@ -48,7 +47,12 @@ public class ValueAsMappingFactory<S extends Scope, C, R>
   implements ReporterFactory<S, C, Object, R>
 {
 
-  private final ValueFactory<? super S, ? super C, ? extends R> value;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    ? extends R
+  > value;
 
   @Override
   protected Reporter<C, Object, R> newInstance(final S scope) {

@@ -24,19 +24,20 @@ package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link DateOf}, built via
- * {@link Factories#dateOf(ValueFactory)}.
+ * {@link Factories#dateOf(ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -44,14 +45,19 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DateOfFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Function<C, LocalDate>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, LocalDate>>
   implements ValueFactory<S, C, LocalDate>
 {
 
-  private final ValueFactory<? super S, ? super C, LocalDateTime> dateTime;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    LocalDateTime
+  > dateTime;
 
   @Override
-  protected Function<C, LocalDate> newInstance(final S scope) {
+  protected Reporter<C, Object, LocalDate> newInstance(final S scope) {
     return new DateOf<>(dateTime.get(scope));
   }
 }

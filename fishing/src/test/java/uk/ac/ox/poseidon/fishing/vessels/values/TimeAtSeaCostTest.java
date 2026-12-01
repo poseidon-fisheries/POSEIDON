@@ -44,8 +44,8 @@ class TimeAtSeaCostTest {
     when(trip.getVessel()).thenReturn(mock(Vessel.class));
     when(trip.getTotalTimeAtSea()).thenReturn(Duration.ofHours(3));
 
-    final TimeAtSeaCost timeAtSeaCost = new TimeAtSeaCost(v -> hourlyCost);
+    final TimeAtSeaCost timeAtSeaCost = new TimeAtSeaCost((v, _) -> hourlyCost);
 
-    assertThat(timeAtSeaCost.apply(trip)).isEqualTo(Money.of(eur, 30.0));
+    assertThat(timeAtSeaCost.apply(trip, null)).isEqualTo(Money.of(eur, 30.0));
   }
 }

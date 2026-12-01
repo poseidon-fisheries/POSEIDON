@@ -23,8 +23,8 @@
 package uk.ac.ox.poseidon.core.providers.random;
 
 import ec.util.MersenneTwisterFast;
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is {@code true} with the given probability on each call, drawn
@@ -32,13 +32,13 @@ import lombok.RequiredArgsConstructor;
  * {@link Factories Factories.randomBoolean(...)} in this package.
  */
 @RequiredArgsConstructor
-public class RandomBoolean implements Function<Object, Boolean> {
+public class RandomBoolean implements Reporter<Object, Object, Boolean> {
 
   private final double probability;
   private final MersenneTwisterFast rng;
 
   @Override
-  public Boolean apply(final Object context) {
+  public Boolean apply(final Object context, final Object argument) {
     return rng.nextBoolean(probability);
   }
 }

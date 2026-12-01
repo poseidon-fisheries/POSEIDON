@@ -41,7 +41,7 @@ class ShiftedIntTest {
     final int expected
   ) {
     assertThat(
-      shiftedInt(constant(value), shift).get(GLOBAL_SCOPE).apply(null)
+      shiftedInt(constant(value), shift).get(GLOBAL_SCOPE).apply(null, null)
     ).isEqualTo(expected);
   }
 
@@ -49,7 +49,7 @@ class ShiftedIntTest {
   void appliesTheShiftOnEveryCall() {
     final var shifted = shiftedInt(constant(10), 1).get(GLOBAL_SCOPE);
 
-    assertThat(shifted.apply(null)).isEqualTo(11);
-    assertThat(shifted.apply(null)).isEqualTo(11);
+    assertThat(shifted.apply(null, null)).isEqualTo(11);
+    assertThat(shifted.apply(null, null)).isEqualTo(11);
   }
 }

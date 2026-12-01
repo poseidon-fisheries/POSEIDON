@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -38,10 +37,10 @@ import uk.ac.ox.poseidon.core.Reporter;
 @RequiredArgsConstructor
 public class LessThan<C, T> implements Reporter<C, Comparable<T>, Boolean> {
 
-  private final @NonNull Function<? super C, ? extends T> value;
+  private final @NonNull Reporter<? super C, ? super Void, ? extends T> value;
 
   @Override
   public Boolean apply(final C context, final Comparable<T> argument) {
-    return argument.compareTo(value.apply(context)) < 0;
+    return argument.compareTo(value.apply(context, null)) < 0;
   }
 }

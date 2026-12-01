@@ -22,10 +22,10 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -38,12 +38,12 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class HomePortFactory
-  extends GlobalScopeFactory<Function<Vessel, Port>>
+  extends GlobalScopeFactory<Reporter<Vessel, Object, Port>>
   implements ValueFactory<Scope, Vessel, Port>
 {
 
   @Override
-  protected Function<Vessel, Port> newInstance(final Scope scope) {
+  protected Reporter<Vessel, Object, Port> newInstance(final Scope scope) {
     return new HomePort();
   }
 }

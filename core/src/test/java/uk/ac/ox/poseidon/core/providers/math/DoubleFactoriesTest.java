@@ -61,16 +61,16 @@ class DoubleFactoriesTest {
     final Double maximum
   ) {
     assertThat(
-      minDouble(constant(a), constant(b)).get(GLOBAL_SCOPE).apply(null)
+      minDouble(constant(a), constant(b)).get(GLOBAL_SCOPE).apply(null, null)
     ).isEqualTo(minimum);
     assertThat(
-      maxDouble(constant(a), constant(b)).get(GLOBAL_SCOPE).apply(null)
+      maxDouble(constant(a), constant(b)).get(GLOBAL_SCOPE).apply(null, null)
     ).isEqualTo(maximum);
     assertThat(
-      minDouble(constant(a), b).get(GLOBAL_SCOPE).apply(null)
+      minDouble(constant(a), b).get(GLOBAL_SCOPE).apply(null, null)
     ).isEqualTo(minimum);
     assertThat(
-      maxDouble(constant(a), b).get(GLOBAL_SCOPE).apply(null)
+      maxDouble(constant(a), b).get(GLOBAL_SCOPE).apply(null, null)
     ).isEqualTo(maximum);
   }
 
@@ -79,35 +79,37 @@ class DoubleFactoriesTest {
     final double[] context = { 2, 5 };
     final var readsOfA = new AtomicInteger();
     final var readsOfB = new AtomicInteger();
-    final ValueFactory<Scope, double[], Double> a = scope -> givenContext -> {
-      assertThat(givenContext).isSameAs(context);
-      readsOfA.incrementAndGet();
-      return givenContext[0];
-    };
-    final ValueFactory<Scope, double[], Double> b = scope -> givenContext -> {
-      assertThat(givenContext).isSameAs(context);
-      readsOfB.incrementAndGet();
-      return givenContext[1];
-    };
+    final ValueFactory<Scope, double[], Double> a = scope ->
+      (givenContext, _) -> {
+        assertThat(givenContext).isSameAs(context);
+        readsOfA.incrementAndGet();
+        return givenContext[0];
+      };
+    final ValueFactory<Scope, double[], Double> b = scope ->
+      (givenContext, _) -> {
+        assertThat(givenContext).isSameAs(context);
+        readsOfB.incrementAndGet();
+        return givenContext[1];
+      };
     final var minimum = minDouble(a, b).get(GLOBAL_SCOPE);
     final var maximum = maxDouble(a, b).get(GLOBAL_SCOPE);
 
     assertThat(readsOfA.get()).isZero();
     assertThat(readsOfB.get()).isZero();
-    assertThat(minimum.apply(context)).isEqualTo(2.0);
+    assertThat(minimum.apply(context, null)).isEqualTo(2.0);
     assertThat(readsOfA.get()).isEqualTo(1);
     assertThat(readsOfB.get()).isEqualTo(1);
-    assertThat(maximum.apply(context)).isEqualTo(5.0);
+    assertThat(maximum.apply(context, null)).isEqualTo(5.0);
     assertThat(readsOfA.get()).isEqualTo(2);
     assertThat(readsOfB.get()).isEqualTo(2);
 
     context[0] = 9;
     context[1] = -4;
 
-    assertThat(minimum.apply(context)).isEqualTo(-4.0);
+    assertThat(minimum.apply(context, null)).isEqualTo(-4.0);
     assertThat(readsOfA.get()).isEqualTo(3);
     assertThat(readsOfB.get()).isEqualTo(3);
-    assertThat(maximum.apply(context)).isEqualTo(9.0);
+    assertThat(maximum.apply(context, null)).isEqualTo(9.0);
     assertThat(readsOfA.get()).isEqualTo(4);
     assertThat(readsOfB.get()).isEqualTo(4);
   }

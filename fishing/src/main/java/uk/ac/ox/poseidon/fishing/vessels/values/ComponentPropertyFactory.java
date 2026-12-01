@@ -22,13 +22,13 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -46,7 +46,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ComponentPropertyFactory<R>
-  extends GlobalScopeFactory<Function<Vessel, R>>
+  extends GlobalScopeFactory<Reporter<Vessel, Object, R>>
   implements ValueFactory<Scope, Vessel, R>
 {
 
@@ -54,7 +54,7 @@ public class ComponentPropertyFactory<R>
   private final String propertyPath;
 
   @Override
-  protected Function<Vessel, R> newInstance(final Scope scope) {
+  protected Reporter<Vessel, Object, R> newInstance(final Scope scope) {
     return new ComponentProperty<>(component, propertyPath);
   }
 }

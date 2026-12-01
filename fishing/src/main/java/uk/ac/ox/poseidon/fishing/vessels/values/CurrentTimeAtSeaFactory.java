@@ -25,12 +25,12 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.Duration;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
@@ -46,12 +46,12 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CurrentTimeAtSeaFactory
-  extends SimulationScopeFactory<Function<Vessel, Duration>>
+  extends SimulationScopeFactory<Reporter<Vessel, Object, Duration>>
   implements ValueFactory<SimulationScope, Vessel, Duration>
 {
 
   @Override
-  protected Function<Vessel, Duration> newInstance(
+  protected Reporter<Vessel, Object, Duration> newInstance(
     final SimulationScope scope
   ) {
     return new CurrentTimeAtSea(clock().get(scope));

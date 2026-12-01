@@ -62,7 +62,12 @@ public final class Factories {
   public static <S extends Scope> FixedBiomassProportionGearFactory<S> fixedBiomassProportionGear(
     final Factory<? super S, ? extends Double> proportion,
     final Factory<? super S, ? extends Quantity<Mass>> minimumCatchThreshold,
-    final ValueFactory<? super S, ? super Void, Duration> duration,
+    final ReporterFactory<
+      ? super S,
+      ? super Void,
+      ? super Void,
+      Duration
+    > duration,
     final Factory<? super S, ? extends Duration> expectedDuration,
     final Factory<
       ? super S,
@@ -95,7 +100,12 @@ public final class Factories {
   public static <S extends Scope> FixedBiomassProportionGearFactory<S> fixedBiomassProportionGear(
     final double proportion,
     final Factory<? super S, ? extends Quantity<Mass>> minimumCatchThreshold,
-    final ValueFactory<? super S, ? super Void, Duration> duration,
+    final ReporterFactory<
+      ? super S,
+      ? super Void,
+      ? super Void,
+      Duration
+    > duration,
     final Factory<? super S, ? extends Duration> expectedDuration,
     final Factory<
       ? super S,
@@ -126,7 +136,12 @@ public final class Factories {
    * @see IndexedBiomassCatchabilityGear
    */
   public static <S extends Scope> IndexedBiomassCatchabilityGearFactory<S> indexedBiomassCatchabilityGear(
-    final ValueFactory<? super S, ? super Void, Duration> duration,
+    final ReporterFactory<
+      ? super S,
+      ? super Void,
+      ? super Void,
+      Duration
+    > duration,
     final Factory<? super S, ? extends Duration> expectedDuration,
     final Factory<? super S, ? extends Collection<? extends Species>> species,
     final ReporterFactory<

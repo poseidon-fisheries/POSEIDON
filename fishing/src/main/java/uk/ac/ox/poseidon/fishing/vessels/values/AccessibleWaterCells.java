@@ -23,9 +23,9 @@
 package uk.ac.ox.poseidon.fishing.vessels.values;
 
 import java.util.List;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
@@ -35,13 +35,15 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
  * {@code pathFinder}.
  */
 @RequiredArgsConstructor
-public class AccessibleWaterCells implements Function<Vessel, List<Cell>> {
+public class AccessibleWaterCells
+  implements Reporter<Vessel, Object, List<Cell>>
+{
 
   @NonNull
   private final GridPathFinder pathFinder;
 
   @Override
-  public List<Cell> apply(final Vessel vessel) {
+  public List<Cell> apply(final Vessel vessel, final Object argument) {
     return pathFinder.getAccessibleWaterCells(vessel.getCell());
   }
 }

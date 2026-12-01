@@ -31,9 +31,9 @@ import com.badlogic.gdx.ai.btree.branch.Sequence;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -56,13 +56,14 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  */
 public class TripBlock extends Sequence<Vessel> {
 
-  private final Function<
+  private final Reporter<
     ? super Vessel,
+    ? super Void,
     ? extends Optional<? extends Destination>
   > initialDestination;
   private final Clock clock;
   private final List<
-    ? extends Function<? super Trip, ? extends Money>
+    ? extends Reporter<? super Trip, ? super Void, ? extends Money>
   > tripCosts;
   private boolean tripOpen;
 
@@ -76,12 +77,15 @@ public class TripBlock extends Sequence<Vessel> {
    * @throws IllegalArgumentException if {@code children} is empty
    */
   TripBlock(
-    final Function<
+    final Reporter<
       ? super Vessel,
+      ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,
-    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
+    final List<
+      ? extends Reporter<? super Trip, ? super Void, ? extends Money>
+    > tripCosts,
     final List<? extends Task<Vessel>> children
   ) {
     checkArgument(!children.isEmpty(), "A trip needs at least one task.");
@@ -105,7 +109,7 @@ public class TripBlock extends Sequence<Vessel> {
   public void run() {
     if (!tripOpen) {
       initialDestination
-        .apply(getVessel())
+        .apply(getVessel(), null)
         .ifPresentOrElse(this::openTrip, this::fail);
     }
     if (tripOpen) {

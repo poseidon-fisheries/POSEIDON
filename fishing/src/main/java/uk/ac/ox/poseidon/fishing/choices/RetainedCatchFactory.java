@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,6 +29,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
@@ -44,12 +44,12 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RetainedCatchFactory
-  extends GlobalScopeFactory<Function<FishingActionEvent, Bucket>>
+  extends GlobalScopeFactory<Reporter<FishingActionEvent, Object, Bucket>>
   implements ValueFactory<Scope, FishingActionEvent, Bucket>
 {
 
   @Override
-  protected Function<FishingActionEvent, Bucket> newInstance(
+  protected Reporter<FishingActionEvent, Object, Bucket> newInstance(
     final Scope scope
   ) {
     return new RetainedCatch();

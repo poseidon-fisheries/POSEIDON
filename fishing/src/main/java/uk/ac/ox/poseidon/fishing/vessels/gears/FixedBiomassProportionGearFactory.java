@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels.gears;
 
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
 
@@ -37,8 +38,8 @@ import lombok.experimental.SuperBuilder;
 import si.uom.quantity.VolumetricFlowRate;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of
@@ -60,7 +61,12 @@ public class FixedBiomassProportionGearFactory<S extends Scope> extends Relative
     ? super S,
     ? extends Quantity<Mass>
   > minimumCatchThreshold;
-  private final ValueFactory<? super S, ? super Void, Duration> duration;
+  private final ReporterFactory<
+    ? super S,
+    ? super Void,
+    ? super Void,
+    Duration
+  > duration;
   private final Factory<? super S, ? extends Duration> expectedDuration;
   private final Factory<
     ? super S,
@@ -77,7 +83,7 @@ public class FixedBiomassProportionGearFactory<S extends Scope> extends Relative
     return new FixedBiomassProportionGear(
       proportion.get(scope),
       minimumCatchThreshold.get(scope).to(KILOGRAM).getValue().doubleValue(),
-      toSupplier(duration.get(scope)),
+      toSupplier(toFunction(duration.get(scope))),
       expectedDuration.get(scope),
       fuelPerHour
     );

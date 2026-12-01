@@ -41,7 +41,7 @@ class CurrentCellTest {
 
     final CurrentCell currentCell = new CurrentCell();
 
-    assertThat(currentCell.apply(first)).isEqualTo(new Cell(1, 2));
-    assertThat(currentCell.apply(second)).isEqualTo(new Cell(3, 4));
+    assertThat(currentCell.apply(first, null)).isEqualTo(new Cell(1, 2));
+    assertThat(currentCell.apply(second, null)).isEqualTo(new Cell(3, 4));
   }
 }

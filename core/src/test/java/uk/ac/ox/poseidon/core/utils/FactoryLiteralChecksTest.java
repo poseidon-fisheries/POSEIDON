@@ -164,7 +164,7 @@ class FactoryLiteralChecksTest {
     assertThatThrownBy(() -> mapEntry(_ -> Map.of(), new Bean())).isInstanceOf(
       IllegalArgumentException.class
     );
-    final ValueFactory<Scope, Object, Object> key = _ -> _ -> 1;
+    final ValueFactory<Scope, Object, Object> key = _ -> (_, _) -> 1;
     assertThatThrownBy(() ->
       mapLookup(key, _ -> Map.of(), new Bean())
     ).isInstanceOf(IllegalArgumentException.class);

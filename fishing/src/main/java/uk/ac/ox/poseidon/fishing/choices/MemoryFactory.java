@@ -22,12 +22,12 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
@@ -46,15 +46,17 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MemoryFactory<K, M>
-  extends VesselScopeFactory<Function<Object, MutableMemoryEntries<K, M>>>
+  extends VesselScopeFactory<
+    Reporter<Object, Object, MutableMemoryEntries<K, M>>
+  >
   implements ValueFactory<VesselScope, Object, MutableMemoryEntries<K, M>>
 {
 
   @Override
-  protected Function<Object, MutableMemoryEntries<K, M>> newInstance(
+  protected Reporter<Object, Object, MutableMemoryEntries<K, M>> newInstance(
     final VesselScope scope
   ) {
     final MutableMemoryEntries<K, M> contents = new MutableMemoryEntries<>();
-    return _ -> contents;
+    return (_, _) -> contents;
   }
 }

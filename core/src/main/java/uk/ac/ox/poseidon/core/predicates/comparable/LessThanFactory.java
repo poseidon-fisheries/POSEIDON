@@ -31,7 +31,6 @@ import uk.ac.ox.poseidon.core.RelativeScopeFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link LessThan}, built via
@@ -47,7 +46,12 @@ public class LessThanFactory<S extends Scope, C, T>
   implements ReporterFactory<S, C, Comparable<T>, Boolean>
 {
 
-  private final ValueFactory<? super S, ? super C, ? extends T> value;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    ? extends T
+  > value;
 
   @Override
   protected Reporter<C, Comparable<T>, Boolean> newInstance(final S scope) {

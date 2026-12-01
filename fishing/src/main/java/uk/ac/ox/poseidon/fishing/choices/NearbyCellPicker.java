@@ -31,7 +31,6 @@ import static lombok.AccessLevel.PACKAGE;
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -49,7 +48,9 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
  * would otherwise test every water cell when none qualifies.
  */
 @RequiredArgsConstructor(access = PACKAGE)
-public class NearbyCellPicker implements Function<Vessel, Optional<Cell>> {
+public class NearbyCellPicker
+  implements Reporter<Vessel, Object, Optional<Cell>>
+{
 
   private final GridPathFinder pathFinder;
   private final Reporter<
@@ -57,9 +58,13 @@ public class NearbyCellPicker implements Function<Vessel, Optional<Cell>> {
     ? super Cell,
     Boolean
   > optionEligibilityCriteria;
-  private final Function<? super Vessel, Integer> searchRadius;
+  private final Reporter<? super Vessel, ? super Void, Integer> searchRadius;
   private final int maximumWidening;
-  private final Function<? super Vessel, ? extends Optional<Cell>> searchCentre;
+  private final Reporter<
+    ? super Vessel,
+    ? super Void,
+    ? extends Optional<Cell>
+  > searchCentre;
   private final MersenneTwisterFast rng;
 
   /**
@@ -70,9 +75,9 @@ public class NearbyCellPicker implements Function<Vessel, Optional<Cell>> {
    *         searched
    */
   @Override
-  public Optional<Cell> apply(final Vessel vessel) {
+  public Optional<Cell> apply(final Vessel vessel, final Object argument) {
     return searchCentre
-      .apply(vessel)
+      .apply(vessel, null)
       .flatMap(centre -> pickAround(vessel, centre));
   }
 
@@ -82,7 +87,7 @@ public class NearbyCellPicker implements Function<Vessel, Optional<Cell>> {
    *         that has any
    */
   private Optional<Cell> pickAround(final Vessel vessel, final Cell centre) {
-    final int initialSearchRadius = searchRadius.apply(vessel);
+    final int initialSearchRadius = searchRadius.apply(vessel, null);
     checkArgument(
       initialSearchRadius >= 0,
       "searchRadius must not be negative."

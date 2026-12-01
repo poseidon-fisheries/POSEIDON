@@ -28,10 +28,10 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -54,7 +54,7 @@ class HasStartedFishingTripTodayFactoryTest {
   private final EventManager vesselEventManager = new SimpleEventManager();
   private final HasStartedFishingTripTodayFactory factory =
     new HasStartedFishingTripTodayFactory();
-  private Function<Vessel, Boolean> hasStartedFishingTripToday;
+  private Reporter<Vessel, Object, Boolean> hasStartedFishingTripToday;
 
   @BeforeEach
   void buildForTheVessel() {
@@ -80,7 +80,7 @@ class HasStartedFishingTripTodayFactoryTest {
 
     vesselEventManager.broadcast(new FishingTripStartEvent(fishingTrip));
 
-    assertThat(hasStartedFishingTripToday.apply(vessel)).isTrue();
+    assertThat(hasStartedFishingTripToday.apply(vessel, null)).isTrue();
   }
 
   @Test
@@ -89,7 +89,7 @@ class HasStartedFishingTripTodayFactoryTest {
     when(fishingTrip.getStartDateTime()).thenReturn(NOW.withHour(7));
     vesselEventManager.broadcast(new FishingTripStartEvent(fishingTrip));
 
-    assertThat(factory.get(componentScope()).apply(vessel)).isTrue();
+    assertThat(factory.get(componentScope()).apply(vessel, null)).isTrue();
   }
 
   @Test
@@ -99,6 +99,6 @@ class HasStartedFishingTripTodayFactoryTest {
 
     vesselEventManager.broadcast(new TripStartEvent(relocation));
 
-    assertThat(hasStartedFishingTripToday.apply(vessel)).isFalse();
+    assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 }

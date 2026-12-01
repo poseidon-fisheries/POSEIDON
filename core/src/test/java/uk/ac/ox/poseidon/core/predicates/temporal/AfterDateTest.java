@@ -36,11 +36,11 @@ class AfterDateTest {
   private static final LocalDate REFERENCE = LocalDate.of(2025, 6, 15);
 
   private final ValueFactory<Scope, Object, LocalDate> reference = scope ->
-    context ->
+    (context, _) ->
       REFERENCE;
 
   private final AfterDate<Object> predicate = new AfterDate<>(
-    context -> REFERENCE
+    (context, _) -> REFERENCE
   );
 
   @Test

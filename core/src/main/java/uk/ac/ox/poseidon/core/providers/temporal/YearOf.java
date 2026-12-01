@@ -23,22 +23,26 @@
 package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is the year of a date-time, read from it anew on every call. Built
- * via {@link Factories#yearOf(uk.ac.ox.poseidon.core.ValueFactory)} in this
+ * via {@link Factories#yearOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */
 @RequiredArgsConstructor
-public class YearOf<C> implements Function<C, Integer> {
+public class YearOf<C> implements Reporter<C, Object, Integer> {
 
-  private final @NonNull Function<? super C, ? extends LocalDateTime> dateTime;
+  private final @NonNull Reporter<
+    ? super C,
+    ? super Void,
+    ? extends LocalDateTime
+  > dateTime;
 
   @Override
-  public Integer apply(final C context) {
-    return dateTime.apply(context).getYear();
+  public Integer apply(final C context, final Object argument) {
+    return dateTime.apply(context, null).getYear();
   }
 }

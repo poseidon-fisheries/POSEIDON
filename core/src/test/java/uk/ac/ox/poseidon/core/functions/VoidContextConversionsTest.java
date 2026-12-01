@@ -29,7 +29,6 @@ import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toSupplier
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 
@@ -39,11 +38,11 @@ class VoidContextConversionsTest {
 
   @Test
   void aSupplierAsksTheValueWithNoContext() {
-    final Function<Object, String> value = context -> {
+    final Reporter<Object, Object, String> value = (context, _) -> {
       contexts.add(context);
       return "value";
     };
-    assertThat(toSupplier(value).get()).isEqualTo("value");
+    assertThat(toSupplier(toFunction(value)).get()).isEqualTo("value");
     assertThat(contexts).containsExactly((Object) null);
   }
 

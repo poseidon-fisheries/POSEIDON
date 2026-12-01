@@ -24,19 +24,20 @@ package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of {@link DayOfWeekOf}, built via
- * {@link Factories#dayOfWeekOf(ValueFactory)}.
+ * {@link Factories#dayOfWeekOf(ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -44,14 +45,19 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DayOfWeekOfFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Function<C, DayOfWeek>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, DayOfWeek>>
   implements ValueFactory<S, C, DayOfWeek>
 {
 
-  private final ValueFactory<? super S, ? super C, LocalDateTime> dateTime;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    LocalDateTime
+  > dateTime;
 
   @Override
-  protected Function<C, DayOfWeek> newInstance(final S scope) {
+  protected Reporter<C, Object, DayOfWeek> newInstance(final S scope) {
     return new DayOfWeekOf<>(dateTime.get(scope));
   }
 }

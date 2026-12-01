@@ -27,7 +27,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
@@ -45,9 +45,10 @@ public class VesselPredicateTaskFactory
   extends TaskFactory<VesselPredicateTask>
 {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselComponentScope,
     ? super Vessel,
+    ? super Void,
     Boolean
   > predicate;
 

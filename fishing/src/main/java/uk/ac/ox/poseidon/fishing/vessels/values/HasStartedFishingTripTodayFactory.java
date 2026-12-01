@@ -24,12 +24,12 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
@@ -49,12 +49,14 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class HasStartedFishingTripTodayFactory
-  extends VesselScopeFactory<Function<Vessel, Boolean>>
+  extends VesselScopeFactory<Reporter<Vessel, Object, Boolean>>
   implements ValueFactory<VesselScope, Vessel, Boolean>
 {
 
   @Override
-  protected Function<Vessel, Boolean> newInstance(final VesselScope scope) {
+  protected Reporter<Vessel, Object, Boolean> newInstance(
+    final VesselScope scope
+  ) {
     final HasStartedFishingTripToday hasStartedFishingTripToday =
       new HasStartedFishingTripToday(clock().get(scope));
     scope.addListener(hasStartedFishingTripToday);

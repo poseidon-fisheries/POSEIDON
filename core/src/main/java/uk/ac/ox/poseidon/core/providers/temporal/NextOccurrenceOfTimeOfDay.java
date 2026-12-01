@@ -30,7 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Arrays;
-import java.util.function.Function;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value of the next occurrence of one of the given times of day strictly
@@ -41,9 +41,13 @@ import java.util.function.Function;
  * via {@link Factories#nextOccurrenceAfter}.
  */
 public class NextOccurrenceOfTimeOfDay<C> implements
-  Function<C, LocalDateTime> {
+  Reporter<C, Object, LocalDateTime> {
 
-  private final Function<? super C, ? extends LocalDateTime> referenceDateTime;
+  private final Reporter<
+    ? super C,
+    ? super Void,
+    ? extends LocalDateTime
+  > referenceDateTime;
   private final LocalTime[] times;
 
   /**
@@ -53,7 +57,11 @@ public class NextOccurrenceOfTimeOfDay<C> implements
    *                          fractional second
    */
   public NextOccurrenceOfTimeOfDay(
-    final Function<? super C, ? extends LocalDateTime> referenceDateTime,
+    final Reporter<
+      ? super C,
+      ? super Void,
+      ? extends LocalDateTime
+    > referenceDateTime,
     final LocalTime[] times
   ) {
     checkArgument(times.length > 0, "At least one time of day is required.");
@@ -66,8 +74,8 @@ public class NextOccurrenceOfTimeOfDay<C> implements
   // A loop, not a stream: the stream's overhead showed in profiles.
   @Override
   @SuppressWarnings("checkstyle:ReturnCount")
-  public LocalDateTime apply(final C context) {
-    final LocalDateTime reference = referenceDateTime.apply(context);
+  public LocalDateTime apply(final C context, final Object argument) {
+    final LocalDateTime reference = referenceDateTime.apply(context, null);
     final LocalDate day = reference.toLocalDate();
     final LocalTime timeOfDay = reference.toLocalTime();
     for (final LocalTime time : times) {

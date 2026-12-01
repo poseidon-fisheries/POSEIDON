@@ -24,32 +24,34 @@ package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAmount;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value of a reference date-time minus an amount of time, both read anew on
  * every call. Built via
- * {@link Factories#dateTimeBefore(uk.ac.ox.poseidon.core.ValueFactory, uk.ac.ox.poseidon.core.ValueFactory)}
+ * {@link Factories#dateTimeBefore(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  */
 @RequiredArgsConstructor
-public class DateTimeBefore<C> implements Function<C, LocalDateTime> {
+public class DateTimeBefore<C> implements Reporter<C, Object, LocalDateTime> {
 
-  private final @NonNull Function<
+  private final @NonNull Reporter<
     ? super C,
+    ? super Void,
     ? extends LocalDateTime
   > referenceDateTime;
-  private final @NonNull Function<
+  private final @NonNull Reporter<
     ? super C,
+    ? super Void,
     ? extends TemporalAmount
   > amountToSubtract;
 
   @Override
-  public LocalDateTime apply(final C context) {
+  public LocalDateTime apply(final C context, final Object argument) {
     return referenceDateTime
-      .apply(context)
-      .minus(amountToSubtract.apply(context));
+      .apply(context, null)
+      .minus(amountToSubtract.apply(context, null));
   }
 }

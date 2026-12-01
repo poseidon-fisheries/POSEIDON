@@ -29,7 +29,6 @@ import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
@@ -89,7 +88,12 @@ public final class Factories {
       ? super T,
       ? extends Duration
     > travelTime,
-    final ValueFactory<? super S, ? super Vessel, ? extends Money> hourlyCost
+    final ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super Void,
+      ? extends Money
+    > hourlyCost
   ) {
     return new TimeCostFactory<>(travelTime, hourlyCost);
   }
@@ -97,7 +101,7 @@ public final class Factories {
   /**
    * @param travelTime how long a vessel would travel to take an option
    * @param hourlyCost the cost of an hour, the same for every vessel
-   * @return the same as {@link #timeCost(ReporterFactory, ValueFactory)}, over a
+   * @return the same as {@link #timeCost(ReporterFactory, ReporterFactory)}, over a
    *         constant {@code hourlyCost}
    */
   public static <S extends Scope, T> TimeCostFactory<S, T> timeCost(

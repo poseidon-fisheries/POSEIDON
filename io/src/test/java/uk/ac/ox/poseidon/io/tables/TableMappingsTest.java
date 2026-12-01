@@ -162,7 +162,7 @@ class TableMappingsTest {
     final var table = tableFromCsvString("key,value\nA,0.0\nB,2.5\n");
     final var rowKey = multiStringKeyFromRow("key");
     final var rowValue = doubleFromRow("value");
-    final ValueFactory<Scope, String, String> valueKey = _ -> context ->
+    final ValueFactory<Scope, String, String> valueKey = _ -> (context, _) ->
       context;
     final ReporterFactory<Scope, String, String, String> mappingKey = _ ->
       (context, item) ->
@@ -191,11 +191,11 @@ class TableMappingsTest {
       -1.0
     ).get(GLOBAL_SCOPE);
 
-    assertThat(valueLookup.apply("A")).isEqualTo(0.0);
-    assertThat(valueLookup.apply("B")).isEqualTo(2.5);
-    assertThat(valueWithDefault.apply("A")).isEqualTo(0.0);
-    assertThat(valueWithDefault.apply("missing")).isEqualTo(-1.0);
-    assertThatThrownBy(() -> valueLookup.apply("missing"))
+    assertThat(valueLookup.apply("A", null)).isEqualTo(0.0);
+    assertThat(valueLookup.apply("B", null)).isEqualTo(2.5);
+    assertThat(valueWithDefault.apply("A", null)).isEqualTo(0.0);
+    assertThat(valueWithDefault.apply("missing", null)).isEqualTo(-1.0);
+    assertThatThrownBy(() -> valueLookup.apply("missing", null))
       .isInstanceOf(NoSuchElementException.class)
       .hasMessageContaining("missing");
     assertThat(mappingLookup.apply("", "A")).isEqualTo(0.0);

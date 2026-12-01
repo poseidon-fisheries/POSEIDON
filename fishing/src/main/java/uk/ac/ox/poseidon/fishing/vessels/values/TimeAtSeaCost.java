@@ -24,10 +24,10 @@ package uk.ac.ox.poseidon.fishing.vessels.values;
 
 import java.math.RoundingMode;
 import java.time.Duration;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.joda.money.Money;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -37,10 +37,14 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * hourly rate from {@code hourlyCosts}.
  */
 @RequiredArgsConstructor
-public class TimeAtSeaCost implements Function<Trip, Money> {
+public class TimeAtSeaCost implements Reporter<Trip, Object, Money> {
 
   @NonNull
-  private final Function<? super Vessel, ? extends Money> hourlyCosts;
+  private final Reporter<
+    ? super Vessel,
+    ? super Void,
+    ? extends Money
+  > hourlyCosts;
 
   /**
    * @return {@code hourlyCosts}'s rate for {@code trip}'s vessel, times the
@@ -48,10 +52,10 @@ public class TimeAtSeaCost implements Function<Trip, Money> {
    * @throws IllegalStateException if the trip has not ended
    */
   @Override
-  public Money apply(final Trip trip) {
+  public Money apply(final Trip trip, final Object argument) {
     final Duration timeAtSea = trip.getTotalTimeAtSea();
     return hourlyCosts
-      .apply(trip.getVessel())
+      .apply(trip.getVessel(), null)
       .multipliedBy(timeAtSea.toSeconds() / 3600.0, RoundingMode.HALF_EVEN);
   }
 }

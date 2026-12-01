@@ -91,7 +91,7 @@ class RebuildTest {
       protected Task<Vessel> newInstance(final VesselComponentScope scope) {
         events.add("build behaviour " + label);
         scope.addTeardown(_ -> events.add("end behaviour " + label));
-        memoriesFound.add(memory.get(scope).apply(scope.getVessel()));
+        memoriesFound.add(memory.get(scope).apply(scope.getVessel(), null));
         final Task<Vessel> task = new VesselTask() {
           @Override
           public Status execute() {

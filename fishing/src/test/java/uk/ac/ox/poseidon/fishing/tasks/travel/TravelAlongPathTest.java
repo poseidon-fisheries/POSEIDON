@@ -152,7 +152,7 @@ class TravelAlongPathTest {
       pathFinder,
       distanceCalculator,
       new CurrentTripDestination(),
-      v -> eventManager,
+      (v, _) -> eventManager,
       () -> NOW
     );
     @SuppressWarnings("unchecked")
@@ -203,8 +203,8 @@ class TravelAlongPathTest {
       FUEL_TANK,
       pathFinder,
       mock(DistanceCalculator.class),
-      v -> DESTINATION,
-      v -> mock(EventManager.class),
+      (v, _) -> DESTINATION,
+      (v, _) -> mock(EventManager.class),
       () -> NOW
     );
     setTaskObject(travelAlongPath, vesselCruisingAtTenKph());
@@ -226,8 +226,8 @@ class TravelAlongPathTest {
       FUEL_TANK,
       pathFinder,
       mock(DistanceCalculator.class),
-      v -> DESTINATION,
-      v -> mock(EventManager.class),
+      (v, _) -> DESTINATION,
+      (v, _) -> mock(EventManager.class),
       () -> NOW
     );
     setTaskObject(travelAlongPath, vesselCruisingAtTenKph());
@@ -252,8 +252,8 @@ class TravelAlongPathTest {
       FUEL_TANK,
       pathFinder,
       distanceCalculator,
-      v -> DESTINATION,
-      v -> mock(EventManager.class),
+      (v, _) -> DESTINATION,
+      (v, _) -> mock(EventManager.class),
       () -> NOW
     );
   }

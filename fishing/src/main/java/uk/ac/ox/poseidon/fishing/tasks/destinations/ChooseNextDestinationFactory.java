@@ -28,7 +28,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
  * A {@link TaskFactory} counterpart of {@link ChooseNextDestination},
- * built via {@link Factories#chooseNextDestination(ValueFactory)}.
+ * built via {@link Factories#chooseNextDestination(ReporterFactory)}.
  */
 @Getter
 @ToString
@@ -47,9 +47,10 @@ public class ChooseNextDestinationFactory
   extends TaskFactory<ChooseNextDestination>
 {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselComponentScope,
     ? super Vessel,
+    ? super Void,
     Optional<Cell>
   > destination;
 

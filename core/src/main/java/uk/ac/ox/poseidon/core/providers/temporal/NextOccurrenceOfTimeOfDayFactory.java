@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.core.providers.temporal;
 import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,13 +33,15 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.RelativeScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 
 /**
  * A {@link RelativeScopeFactory} counterpart of
  * {@link NextOccurrenceOfTimeOfDay}, built via
- * {@link Factories#nextOccurrenceAfter(ValueFactory, Factory...)}.
+ * {@link Factories#nextOccurrenceAfter(ReporterFactory, Factory...)}.
  */
 @Getter
 @ToString
@@ -48,13 +49,14 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NextOccurrenceOfTimeOfDayFactory<S extends Scope, C>
-  extends RelativeScopeFactory<S, Function<C, LocalDateTime>>
+  extends RelativeScopeFactory<S, Reporter<C, Object, LocalDateTime>>
   implements ValueFactory<S, C, LocalDateTime>
 {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super S,
     ? super C,
+    ? super Void,
     LocalDateTime
   > referenceDateTime;
 
@@ -62,7 +64,7 @@ public class NextOccurrenceOfTimeOfDayFactory<S extends Scope, C>
   private final ImmutableList<Factory<? super S, ? extends LocalTime>> times;
 
   @Override
-  protected Function<C, LocalDateTime> newInstance(final S scope) {
+  protected Reporter<C, Object, LocalDateTime> newInstance(final S scope) {
     return new NextOccurrenceOfTimeOfDay<>(
       referenceDateTime.get(scope),
       times

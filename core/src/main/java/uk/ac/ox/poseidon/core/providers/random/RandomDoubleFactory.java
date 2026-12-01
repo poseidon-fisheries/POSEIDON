@@ -23,13 +23,13 @@
 package uk.ac.ox.poseidon.core.providers.random;
 
 import ec.util.MersenneTwisterFast;
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.SimulationScopeFactory;
 import uk.ac.ox.poseidon.core.ValueFactory;
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.ValueFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomDoubleFactory
-  extends SimulationScopeFactory<Function<Object, Double>>
+  extends SimulationScopeFactory<Reporter<Object, Object, Double>>
   implements ValueFactory<SimulationScope, Object, Double>
 {
 
@@ -56,7 +56,9 @@ public class RandomDoubleFactory
   > rng;
 
   @Override
-  protected Function<Object, Double> newInstance(final SimulationScope scope) {
+  protected Reporter<Object, Object, Double> newInstance(
+    final SimulationScope scope
+  ) {
     return new RandomDouble(rng.get(scope), minimum, maximum);
   }
 }

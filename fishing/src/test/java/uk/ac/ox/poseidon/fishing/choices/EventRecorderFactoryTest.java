@@ -141,23 +141,25 @@ class EventRecorderFactoryTest {
   void recordsFromTheEventsGridAndGearInTheReceivingVesselsMemory() {
     recorder.get(scope).receive(event("PS", 10));
     recorder.get(scope).receive(event("PS", 4));
-    final var remembered = contents(memory.get(scope).apply(vessel));
+    final var remembered = contents(memory.get(scope).apply(vessel, null));
     assertThat(remembered.get(CELL).getKg(SPECIES)).isEqualTo(7);
-    assertThat(contents(memory.get(otherScope).apply(otherVessel))).isEmpty();
+    assertThat(
+      contents(memory.get(otherScope).apply(otherVessel, null))
+    ).isEmpty();
   }
 
   @Test
   void keepsGearPartitionsAndReturnsToTheOriginalEntries() {
     recorder.get(scope).receive(event("PS", 10));
-    final var ps = memory.get(scope).apply(vessel);
+    final var ps = memory.get(scope).apply(vessel, null);
     recorder.get(scope).receive(event("OTB", 4));
     when(vessel.getAttributes()).thenReturn(Map.of("gear", "OTB"));
     assertThat(
-      contents(memory.get(scope).apply(vessel)).get(CELL).getKg(SPECIES)
+      contents(memory.get(scope).apply(vessel, null)).get(CELL).getKg(SPECIES)
     ).isEqualTo(4);
     when(vessel.getAttributes()).thenReturn(Map.of("gear", "PS"));
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
-    assertThat(memory.get(scope).apply(vessel)).isSameAs(ps);
+    assertThat(memory.get(scope).apply(vessel, null)).isSameAs(ps);
     assertThat(contents(ps).get(CELL).getKg(SPECIES)).isEqualTo(10);
   }
 
@@ -166,11 +168,13 @@ class EventRecorderFactoryTest {
     final var event = event("PS", 0);
     final var listener = recorder.get(scope);
     vessel.getEventManager().broadcast(event);
-    assertThat(contents(memory.get(scope).apply(vessel))).isEmpty();
+    assertThat(contents(memory.get(scope).apply(vessel, null))).isEmpty();
     listener.receive(event);
-    assertThat(contents(memory.get(scope).apply(vessel))).containsKey(CELL);
+    assertThat(contents(memory.get(scope).apply(vessel, null))).containsKey(
+      CELL
+    );
     assertThat(
-      contents(memory.get(scope).apply(vessel)).get(CELL).isEmpty()
+      contents(memory.get(scope).apply(vessel, null)).get(CELL).isEmpty()
     ).isTrue();
   }
 
@@ -179,14 +183,14 @@ class EventRecorderFactoryTest {
     assertThat(recorder.get(scope)).isSameAs(recorder.get(scope));
     assertThat(recorder.get(scope)).isNotSameAs(recorder.get(otherScope));
     final var plain = numbersByCell();
-    assertThat(plain.get(scope).apply(vessel)).isSameAs(
-      plain.get(scope).apply(otherVessel)
+    assertThat(plain.get(scope).apply(vessel, null)).isSameAs(
+      plain.get(scope).apply(otherVessel, null)
     );
-    assertThat(plain.get(scope).apply(vessel)).isNotSameAs(
-      plain.get(otherScope).apply(vessel)
+    assertThat(plain.get(scope).apply(vessel, null)).isNotSameAs(
+      plain.get(otherScope).apply(vessel, null)
     );
-    assertThat(plain.get(scope).apply(vessel)).isNotSameAs(
-      numbersByCell().get(scope).apply(vessel)
+    assertThat(plain.get(scope).apply(vessel, null)).isNotSameAs(
+      numbersByCell().get(scope).apply(vessel, null)
     );
   }
 
@@ -207,7 +211,7 @@ class EventRecorderFactoryTest {
 
     recorder.get(scope).receive(new FishingTripEndEvent(trip));
 
-    assertThat(contents(memory.get(scope).apply(vessel))).containsExactly(
+    assertThat(contents(memory.get(scope).apply(vessel, null))).containsExactly(
       Map.entry(CELL, 0.0)
     );
   }

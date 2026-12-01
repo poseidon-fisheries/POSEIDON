@@ -24,22 +24,26 @@ package uk.ac.ox.poseidon.core.providers.temporal;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is the date of a date-time, read from it anew on every call. Built
- * via {@link Factories#dateOf(uk.ac.ox.poseidon.core.ValueFactory)} in this
+ * via {@link Factories#dateOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */
 @RequiredArgsConstructor
-public class DateOf<C> implements Function<C, LocalDate> {
+public class DateOf<C> implements Reporter<C, Object, LocalDate> {
 
-  private final @NonNull Function<? super C, ? extends LocalDateTime> dateTime;
+  private final @NonNull Reporter<
+    ? super C,
+    ? super Void,
+    ? extends LocalDateTime
+  > dateTime;
 
   @Override
-  public LocalDate apply(final C context) {
-    return dateTime.apply(context).toLocalDate();
+  public LocalDate apply(final C context, final Object argument) {
+    return dateTime.apply(context, null).toLocalDate();
   }
 }

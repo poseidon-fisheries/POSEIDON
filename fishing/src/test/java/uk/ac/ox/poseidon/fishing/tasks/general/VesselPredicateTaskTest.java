@@ -36,7 +36,7 @@ final class VesselPredicateTaskTest {
 
   private Status statusWhenPredicateIs(final boolean holds) {
     final VesselPredicateTask task = new VesselPredicateTask(
-      v -> v == vessel && holds
+      (v, _) -> v == vessel && holds
     );
     new BehaviorTree<>(task, vessel).step();
     return task.getStatus();

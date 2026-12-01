@@ -22,13 +22,13 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.values.attributes;
 
-import java.util.function.Function;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.GlobalScopeFactory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.ValueFactory;
 import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
@@ -43,14 +43,16 @@ import uk.ac.ox.poseidon.fishing.vessels.HasAttributes;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class StringAttributeFactory
-  extends GlobalScopeFactory<Function<HasAttributes, String>>
+  extends GlobalScopeFactory<Reporter<HasAttributes, Object, String>>
   implements ValueFactory<Scope, HasAttributes, String>
 {
 
   private final String name;
 
   @Override
-  protected Function<HasAttributes, String> newInstance(final Scope scope) {
+  protected Reporter<HasAttributes, Object, String> newInstance(
+    final Scope scope
+  ) {
     return new StringAttribute(name);
   }
 }

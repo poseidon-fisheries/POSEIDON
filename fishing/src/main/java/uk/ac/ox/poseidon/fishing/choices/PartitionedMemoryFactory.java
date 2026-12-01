@@ -27,13 +27,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.ValueFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
 /**
  * A {@link VesselScopeFactory} counterpart of {@link PartitionedMemory},
- * built via {@link Factories#catchesByCellPartitionedBy(ValueFactory)}.
+ * built via {@link Factories#catchesByCellPartitionedBy(ReporterFactory)}.
  * @param <T> the input type
  * @param <P> the partition key type
  * @param <K> the entry key type
@@ -51,9 +51,10 @@ public class PartitionedMemoryFactory<
   M
 > extends VesselScopeFactory<PartitionedMemory<T, P, K, M>> {
 
-  private final ValueFactory<
+  private final ReporterFactory<
     ? super VesselScope,
     ? super T,
+    ? super Void,
     ? extends P
   > partitionKey;
 

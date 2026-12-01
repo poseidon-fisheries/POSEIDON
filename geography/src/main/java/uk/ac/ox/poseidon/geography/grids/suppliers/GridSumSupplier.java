@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.grids.suppliers;
 
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
 /**
@@ -32,12 +32,12 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
  * {@link Factories#gridSum(uk.ac.ox.poseidon.core.Factory)} in this package.
  */
 @RequiredArgsConstructor
-public class GridSumSupplier implements Function<Object, Double> {
+public class GridSumSupplier implements Reporter<Object, Object, Double> {
 
   private final DoubleGrid grid;
 
   @Override
-  public Double apply(final Object context) {
+  public Double apply(final Object context, final Object argument) {
     return grid.getSum();
   }
 }

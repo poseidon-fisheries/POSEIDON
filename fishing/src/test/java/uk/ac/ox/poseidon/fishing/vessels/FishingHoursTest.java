@@ -94,10 +94,10 @@ class FishingHoursTest {
     LocalTime.of(6, 0)
   );
   private final ValueFactory<Scope, Object, LocalTime> openingTime = scope ->
-    context ->
+    (context, _) ->
       opening.get();
   private final ValueFactory<Scope, Object, LocalTime> closingTime = scope ->
-    context ->
+    (context, _) ->
       closing.get();
   /** The date-times at which the vessel started a set, in order. */
   private final List<LocalDateTime> setStarts = new ArrayList<>();

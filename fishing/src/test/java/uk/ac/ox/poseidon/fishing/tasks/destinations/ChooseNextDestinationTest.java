@@ -62,7 +62,7 @@ class ChooseNextDestinationTest {
 
     assertThat(
       run(
-        new ChooseNextDestination(chosenFor ->
+        new ChooseNextDestination((chosenFor, _) ->
           chosenFor == vessel ? Optional.of(NEXT) : Optional.empty()
         )
       )
@@ -75,7 +75,7 @@ class ChooseNextDestinationTest {
     when(vessel.getCurrentTrip()).thenReturn(trip);
 
     assertThat(
-      run(new ChooseNextDestination(chosenFor -> Optional.empty()))
+      run(new ChooseNextDestination((chosenFor, _) -> Optional.empty()))
     ).isEqualTo(Status.FAILED);
     verify(trip, never()).setDestination(any());
   }
@@ -85,7 +85,7 @@ class ChooseNextDestinationTest {
     when(vessel.getCurrentTrip()).thenReturn(null);
 
     assertThatThrownBy(() ->
-      run(new ChooseNextDestination(chosenFor -> Optional.of(NEXT)))
+      run(new ChooseNextDestination((chosenFor, _) -> Optional.of(NEXT)))
     ).isInstanceOf(IllegalStateException.class);
   }
 
@@ -95,7 +95,7 @@ class ChooseNextDestinationTest {
     final AtomicInteger picks = new AtomicInteger();
     assertThat(
       run(
-        new ChooseNextDestination(receiver -> {
+        new ChooseNextDestination((receiver, _) -> {
           picks.incrementAndGet();
           return Optional.of(NEXT);
         })

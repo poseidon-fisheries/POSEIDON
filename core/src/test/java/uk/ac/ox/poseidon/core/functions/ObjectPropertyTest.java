@@ -46,7 +46,8 @@ public class ObjectPropertyTest {
   void asAValueReadsTheContext() {
     assertThat(
       new ObjectPropertyValue<Outer, String>(Outer.class, "name").apply(
-        new Outer()
+        new Outer(),
+        null
       )
     ).isEqualTo("outer");
   }
@@ -118,7 +119,9 @@ public class ObjectPropertyTest {
       .propertyPath("name")
       .build();
 
-    assertThat(factory.get(GLOBAL_SCOPE).apply(new Outer())).isEqualTo("outer");
+    assertThat(factory.get(GLOBAL_SCOPE).apply(new Outer(), null)).isEqualTo(
+      "outer"
+    );
   }
 
   @Test

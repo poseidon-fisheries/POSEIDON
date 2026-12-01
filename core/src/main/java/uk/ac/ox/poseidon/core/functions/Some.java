@@ -23,8 +23,8 @@
 package uk.ac.ox.poseidon.core.functions;
 
 import java.util.Optional;
-import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A value that is always present: the value of a delegate, under the same
@@ -36,15 +36,15 @@ import lombok.RequiredArgsConstructor;
  * @param <T> the type of the value
  */
 @RequiredArgsConstructor
-public class Some<C, T> implements Function<C, Optional<T>> {
+public class Some<C, T> implements Reporter<C, Object, Optional<T>> {
 
-  private final Function<? super C, ? extends T> delegate;
+  private final Reporter<? super C, ? super Void, ? extends T> delegate;
 
   /**
    * @throws NullPointerException if the delegate gives {@code null}
    */
   @Override
-  public Optional<T> apply(final C context) {
-    return Optional.of(delegate.apply(context));
+  public Optional<T> apply(final C context, final Object argument) {
+    return Optional.of(delegate.apply(context, null));
   }
 }

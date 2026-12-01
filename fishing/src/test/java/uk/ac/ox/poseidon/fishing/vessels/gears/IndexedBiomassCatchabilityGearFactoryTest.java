@@ -41,8 +41,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void expectsTheDurationItIsGivenBesideAVaryingOne() {
-    final ValueFactory<Scope, Object, Duration> duration = scope -> context ->
-      Duration.ofHours(1);
+    final ValueFactory<Scope, Object, Duration> duration = scope ->
+      (context, _) ->
+        Duration.ofHours(1);
     final Factory<Scope, Collection<? extends Species>> species = scope ->
       List.of(new Species("COD", "adult", "Cod"));
     final var factory = Factories.indexedBiomassCatchabilityGear(
@@ -79,8 +80,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void appliesFunctionPerSpecies() {
-    final ValueFactory<Scope, Object, Duration> duration = scope -> context ->
-      Duration.ofHours(1);
+    final ValueFactory<Scope, Object, Duration> duration = scope ->
+      (context, _) ->
+        Duration.ofHours(1);
     final Factory<Scope, Collection<? extends Species>> species = scope ->
       List.of(new Species("COD", "adult", "Cod"));
     final var factory = Factories.indexedBiomassCatchabilityGear(
@@ -97,8 +99,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void rejectsOutOfRangeProportions() {
-    final ValueFactory<Scope, Object, Duration> duration = scope -> context ->
-      Duration.ofHours(1);
+    final ValueFactory<Scope, Object, Duration> duration = scope ->
+      (context, _) ->
+        Duration.ofHours(1);
     final Factory<Scope, Collection<? extends Species>> species = scope ->
       List.of(new Species("COD", "adult", "Cod"));
     final var factory = Factories.indexedBiomassCatchabilityGear(

@@ -35,8 +35,8 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWi
 import com.badlogic.gdx.ai.btree.leaf.Success;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 
@@ -78,17 +78,19 @@ class VesselComponentTest {
     final Vessel vessel = vesselWith(component);
     final Vessel otherVessel = vesselWith(component);
 
-    final Function<Vessel, Object> value = component.get(GLOBAL_SCOPE);
+    final Reporter<Vessel, Object, Object> value = component.get(GLOBAL_SCOPE);
 
-    assertThat(value.apply(vessel)).isSameAs(component.of(vessel));
-    assertThat(value.apply(otherVessel)).isSameAs(component.of(otherVessel));
+    assertThat(value.apply(vessel, null)).isSameAs(component.of(vessel));
+    assertThat(value.apply(otherVessel, null)).isSameAs(
+      component.of(otherVessel)
+    );
   }
 
   @Test
   void asAVesselValueAComponentTheVesselLacksIsAWiringError() {
     final Vessel vessel = vesselWith();
 
-    assertThatThrownBy(() -> component.get(GLOBAL_SCOPE).apply(vessel))
+    assertThatThrownBy(() -> component.get(GLOBAL_SCOPE).apply(vessel, null))
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("Vessel vessel");
   }
