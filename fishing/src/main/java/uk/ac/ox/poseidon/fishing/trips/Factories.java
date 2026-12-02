@@ -28,8 +28,8 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory} for a
-   *         {@link CellWasFishedThisTrip} of the vessel it is given
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   *         {@link CellWasFishedThisTrip}, shared by every vessel
    * @see CellWasFishedThisTrip
    */
   public static CellWasFishedThisTripFactory cellWasFishedThisTrip() {

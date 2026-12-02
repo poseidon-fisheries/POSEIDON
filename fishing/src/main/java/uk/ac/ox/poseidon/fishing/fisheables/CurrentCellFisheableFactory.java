@@ -29,16 +29,16 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.FisheableGrid;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
 /**
- * A {@link VesselScopeFactory} for a {@link CurrentCellFisheable} over the
- * resolved {@code fisheableGrid}. Built via
+ * A {@link DerivedLevelFactory} for a {@link CurrentCellFisheable} over the
+ * resolved {@code fisheableGrid}, shared at the grid's level. Built via
  * {@link Factories#currentCellFisheable}.
  */
 @Getter
@@ -46,20 +46,15 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CurrentCellFisheableFactory
-  extends VesselScopeFactory<Reporter<Vessel, Object, Fisheable>>
-  implements ReporterFactory<VesselScope, Vessel, Object, Fisheable>
+public class CurrentCellFisheableFactory<S extends Scope>
+  extends DerivedLevelFactory<S, Reporter<Vessel, Object, Fisheable>>
+  implements ReporterFactory<S, Vessel, Object, Fisheable>
 {
 
-  private final Factory<
-    ? super VesselScope,
-    ? extends FisheableGrid
-  > fisheableGrid;
+  private final Factory<? super S, ? extends FisheableGrid> fisheableGrid;
 
   @Override
-  protected Reporter<Vessel, Object, Fisheable> newInstance(
-    final VesselScope scope
-  ) {
+  protected Reporter<Vessel, Object, Fisheable> newInstance(final S scope) {
     return new CurrentCellFisheable(fisheableGrid.get(scope));
   }
 }
