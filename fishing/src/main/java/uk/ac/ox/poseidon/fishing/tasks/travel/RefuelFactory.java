@@ -30,11 +30,11 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 
 /**
@@ -48,7 +48,10 @@ import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 @SuperBuilder(toBuilder = true)
 public class RefuelFactory extends TaskFactory<Refuel> {
 
-  private final VesselComponent<? extends FuelTank> fuelTank;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends FuelTank
+  > fuelTank;
   private final Factory<
     ? super AgentScope<Vessel>,
     ? extends FuelStationGrid
@@ -56,6 +59,9 @@ public class RefuelFactory extends TaskFactory<Refuel> {
 
   @Override
   protected Refuel newInstance(final AgentScope<Vessel> scope) {
-    return new Refuel(fuelTank, resolve(fuelStationGrid, scope).get());
+    return new Refuel(
+      resolve(fuelTank, scope),
+      resolve(fuelStationGrid, scope).get()
+    );
   }
 }

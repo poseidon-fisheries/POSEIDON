@@ -32,12 +32,9 @@
  * vessel register table
  * ({@link uk.ac.ox.poseidon.fishing.vessels.VesselRegisterFactory}), whose
  * later rows change the vessels' attributes or make them exit, through the
- * fleet. Each component is built by a single factory
- * ({@link uk.ac.ox.poseidon.fishing.vessels.FactoryComponent}) or by the
- * factory its value of one vessel attribute selects
- * ({@link uk.ac.ox.poseidon.fishing.vessels.VaryingComponent}), which the
- * vessel picks anew whenever an attribute it reads changes.
- * A vessel's hold/gear/engine/behaviour/etc. live in sibling packages
+ * fleet. Each vessel resolves its component inputs in its own scope, whether
+ * the input is a factory or a {@link uk.ac.ox.poseidon.core.ComponentSelector}.
+ * A vessel's hold, gear, engine and other components live in sibling packages
  * ({@link uk.ac.ox.poseidon.fishing.vessels.holds},
  * {@link uk.ac.ox.poseidon.fishing.vessels.gears},
  * {@link uk.ac.ox.poseidon.fishing.vessels.engines},

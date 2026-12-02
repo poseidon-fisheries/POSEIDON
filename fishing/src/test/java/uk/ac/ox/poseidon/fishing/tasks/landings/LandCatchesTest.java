@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.tasks.landings;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
@@ -57,7 +56,7 @@ class LandCatchesTest {
   private final Vessel vessel = mock(Vessel.class);
   private final Trip trip = mock(Trip.class);
   private final LandCatches landCatches = new LandCatches(
-    componentGiving(vessel, mock(Hold.class)),
+    () -> mock(Hold.class),
     (vessel, _) -> Duration.ZERO,
     () -> LocalDateTime.of(2026, 1, 1, 0, 0),
     marketGrid

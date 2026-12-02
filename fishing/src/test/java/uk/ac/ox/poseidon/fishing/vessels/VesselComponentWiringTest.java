@@ -22,27 +22,26 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
-import static java.util.Map.entry;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
  * A vessel component a consumer uses but the vessel specification does not
@@ -50,50 +49,39 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  */
 class VesselComponentWiringTest {
 
-  private final VesselComponent<Hold> listedHold = vesselComponent(
-    vesselComponentFactory(_ -> mock(Hold.class))
-  );
-
   @Test
-  void aComponentTheSpecificationLeavesOutFailsBeforeTheSimulationStarts() {
-    final VesselComponent<Hold> unlistedHold = vesselComponent(
-      vesselComponentFactory(_ -> mock(Hold.class))
-    );
-    final Scenario scenario = scenarioLanding(unlistedHold);
-
-    assertThatThrownBy(() -> scenario.startNewSimulation(0))
-      .isInstanceOf(IllegalStateException.class)
-      .hasMessageContaining("LandCatchesFactory")
-      .hasMessageContaining("not in the vessel specification");
-  }
-
-  @Test
-  void aComponentTheSpecificationListsPasses() {
-    assertThatCode(() ->
-      scenarioLanding(listedHold).startNewSimulation(0).finish()
-    ).doesNotThrowAnyException();
-  }
-
-  private Scenario scenarioLanding(final VesselComponent<Hold> hold) {
-    return Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
-      .component(
-        "vesselSpecification",
-        vesselSpecification(
-          fleet(
-            globally(mock(VesselField.class)),
-            globally(mock(PortGrid.class))
-          ),
-          behaviour(
-            landCatches(
-              hold,
-              constant(vesselComponentFactory(_ -> Duration.ZERO)),
-              vesselComponentFactory(_ -> mock(MarketGrid.class))
-            )
-          ),
-          entry("hold", listedHold)
-        )
+  void aBehaviourBuildsTheComponentsItUsesWithoutListingThem() {
+    final var hold = new AtomicReference<Hold>();
+    final var portGrid = SpecificationFixtures.portGridWithTheHomePort();
+    final var specification = vesselSpecification(
+      fleet(globally(mock(VesselField.class)), globally(portGrid)),
+      landCatches(
+        vesselComponentFactory(_ -> {
+          final Hold vesselHold = mock(Hold.class);
+          hold.set(vesselHold);
+          return vesselHold;
+        }),
+        constant(globally(Duration.ZERO)),
+        globally(mock(MarketGrid.class))
       )
-      .build();
+    );
+    final var simulation = Scenario.builder()
+      .startingDateTime(dateTime(LocalDateTime.of(2001, 1, 1, 0, 0)))
+      .component("specification", specification)
+      .build()
+      .startNewSimulation();
+    try {
+      simulation
+        .getComponent(VesselSpecification.class)
+        .create(
+          "vessel",
+          Optional.of(SpecificationFixtures.HOME_PORT_CODE),
+          Map.of()
+        );
+
+      assertThat(hold.get()).isNotNull();
+    } finally {
+      simulation.finish();
+    }
   }
 }

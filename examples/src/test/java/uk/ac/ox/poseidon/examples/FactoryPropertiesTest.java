@@ -37,13 +37,14 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Literals;
 
 /**
- * A scenario has one kind of part: a factory or a literal. So every builder
- * property of a factory is a factory, a literal (a primitive or boxed scalar, a
+ * A scenario is made of component sources and literals. Each builder
+ * property of a factory is a source, a literal (a primitive or boxed scalar, a
  * {@code String} or an enum), a list or a map, and the elements of a list and
  * the values of a map obey the same rule. The keys of a map are literals, and so
  * are the elements and keys of any list or map used as a key.
@@ -51,7 +52,7 @@ import uk.ac.ox.poseidon.core.utils.Literals;
 class FactoryPropertiesTest {
 
   @Test
-  void everyBuilderPropertyOfAFactoryIsAFactoryOrALiteral() throws IOException {
+  void everyBuilderPropertyOfAFactoryIsASourceOrALiteral() throws IOException {
     final List<String> offenders = new ArrayList<>();
     for (final Class<?> factoryClass : FactoryChildrenTest.factoryClasses(
       "uk.ac.ox.poseidon"
@@ -141,7 +142,7 @@ class FactoryPropertiesTest {
       return Arrays.stream(getBeanInfo(clazz).getPropertyDescriptors())
         .filter(property -> property.getReadMethod() != null)
         .filter(property -> !property.getName().equals("class"))
-        .filter(property -> !isFactoryOrLiteral(propertyType(property)))
+        .filter(property -> !isSourceOrLiteral(propertyType(property)))
         .map(property -> clazz.getName() + "." + property.getName())
         .toList();
     } catch (final IntrospectionException e) {
@@ -153,24 +154,24 @@ class FactoryPropertiesTest {
     return property.getReadMethod().getGenericReturnType();
   }
 
-  private static boolean isFactoryOrLiteral(final Type type) {
+  private static boolean isSourceOrLiteral(final Type type) {
     return switch (type) {
       case final Class<?> clazz -> Literals.isScalarType(clazz) ||
-        Factory.class.isAssignableFrom(clazz);
+        ComponentSource.class.isAssignableFrom(clazz);
       case final ParameterizedType parameterized -> isCollection(
         parameterized.getRawType()
       )
-        ? isFactoryOrLiteralCollection(parameterized)
-        : isFactoryOrLiteral(parameterized.getRawType());
+        ? isSourceOrLiteralCollection(parameterized)
+        : isSourceOrLiteral(parameterized.getRawType());
       case final WildcardType wildcard -> Arrays.stream(
         wildcard.getUpperBounds()
-      ).allMatch(FactoryPropertiesTest::isFactoryOrLiteral);
+      ).allMatch(FactoryPropertiesTest::isSourceOrLiteral);
       // A type parameter bounded only by Object holds a literal of any type,
       // which erasure hides: the factory checks it with Literals.isLiteral
       // when it is built
       case final TypeVariable<?> variable -> isBoundedOnlyByObject(variable) ||
         Arrays.stream(variable.getBounds()).allMatch(
-          FactoryPropertiesTest::isFactoryOrLiteral
+          FactoryPropertiesTest::isSourceOrLiteral
         );
       default -> false;
     };
@@ -180,12 +181,12 @@ class FactoryPropertiesTest {
    * The elements of a list and the values of a map are a factory or a literal;
    * the keys of a map are literals.
    */
-  private static boolean isFactoryOrLiteralCollection(
+  private static boolean isSourceOrLiteralCollection(
     final ParameterizedType collection
   ) {
     final Type[] arguments = collection.getActualTypeArguments();
     return (
-      isFactoryOrLiteral(arguments[arguments.length - 1]) &&
+      isSourceOrLiteral(arguments[arguments.length - 1]) &&
       Arrays.stream(arguments, 0, arguments.length - 1).allMatch(
         FactoryPropertiesTest::isLiteral
       )

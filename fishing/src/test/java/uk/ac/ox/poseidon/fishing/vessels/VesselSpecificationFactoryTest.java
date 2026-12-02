@@ -22,17 +22,14 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
-import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -44,11 +41,11 @@ class VesselSpecificationFactoryTest {
   private final Factory<? super SimulationScope<?>, Fleet> fleet = globally(
     null
   );
-  private final VesselComponent<?> holdComponent = vesselComponent(
-    object("hold")
+  private final Factory<? super AgentScope<Vessel>, ?> holdComponent = object(
+    "hold"
   );
-  private final VesselComponent<?> gearComponent = vesselComponent(
-    object("gear")
+  private final Factory<? super AgentScope<Vessel>, ?> gearComponent = object(
+    "gear"
   );
 
   @SuppressWarnings("unchecked")
@@ -62,14 +59,14 @@ class VesselSpecificationFactoryTest {
   void keepsListingOrder() {
     final var specification = vesselSpecification(
       fleet,
-      behaviour(vesselComponentFactory(_ -> null)),
-      entry("z", holdComponent),
-      entry("a", gearComponent)
+      vesselComponentFactory(_ -> null),
+      holdComponent,
+      gearComponent
     );
 
-    assertThat(specification.getComponents().keySet()).containsExactly(
-      "z",
-      "a"
+    assertThat(specification.getAdditionalComponents()).containsExactly(
+      holdComponent,
+      gearComponent
     );
   }
 
@@ -81,9 +78,9 @@ class VesselSpecificationFactoryTest {
         "vesselSpecification",
         vesselSpecification(
           this.<Fleet>literalStandIn("fleet"),
-          behaviour(literalStandIn("behaviour")),
-          entry("z", holdComponent),
-          entry("a", gearComponent)
+          literalStandIn("behaviour"),
+          holdComponent,
+          gearComponent
         )
       )
       .build();
@@ -95,21 +92,9 @@ class VesselSpecificationFactoryTest {
     final var specification = (VesselSpecificationFactory) loaded
       .getComponents()
       .get("vesselSpecification");
-    assertThat(specification.getComponents().keySet()).containsExactly(
-      "z",
-      "a"
+    assertThat(specification.getAdditionalComponents()).containsExactly(
+      holdComponent,
+      gearComponent
     );
-  }
-
-  @Test
-  void rejectsDuplicateName() {
-    assertThatThrownBy(() ->
-      vesselSpecification(
-        fleet,
-        behaviour(vesselComponentFactory(_ -> null)),
-        entry("hold", holdComponent),
-        entry("hold", gearComponent)
-      )
-    ).isInstanceOf(IllegalArgumentException.class);
   }
 }

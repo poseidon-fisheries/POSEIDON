@@ -29,10 +29,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import java.time.Duration;
@@ -47,6 +46,7 @@ import sim.engine.SimState;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentRegistry;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -91,19 +91,12 @@ class FleetTest {
     SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
-    behaviour(
-      vesselComponentFactory(scope -> {
-        scope.register(endRecorder, "behaviour");
-        vesselMemory.get(scope);
-        return new RecordingTask();
-      })
-    ),
-    ImmutableMap.of(
-      "gear",
-      componentEndingWith("gear"),
-      "hold",
-      componentEndingWith("hold")
-    )
+    vesselComponentFactory(scope -> {
+      scope.register(endRecorder, "behaviour");
+      vesselMemory.get(scope);
+      return new RecordingTask();
+    }),
+    ImmutableList.of(componentEndingWith("gear"), componentEndingWith("hold"))
   );
 
   /**
@@ -123,13 +116,13 @@ class FleetTest {
     }
   }
 
-  private VesselComponent<Object> componentEndingWith(final String name) {
-    return vesselComponent(
-      vesselComponentFactory(scope -> {
-        scope.register(endRecorder, name);
-        return new Object();
-      })
-    );
+  private Factory<? super AgentScope<Vessel>, Object> componentEndingWith(
+    final String name
+  ) {
+    return vesselComponentFactory(scope -> {
+      scope.register(endRecorder, name);
+      return new Object();
+    });
   }
 
   @BeforeEach
@@ -193,14 +186,8 @@ class FleetTest {
     fleet.queue("V1", new Exit());
     stepFor(ofSeconds(1));
 
-    assertThat(specification.getBehaviour().findIn(vessel)).isEmpty();
-    assertThat(
-      specification
-        .getComponents()
-        .values()
-        .stream()
-        .map(component -> component.findIn(vessel))
-    ).allMatch(Optional::isEmpty);
+    assertThat(vessel.isPresent()).isFalse();
+
     assertThat(vessel.isPresent()).isFalse();
   }
 

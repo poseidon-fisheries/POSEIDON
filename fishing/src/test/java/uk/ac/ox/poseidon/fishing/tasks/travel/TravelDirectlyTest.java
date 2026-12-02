@@ -40,6 +40,8 @@ import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 
 class TravelDirectlyTest {
 
+  private final TravelTasks travelTasks = new TravelTasks();
+
   @Test
   void takesTheDistanceOverTheCruisingSpeed() throws Exception {
     final DistanceCalculator distanceCalculator = mock(
@@ -48,8 +50,8 @@ class TravelDirectlyTest {
     when(distanceCalculator.distanceInKm(ORIGIN, DESTINATION)).thenReturn(5.0);
     final Vessel vessel = vesselCruisingAtTenKph();
     final TravelDirectly travelDirectly = new TravelDirectly(
-      ENGINE,
-      FUEL_TANK,
+      travelTasks::engine,
+      travelTasks::fuelTank,
       distanceCalculator,
       () -> NOW
     );
@@ -69,8 +71,8 @@ class TravelDirectlyTest {
     when(distanceCalculator.distanceInKm(ORIGIN, DESTINATION)).thenReturn(5.0);
     final Vessel vessel = vesselCruisingAtTenKph();
     final TravelDirectly travelDirectly = new TravelDirectly(
-      ENGINE,
-      FUEL_TANK,
+      travelTasks::engine,
+      travelTasks::fuelTank,
       distanceCalculator,
       () -> NOW
     );
@@ -79,7 +81,7 @@ class TravelDirectlyTest {
     travelDirectly.start();
     travelDirectly.complete();
 
-    verify(FUEL_TANK.of(vessel)).consumeFuel(15.0);
+    verify(travelTasks.fuelTank()).consumeFuel(15.0);
   }
 
   @Test
@@ -94,8 +96,8 @@ class TravelDirectlyTest {
       NOW.plusMinutes(30)
     ).iterator();
     final TravelDirectly travelDirectly = new TravelDirectly(
-      ENGINE,
-      FUEL_TANK,
+      travelTasks::engine,
+      travelTasks::fuelTank,
       distanceCalculator,
       clock::next
     );

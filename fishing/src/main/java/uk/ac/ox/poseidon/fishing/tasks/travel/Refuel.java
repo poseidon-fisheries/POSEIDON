@@ -25,13 +25,13 @@ package uk.ac.ox.poseidon.fishing.tasks.travel;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.Duration;
+import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStation;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTripTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 
 /**
@@ -42,7 +42,7 @@ import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 @RequiredArgsConstructor
 public class Refuel extends ExtendedTripTask {
 
-  private final @NonNull VesselComponent<? extends FuelTank> fuelTank;
+  private final @NonNull Supplier<? extends FuelTank> fuelTank;
   private final @NonNull FuelStationGrid fuelStationGrid;
   private Duration duration;
 
@@ -57,7 +57,7 @@ public class Refuel extends ExtendedTripTask {
   public void start() {
     super.start();
     final FuelStation.Purchase purchase = fuelStationFor(getVessel()).refill(
-      fuelTank.of(getVessel())
+      fuelTank.get()
     );
     duration = purchase.getDuration();
     getTrip().getAccount().subtract(purchase.getPrice());

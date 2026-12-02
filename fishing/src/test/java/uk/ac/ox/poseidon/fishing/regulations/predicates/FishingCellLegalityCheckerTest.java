@@ -27,8 +27,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
-import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -36,14 +34,14 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfter;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
-import uk.ac.ox.poseidon.fishing.vessels.FactoryComponent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -75,9 +73,7 @@ class FishingCellLegalityCheckerTest {
 
   private final Vessel vessel = mock(Vessel.class);
   private final Gear gear = mock(Gear.class);
-  private final VesselComponent<Gear> gearComponent = new FactoryComponent<>(
-    vesselComponentFactory(scope -> gear)
-  );
+  private final Supplier<Gear> gearComponent = () -> gear;
 
   @BeforeEach
   void setUp() {
@@ -85,7 +81,6 @@ class FishingCellLegalityCheckerTest {
     when(vesselField.getModelGrid()).thenReturn(MODEL_GRID);
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     when(vessel.getVesselField()).thenReturn(vesselField);
-    giveComponent(vessel, gearComponent, gear);
     when(gear.getExpectedDuration()).thenReturn(EXPECTED_SET);
   }
 
@@ -137,21 +132,26 @@ class FishingCellLegalityCheckerTest {
     final VesselField vesselField = mock(VesselField.class);
     when(vesselField.getModelGrid()).thenReturn(MODEL_GRID);
     when(otherVessel.getVesselField()).thenReturn(vesselField);
-    giveComponent(otherVessel, gearComponent, otherGear);
     final Cell otherCell = new Cell(1, 0);
     final LocalDateTime midnight = LocalDateTime.of(2013, 1, 19, 0, 0);
     final List<ExtendedFishingAction> checked = new ArrayList<>();
+    final Reporter<Vessel, Cell, LocalDateTime> start = (
+      startingVessel,
+      cell
+    ) ->
+      midnight
+        .plusHours(startingVessel == vessel ? 0 : 10)
+        .plusHours(cell.getX());
     final FishingCellLegalityChecker checker = new FishingCellLegalityChecker(
       gearComponent,
-      action -> checked.add(action),
-      (startingVessel, cell) ->
-        midnight
-          .plusHours(startingVessel == vessel ? 0 : 10)
-          .plusHours(cell.getX())
+      checked::add,
+      start
     );
+    final FishingCellLegalityChecker otherChecker =
+      new FishingCellLegalityChecker(() -> otherGear, checked::add, start);
 
     checker.apply(vessel, CANDIDATE);
-    checker.apply(otherVessel, otherCell);
+    otherChecker.apply(otherVessel, otherCell);
 
     assertThat(checked)
       .extracting(ExtendedFishingAction::getAgent)

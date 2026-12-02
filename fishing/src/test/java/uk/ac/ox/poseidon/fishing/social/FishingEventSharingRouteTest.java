@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.social;
 
-import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -43,9 +42,7 @@ import static uk.ac.ox.poseidon.fishing.social.Factories.sharedFishingActionList
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishingEventAccumulator;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
@@ -68,6 +65,7 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -84,7 +82,6 @@ import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.FleetFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
@@ -120,9 +117,8 @@ class FishingEventSharingRouteTest {
   private final Gear gear = mock(Gear.class);
   private final Hold hold = mock(Hold.class);
   private final Engine engine = mock(Engine.class);
-  private final VesselComponent<Gear> gearComponent = vesselComponent(
-    vesselComponentFactory(_ -> gear)
-  );
+  private final Factory<? super AgentScope<Vessel>, Gear> gearComponent =
+    vesselComponentFactory(_ -> gear);
   private final PartitionedMemoryFactory<
     HasAttributes,
     String,
@@ -164,54 +160,40 @@ class FishingEventSharingRouteTest {
     final String vesselRegister,
     final boolean withSharing
   ) {
-    final var vesselBehaviour = behaviour(waitFor(constant(days(1))));
-    final var holdComponent = vesselComponent(
-      vesselComponentFactory(_ -> hold)
-    );
-    final var engineComponent = vesselComponent(
-      vesselComponentFactory(_ -> engine)
-    );
+    final var vesselBehaviour = waitFor(constant(days(1)));
+    final var holdComponent = vesselComponentFactory(_ -> hold);
+    final var engineComponent = vesselComponentFactory(_ -> engine);
     final var vesselSpecification = withSharing
       ? vesselSpecification(
           baseFleet,
           vesselBehaviour,
-          entry("hold", holdComponent),
-          entry("gear", gearComponent),
-          entry("engine", engineComponent),
-          entry(
-            "ownCatchRecorder",
-            vesselComponent(
-              vesselEventListener(
-                fishingActionRecorder(
-                  fishingCell(),
-                  retainedCatch(),
-                  vesselMemory,
-                  exponentialMovingAverageOfBuckets(OWN_ALPHA)
-                )
-              )
+          holdComponent,
+          gearComponent,
+          engineComponent,
+          vesselEventListener(
+            fishingActionRecorder(
+              fishingCell(),
+              retainedCatch(),
+              vesselMemory,
+              exponentialMovingAverageOfBuckets(OWN_ALPHA)
             )
           ),
-          entry(
-            "friendsCatchRecorder",
-            vesselComponent(
-              sharedFishingActionListener(
-                fishingActionRecorder(
-                  fishingCell(),
-                  retainedCatch(),
-                  vesselMemory,
-                  exponentialMovingAverageOfBuckets(SOCIAL_ALPHA)
-                ),
-                fishingActionSharer
-              )
-            )
+          sharedFishingActionListener(
+            fishingActionRecorder(
+              fishingCell(),
+              retainedCatch(),
+              vesselMemory,
+              exponentialMovingAverageOfBuckets(SOCIAL_ALPHA)
+            ),
+            fishingActionSharer
           )
         )
       : vesselSpecification(
           baseFleet,
           vesselBehaviour,
-          entry("hold", holdComponent),
-          entry("gear", gearComponent),
-          entry("engine", engineComponent)
+          holdComponent,
+          gearComponent,
+          engineComponent
         );
     final var scenario = Scenario.builder()
       .startingDateTime(dateTime(LocalDate.of(2000, 1, 1).atStartOfDay()))

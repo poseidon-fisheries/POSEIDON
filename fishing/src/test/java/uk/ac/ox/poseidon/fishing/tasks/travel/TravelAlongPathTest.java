@@ -54,6 +54,8 @@ import uk.ac.ox.poseidon.geography.paths.PathFinder;
 
 class TravelAlongPathTest {
 
+  private final TravelTasks travelTasks = new TravelTasks();
+
   @Test
   void takesEachHopsDistanceOverTheCruisingSpeed() throws Exception {
     final DistanceCalculator distanceCalculator = mock(
@@ -88,7 +90,7 @@ class TravelAlongPathTest {
     travelAlongPath.execute();
     travelAlongPath.execute();
 
-    verify(FUEL_TANK.of(vessel)).consumeFuel(15.0);
+    verify(travelTasks.fuelTank()).consumeFuel(15.0);
   }
 
   @Test
@@ -147,8 +149,8 @@ class TravelAlongPathTest {
       new SimpleListener<>(TravelEvent.class, travelEvents::add)
     );
     final TravelAlongPath travel = new TravelAlongPath(
-      ENGINE,
-      FUEL_TANK,
+      travelTasks::engine,
+      travelTasks::fuelTank,
       pathFinder,
       distanceCalculator,
       new CurrentTripDestination(),
@@ -199,8 +201,8 @@ class TravelAlongPathTest {
     final PathFinder<Cell> pathFinder = mock(PathFinder.class);
     when(pathFinder.getPath(ORIGIN, DESTINATION)).thenReturn(Optional.empty());
     final TravelAlongPath travelAlongPath = new TravelAlongPath(
-      ENGINE,
-      FUEL_TANK,
+      travelTasks::engine,
+      travelTasks::fuelTank,
       pathFinder,
       mock(DistanceCalculator.class),
       (v, _) -> DESTINATION,
@@ -222,8 +224,8 @@ class TravelAlongPathTest {
       Optional.of(ImmutableList.of(ORIGIN))
     );
     final TravelAlongPath travelAlongPath = new TravelAlongPath(
-      ENGINE,
-      FUEL_TANK,
+      travelTasks::engine,
+      travelTasks::fuelTank,
       pathFinder,
       mock(DistanceCalculator.class),
       (v, _) -> DESTINATION,
@@ -239,7 +241,7 @@ class TravelAlongPathTest {
       .hasMessageContaining("does not match current destination");
   }
 
-  private static TravelAlongPath travelingFromOriginToDestination(
+  private TravelAlongPath travelingFromOriginToDestination(
     final DistanceCalculator distanceCalculator
   ) {
     @SuppressWarnings("unchecked")
@@ -248,8 +250,8 @@ class TravelAlongPathTest {
       Optional.of(ImmutableList.of(ORIGIN, DESTINATION))
     );
     return new TravelAlongPath(
-      ENGINE,
-      FUEL_TANK,
+      travelTasks::engine,
+      travelTasks::fuelTank,
       pathFinder,
       distanceCalculator,
       (v, _) -> DESTINATION,

@@ -23,12 +23,12 @@
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.Destination;
@@ -51,7 +51,10 @@ public final class Factories {
    * @see Refuel
    */
   public static RefuelFactory refuel(
-    final VesselComponent<? extends FuelTank> fuelTank,
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends FuelTank
+    > fuelTank,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends FuelStationGrid
@@ -75,8 +78,11 @@ public final class Factories {
    * @see TravelAlongPath
    */
   public static TravelAlongPathFactory travelAlongPathTo(
-    final VesselComponent<? extends Engine> engine,
-    final VesselComponent<? extends FuelTank> fuelTank,
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends FuelTank
+    > fuelTank,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends PathFinder<Cell>
@@ -117,8 +123,11 @@ public final class Factories {
    * @see TravelDirectly
    */
   public static TravelDirectlyFactory travelDirectly(
-    final VesselComponent<? extends Engine> engine,
-    final VesselComponent<? extends FuelTank> fuelTank,
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends FuelTank
+    > fuelTank,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends DistanceCalculator

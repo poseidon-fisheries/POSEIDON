@@ -25,12 +25,12 @@ package uk.ac.ox.poseidon.fishing.tasks.fishing;
 import static com.badlogic.gdx.ai.btree.Task.Status.FAILED;
 import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 
+import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 public class CheckIfFishingHereAndNowIsLegal extends VesselTask {
 
   @NonNull
-  private final VesselComponent<? extends Gear> gear;
+  private final Supplier<? extends Gear> gear;
 
   @NonNull
   private final Regulations<? super ExtendedFishingAction> regulations;
@@ -64,7 +64,7 @@ public class CheckIfFishingHereAndNowIsLegal extends VesselTask {
       getVessel(),
       clock.now(),
       getVessel().getCell(),
-      gear.of(getVessel())
+      gear.get()
     );
     return regulations.isPermitted(action) ? SUCCEEDED : FAILED;
   }

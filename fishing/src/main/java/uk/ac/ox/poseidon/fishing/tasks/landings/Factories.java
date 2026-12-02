@@ -26,11 +26,11 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.time.Duration;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 /**
@@ -50,7 +50,7 @@ public final class Factories {
    * @see LandCatchesFactory
    */
   public static LandCatchesFactory landCatches(
-    final VesselComponent<? extends Hold> hold,
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -67,11 +67,11 @@ public final class Factories {
    * @param duration   how long landing takes
    * @param marketGrid the markets the catch is sold to, by port
    * @return the same as
-   *         {@link #landCatches(VesselComponent, ReporterFactory, Factory)}, over
+   *         {@link #landCatches(ComponentSource, ReporterFactory, Factory)}, over
    *         a constant {@code duration}
    */
   public static LandCatchesFactory landCatches(
-    final VesselComponent<? extends Hold> hold,
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
     final Factory<? super AgentScope<Vessel>, ? extends Duration> duration,
     final Factory<? super AgentScope<Vessel>, ? extends MarketGrid> marketGrid
   ) {

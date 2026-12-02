@@ -30,41 +30,47 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link TravelTimeHomeFromCell},
- * built via {@link Factories#travelTimeHomeFromCell(VesselComponent, Factory)}.
+ * A {@link AgentLevelFactory} counterpart of {@link TravelTimeHomeFromCell},
+ * built via {@link Factories#travelTimeHomeFromCell(ComponentSource, Factory)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TravelTimeHomeFromCellFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Cell, Duration>>
-  implements ReporterFactory<S, Vessel, Cell, Duration>
+public class TravelTimeHomeFromCellFactory
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Cell, Duration>>
+  implements
+    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Cell, Duration>
 {
 
-  private final VesselComponent<? extends Engine> engine;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Engine
+  > engine;
   private final Factory<
-    ? super S,
+    ? super AgentScope<Vessel>,
     ? extends PathLengthCalculator
   > pathLengthCalculator;
 
   @Override
-  protected Reporter<Vessel, Cell, Duration> newInstance(final S scope) {
+  protected Reporter<Vessel, Cell, Duration> newInstance(
+    final AgentScope<Vessel> scope
+  ) {
     return new TravelTimeHomeFromCell(
-      engine,
+      resolve(engine, scope),
       resolve(pathLengthCalculator, scope).get()
     );
   }

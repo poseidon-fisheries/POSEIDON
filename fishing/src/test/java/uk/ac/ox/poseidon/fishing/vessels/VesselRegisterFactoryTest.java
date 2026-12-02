@@ -33,7 +33,6 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
@@ -181,7 +180,7 @@ class VesselRegisterFactoryTest {
     final var fleet = fleet(globally(vesselField), globally(portGrid));
     final var vesselSpecification = vesselSpecification(
       fleet,
-      behaviour(vesselComponentFactory(scope -> new RecordingTask()))
+      vesselComponentFactory(scope -> new RecordingTask())
     );
     simulation = Scenario.builder()
       .startingDateTime(dateTime(START))

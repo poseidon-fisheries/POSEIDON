@@ -34,7 +34,6 @@ import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +41,7 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import lombok.Getter;
 import lombok.NonNull;
 import org.joda.money.Money;
@@ -49,8 +49,9 @@ import sim.portrayal.Oriented2D;
 import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Agent;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSelector;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Components;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet.StepScheduler;
@@ -69,7 +70,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 /**
  * A fishing vessel, the model's agent: it has attributes, among them its home
  * port's code and its name, and components (its behaviour, gear, engine, hold
- * and the rest, each read through its {@link VesselComponent}), both as its
+ * and the rest), as its
  * {@link VesselSpecification} says. Its behaviour is the root
  * task of a gdx-ai behaviour tree, which the vessel runs: it repeatedly steps
  * the tree, rescheduling itself either after the running task's
@@ -248,10 +249,8 @@ public class Vessel implements Oriented2D, Agent {
   /** This vessel's running balance, which changes at once, from any call. */
   private final Account account = new Account();
 
-  /** The current instance of each component in this vessel's specification. */
   @Getter(NONE)
-  private final Map<VesselComponent<?>, Object> selectedComponents =
-    new LinkedHashMap<>();
+  private Supplier<? extends Task<Vessel>> behaviour;
 
   // Current state variables
   /** This vessel's current heading, in radians. */
@@ -343,11 +342,9 @@ public class Vessel implements Oriented2D, Agent {
     switch (statements.poll()) {
       case null -> {
         reconcileWhereabouts(dateTime);
-        if (
-          !previousAttributes.equals(attributes) ||
-          (previousWhereabouts instanceof Absent && isPresent())
-        ) {
-          selectComponents();
+        if (!previousAttributes.equals(attributes)) {
+          specification.scopeOf(this).reselectComponents();
+          renewBehaviourTree();
         }
         announceWhereaboutsChange(previousWhereabouts, whereabouts, dateTime);
       }
@@ -374,8 +371,7 @@ public class Vessel implements Oriented2D, Agent {
    */
   private void reconcileWhereabouts(final LocalDateTime dateTime) {
     final boolean homePortAndBehaviourResolve =
-      homePort.isPresent() &&
-      factoryFor(specification.getBehaviour()).isPresent();
+      homePort.isPresent() && behaviourHasEntry();
     if (!homePortAndBehaviourResolve) {
       checkState(
         !isAtSea(),
@@ -508,97 +504,43 @@ public class Vessel implements Oriented2D, Agent {
   ) {
     checkState(!isAtSea(), "Vessel %s cannot exit at sea.", id);
     factoryComponents.end();
-    selectedComponents.clear();
+    behaviour = null;
     tree = null;
     placeAt(new Absent());
     announceWhereaboutsChange(previousWhereabouts, whereabouts, dateTime);
     fleetExit.run();
   }
 
-  /**
-   * Selects the listed components in specification order, for both present and
-   * absent vessels. Each selected factory builds at most once for its owner.
-   * A change of behaviour selection renews the tree between runs.
-   */
-  void selectComponents() {
+  /** Resolves the behaviour and builds the vessel's additional components. */
+  void initialiseComponents() {
     final AgentScope<Vessel> scope = specification.scopeOf(this);
-    final VesselComponent<? extends Task<Vessel>> behaviour =
-      specification.getBehaviour();
-    final Object previousBehaviour = selectedComponents.get(behaviour);
+    behaviour = resolve(specification.getBehaviour(), scope);
+    renewBehaviourTree();
     specification
-      .listedComponents()
-      .forEach(component -> selectComponent(component, scope));
-    final Task<Vessel> selectedBehaviour = findComponent(behaviour).orElse(
-      null
+      .getAdditionalComponents()
+      .forEach(component -> resolve(component, scope));
+  }
+
+  private boolean behaviourHasEntry() {
+    final ComponentSource<?, ?> source = specification.getBehaviour();
+    return (
+      !(source instanceof final ComponentSelector<?, ?> selector) ||
+      selector.hasEntryFor(attributes)
     );
+  }
+
+  private void renewBehaviourTree() {
+    final Task<Vessel> selectedBehaviour = behaviourHasEntry()
+      ? behaviour.get()
+      : null;
+    final Task<Vessel> previousBehaviour =
+      tree == null ? null : tree.getChild(0);
     if (selectedBehaviour != previousBehaviour) {
       tree =
         selectedBehaviour == null
           ? null
           : new BehaviorTree<>(selectedBehaviour);
     }
-  }
-
-  private <T> void selectComponent(
-    final VesselComponent<T> component,
-    final AgentScope<Vessel> scope
-  ) {
-    final var factory = factoryFor(component);
-    if (factory.isPresent()) {
-      selectedComponents.put(component, resolve(factory.get(), scope).get());
-    } else {
-      selectedComponents.remove(component);
-      if (isPresent()) {
-        final String attribute = (
-          (VaryingComponent<T>) component
-        ).getAttribute();
-        throw new IllegalStateException(
-          "Vessel %s has the value %s for %s, which the varying component does not list".formatted(
-            id,
-            attributes.get(attribute),
-            attribute
-          )
-        );
-      }
-    }
-  }
-
-  /**
-   * @return what builds {@code component} for this vessel: its single
-   *         factory, or the factory selected by this vessel's attribute;
-   *         nothing if the attribute's value is not listed
-   */
-  private <T> Optional<
-    Factory<? super AgentScope<Vessel>, ? extends T>
-  > factoryFor(final VesselComponent<T> component) {
-    return switch (component) {
-      case final FactoryComponent<T> single -> Optional.of(single.getFactory());
-      case final VaryingComponent<T> chosen -> chosen.factoryFor(this);
-    };
-  }
-
-  /**
-   * @param component the component to read
-   * @return what {@code component} built for this vessel, if anything
-   * @throws IllegalStateException if this vessel was not created with
-   *                               {@code component}: a wiring error, not an
-   *                               absence
-   */
-  // The vessel keeps under a component only what its factory built, a T
-  @SuppressWarnings("unchecked")
-  <T> Optional<T> findComponent(final VesselComponent<T> component) {
-    final T product = (T) selectedComponents.get(component);
-    if (product == null) {
-      checkState(
-        specification
-          .listedComponents()
-          .anyMatch(listed -> listed == component),
-        "Vessel %s was not created with the component %s",
-        id,
-        component
-      );
-    }
-    return Optional.ofNullable(product);
   }
 
   /** @return {@link #heading} */

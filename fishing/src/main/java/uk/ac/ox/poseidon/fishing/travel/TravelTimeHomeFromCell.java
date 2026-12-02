@@ -23,12 +23,12 @@
 package uk.ac.ox.poseidon.fishing.travel;
 
 import java.time.Duration;
+import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -44,7 +44,7 @@ public class TravelTimeHomeFromCell
   implements Reporter<Vessel, Cell, Duration>
 {
 
-  private final @NonNull VesselComponent<? extends Engine> engine;
+  private final @NonNull Supplier<? extends Engine> engine;
   private final @NonNull PathLengthCalculator pathLengthCalculator;
 
   /**
@@ -65,7 +65,7 @@ public class TravelTimeHomeFromCell
       );
     return DistanceCalculator.travelDuration(
       pathLengthCalculator.lengthInKm(cell, homePortCell),
-      engine.of(vessel).getCruisingSpeedInKph()
+      engine.get().getCruisingSpeedInKph()
     );
   }
 }

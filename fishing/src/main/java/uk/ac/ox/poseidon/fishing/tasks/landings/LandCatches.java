@@ -26,13 +26,13 @@ import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.Duration;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTripTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 /**
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 @RequiredArgsConstructor
 public class LandCatches extends ExtendedTripTask {
 
-  private final VesselComponent<? extends Hold> hold;
+  private final Supplier<? extends Hold> hold;
   private final Reporter<? super Vessel, ? super Void, Duration> duration;
   private final Clock clock;
   private final MarketGrid marketGrid;
@@ -73,7 +73,7 @@ public class LandCatches extends ExtendedTripTask {
     );
     marketGrid
       .getMarket(vessel.getPortDockedAt())
-      .sell(vessel, hold.of(vessel).extractContent(), clock.now())
+      .sell(vessel, hold.get().extractContent(), clock.now())
       .summary()
       .values()
       .forEach(getTrip().getAccount()::add);

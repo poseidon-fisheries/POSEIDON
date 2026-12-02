@@ -29,16 +29,16 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link VesselHoldIsFilledTo},
+ * A {@link AgentLevelFactory} counterpart of {@link VesselHoldIsFilledTo},
  * built via {@link Factories#vesselHoldIsFilledTo}.
  */
 @Getter
@@ -46,21 +46,30 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class VesselHoldIsFilledToFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Object, Boolean>>
-  implements ReporterFactory<S, Vessel, Object, Boolean>
+public class VesselHoldIsFilledToFactory
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Boolean>>
+  implements
+    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Boolean>
 {
 
-  private final VesselComponent<? extends Hold> hold;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Hold
+  > hold;
   private final ReporterFactory<
-    ? super S,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Double
   > proportion;
 
   @Override
-  protected Reporter<Vessel, Object, Boolean> newInstance(final S scope) {
-    return new VesselHoldIsFilledTo(hold, resolve(proportion, scope).get());
+  protected Reporter<Vessel, Object, Boolean> newInstance(
+    final AgentScope<Vessel> scope
+  ) {
+    return new VesselHoldIsFilledTo(
+      resolve(hold, scope),
+      resolve(proportion, scope).get()
+    );
   }
 }

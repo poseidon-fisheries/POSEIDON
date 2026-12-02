@@ -30,20 +30,20 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
- * A {@link DerivedLevelFactory} for a {@link FishingCellLegalityChecker}.
+ * A {@link AgentLevelFactory} for a {@link FishingCellLegalityChecker}.
  * Built via {@link Factories#fishingCellLegalityChecker}.
  */
 @Getter
@@ -51,29 +51,35 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FishingCellLegalityCheckerFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Cell, Boolean>>
-  implements ReporterFactory<S, Vessel, Cell, Boolean>
+public class FishingCellLegalityCheckerFactory
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Cell, Boolean>>
+  implements
+    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Cell, Boolean>
 {
 
-  private final VesselComponent<? extends Gear> gear;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Gear
+  > gear;
 
   private final Factory<
-    ? super S,
+    ? super AgentScope<Vessel>,
     ? extends Regulations<? super ExtendedFishingAction>
   > regulations;
 
   private final ReporterFactory<
-    ? super S,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Cell,
     ? extends LocalDateTime
   > expectedFishingStart;
 
   @Override
-  protected Reporter<Vessel, Cell, Boolean> newInstance(final S scope) {
+  protected Reporter<Vessel, Cell, Boolean> newInstance(
+    final AgentScope<Vessel> scope
+  ) {
     return new FishingCellLegalityChecker(
-      gear,
+      resolve(gear, scope),
       resolve(regulations, scope).get(),
       resolve(expectedFishingStart, scope).get()
     );

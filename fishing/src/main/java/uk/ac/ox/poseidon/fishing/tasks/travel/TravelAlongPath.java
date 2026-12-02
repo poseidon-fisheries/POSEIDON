@@ -31,13 +31,13 @@ import static uk.ac.ox.poseidon.geography.distance.DistanceCalculator.travelDura
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.Destination;
@@ -55,8 +55,8 @@ import uk.ac.ox.poseidon.geography.paths.PathFinder;
 @RequiredArgsConstructor(access = PACKAGE)
 public class TravelAlongPath extends VesselTask {
 
-  private final VesselComponent<? extends Engine> engine;
-  private final VesselComponent<? extends FuelTank> fuelTank;
+  private final Supplier<? extends Engine> engine;
+  private final Supplier<? extends FuelTank> fuelTank;
   private final PathFinder<Cell> pathFinder;
   private final DistanceCalculator distanceCalculator;
   private final Reporter<
@@ -114,7 +114,7 @@ public class TravelAlongPath extends VesselTask {
         )
       );
     distanceToNextCell = 0;
-    cruisingSpeedInKph = engine.of(vessel).getCruisingSpeedInKph();
+    cruisingSpeedInKph = engine.get().getCruisingSpeedInKph();
     super.start();
   }
 
@@ -137,9 +137,9 @@ public class TravelAlongPath extends VesselTask {
 
     vessel.setCurrentCell(currentPath.getFirst());
     fuelTank
-      .of(vessel)
+      .get()
       .consumeFuel(
-        engine.of(vessel).getLitresOfFuelConsumedPerKm() * distanceToNextCell
+        engine.get().getLitresOfFuelConsumedPerKm() * distanceToNextCell
       );
 
     currentPath = currentPath.subList(1, currentPath.size());

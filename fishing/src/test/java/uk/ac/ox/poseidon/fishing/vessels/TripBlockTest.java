@@ -32,7 +32,6 @@ import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -103,7 +102,7 @@ class TripBlockTest {
       mock(TemporalSchedule.class),
       vesselField,
       portGrid,
-      behaviour(vesselComponentFactory(_ -> new ScriptedTask()))
+      vesselComponentFactory(_ -> new ScriptedTask())
     );
     when(vesselField.getCell(vessel)).thenReturn(PORT);
     when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));

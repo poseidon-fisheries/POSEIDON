@@ -27,7 +27,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
@@ -83,7 +82,7 @@ class SocialNetworkFactoryTest {
 
     final Vessel vessel = vesselSpecification(
       globally(fleet),
-      behaviour(vesselComponentFactory(scope -> new Success<>()))
+      vesselComponentFactory(scope -> new Success<>())
     )
       .get(SimulationScope.of(simulation))
       .create("A", Optional.empty(), Map.of());

@@ -26,16 +26,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
-import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.fishing.vessels.FactoryComponent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -49,10 +46,7 @@ final class DepartNowActionFunctionTest {
     when(vessel.getAttributes()).thenReturn(Map.of());
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     final Gear gear = mock(Gear.class);
-    final VesselComponent<Gear> gearComponent = new FactoryComponent<>(
-      vesselComponentFactory(scope -> gear)
-    );
-    giveComponent(vessel, gearComponent, gear);
+    final Supplier<Gear> gearComponent = () -> gear;
 
     final DepartNow action = new DepartNowActionFunction(
       gearComponent,

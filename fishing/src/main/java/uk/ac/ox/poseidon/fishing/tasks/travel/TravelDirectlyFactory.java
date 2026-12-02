@@ -31,10 +31,10 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
@@ -50,8 +50,14 @@ import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 @SuperBuilder(toBuilder = true)
 public class TravelDirectlyFactory extends TaskFactory<TravelDirectly> {
 
-  private final VesselComponent<? extends Engine> engine;
-  private final VesselComponent<? extends FuelTank> fuelTank;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Engine
+  > engine;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends FuelTank
+  > fuelTank;
   private final Factory<
     ? super AgentScope<Vessel>,
     ? extends DistanceCalculator
@@ -60,8 +66,8 @@ public class TravelDirectlyFactory extends TaskFactory<TravelDirectly> {
   @Override
   protected TravelDirectly newInstance(final AgentScope<Vessel> scope) {
     return new TravelDirectly(
-      engine,
-      fuelTank,
+      resolve(engine, scope),
+      resolve(fuelTank, scope),
       resolve(distance, scope).get(),
       resolve(clock(), scope).get()
     );

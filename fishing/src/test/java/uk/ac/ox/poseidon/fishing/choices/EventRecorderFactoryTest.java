@@ -27,7 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
 import static uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntriesTest.contents;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
 import com.google.common.collect.ImmutableList;
@@ -43,7 +43,6 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.HasAttributes;
-import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -228,10 +227,7 @@ class EventRecorderFactoryTest {
       memory,
       keepLastReceived()
     );
-    final var scenario = Scenario.builder()
-      .component("recorder", vesselComponent(recorder))
-      .component("memory", vesselComponent(memory))
-      .build();
+    final var scenario = scenarioHolding(recorder, memory);
     final var yaml = new ScenarioWriter().write(scenario);
     final var loaded = new ScenarioLoader().load(yaml);
     assertThat(new ScenarioWriter().write(loaded)).isEqualTo(yaml);
@@ -239,10 +235,7 @@ class EventRecorderFactoryTest {
 
   @Test
   void actionRecorderFactoryRoundTripsThroughScenarioYaml() {
-    final var scenario = Scenario.builder()
-      .component("recorder", vesselComponent(recorder))
-      .component("memory", vesselComponent(memory))
-      .build();
+    final var scenario = scenarioHolding(recorder, memory);
     final var yaml = new ScenarioWriter().write(scenario);
     final var loaded = new ScenarioLoader().load(yaml);
     assertThat(new ScenarioWriter().write(loaded)).isEqualTo(yaml);

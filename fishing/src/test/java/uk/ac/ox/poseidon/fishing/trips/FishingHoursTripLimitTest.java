@@ -44,6 +44,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -51,7 +52,6 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
@@ -74,10 +74,8 @@ class FishingHoursTripLimitTest {
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final Vessel vessel = mock(Vessel.class);
-  private final VesselComponent<Engine> engine = componentGiving(
-    vessel,
-    engineGoing10Kph()
-  );
+  private final Factory<? super AgentScope<Vessel>, Engine> engine =
+    componentGiving(vessel, engineGoing10Kph());
   private final Factory<Scope, PathLengthCalculator> pathLengths = globally(
     pathLengthCalculator()
   );
@@ -109,6 +107,7 @@ class FishingHoursTripLimitTest {
   @BeforeEach
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getCell()).thenReturn(PORT);
     when(vessel.getHomePortCell()).thenReturn(Optional.of(PORT));
   }
@@ -131,7 +130,7 @@ class FishingHoursTripLimitTest {
       constant(duration(0, 1, 0, 0)),
       travelTimeHomeFromCell(engine, pathLengths)
     )
-      .get(scope)
+      .get(AgentScope.of(scope, vessel))
       .apply(vessel, CANDIDATE);
   }
 
@@ -161,7 +160,7 @@ class FishingHoursTripLimitTest {
         constant(duration(0, 1, 0, 0)),
         travelTimeHomeFromCell(engine, pathLengths)
       )
-        .get(scope)
+        .get(AgentScope.of(scope, vessel))
         .apply(vessel, CANDIDATE)
     ).isEqualTo(Duration.ofHours(5));
   }

@@ -22,44 +22,59 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 
-import java.util.Optional;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
-/**
- * Gives mocked vessels the components their tests read.
- */
+/** Gives mocked vessels the components their tests read. */
 public final class GivenComponents {
+
+  private static final Simulation SIMULATION = mock(Simulation.class);
 
   private GivenComponents() {}
 
-  /**
-   * @param vessel  a mocked vessel
-   * @param product what {@code vessel} holds
-   * @return a component through which {@code vessel} holds {@code product}
-   */
-  public static <T> VesselComponent<T> componentGiving(
-    final Vessel vessel,
-    final T product
-  ) {
-    final VesselComponent<T> component = new FactoryComponent<>(
-      vesselComponentFactory(scope -> product)
-    );
-    giveComponent(vessel, component, product);
-    return component;
+  /** @return a scope in which the mocked vessel builds its components */
+  public static AgentScope<Vessel> scopeOf(final Vessel vessel) {
+    if (vessel.getFactoryComponents() == null) {
+      when(vessel.getFactoryComponents()).thenReturn(new Components());
+    }
+    return AgentScope.of(SimulationScope.of(SIMULATION), vessel);
   }
 
-  /**
-   * @param vessel    a mocked vessel
-   * @param component the component to give {@code product} through
-   * @param product   what {@code vessel} holds
-   */
-  public static <T> void giveComponent(
+  /** @return a source of the component given to the mocked vessel */
+  public static <T> GivenComponent<T> componentGiving(
     final Vessel vessel,
-    final VesselComponent<T> component,
-    final T product
+    final T component
   ) {
-    when(vessel.findComponent(component)).thenReturn(Optional.of(product));
+    final var source = new GivenComponent<T>();
+    source.giveTo(vessel, component);
+    return source;
+  }
+
+  /** A source giving the components supplied by a test. */
+  public static final class GivenComponent<T> extends AgentLevelFactory<
+    Vessel,
+    T
+  > {
+
+    private final Map<Vessel, T> components = new IdentityHashMap<>();
+
+    /** Gives a mocked vessel its component before its first build. */
+    public void giveTo(final Vessel vessel, final T component) {
+      components.put(vessel, component);
+    }
+
+    @Override
+    protected T newInstance(final AgentScope<Vessel> scope) {
+      return components.get(vesselOf(scope));
+    }
   }
 }

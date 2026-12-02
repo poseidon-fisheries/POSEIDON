@@ -25,11 +25,12 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import org.joda.money.Money;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -167,31 +168,31 @@ public final class Factories {
    * @param hold       the hold to test
    * @param proportion the proportion of its capacity, in (0, 1], read for the
    *                   vessel tested, that the hold must have reached
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link VesselHoldIsFilledTo}
    * @see VesselHoldIsFilledTo
    */
-  public static <S extends Scope> VesselHoldIsFilledToFactory<S> vesselHoldIsFilledTo(
-    final VesselComponent<? extends Hold> hold,
+  public static VesselHoldIsFilledToFactory vesselHoldIsFilledTo(
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
     final ReporterFactory<
-      ? super S,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Double
     > proportion
   ) {
-    return new VesselHoldIsFilledToFactory<>(hold, proportion);
+    return new VesselHoldIsFilledToFactory(hold, proportion);
   }
 
   /**
    * @param hold       the hold to test
    * @param proportion the fixed proportion of its capacity, in (0, 1], that
    *                   the hold must have reached
-   * @return the same as {@link #vesselHoldIsFilledTo(VesselComponent,
+   * @return the same as {@link #vesselHoldIsFilledTo(ComponentSource,
    *         ReporterFactory)}, over a constant {@code proportion}
    */
-  public static <S extends Scope> VesselHoldIsFilledToFactory<S> vesselHoldIsFilledTo(
-    final VesselComponent<? extends Hold> hold,
+  public static VesselHoldIsFilledToFactory vesselHoldIsFilledTo(
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
     final double proportion
   ) {
     return vesselHoldIsFilledTo(hold, constant(proportion));
@@ -199,11 +200,11 @@ public final class Factories {
 
   /**
    * @param hold the hold to test
-   * @return the same as {@link #vesselHoldIsFilledTo(VesselComponent, double)}
+   * @return the same as {@link #vesselHoldIsFilledTo(ComponentSource, double)}
    *         at the whole capacity
    */
-  public static <S extends Scope> VesselHoldIsFilledToFactory<S> vesselHoldIsFull(
-    final VesselComponent<? extends Hold> hold
+  public static VesselHoldIsFilledToFactory vesselHoldIsFull(
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold
   ) {
     return vesselHoldIsFilledTo(hold, 1.0);
   }
@@ -254,12 +255,12 @@ public final class Factories {
    * @param propertyPath the dotted path of properties to follow from the
    *                     component, e.g. {@code "availableCapacityInKg"} of a
    *                     hold
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link ComponentProperty} of a vessel
    * @see ComponentPropertyFactory
    */
   public static <R> ComponentPropertyFactory<R> componentProperty(
-    final VesselComponent<?> component,
+    final ComponentSource<? super AgentScope<Vessel>, ?> component,
     final String propertyPath
   ) {
     return new ComponentPropertyFactory<>(component, propertyPath);

@@ -24,10 +24,10 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.function.Supplier;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.functions.ObjectProperty;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 
 /**
  * Reads a property of a vessel's component, following a dotted path of
@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
  */
 public class ComponentProperty<R> implements Reporter<Vessel, Object, R> {
 
-  private final VesselComponent<?> component;
+  private final Supplier<?> component;
   private final String propertyPath;
 
   // The getters are found on the component's own class, which a choice may
@@ -57,7 +57,7 @@ public class ComponentProperty<R> implements Reporter<Vessel, Object, R> {
    * @param propertyPath the dotted path of properties to follow from it
    */
   public ComponentProperty(
-    final VesselComponent<?> component,
+    final Supplier<?> component,
     final String propertyPath
   ) {
     this.component = checkNotNull(component);
@@ -66,7 +66,7 @@ public class ComponentProperty<R> implements Reporter<Vessel, Object, R> {
 
   @Override
   public R apply(final Vessel vessel, final Object argument) {
-    final Object value = component.of(vessel);
+    final Object value = component.get();
     return properties.get(value.getClass()).apply(null, value);
   }
 }

@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.vessels.gears;
 
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 
@@ -39,13 +38,13 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.ContextLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of
+ * A {@link ContextLevelFactory} counterpart of
  * {@link IndexedBiomassCatchabilityGear}, built via
  * {@link Factories#indexedBiomassCatchabilityGear}.
  */
@@ -54,37 +53,42 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IndexedBiomassCatchabilityGearFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
+public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactory<
+  X,
   IndexedBiomassCatchabilityGear
 > {
 
   private final ReporterFactory<
-    ? super S,
-    ? super Void,
+    ? super SimulationScope<X>,
+    ? super X,
     ? super Void,
     Duration
   > duration;
-  private final Factory<? super S, ? extends Duration> expectedDuration;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<X>,
+    ? extends Duration
+  > expectedDuration;
+  private final Factory<
+    ? super SimulationScope<X>,
     ? extends Collection<? extends Species>
   > species;
 
   private final ReporterFactory<
-    ? super S,
-    ? super Void,
+    ? super SimulationScope<X>,
+    ? super X,
     ? super Species,
     Double
   > proportionFunction;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<X>,
     ? extends Quantity<Mass>
   > minimumCatchThreshold;
 
   @Override
-  protected IndexedBiomassCatchabilityGear newInstance(final S scope) {
-    final var function = toFunction(resolve(proportionFunction, scope).get());
+  protected IndexedBiomassCatchabilityGear newInstance(
+    final SimulationScope<X> scope
+  ) {
+    final var function = contextualised(scope, proportionFunction);
     return new IndexedBiomassCatchabilityGear(
       SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(s ->
         checkUnitRange(function.apply(s), "proportion")
@@ -94,7 +98,7 @@ public class IndexedBiomassCatchabilityGearFactory<S extends Scope> extends Deri
         .to(KILOGRAM)
         .getValue()
         .doubleValue(),
-      toSupplier(toFunction(resolve(duration, scope).get())),
+      toSupplier(contextualised(scope, duration)),
       resolve(expectedDuration, scope).get()
     );
   }

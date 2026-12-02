@@ -34,6 +34,7 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for a vessel's {@link Gear}: inactive, a fixed proportion, or a
@@ -121,8 +122,8 @@ public final class Factories {
   }
 
   /**
-   * @param duration              how long one fishing event takes, asked with
-   *                              no context
+   * @param duration              how long one fishing event takes, read for the
+   *                              context of the build
    * @param expectedDuration      how long one fishing event is expected to
    *                              take
    * @param species               the species to index proportions over
@@ -130,28 +131,37 @@ public final class Factories {
    *                              species
    * @param minimumCatchThreshold per-species catch below this is discarded down
    *                              to zero
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for an
    *         {@link IndexedBiomassCatchabilityGear}
    * @see IndexedBiomassCatchabilityGear
    */
-  public static <S extends Scope> IndexedBiomassCatchabilityGearFactory<S> indexedBiomassCatchabilityGear(
+  public static <X> IndexedBiomassCatchabilityGearFactory<X> indexedBiomassCatchabilityGear(
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super SimulationScope<X>,
+      ? super X,
       ? super Void,
       Duration
     > duration,
-    final Factory<? super S, ? extends Duration> expectedDuration,
-    final Factory<? super S, ? extends Collection<? extends Species>> species,
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Duration
+    > expectedDuration,
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Collection<? extends Species>
+    > species,
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super SimulationScope<X>,
+      ? super X,
       ? super Species,
       Double
     > proportionFunction,
-    final Factory<? super S, ? extends Quantity<Mass>> minimumCatchThreshold
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Quantity<Mass>
+    > minimumCatchThreshold
   ) {
-    return new IndexedBiomassCatchabilityGearFactory<S>(
+    return new IndexedBiomassCatchabilityGearFactory<>(
       duration,
       expectedDuration,
       species,
@@ -229,16 +239,22 @@ public final class Factories {
    * @return the same as the overload taking a {@link ReporterFactory} duration,
    *         with a constant {@code duration} that is also the expected one
    */
-  public static <S extends Scope> IndexedBiomassCatchabilityGearFactory<S> indexedBiomassCatchabilityGear(
-    final Factory<? super S, ? extends Duration> duration,
-    final Factory<? super S, ? extends Collection<? extends Species>> species,
+  public static <X> IndexedBiomassCatchabilityGearFactory<X> indexedBiomassCatchabilityGear(
+    final Factory<? super SimulationScope<X>, ? extends Duration> duration,
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Collection<? extends Species>
+    > species,
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super SimulationScope<X>,
+      ? super X,
       ? super Species,
       Double
     > proportionFunction,
-    final Factory<? super S, ? extends Quantity<Mass>> minimumCatchThreshold
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Quantity<Mass>
+    > minimumCatchThreshold
   ) {
     return indexedBiomassCatchabilityGear(
       constant(duration),

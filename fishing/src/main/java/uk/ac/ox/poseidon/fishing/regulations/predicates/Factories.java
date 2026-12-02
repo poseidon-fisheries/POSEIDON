@@ -23,12 +23,12 @@
 package uk.ac.ox.poseidon.fishing.regulations.predicates;
 
 import java.time.LocalDateTime;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.regulations.Regulations;
@@ -51,20 +51,20 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link FishingCellLegalityChecker}
    * @see FishingCellLegalityCheckerFactory
    */
-  public static <S extends Scope> FishingCellLegalityCheckerFactory<S> fishingCellLegalityChecker(
-    final VesselComponent<? extends Gear> gear,
+  public static FishingCellLegalityCheckerFactory fishingCellLegalityChecker(
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear,
     final Factory<
-      ? super S,
+      ? super AgentScope<Vessel>,
       ? extends Regulations<? super ExtendedFishingAction>
     > regulations,
     final ReporterFactory<
-      ? super S,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Cell,
       ? extends LocalDateTime
     > expectedFishingStart
   ) {
-    return new FishingCellLegalityCheckerFactory<>(
+    return new FishingCellLegalityCheckerFactory(
       gear,
       regulations,
       expectedFishingStart

@@ -24,18 +24,14 @@ package uk.ac.ox.poseidon.fishing.tasks.travel;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
-import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
 import uk.ac.ox.poseidon.core.events.EventManager;
-import uk.ac.ox.poseidon.fishing.vessels.FactoryComponent;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -51,28 +47,27 @@ final class TravelTasks {
   /** The date the clock of the tasks made here reads. */
   static final LocalDateTime NOW = LocalDateTime.of(2026, 1, 1, 0, 0);
 
-  /** The engine component of the vessels made here. */
-  static final VesselComponent<Engine> ENGINE = new FactoryComponent<>(
-    vesselComponentFactory(scope -> mock(Engine.class))
-  );
+  private final Engine engine = mock(Engine.class);
+  private final FuelTank fuelTank = mock(FuelTank.class);
 
-  /** The fuel tank component of the vessels made here. */
-  static final VesselComponent<FuelTank> FUEL_TANK = new FactoryComponent<>(
-    vesselComponentFactory(scope -> mock(FuelTank.class))
-  );
+  TravelTasks() {
+    when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
+    when(engine.getLitresOfFuelConsumedPerKm()).thenReturn(3.0);
+  }
 
-  private TravelTasks() {}
+  Engine engine() {
+    return engine;
+  }
+
+  FuelTank fuelTank() {
+    return fuelTank;
+  }
 
   static Vessel vesselCruisingAtTenKph() {
     final Vessel vessel = mock(Vessel.class);
-    final Engine engine = mock(Engine.class);
     final Trip trip = mock(Trip.class);
-    when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
-    when(engine.getLitresOfFuelConsumedPerKm()).thenReturn(3.0);
     when(trip.getDestination()).thenReturn(DESTINATION);
     when(trip.getEventManager()).thenReturn(mock(EventManager.class));
-    giveComponent(vessel, ENGINE, engine);
-    giveComponent(vessel, FUEL_TANK, mock(FuelTank.class));
     when(vessel.getCell()).thenReturn(ORIGIN);
     when(vessel.getCurrentTrip()).thenReturn(trip);
     return vessel;

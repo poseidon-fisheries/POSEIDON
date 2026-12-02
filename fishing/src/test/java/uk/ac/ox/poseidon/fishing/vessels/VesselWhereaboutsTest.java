@@ -32,11 +32,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
 import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.specificationOf;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -57,8 +56,12 @@ import sim.engine.SimState;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSelector;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
@@ -132,13 +135,15 @@ class VesselWhereaboutsTest {
   }
 
   /** @return a vessel created as a source creates one, then first-stepped */
+  @SafeVarargs
+  @SuppressWarnings("varargs")
   private Vessel createVessel(
     final Optional<String> homePortCode,
     final Map<String, ?> attributes,
-    final VesselComponent<?>... components
+    final ComponentSource<? super AgentScope<Vessel>, ?>... components
   ) {
     return createVessel(
-      behaviour(vesselComponentFactory(_ -> new HourTask())),
+      vesselComponentFactory(_ -> new HourTask()),
       homePortCode,
       attributes,
       components
@@ -146,20 +151,37 @@ class VesselWhereaboutsTest {
   }
 
   /** @return a vessel with {@code behaviour}, created as a source does */
+  @SafeVarargs
+  @SuppressWarnings("varargs")
   private Vessel createVessel(
-    final VesselComponent<? extends Task<Vessel>> behaviour,
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    > behaviour,
     final Optional<String> homePortCode,
     final Map<String, ?> attributes,
-    final VesselComponent<?>... components
+    final ComponentSource<? super AgentScope<Vessel>, ?>... components
   ) {
     final Vessel vessel = fleet.createVessel(
       "vessel",
       specificationOf(behaviour, components)
     );
     vessel.setStartingState(homePortCode, attributes, schedule.now());
-    vessel.selectComponents();
+    vessel.initialiseComponents();
     vessel.scheduleFirstStep();
     return vessel;
+  }
+
+  private final Simulation componentSimulation = mock(Simulation.class);
+
+  private <T> T readComponent(
+    final ComponentSource<? super AgentScope<Vessel>, ? extends T> source,
+    final Vessel vessel
+  ) {
+    return resolve(
+      source,
+      AgentScope.of(SimulationScope.of(componentSimulation), vessel)
+    ).get();
   }
 
   /** @return when {@code vessel}'s stay at port began, as its reader says */
@@ -363,7 +385,7 @@ class VesselWhereaboutsTest {
     final Vessel vessel = createVessel(
       Optional.of(HOME_PORT_CODE),
       Map.of("generation", "old"),
-      varyingBy("generation", entry("old", build), entry("new", build))
+      selectedBy("generation", entry("old", build), entry("new", build))
     );
     assertThat(builtComponents).hasSize(1);
 
@@ -395,7 +417,7 @@ class VesselWhereaboutsTest {
     final Vessel vessel = createVessel(
       Optional.of(homePortCode),
       Map.of("generation", "old"),
-      varyingBy(
+      selectedBy(
         "generation",
         entry("old", recordingEventsIn(oldEvents)),
         entry("new", recordingEventsIn(newEvents))
@@ -438,12 +460,14 @@ class VesselWhereaboutsTest {
     > neverRead = vesselComponentFactory(_ -> (_, _) -> {
       throw new AssertionError("The old generation was read");
     });
-    final VesselComponent<Reporter<Vessel, Object, LocalDateTime>> reader =
-      varyingBy(
-        "generation",
-        entry("old", neverRead),
-        entry("new", currentPortStayStartDateTime())
-      );
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      Reporter<Vessel, Object, LocalDateTime>
+    > reader = selectedBy(
+      "generation",
+      entry("old", neverRead),
+      entry("new", currentPortStayStartDateTime())
+    );
     final Vessel vessel = createVessel(
       Optional.of(HOME_PORT_CODE),
       Map.of("generation", "old"),
@@ -459,9 +483,9 @@ class VesselWhereaboutsTest {
     );
     stepToTheNextBoundary();
 
-    assertThat(
-      vessel.findComponent(reader).orElseThrow().apply(vessel, null)
-    ).isEqualTo(START);
+    assertThat(readComponent(reader, vessel).apply(vessel, null)).isEqualTo(
+      START
+    );
   }
 
   @Test
@@ -487,7 +511,7 @@ class VesselWhereaboutsTest {
     final Vessel vessel = createVessel(
       Optional.of(HOME_PORT_CODE),
       Map.of(),
-      vesselComponent(recordingEventsIn(events))
+      recordingEventsIn(events)
     );
 
     vessel.queue(new Exit());
@@ -501,10 +525,13 @@ class VesselWhereaboutsTest {
   }
 
   /** @return a behaviour listed for the gears PS and OTB only */
-  private static VesselComponent<Task<Vessel>> behaviourForPsAndOtb() {
+  private static ComponentSelector<
+    Vessel,
+    Task<Vessel>
+  > behaviourForPsAndOtb() {
     final Factory<? super AgentScope<Vessel>, Task<Vessel>> hourTask =
       vesselComponentFactory(_ -> new HourTask());
-    return varyingBy("gear", entry("PS", hourTask), entry("OTB", hourTask));
+    return selectedBy("gear", entry("PS", hourTask), entry("OTB", hourTask));
   }
 
   /** @return a component recording in {@code log} its builds and its ends */
@@ -529,10 +556,11 @@ class VesselWhereaboutsTest {
    * @return a behaviour listed for the gears PS and OTB, recording in
    *         {@code log} the builds and ends of each gear's behaviour
    */
-  private static VesselComponent<Task<Vessel>> behaviourForPsAndOtbRecordingIn(
-    final List<String> log
-  ) {
-    return varyingBy(
+  private static ComponentSelector<
+    Vessel,
+    Task<Vessel>
+  > behaviourForPsAndOtbRecordingIn(final List<String> log) {
+    return selectedBy(
       "gear",
       entry("PS", behaviourRecordingBuildsIn(log, "PS")),
       entry("OTB", behaviourRecordingBuildsIn(log, "OTB"))
@@ -557,7 +585,7 @@ class VesselWhereaboutsTest {
       behaviourForPsAndOtb(),
       Optional.of(HOME_PORT_CODE),
       Map.of("gear", "GNS"),
-      vesselComponent(recordingBuildsIn(log))
+      recordingBuildsIn(log)
     );
 
     assertThat(vessel.getWhereabouts()).isEqualTo(new Absent());
@@ -573,7 +601,7 @@ class VesselWhereaboutsTest {
       behaviourForPsAndOtbRecordingIn(log),
       Optional.of("nowhere"),
       Map.of("gear", "PS"),
-      vesselComponent(recordingBuildsIn(log))
+      recordingBuildsIn(log)
     );
 
     assertThat(vessel.isPresent()).isFalse();
@@ -588,7 +616,7 @@ class VesselWhereaboutsTest {
       behaviourForPsAndOtbRecordingIn(log),
       Optional.of(HOME_PORT_CODE),
       Map.of("gear", "PS"),
-      vesselComponent(recordingBuildsIn(log))
+      recordingBuildsIn(log)
     );
 
     vessel.queue(settingGear("GNS"));
@@ -610,7 +638,7 @@ class VesselWhereaboutsTest {
       behaviourForPsAndOtbRecordingIn(log),
       Optional.of(HOME_PORT_CODE),
       Map.of("gear", "GNS"),
-      vesselComponent(recordingBuildsIn(log))
+      recordingBuildsIn(log)
     );
 
     vessel.queue(settingGear("PS"));
@@ -631,7 +659,7 @@ class VesselWhereaboutsTest {
       behaviourForPsAndOtbRecordingIn(log),
       Optional.of("nowhere"),
       Map.of("gear", "PS"),
-      varyingBy(
+      selectedBy(
         "gear",
         entry("PS", recordingBuildsIn(log)),
         entry("OTB", recordingBuildsIn(log))
@@ -655,7 +683,7 @@ class VesselWhereaboutsTest {
   void becomingPresentBuildsNothingAndStartsTheBehaviourStepping() {
     final List<String> log = new ArrayList<>();
     final List<LocalDateTime> runs = new ArrayList<>();
-    final VesselComponent<Task<Vessel>> behaviour = behaviour(
+    final Factory<? super AgentScope<Vessel>, Task<Vessel>> behaviour =
       vesselComponentFactory(_ ->
         new VesselTask() {
           @Override
@@ -666,13 +694,12 @@ class VesselWhereaboutsTest {
               : runFor(ofHours(1));
           }
         }
-      )
-    );
+      );
     final Vessel vessel = createVessel(
       behaviour,
       Optional.of("nowhere"),
       Map.of(),
-      vesselComponent(recordingBuildsIn(log))
+      recordingBuildsIn(log)
     );
     stepToTheNextBoundary();
     assertThat(runs).isEmpty();
@@ -688,23 +715,21 @@ class VesselWhereaboutsTest {
   @Test
   void aVesselKeepsItsMemoryHoldAndTankAcrossAbsence() {
     final MemoryFactory<Cell, Double> memory = numbersByCell();
-    final VesselComponent<MutableMemoryEntries<Cell, Double>> memoryEntries =
-      vesselComponent(
-        vesselComponentFactory(scope ->
-          memory.get(scope).apply(vesselOf(scope), null)
-        )
-      );
-    final VesselComponent<Hold> hold = vesselComponent(
+    final Factory<
+      ? super AgentScope<Vessel>,
+      MutableMemoryEntries<Cell, Double>
+    > memoryEntries = vesselComponentFactory(scope ->
+      memory.get(scope).apply(vesselOf(scope), null)
+    );
+    final Factory<? super AgentScope<Vessel>, Hold> hold =
       vesselComponentFactory(_ ->
         new StandardBiomassHold(
           bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
           10.0
         )
-      )
-    );
-    final VesselComponent<SimpleFuelTank> tank = vesselComponent(
-      vesselComponentFactory(_ -> new SimpleFuelTank(100, 100))
-    );
+      );
+    final Factory<? super AgentScope<Vessel>, SimpleFuelTank> tank =
+      vesselComponentFactory(_ -> new SimpleFuelTank(100, 100));
     final Vessel vessel = createVessel(
       Optional.of(HOME_PORT_CODE),
       Map.of(),
@@ -712,15 +737,16 @@ class VesselWhereaboutsTest {
       hold,
       tank
     );
-    memoryEntries
-      .of(vessel)
-      .record(PORT_CELL, 1.0, START, (_, observation, _) -> observation);
-    hold
-      .of(vessel)
-      .addContent(
-        new CategorisedCatch(Map.of(CATEGORY, Bucket.of(SPECIES, 6.0)))
-      );
-    tank.of(vessel).consumeFuel(40);
+    readComponent(memoryEntries, vessel).record(
+      PORT_CELL,
+      1.0,
+      START,
+      (_, observation, _) -> observation
+    );
+    readComponent(hold, vessel).addContent(
+      new CategorisedCatch(Map.of(CATEGORY, Bucket.of(SPECIES, 6.0)))
+    );
+    readComponent(tank, vessel).consumeFuel(40);
 
     vessel.queue(removingTheHomePort());
     stepToTheNextBoundary();
@@ -730,26 +756,34 @@ class VesselWhereaboutsTest {
 
     assertThat(vessel.isPresent()).isTrue();
     final Map<Cell, Double> rememberedValues = new HashMap<>();
-    memoryEntries.of(vessel).forEachEntry(rememberedValues::put);
+    readComponent(memoryEntries, vessel).forEachEntry(rememberedValues::put);
     assertThat(rememberedValues).containsExactly(entry(PORT_CELL, 1.0));
-    assertThat(hold.of(vessel).getContent().getTotalBiomassInKg()).isEqualTo(
-      6.0
+    assertThat(
+      readComponent(hold, vessel).getContent().getTotalBiomassInKg()
+    ).isEqualTo(6.0);
+    assertThat(readComponent(tank, vessel).getCurrentFuelInLitres()).isEqualTo(
+      60
     );
-    assertThat(tank.of(vessel).getCurrentFuelInLitres()).isEqualTo(60);
   }
 
   @Test
-  void aVesselBecomingPresentWithAValueItsVaryingComponentDoesNotListFails() {
+  void anUnmatchedComponentFailsOnlyWhenReadAfterTheVesselBecomesPresent() {
+    final var selector = selectedBy(
+      "gear",
+      entry("PS", recordingBuildsIn(new ArrayList<>()))
+    );
     final Vessel vessel = createVessel(
       Optional.of("nowhere"),
       Map.of("gear", "OTB"),
-      varyingBy("gear", entry("PS", recordingBuildsIn(new ArrayList<>())))
+      selector
     );
     assertThat(vessel.isPresent()).isFalse();
 
     vessel.queue(setting(HOME_PORT_CODE));
+    step();
 
-    assertThatThrownBy(this::step)
+    assertThat(vessel.isPresent()).isTrue();
+    assertThatThrownBy(() -> readComponent(selector, vessel))
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("gear")
       .hasMessageContaining("OTB");

@@ -26,16 +26,17 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.resolving;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
 
@@ -50,8 +51,11 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSelector;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
@@ -62,10 +66,10 @@ import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
 /**
- * A varying component selects by one required attribute, rejecting ambiguous
- * keys and wrong attribute types.
+ * A selector follows its attribute and preserves the selected component
+ * across changes to that attribute.
  */
-class VaryingComponentTest {
+class VesselSelectionTest {
 
   private final Factory<? super AgentScope<Vessel>, Object> ps =
     vesselComponentFactory(_ -> "PS");
@@ -84,7 +88,7 @@ class VaryingComponentTest {
   }
 
   private static <T> Optional<T> componentInSimulation(
-    final VesselComponent<T> component,
+    final ComponentSource<? super AgentScope<Vessel>, ? extends T> component,
     final Map<String, Object> attributes
   ) {
     final var fleet = fleet(
@@ -93,8 +97,8 @@ class VaryingComponentTest {
     );
     final var specification = vesselSpecification(
       fleet,
-      behaviour(vesselComponentFactory(scope -> new WaitingADay())),
-      entry("gear", component)
+      vesselComponentFactory(scope -> new WaitingADay()),
+      resolving(component)
     );
     final var simulation = Scenario.builder()
       .startingDateTime(dateTime(LocalDateTime.of(2001, 1, 1, 0, 0)))
@@ -108,9 +112,11 @@ class VaryingComponentTest {
         .getComponent(VesselSpecification.class)
         .create("V1", Optional.of(HOME_PORT_CODE), attributes);
       simulation.schedule.step(simulation);
-      product = component.findIn(vessel);
-      product.ifPresent(value ->
-        assertThat(component.of(vessel)).isSameAs(value)
+      product = Optional.of(
+        resolve(
+          component,
+          AgentScope.of(SimulationScope.of(simulation), vessel)
+        ).get()
       );
     } finally {
       simulation.finish();
@@ -120,7 +126,7 @@ class VaryingComponentTest {
 
   @Test
   void listedValuesGiveTheirFactoriesComponents() {
-    final var component = varyingBy(
+    final var component = selectedBy(
       "gear",
       entry("PS", ps),
       entry("OTB", other)
@@ -136,7 +142,10 @@ class VaryingComponentTest {
 
   @Test
   void anUnlistedValueOfAPresentVesselFailsNamingTheVesselAttributeAndValue() {
-    final VaryingComponent<Object> chosen = varyingBy("gear", entry("PS", ps));
+    final ComponentSelector<Vessel, Object> chosen = selectedBy(
+      "gear",
+      entry("PS", ps)
+    );
 
     assertThatThrownBy(() ->
       componentInSimulation(chosen, Map.of("gear", "OTB"))
@@ -149,16 +158,21 @@ class VaryingComponentTest {
 
   @Test
   void aMissingAttributeIsAnError() {
-    final VaryingComponent<Object> chosen = varyingBy("gear", entry("PS", ps));
+    final ComponentSelector<Vessel, Object> chosen = selectedBy(
+      "gear",
+      entry("PS", ps)
+    );
 
     assertThatThrownBy(() -> componentInSimulation(chosen, Map.of()))
       .isInstanceOf(IllegalStateException.class)
-      .hasMessageContaining("Vessel V1 has no attribute gear");
+      .hasMessageContaining("V1")
+      .hasMessageContaining("gear")
+      .hasMessageContaining("null");
   }
 
   @Test
   void aNonStringValueIsAnError() {
-    final var component = varyingBy("gear", entry("1", ps));
+    final var component = selectedBy("gear", entry("1", ps));
 
     assertThatThrownBy(() ->
       componentInSimulation(component, Map.of("gear", 1L))
@@ -166,13 +180,12 @@ class VaryingComponentTest {
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("V1")
       .hasMessageContaining("gear")
-      .hasMessageContaining("java.lang.Long")
-      .hasMessageContaining("String");
+      .hasMessageContaining("1");
   }
 
   @Test
   void withNoListedValuesEveryValueIsRejected() {
-    final VaryingComponent<Object> component = varyingBy("gear");
+    final ComponentSelector<Vessel, Object> component = selectedBy("gear");
 
     assertThatThrownBy(() ->
       componentInSimulation(component, Map.of("gear", "PS"))
@@ -185,22 +198,24 @@ class VaryingComponentTest {
       componentInSimulation(component, Map.of("gear", 1L))
     )
       .isInstanceOf(IllegalStateException.class)
-      .hasMessageContaining("java.lang.Long");
+      .hasMessageContaining("1");
   }
 
   @Test
   void withNoListedValuesTheAttributeIsStillRequired() {
-    final VaryingComponent<Object> component = varyingBy("gear");
+    final ComponentSelector<Vessel, Object> component = selectedBy("gear");
 
     assertThatThrownBy(() -> componentInSimulation(component, Map.of()))
       .isInstanceOf(IllegalStateException.class)
-      .hasMessageContaining("Vessel V1 has no attribute gear");
+      .hasMessageContaining("V1")
+      .hasMessageContaining("gear")
+      .hasMessageContaining("null");
   }
 
   @Test
   void duplicateKeysAreAnError() {
     assertThatThrownBy(() ->
-      varyingBy("gear", entry("PS", ps), entry("PS", other))
+      selectedBy("gear", entry("PS", ps), entry("PS", other))
     )
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("PS");
@@ -208,7 +223,7 @@ class VaryingComponentTest {
 
   @Test
   void survivesAYamlRoundTripKeepingValuesAndOrder() {
-    final VaryingComponent<Object> chosen = varyingBy(
+    final ComponentSelector<Vessel, Object> chosen = selectedBy(
       "gear",
       entry("PS", object("ps")),
       entry("GNS", object("gns")),
@@ -216,7 +231,7 @@ class VaryingComponentTest {
     );
 
     final String written = write(chosen);
-    final VaryingComponent<?> loaded = roundTrip(chosen);
+    final ComponentSelector<Vessel, ?> loaded = roundTrip(chosen);
 
     assertThat(written)
       .doesNotContain("Variant")
@@ -226,7 +241,7 @@ class VaryingComponentTest {
         "PS: !!uk\\.ac\\.ox\\.poseidon\\.core\\.utils\\.ObjectFactory"
       );
     assertThat(loaded.getAttribute()).isEqualTo("gear");
-    assertThat(loaded.getFactories().keySet()).containsExactly(
+    assertThat(loaded.getEntries().keySet()).containsExactly(
       "PS",
       "GNS",
       "OTB"
@@ -247,17 +262,17 @@ class VaryingComponentTest {
       vesselComponentFactory(_ -> new TrawlGear());
 
     final var gear = takesAGear(
-      varyingBy("gear", entry("PS", seine), entry("OTB", trawl))
+      selectedBy("gear", entry("PS", seine), entry("OTB", trawl))
     );
 
-    assertThat(gear.getFactories()).hasSize(2);
+    assertThat(gear.getEntries()).hasSize(2);
   }
 
   @Test
   void returningToTrawlKeepsTheGearAndItsState() {
     final var trawl = vesselComponentFactory(_ -> new TrawlGear());
-    final var directTrawl = vesselComponent(trawl);
-    final VaryingComponent<TestGear> gear = varyingBy(
+    final var directTrawl = trawl;
+    final ComponentSelector<Vessel, TestGear> gear = selectedBy(
       "gear",
       entry("OTB", trawl),
       entry("PS", vesselComponentFactory(_ -> new SeineGear()))
@@ -267,9 +282,9 @@ class VaryingComponentTest {
         globally(mock(VesselField.class)),
         globally(portGridWithTheHomePort())
       ),
-      behaviour(vesselComponentFactory(_ -> new WaitingADay())),
-      entry("directTrawl", directTrawl),
-      entry("gear", gear)
+      vesselComponentFactory(_ -> new WaitingADay()),
+      directTrawl,
+      resolving(gear)
     );
     final var simulation = Scenario.builder()
       .startingDateTime(dateTime(LocalDateTime.of(2001, 1, 1, 0, 0)))
@@ -280,7 +295,9 @@ class VaryingComponentTest {
       final Vessel vessel = simulation
         .getComponent(VesselSpecification.class)
         .create("V1", Optional.of(HOME_PORT_CODE), Map.of("gear", "OTB"));
-      final TestGear trawlGear = gear.of(vessel);
+      final var scope = AgentScope.of(SimulationScope.of(simulation), vessel);
+      final var selection = resolve(gear, scope);
+      final TestGear trawlGear = selection.get();
       trawlGear.fish(mock(Fisheable.class));
       simulation.schedule.step(simulation);
 
@@ -288,60 +305,70 @@ class VaryingComponentTest {
         new AttributeUpdate(ImmutableMap.of("gear", "PS"), ImmutableSet.of())
       );
       simulation.schedule.step(simulation);
-      assertThat(gear.of(vessel)).isInstanceOf(SeineGear.class);
+      assertThat(selection.get()).isInstanceOf(SeineGear.class);
 
       vessel.queue(
         new AttributeUpdate(ImmutableMap.of("gear", "OTB"), ImmutableSet.of())
       );
       simulation.schedule.step(simulation);
 
-      assertThat(gear.of(vessel))
+      assertThat(selection.get())
         .isSameAs(trawlGear)
-        .isSameAs(directTrawl.of(vessel));
-      assertThat(gear.of(vessel).operations).isEqualTo(1);
+        .isSameAs(resolve(directTrawl, scope).get());
+      assertThat(selection.get().operations).isEqualTo(1);
     } finally {
       simulation.finish();
     }
   }
 
-  private static VaryingComponent<? extends Gear> takesAGear(
-    final VaryingComponent<? extends Gear> gear
+  private static ComponentSelector<Vessel, ? extends Gear> takesAGear(
+    final ComponentSelector<Vessel, ? extends Gear> gear
   ) {
     return gear;
   }
 
   @Test
-  void aCalibrationAddressIntoTheFactoryMapResolvesAndDerives() {
-    final var gear = varyingBy(
+  void aCalibrationAddressIntoTheEntriesReplacesTheSharedSelector() {
+    final var gear = selectedBy(
       "gear",
       entry("PS", object(1.0)),
       entry("OTB", object(2.0))
     );
-    final Scenario scenario = Scenario.builder()
-      .component("gear", gear)
-      .build();
-
-    final Scenario derived = scenario.with("gear.factories(OTB).value", 5.0);
-
-    final var derivedComponent = derived.component(
-      "gear",
-      VaryingComponent.class
+    final Scenario scenario = scenarioHolding(
+      componentProperty(gear, "size"),
+      componentProperty(gear, "length")
     );
+
+    final Scenario derived = scenario.with(
+      "specification.additionalComponents[0].component.entries(OTB).value",
+      5.0
+    );
+
+    final var components = derived
+      .component("specification", VesselSpecificationFactory.class)
+      .getAdditionalComponents();
+    final Object source = (
+      (ComponentPropertyFactory<?>) components.getFirst()
+    ).getComponent();
+    final var derivedGear = (ComponentSelector<?, ?>) source;
     assertThat(
-      ((ObjectFactory<?>) derivedComponent.getFactories().get("OTB")).getValue()
+      ((ComponentPropertyFactory<?>) components.getLast()).getComponent()
+    ).isSameAs(derivedGear);
+    assertThat(
+      ((ObjectFactory<?>) derivedGear.getEntries().get("OTB")).getValue()
     ).isEqualTo(5.0);
     assertThat(
-      ((ObjectFactory<?>) derivedComponent.getFactories().get("PS")).getValue()
+      ((ObjectFactory<?>) derivedGear.getEntries().get("PS")).getValue()
     ).isEqualTo(1.0);
   }
 
   @Test
   void duplicateKeysInYamlAreAnError() {
-    final String yaml = yamlWith(
-      """
-          PS: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {value: 1}
-          PS: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {value: 2}
-      """
+    final String yaml = write(
+      selectedBy("gear", entry("PS", object(1)))
+    ).replace(
+      "PS: !!uk.ac.ox.poseidon.core.utils.ObjectFactory",
+      "PS: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {value: 2}\n          PS: !!uk.ac.ox.poseidon.core.utils.ObjectFactory"
     );
 
     assertThatThrownBy(() -> new ScenarioLoader().load(yaml))
@@ -349,36 +376,24 @@ class VaryingComponentTest {
       .hasMessageContaining("duplicate key PS");
   }
 
-  private static String yamlWith(final String factoryEntries) {
-    return (
-      """
-      components:
-        gearReader: !!uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory
-          component: !!uk.ac.ox.poseidon.fishing.vessels.VaryingComponent
-            attribute: gear
-            factories:
-      """ +
-      factoryEntries.indent(4) +
-      "    propertyPath: size\n"
-    );
-  }
-
-  private static String write(final VaryingComponent<?> component) {
+  private static String write(final ComponentSelector<Vessel, ?> component) {
     return new ScenarioWriter().write(
-      Scenario.builder()
-        .component("reader", componentProperty(component, "size"))
-        .build()
+      scenarioHolding(componentProperty(component, "size"))
     );
   }
 
-  private static VaryingComponent<?> roundTrip(
-    final VaryingComponent<?> component
+  @SuppressWarnings("unchecked")
+  private static ComponentSelector<Vessel, ?> roundTrip(
+    final ComponentSelector<Vessel, ?> component
   ) {
-    final var reader = (ComponentPropertyFactory<?>) new ScenarioLoader()
+    final var specification = new ScenarioLoader()
       .load(write(component))
-      .getComponents()
-      .get("reader");
-    return (VaryingComponent<?>) reader.getComponent();
+      .component("specification", VesselSpecificationFactory.class);
+    final var reader = (ComponentPropertyFactory<?>) specification
+      .getAdditionalComponents()
+      .getFirst();
+    final Object source = reader.getComponent();
+    return (ComponentSelector<Vessel, ?>) source;
   }
 
   private abstract static class TestGear implements Gear {

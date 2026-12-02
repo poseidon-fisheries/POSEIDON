@@ -34,7 +34,7 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.memoryBasedOptionValues;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.randomPicker;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
 
 import ec.util.MersenneTwisterFast;
 import java.time.LocalDateTime;
@@ -110,22 +110,14 @@ class PickerContractsFactoryTest {
 
   @Test
   void directReadingAndGenericPickerCompositionSurviveYamlRoundTrip() {
-    final Scenario scenario = Scenario.builder()
-      .component(
-        "memoryReader",
-        vesselComponent(memoryBasedOptionValues(numbersByCell()))
+    final Scenario scenario = scenarioHolding(
+      memoryBasedOptionValues(numbersByCell()),
+      epsilonGreedyPicker(
+        0.0,
+        randomPicker(constant(List.of(1, 2))),
+        fallbackPicker(some(constant(7)), some(constant(9)))
       )
-      .component(
-        "picker",
-        vesselComponent(
-          epsilonGreedyPicker(
-            0.0,
-            randomPicker(constant(List.of(1, 2))),
-            fallbackPicker(some(constant(7)), some(constant(9)))
-          )
-        )
-      )
-      .build();
+    );
     final String yaml = new ScenarioWriter().write(scenario);
     final Scenario loaded = new ScenarioLoader().load(yaml);
     assertThat(new ScenarioWriter().write(loaded)).isEqualTo(yaml);

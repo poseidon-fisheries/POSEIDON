@@ -24,13 +24,13 @@ package uk.ac.ox.poseidon.fishing.tasks.fishing;
 
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
 import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
@@ -53,7 +53,7 @@ public final class Factories {
    * @see CheckIfFishingHereAndNowIsLegal
    */
   public static CheckIfFishingHereAndNowIsLegalFactory checkIfFishingHereAndNowIsLegal(
-    final VesselComponent<? extends Gear> gear,
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Regulations<? super ExtendedFishingAction>
@@ -98,9 +98,12 @@ public final class Factories {
    * @see Fishing
    */
   public static FishingFactory fishing(
-    final VesselComponent<? extends Gear> gear,
-    final VesselComponent<? extends Hold> hold,
-    final VesselComponent<? extends FuelTank> fuelTank,
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear,
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends FuelTank
+    > fuelTank,
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,

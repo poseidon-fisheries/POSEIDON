@@ -27,15 +27,13 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.startingDateTi
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.joda.money.Money;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
@@ -92,30 +90,25 @@ public final class Factories {
   }
 
   /**
-   * @param fleet      the fleet the vessels join
-   * @param behaviour  the component that is the behaviour each vessel steps
-   * @param components the vessel's other components as name and component
-   *                   entries, in the order they are built
-   * @return a {@link SimulationLevelFactory} for a
-   *         {@link VesselSpecification}
-   * @throws IllegalArgumentException if a component name is given twice
-   * @see VesselSpecification
+   * @param fleet                the fleet the vessels join
+   * @param behaviour            the root task or selector for each vessel
+   * @param additionalComponents components built at each vessel's creation
+   * @return a factory for a {@link VesselSpecification}
    */
   @SafeVarargs
   public static VesselSpecificationFactory vesselSpecification(
     final Factory<? super SimulationScope<?>, ? extends Fleet> fleet,
-    final VesselComponent<? extends Task<Vessel>> behaviour,
-    final Map.Entry<String, ? extends VesselComponent<?>>... components
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    > behaviour,
+    final Factory<? super AgentScope<Vessel>, ?>... additionalComponents
   ) {
-    return VesselSpecificationFactory.builder()
-      .fleet(fleet)
-      .behaviour(behaviour)
-      .components(
-        ImmutableMap.<String, VesselComponent<?>>builder()
-          .putAll(Arrays.asList(components))
-          .buildOrThrow()
-      )
-      .build();
+    return new VesselSpecificationFactory(
+      fleet,
+      behaviour,
+      ImmutableList.copyOf(additionalComponents)
+    );
   }
 
   /**
@@ -210,60 +203,6 @@ public final class Factories {
       .changeCodes(changeCodes)
       .exitCodes(exitCodes)
       .build();
-  }
-
-  /**
-   * @param factory builds the component, for each vessel
-   * @return a vessel component built by {@code factory}
-   * @see FactoryComponent
-   */
-  public static <T> FactoryComponent<T> vesselComponent(
-    final Factory<? super AgentScope<Vessel>, ? extends T> factory
-  ) {
-    return new FactoryComponent<>(factory);
-  }
-
-  /**
-   * @param attribute the vessel attribute that determines the factory
-   * @param entries   the listed values, which are strings, and the factory that
-   *                  builds the component for each, in the order given
-   * @return a component varying by {@code attribute}
-   * @throws IllegalArgumentException if a value is listed twice
-   * @see VaryingComponent
-   */
-  @SafeVarargs
-  public static <T> VaryingComponent<T> varyingBy(
-    final String attribute,
-    final Map.Entry<
-      String,
-      ? extends Factory<? super AgentScope<Vessel>, ? extends T>
-    >... entries
-  ) {
-    return VaryingComponent.<T>builder()
-      .attribute(attribute)
-      .factories(
-        ImmutableMap.<
-          String,
-          Factory<? super AgentScope<Vessel>, ? extends T>
-        >builder()
-          .putAll(Arrays.asList(entries))
-          .buildOrThrow()
-      )
-      .build();
-  }
-
-  /**
-   * @param rootTask builds the root task of the vessel's behaviour tree, for
-   *                 each vessel
-   * @return the component that is the behaviour the vessel runs, built by
-   *         {@code rootTask}; pass it where a specification takes a vessel's
-   *         behaviour
-   * @see FactoryComponent
-   */
-  public static FactoryComponent<Task<Vessel>> behaviour(
-    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> rootTask
-  ) {
-    return new FactoryComponent<>(rootTask);
   }
 
   /**

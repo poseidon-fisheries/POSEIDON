@@ -22,11 +22,11 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
@@ -38,11 +38,11 @@ public class DepartNowActionFunction
   implements Reporter<Vessel, Object, DepartNow>
 {
 
-  private final VesselComponent<? extends Gear> gear;
+  private final Supplier<? extends Gear> gear;
   private final Clock clock;
 
   @Override
   public DepartNow apply(final Vessel vessel, final Object argument) {
-    return new DepartNow(vessel, clock.now(), gear.of(vessel));
+    return new DepartNow(vessel, clock.now(), gear.get());
   }
 }

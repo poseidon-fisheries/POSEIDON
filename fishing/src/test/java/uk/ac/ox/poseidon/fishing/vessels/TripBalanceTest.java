@@ -41,7 +41,6 @@ import static uk.ac.ox.poseidon.core.time.Factories.hours;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.*;
 import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.market.Factories.biomassMarket;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -66,6 +65,7 @@ import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -150,24 +150,16 @@ class TripBalanceTest {
       40
     );
     final var tank = new SimpleFuelTank(100, 100);
-    final var engineComponent = new FactoryComponent<>(
-      vesselComponentFactory(_ -> engine)
-    );
-    final var gearComponent = new FactoryComponent<>(
-      vesselComponentFactory(_ -> gear)
-    );
-    final var holdComponent = new FactoryComponent<>(
-      vesselComponentFactory(_ -> hold)
-    );
-    final var tankComponent = new FactoryComponent<>(
-      vesselComponentFactory(_ -> tank)
-    );
+    final var engineComponent = vesselComponentFactory(_ -> engine);
+    final var gearComponent = vesselComponentFactory(_ -> gear);
+    final var holdComponent = vesselComponentFactory(_ -> hold);
+    final var tankComponent = vesselComponentFactory(_ -> tank);
     final Vessel vessel = spy(
       newVessel(
         mock(TemporalSchedule.class),
         field,
         ports,
-        behaviour(vesselComponentFactory(_ -> new Success<>())),
+        vesselComponentFactory(_ -> new Success<>()),
         engineComponent,
         gearComponent,
         holdComponent,
@@ -183,7 +175,7 @@ class TripBalanceTest {
       .when(vessel)
       .setTaskDuration(any());
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
-    vessel.selectComponents();
+    vessel.initialiseComponents();
     vessel.getAccount().add(Money.of(CurrencyUnit.EUR, 1000));
     final var market = biomassMarket(globally(port), "market", "EUR").get(
       scope
@@ -237,9 +229,9 @@ class TripBalanceTest {
       List.of(
         travel(vessel, engineComponent, tankComponent, scope),
         new Fishing(
-          gearComponent,
-          holdComponent,
-          tankComponent,
+          () -> gear,
+          () -> hold,
+          () -> tank,
           (_, _) -> stock,
           disposition,
           uniformDiscardMortality(0.5).get(GLOBAL_SCOPE),
@@ -249,12 +241,12 @@ class TripBalanceTest {
         travel(vessel, engineComponent, tankComponent, scope),
         new DockAtDestination(() -> now.get()),
         new LandCatches(
-          holdComponent,
+          () -> hold,
           (_, _) -> Duration.ofMinutes(30),
           () -> now.get(),
           markets
         ),
-        new Refuel(tankComponent, stations)
+        new Refuel(() -> tank, stations)
       )
     );
     final var tree = new BehaviorTree<>(tripBlock, vessel);
@@ -342,8 +334,8 @@ class TripBalanceTest {
 
   private TravelAlongPath travel(
     final Vessel vessel,
-    final VesselComponent<Engine> engine,
-    final VesselComponent<SimpleFuelTank> tank,
+    final Factory<? super AgentScope<Vessel>, Engine> engine,
+    final Factory<? super AgentScope<Vessel>, SimpleFuelTank> tank,
     final SimulationScope<Void> scope
   ) {
     final PathFinder<Cell> pathFinder = (origin, destination) ->

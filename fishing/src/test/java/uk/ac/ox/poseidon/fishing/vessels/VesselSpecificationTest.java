@@ -29,11 +29,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +40,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -77,18 +77,11 @@ class VesselSpecificationTest {
     SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
-    behaviour(
-      vesselComponentFactory(scope -> {
-        events.add("behaviour " + vesselOf(scope).getId());
-        return new RecordingTask();
-      })
-    ),
-    ImmutableMap.of(
-      "gear",
-      recordedComponent("gear"),
-      "hold",
-      recordedComponent("hold")
-    )
+    vesselComponentFactory(scope -> {
+      events.add("behaviour " + vesselOf(scope).getId());
+      return new RecordingTask();
+    }),
+    ImmutableList.of(recordedComponent("gear"), recordedComponent("hold"))
   );
 
   /**
@@ -108,13 +101,13 @@ class VesselSpecificationTest {
     }
   }
 
-  private VesselComponent<Object> recordedComponent(final String name) {
-    return vesselComponent(
-      vesselComponentFactory(scope -> {
-        events.add(name + " " + vesselOf(scope).getId());
-        return new Object();
-      })
-    );
+  private Factory<? super AgentScope<Vessel>, Object> recordedComponent(
+    final String name
+  ) {
+    return vesselComponentFactory(scope -> {
+      events.add(name + " " + vesselOf(scope).getId());
+      return new Object();
+    });
   }
 
   @BeforeEach
@@ -165,17 +158,15 @@ class VesselSpecificationTest {
       SimulationScope.of(mock(Simulation.class)),
       fleet,
       schedule,
-      behaviour(
-        vesselComponentFactory(scope -> {
-          final Vessel vessel = vesselOf(scope);
-          assertThat(vessel.getAttributes()).containsEntry("gear", "PS");
-          assertThat(vessel.getHomePort()).containsSame(port);
-          assertThat(vessel.getAccount()).isNotNull();
-          vesselsBuilt.add(vessel);
-          return new RecordingTask();
-        })
-      ),
-      ImmutableMap.of()
+      vesselComponentFactory(scope -> {
+        final Vessel vessel = vesselOf(scope);
+        assertThat(vessel.getAttributes()).containsEntry("gear", "PS");
+        assertThat(vessel.getHomePort()).containsSame(port);
+        assertThat(vessel.getAccount()).isNotNull();
+        vesselsBuilt.add(vessel);
+        return new RecordingTask();
+      }),
+      ImmutableList.of()
     );
 
     final Vessel vessel = specification.create(

@@ -26,11 +26,12 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.time.Duration;
 import org.joda.money.Money;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 
@@ -48,14 +49,14 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link TravelTimeToCell}
    * @see TravelTimeToCell
    */
-  public static <S extends Scope> TravelTimeToCellFactory<S> travelTimeToCell(
-    final VesselComponent<? extends Engine> engine,
+  public static TravelTimeToCellFactory travelTimeToCell(
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
     final Factory<
-      ? super S,
+      ? super AgentScope<Vessel>,
       ? extends PathLengthCalculator
     > pathLengthCalculator
   ) {
-    return new TravelTimeToCellFactory<>(engine, pathLengthCalculator);
+    return new TravelTimeToCellFactory(engine, pathLengthCalculator);
   }
 
   /**
@@ -64,14 +65,14 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link TravelTimeHomeFromCell}
    * @see TravelTimeHomeFromCell
    */
-  public static <S extends Scope> TravelTimeHomeFromCellFactory<S> travelTimeHomeFromCell(
-    final VesselComponent<? extends Engine> engine,
+  public static TravelTimeHomeFromCellFactory travelTimeHomeFromCell(
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
     final Factory<
-      ? super S,
+      ? super AgentScope<Vessel>,
       ? extends PathLengthCalculator
     > pathLengthCalculator
   ) {
-    return new TravelTimeHomeFromCellFactory<>(engine, pathLengthCalculator);
+    return new TravelTimeHomeFromCellFactory(engine, pathLengthCalculator);
   }
 
   /**

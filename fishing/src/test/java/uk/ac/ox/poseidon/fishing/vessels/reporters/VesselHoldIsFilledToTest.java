@@ -23,24 +23,22 @@
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselHoldIsFull;
 
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.fishing.vessels.GivenComponents.GivenComponent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 class VesselHoldIsFilledToTest {
 
   private final Vessel vessel = mock(Vessel.class);
   private final Hold hold = mock(Hold.class);
-  private final VesselComponent<Hold> holdComponent = componentGiving(
+  private final GivenComponent<Hold> holdComponent = componentGiving(
     vessel,
     hold
   );
@@ -50,7 +48,7 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.9)).thenReturn(true);
 
     assertThat(
-      new VesselHoldIsFilledTo(holdComponent, (v, _) -> 0.9).apply(vessel, null)
+      new VesselHoldIsFilledTo(() -> hold, (v, _) -> 0.9).apply(vessel, null)
     ).isTrue();
   }
 
@@ -59,35 +57,26 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.9)).thenReturn(false);
 
     assertThat(
-      new VesselHoldIsFilledTo(holdComponent, (v, _) -> 0.9).apply(vessel, null)
+      new VesselHoldIsFilledTo(() -> hold, (v, _) -> 0.9).apply(vessel, null)
     ).isFalse();
   }
 
   @Test
   void readsTheThresholdForTheVesselOnEveryCall() {
-    final Vessel other = mock(Vessel.class);
-    final Hold otherHold = mock(Hold.class);
+    final var threshold = new java.util.concurrent.atomic.AtomicReference<>(
+      0.5
+    );
     when(hold.isFilledTo(0.5)).thenReturn(true);
-    when(otherHold.isFilledTo(1.0)).thenReturn(false);
-    giveComponent(other, holdComponent, otherHold);
-    final var filled = new VesselHoldIsFilledTo(holdComponent, (v, _) ->
-      v == vessel ? 0.5 : 1.0
+    when(hold.isFilledTo(1.0)).thenReturn(false);
+    final var filled = new VesselHoldIsFilledTo(
+      () -> hold,
+      (_, _) -> threshold.get()
     );
-
     assertThat(filled.apply(vessel, null)).isTrue();
-    assertThat(filled.apply(other, null)).isFalse();
-  }
 
-  @Test
-  void throwsForAVesselWithoutThatHold() {
-    final Vessel holdless = mock(Vessel.class);
+    threshold.set(1.0);
 
-    assertThatIllegalStateException().isThrownBy(() ->
-      new VesselHoldIsFilledTo(holdComponent, (v, _) -> 1.0).apply(
-        holdless,
-        null
-      )
-    );
+    assertThat(filled.apply(vessel, null)).isFalse();
   }
 
   @Test
@@ -95,9 +84,7 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(1.0)).thenReturn(true);
 
     assertThat(
-      vesselHoldIsFull(holdComponent)
-        .get(Scope.GLOBAL_SCOPE)
-        .apply(vessel, null)
+      vesselHoldIsFull(holdComponent).get(scopeOf(vessel)).apply(vessel, null)
     ).isTrue();
   }
 }

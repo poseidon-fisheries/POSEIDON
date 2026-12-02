@@ -30,7 +30,6 @@ import static org.assertj.core.api.Assertions.entry;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -48,6 +47,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
 import sim.util.Double2D;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
@@ -98,11 +100,10 @@ class VesselTest {
    *         behaviour} built, whose first step is not yet scheduled
    */
   private Vessel vesselWithItsBehaviour(final Task<Vessel> behaviour) {
-    final VesselComponent<Task<Vessel>> behaviourComponent = behaviour(
-      vesselComponentFactory(scope -> behaviour)
-    );
+    final Factory<? super AgentScope<Vessel>, Task<Vessel>> behaviourComponent =
+      vesselComponentFactory(scope -> behaviour);
     final Vessel vessel = vesselWithAHomePort(behaviourComponent);
-    vessel.selectComponents();
+    vessel.initialiseComponents();
     return vessel;
   }
 
@@ -111,7 +112,10 @@ class VesselTest {
    *         behaviour {@code behaviour} builds, with no component built
    */
   private Vessel vesselWithAHomePort(
-    final VesselComponent<? extends Task<Vessel>> behaviour
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    > behaviour
   ) {
     final PortGrid portGrid = mock(PortGrid.class);
     when(portGrid.getObject("P1")).thenReturn(Optional.of(mock(Port.class)));
@@ -371,7 +375,7 @@ class VesselTest {
       mock(TemporalSchedule.class),
       vesselField,
       portGrid,
-      behaviour(vesselComponentFactory(_ -> mock(VesselTask.class)))
+      vesselComponentFactory(_ -> mock(VesselTask.class))
     );
     when(vesselField.getCell(vessel)).thenReturn(PORT_CELL);
     when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
@@ -390,7 +394,7 @@ class VesselTest {
       schedule,
       mock(VesselField.class),
       portGrid,
-      behaviour(vesselComponentFactory(_ -> behaviour))
+      vesselComponentFactory(_ -> behaviour)
     );
 
     vessel.setStartingState(Optional.of("P1"), Map.of(), START);
@@ -569,10 +573,10 @@ class VesselTest {
       schedule,
       mock(VesselField.class),
       portGrid,
-      behaviour(vesselComponentFactory(_ -> behaviour))
+      vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.of("P1"), Map.of("gear", "PS"), START);
-    vessel.selectComponents();
+    vessel.initialiseComponents();
     final ExtendedFishingAction fishing = new ExtendedFishingAction(
       vessel,
       START,
@@ -606,7 +610,7 @@ class VesselTest {
   @Test
   void aRecordOfAVesselWithoutAModelledHomePortFailsNamingTheVessel() {
     final Vessel vessel = vesselWithAHomePort(
-      behaviour(vesselComponentFactory(_ -> behaviour))
+      vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.empty(), Map.of(), START);
 
@@ -649,7 +653,7 @@ class VesselTest {
       schedule,
       vesselField,
       portGrid,
-      behaviour(vesselComponentFactory(_ -> behaviour))
+      vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     final Cell destination = new Cell(4, 3);
@@ -674,7 +678,7 @@ class VesselTest {
       schedule,
       vesselField,
       portGrid,
-      behaviour(vesselComponentFactory(_ -> behaviour))
+      vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.of("P1"), Map.of(), START);
     final Double2D point = new Double2D(1, 2);

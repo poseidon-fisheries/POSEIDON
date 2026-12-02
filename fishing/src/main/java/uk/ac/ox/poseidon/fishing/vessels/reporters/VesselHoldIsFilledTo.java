@@ -22,11 +22,11 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 /**
@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 public class VesselHoldIsFilledTo implements Reporter<Vessel, Object, Boolean> {
 
   @NonNull
-  private final VesselComponent<? extends Hold> hold;
+  private final Supplier<? extends Hold> hold;
 
   @NonNull
   private final Reporter<? super Vessel, ? super Void, Double> proportion;
@@ -49,6 +49,6 @@ public class VesselHoldIsFilledTo implements Reporter<Vessel, Object, Boolean> {
    */
   @Override
   public Boolean apply(final Vessel vessel, final Object argument) {
-    return hold.of(vessel).isFilledTo(proportion.apply(vessel, null));
+    return hold.get().isFilledTo(proportion.apply(vessel, null));
   }
 }

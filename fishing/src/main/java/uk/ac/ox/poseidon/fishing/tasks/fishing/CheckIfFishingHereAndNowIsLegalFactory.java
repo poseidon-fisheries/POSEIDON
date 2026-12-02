@@ -31,11 +31,11 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
@@ -53,7 +53,10 @@ public class CheckIfFishingHereAndNowIsLegalFactory
   extends TaskFactory<CheckIfFishingHereAndNowIsLegal>
 {
 
-  private final VesselComponent<? extends Gear> gear;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Gear
+  > gear;
   private final Factory<
     ? super AgentScope<Vessel>,
     ? extends Regulations<? super ExtendedFishingAction>
@@ -64,7 +67,7 @@ public class CheckIfFishingHereAndNowIsLegalFactory
     final AgentScope<Vessel> scope
   ) {
     return new CheckIfFishingHereAndNowIsLegal(
-      gear,
+      resolve(gear, scope),
       resolve(regulations, scope).get(),
       resolve(clock(), scope).get()
     );

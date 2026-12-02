@@ -32,13 +32,13 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
 import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
@@ -54,9 +54,18 @@ import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 @SuperBuilder(toBuilder = true)
 public class FishingFactory extends TaskFactory<Fishing> {
 
-  private final VesselComponent<? extends Gear> gear;
-  private final VesselComponent<? extends Hold> hold;
-  private final VesselComponent<? extends FuelTank> fuelTank;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Gear
+  > gear;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Hold
+  > hold;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends FuelTank
+  > fuelTank;
   private final ReporterFactory<
     ? super AgentScope<Vessel>,
     ? super Vessel,
@@ -75,9 +84,9 @@ public class FishingFactory extends TaskFactory<Fishing> {
   @Override
   protected Fishing newInstance(final AgentScope<Vessel> scope) {
     return new Fishing(
-      gear,
-      hold,
-      fuelTank,
+      resolve(gear, scope),
+      resolve(hold, scope),
+      resolve(fuelTank, scope),
       resolve(fisheable, scope).get(),
       resolve(catchSorting, scope).get(),
       resolve(discardMortality, scope).get(),

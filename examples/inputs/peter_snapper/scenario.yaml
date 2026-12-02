@@ -119,12 +119,12 @@ components:
       carryingCapacityGrid: *id004
   portGrid: &id006 !!uk.ac.ox.poseidon.geography.ports.PortGridFactory
     bathymetricGrid: *id003
-    distanceCalculator: &id012 !!uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculatorFactory
+    distanceCalculator: &id014 !!uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculatorFactory
       modelGrid: *id002
     ports: !!uk.ac.ox.poseidon.core.utils.ListFactory
       factories:
       - !!uk.ac.ox.poseidon.core.utils.PairFactory
-        first: &id029 !!uk.ac.ox.poseidon.geography.ports.PortFactory {
+        first: &id027 !!uk.ac.ox.poseidon.geography.ports.PortFactory {
           code: P1,
           name: Benoa
         }
@@ -133,7 +133,7 @@ components:
           longitude: 115.238843
         }
       - !!uk.ac.ox.poseidon.core.utils.PairFactory
-        first: &id031 !!uk.ac.ox.poseidon.geography.ports.PortFactory {
+        first: &id029 !!uk.ac.ox.poseidon.geography.ports.PortFactory {
           code: P2,
           name: Kupang
         }
@@ -155,7 +155,7 @@ components:
       priceEntries: !!uk.ac.ox.poseidon.core.utils.ListFactory
         factories:
         - !!uk.ac.ox.poseidon.fishing.market.PriceEntryFactory
-          catchCategory: &id017 !!uk.ac.ox.poseidon.fishing.catches.UncategorisedCatchCategoryFactory {
+          catchCategory: &id019 !!uk.ac.ox.poseidon.fishing.catches.UncategorisedCatchCategoryFactory {
             }
           price: !!uk.ac.ox.poseidon.fishing.market.PriceFactory {
             amount: 40000.0,
@@ -163,7 +163,7 @@ components:
             massUnit: kg
           }
           species: *id008
-  gearProportion: &id016 !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+  gearProportion: &id018 !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
     value: 6.41964E-4
   }
   vesselField: &id009 !!uk.ac.ox.poseidon.fishing.fields.VesselFieldFactory
@@ -182,7 +182,7 @@ components:
           reporter: !!uk.ac.ox.poseidon.fishing.vessels.reporters.HomePortFactory {
             }
     network: &id010 !!uk.ac.ox.poseidon.fishing.social.SocialNetworkFactory
-      fleet: &id028 !!uk.ac.ox.poseidon.fishing.vessels.FleetFactory
+      fleet: &id026 !!uk.ac.ox.poseidon.fishing.vessels.FleetFactory
         eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
           }
         portGrid: *id006
@@ -193,222 +193,156 @@ components:
       object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
         value: 2
       }
-  tripSharer: &id026 !!uk.ac.ox.poseidon.fishing.social.EventSharerFactory
+  tripSharer: &id011 !!uk.ac.ox.poseidon.fishing.social.EventSharerFactory
     eventClass: uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent
     network: *id010
-  vesselSpecification: &id030 !!uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory
-    behaviour: !!uk.ac.ox.poseidon.fishing.vessels.FactoryComponent
-      factory: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+  vesselSpecification: &id028 !!uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory
+    additionalComponents:
+    - !!uk.ac.ox.poseidon.fishing.vessels.VesselEventListenerFactory
+      listener: &id012 !!uk.ac.ox.poseidon.fishing.choices.EventRecorderFactory
+        eventClass: uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent
+        key: !!uk.ac.ox.poseidon.fishing.choices.DestinationCellFactory {
+          }
+        memory: &id022 !!uk.ac.ox.poseidon.fishing.choices.MemoryFactory {
+          }
+        observation: !!uk.ac.ox.poseidon.fishing.choices.ProfitPerHourFactory {
+          }
+        updateRule: !!uk.ac.ox.poseidon.fishing.choices.KeepLastReceivedFactory {
+          }
+    - !!uk.ac.ox.poseidon.fishing.social.SharedEventListenerFactory
+      eventSharer: *id011
+      listener: *id012
+    behaviour: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+      children:
+      - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
+        predicate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.VesselIsDockedAtFactory
+          port: !!uk.ac.ox.poseidon.fishing.vessels.reporters.HomePortFactory {
+            }
+      - !!uk.ac.ox.poseidon.fishing.tasks.branches.FallbackTaskFactory
         children:
-        - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
-          predicate: !!uk.ac.ox.poseidon.fishing.vessels.reporters.VesselIsDockedAtFactory
-            port: !!uk.ac.ox.poseidon.fishing.vessels.reporters.HomePortFactory {
-              }
-        - !!uk.ac.ox.poseidon.fishing.tasks.branches.FallbackTaskFactory
+        - !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
           children:
-          - !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+          - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
+            predicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
+              predicate: !!uk.ac.ox.poseidon.core.predicates.temporal.DateTimeIsBeforeFactory
+                referenceDateTime: &id013 !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
+                  amountToAdd: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                    object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
+                      days: 0,
+                      hours: 12,
+                      minutes: 0,
+                      seconds: 0
+                    }
+                  referenceDateTime: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentPortStayStartDateTimeFactory {
+                    }
+              subject: !!uk.ac.ox.poseidon.core.NowFactory {
+                }
+          - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
+            duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
+              endDateTime: *id013
+              startDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
+                }
+        - !!uk.ac.ox.poseidon.fishing.tasks.general.SucceedOrWaitFactory
+          mainTask: !!uk.ac.ox.poseidon.fishing.vessels.FishingTripBlockFactory
             children:
-            - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
-              predicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
-                predicate: !!uk.ac.ox.poseidon.core.predicates.temporal.DateTimeIsBeforeFactory
-                  referenceDateTime: &id011 !!uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfterFactory
-                    amountToAdd: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                      object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
+            - &id021 !!uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathFactory
+              destination: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripDestinationFactory {
+                }
+              distance: *id014
+              engine: !!uk.ac.ox.poseidon.fishing.vessels.engines.SimpleEngineFactory
+                cruisingSpeed: !!uk.ac.ox.poseidon.core.quantities.SpeedFactory {
+                  unitString: km/h,
+                  value: 16.0
+                }
+                fuelConsumedPerKm: !!uk.ac.ox.poseidon.core.quantities.VolumeFactory {
+                  unitString: l,
+                  value: 3.0
+                }
+              eventPublisher: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripEventManagerFactory {
+                }
+              fuelTank: &id016 !!uk.ac.ox.poseidon.fishing.vessels.tanks.SimpleFuelTankFactory
+                capacity: &id015 !!uk.ac.ox.poseidon.core.quantities.VolumeFactory {
+                  unitString: l,
+                  value: 100000.0
+                }
+                currentFuel: *id015
+              pathFinder: &id024 !!uk.ac.ox.poseidon.geography.paths.DefaultPathFinderFactory
+                accessibleWaterCellsCache: !!uk.ac.ox.poseidon.geography.paths.AccessibleWaterCellsCacheFactory
+                  bathymetricGrid: *id003
+                  portGrid: *id006
+                bathymetricGrid: *id003
+                distance: *id014
+                pathCache: !!uk.ac.ox.poseidon.geography.paths.DefaultPathCacheFactory
+                  bathymetricGrid: *id003
+                  distance: *id014
+                  portGrid: *id006
+                portGrid: *id006
+            - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailTaskFactory
+              child: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+                children:
+                - !!uk.ac.ox.poseidon.fishing.tasks.fishing.FishingFactory
+                  catchSorting: !!uk.ac.ox.poseidon.fishing.catches.disposition.ProportionallyLimitingBiomassToHoldFactory {
+                    }
+                  discardMortality: !!uk.ac.ox.poseidon.fishing.catches.disposition.UniformDiscardMortalityFactory {
+                    mortalityRate: 1.0
+                  }
+                  fisheable: !!uk.ac.ox.poseidon.fishing.fisheables.CurrentCellFisheableFactory
+                    fisheableGrid: *id005
+                  fuelTank: *id016
+                  gear: !!uk.ac.ox.poseidon.fishing.vessels.gears.FixedBiomassProportionGearFactory
+                    duration: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                      object: &id017 !!uk.ac.ox.poseidon.core.time.DurationFactory {
                         days: 0,
-                        hours: 12,
+                        hours: 1,
                         minutes: 0,
                         seconds: 0
                       }
-                    referenceDateTime: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentPortStayStartDateTimeFactory {
-                      }
-                subject: !!uk.ac.ox.poseidon.core.NowFactory {
-                  }
-            - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
-              duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
-                endDateTime: *id011
-                startDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-                  }
-          - !!uk.ac.ox.poseidon.fishing.tasks.general.SucceedOrWaitFactory
-            mainTask: !!uk.ac.ox.poseidon.fishing.vessels.FishingTripBlockFactory
-              children:
-              - &id019 !!uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathFactory
-                destination: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripDestinationFactory {
-                  }
-                distance: *id012
-                engine: &id024 !!uk.ac.ox.poseidon.fishing.vessels.FactoryComponent
-                  factory: !!uk.ac.ox.poseidon.fishing.vessels.engines.SimpleEngineFactory
-                    cruisingSpeed: !!uk.ac.ox.poseidon.core.quantities.SpeedFactory {
-                      unitString: km/h,
-                      value: 16.0
+                    expectedDuration: *id017
+                    fuelConsumptionRate: !!uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory {
+                      unitString: l/h,
+                      value: 70.0
                     }
-                    fuelConsumedPerKm: !!uk.ac.ox.poseidon.core.quantities.VolumeFactory {
-                      unitString: l,
-                      value: 3.0
+                    minimumCatchThreshold: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
+                      unitString: kg,
+                      value: 1.0
                     }
-                eventPublisher: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripEventManagerFactory {
-                  }
-                fuelTank: &id014 !!uk.ac.ox.poseidon.fishing.vessels.FactoryComponent
-                  factory: !!uk.ac.ox.poseidon.fishing.vessels.tanks.SimpleFuelTankFactory
-                    capacity: &id013 !!uk.ac.ox.poseidon.core.quantities.VolumeFactory {
-                      unitString: l,
-                      value: 100000.0
+                    proportion: *id018
+                  hold: &id020 !!uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHoldFactory
+                    capacity: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
+                      unitString: kg,
+                      value: 15000.0
                     }
-                    currentFuel: *id013
-                pathFinder: &id021 !!uk.ac.ox.poseidon.geography.paths.DefaultPathFinderFactory
-                  accessibleWaterCellsCache: !!uk.ac.ox.poseidon.geography.paths.AccessibleWaterCellsCacheFactory
-                    bathymetricGrid: *id003
-                    portGrid: *id006
-                  bathymetricGrid: *id003
-                  distance: *id012
-                  pathCache: !!uk.ac.ox.poseidon.geography.paths.DefaultPathCacheFactory
-                    bathymetricGrid: *id003
-                    distance: *id012
-                    portGrid: *id006
-                  portGrid: *id006
-              - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailTaskFactory
-                child: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
-                  children:
-                  - !!uk.ac.ox.poseidon.fishing.tasks.fishing.FishingFactory
-                    catchSorting: !!uk.ac.ox.poseidon.fishing.catches.disposition.ProportionallyLimitingBiomassToHoldFactory {
-                      }
-                    discardMortality: !!uk.ac.ox.poseidon.fishing.catches.disposition.UniformDiscardMortalityFactory {
-                      mortalityRate: 1.0
-                    }
-                    fisheable: !!uk.ac.ox.poseidon.fishing.fisheables.CurrentCellFisheableFactory
-                      fisheableGrid: *id005
-                    fuelTank: *id014
-                    gear: &id023 !!uk.ac.ox.poseidon.fishing.vessels.FactoryComponent
-                      factory: !!uk.ac.ox.poseidon.fishing.vessels.gears.FixedBiomassProportionGearFactory
-                        duration: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                          object: &id015 !!uk.ac.ox.poseidon.core.time.DurationFactory {
-                            days: 0,
-                            hours: 1,
+                    catchCategoriser: !!uk.ac.ox.poseidon.fishing.catches.UniformCatchCategoriserFactory
+                      catchCategory: *id019
+                - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
+                  predicate: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+                    predicates:
+                    - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
+                      predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
+                        threshold: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                          object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                            value: 1.0
+                          }
+                      subject: !!uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory
+                        component: *id020
+                        propertyPath: availableCapacityInKg
+                    - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
+                      predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory
+                        threshold: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                          object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
+                            days: 10,
+                            hours: 0,
                             minutes: 0,
                             seconds: 0
                           }
-                        expectedDuration: *id015
-                        fuelConsumptionRate: !!uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory {
-                          unitString: l/h,
-                          value: 70.0
+                      subject: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTimeAtSeaFactory {
                         }
-                        minimumCatchThreshold: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
-                          unitString: kg,
-                          value: 1.0
-                        }
-                        proportion: *id016
-                    hold: &id018 !!uk.ac.ox.poseidon.fishing.vessels.FactoryComponent
-                      factory: !!uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHoldFactory
-                        capacity: !!uk.ac.ox.poseidon.core.quantities.MassFactory {
-                          unitString: kg,
-                          value: 15000.0
-                        }
-                        catchCategoriser: !!uk.ac.ox.poseidon.fishing.catches.UniformCatchCategoriserFactory
-                          catchCategory: *id017
-                  - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
-                    predicate: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
-                      predicates:
-                      - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
-                        predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
-                          threshold: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                              value: 1.0
-                            }
-                        subject: !!uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory
-                          component: *id018
-                          propertyPath: availableCapacityInKg
-                      - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
-                        predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory
-                          threshold: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                            object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
-                              days: 10,
-                              hours: 0,
-                              minutes: 0,
-                              seconds: 0
-                            }
-                        subject: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTimeAtSeaFactory {
-                          }
-              - !!uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOriginFactory {
-                }
-              - *id019
-              - !!uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestinationFactory {
-                }
-              - !!uk.ac.ox.poseidon.fishing.tasks.landings.LandCatchesFactory
-                duration: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                  object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
-                    days: 0,
-                    hours: 1,
-                    minutes: 0,
-                    seconds: 0
-                  }
-                hold: *id018
-                marketGrid: *id007
-              - !!uk.ac.ox.poseidon.fishing.tasks.travel.RefuelFactory
-                fuelStationGrid: !!uk.ac.ox.poseidon.fishing.fuel.FuelStationGridFactory
-                  fuelStations: !!uk.ac.ox.poseidon.fishing.fuel.OneFuelStationPerPortFactory
-                    eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
-                      }
-                    portGrid: *id006
-                    pricePerLitre: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                      object: !!uk.ac.ox.poseidon.fishing.money.MoneyFactory {
-                        amount: 10000.0,
-                        currencyCode: IDR
-                      }
-                    pumpRateInLitresPerMinute: 200.0
-                  portGrid: *id006
-                fuelTank: *id014
-              initialDestination: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
-                epsilon: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                  object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                    value: 0.2
-                  }
-                exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                  optionEligibilityCriteria: &id020 !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
-                    predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
-                      threshold: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                        object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                          value: 0.0
-                        }
-                    subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
-                      grid: *id004
-                  optionValues: &id022 !!uk.ac.ox.poseidon.fishing.choices.MemoryBasedOptionValuesFactory
-                    memorySelector: &id025 !!uk.ac.ox.poseidon.fishing.choices.MemoryFactory {
-                      }
-                    valuation: null
-                  rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                    }
-                explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                  cellEligibilityCriteria: *id020
-                  maximumWidening: 3
-                  pathFinder: *id021
-                  rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                    }
-                  searchCentre: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
-                    pickers:
-                    - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                      optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                        object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                          value: true
-                        }
-                      optionValues: *id022
-                      rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                        }
-                    - !!uk.ac.ox.poseidon.fishing.choices.RandomPickerFactory
-                      candidates: !!uk.ac.ox.poseidon.fishing.vessels.reporters.AccessibleWaterCellsFactory
-                        pathFinder: *id021
-                      optionEligibilityCriteria: *id020
-                      rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                        }
-                  searchRadius: !!uk.ac.ox.poseidon.fishing.vessels.OneValueFromFactory
-                    delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomIntFactory
-                      maximum: 10
-                      minimum: 1
-                      rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                        }
-                rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                  }
-              tripCosts: [
-                ]
-            waitTask: !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
+            - !!uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOriginFactory {
+              }
+            - *id021
+            - !!uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestinationFactory {
+              }
+            - !!uk.ac.ox.poseidon.fishing.tasks.landings.LandCatchesFactory
               duration: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                 object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
                   days: 0,
@@ -416,43 +350,98 @@ components:
                   minutes: 0,
                   seconds: 0
                 }
-    components:
-      gear: *id023
-      engine: *id024
-      fuelTank: *id014
-      hold: *id018
-      ownTripRecorder: !!uk.ac.ox.poseidon.fishing.vessels.FactoryComponent
-        factory: !!uk.ac.ox.poseidon.fishing.vessels.VesselEventListenerFactory
-          listener: &id027 !!uk.ac.ox.poseidon.fishing.choices.EventRecorderFactory
-            eventClass: uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent
-            key: !!uk.ac.ox.poseidon.fishing.choices.DestinationCellFactory {
+              hold: *id020
+              marketGrid: *id007
+            - !!uk.ac.ox.poseidon.fishing.tasks.travel.RefuelFactory
+              fuelStationGrid: !!uk.ac.ox.poseidon.fishing.fuel.FuelStationGridFactory
+                fuelStations: !!uk.ac.ox.poseidon.fishing.fuel.OneFuelStationPerPortFactory
+                  eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
+                    }
+                  portGrid: *id006
+                  pricePerLitre: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                    object: !!uk.ac.ox.poseidon.fishing.money.MoneyFactory {
+                      amount: 10000.0,
+                      currencyCode: IDR
+                    }
+                  pumpRateInLitresPerMinute: 200.0
+                portGrid: *id006
+              fuelTank: *id016
+            initialDestination: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
+              epsilon: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                  value: 0.2
+                }
+              exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
+                optionEligibilityCriteria: &id023 !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
+                  predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
+                    threshold: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                      object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                        value: 0.0
+                      }
+                  subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
+                    grid: *id004
+                optionValues: &id025 !!uk.ac.ox.poseidon.fishing.choices.MemoryBasedOptionValuesFactory
+                  memorySelector: *id022
+                  valuation: null
+                rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                  }
+              explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
+                cellEligibilityCriteria: *id023
+                maximumWidening: 3
+                pathFinder: *id024
+                rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                  }
+                searchCentre: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
+                  pickers:
+                  - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
+                    optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                      object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                        value: true
+                      }
+                    optionValues: *id025
+                    rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                      }
+                  - !!uk.ac.ox.poseidon.fishing.choices.RandomPickerFactory
+                    candidates: !!uk.ac.ox.poseidon.fishing.vessels.reporters.AccessibleWaterCellsFactory
+                      pathFinder: *id024
+                    optionEligibilityCriteria: *id023
+                    rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                      }
+                searchRadius: !!uk.ac.ox.poseidon.fishing.vessels.OneValueFromFactory
+                  delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomIntFactory
+                    maximum: 10
+                    minimum: 1
+                    rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                      }
+              rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                }
+            tripCosts: [
+              ]
+          waitTask: !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
+            duration: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+              object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
+                days: 0,
+                hours: 1,
+                minutes: 0,
+                seconds: 0
               }
-            memory: *id025
-            observation: !!uk.ac.ox.poseidon.fishing.choices.ProfitPerHourFactory {
-              }
-            updateRule: !!uk.ac.ox.poseidon.fishing.choices.KeepLastReceivedFactory {
-              }
-      friendTripRecorder: !!uk.ac.ox.poseidon.fishing.vessels.FactoryComponent
-        factory: !!uk.ac.ox.poseidon.fishing.social.SharedEventListenerFactory
-          eventSharer: *id026
-          listener: *id027
-    fleet: *id028
+    fleet: *id026
   vesselCreation: !!uk.ac.ox.poseidon.core.schedule.ScheduledOnceAtStartFactory
     ordering: 0
     steppable: !!uk.ac.ox.poseidon.core.schedule.SteppableSequenceFactory
       steppables:
       - !!uk.ac.ox.poseidon.fishing.vessels.CreateVesselsAtPortFactory
         numberOfVessels: 25
-        port: *id029
-        vesselIds: &id032 !!uk.ac.ox.poseidon.core.utils.PrefixedIdFactory {
+        port: *id027
+        vesselIds: &id030 !!uk.ac.ox.poseidon.core.utils.PrefixedIdFactory {
           prefix: V
         }
-        vesselSpecification: *id030
+        vesselSpecification: *id028
       - !!uk.ac.ox.poseidon.fishing.vessels.CreateVesselsAtPortFactory
         numberOfVessels: 50
-        port: *id031
-        vesselIds: *id032
-        vesselSpecification: *id030
+        port: *id029
+        vesselIds: *id030
+        vesselSpecification: *id028
 startingDateTime: !!uk.ac.ox.poseidon.core.time.DateTimeFactory {
   day: 1,
   hour: 0,

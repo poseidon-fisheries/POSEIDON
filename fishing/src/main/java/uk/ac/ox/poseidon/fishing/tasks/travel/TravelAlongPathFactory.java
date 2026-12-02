@@ -31,12 +31,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.Destination;
@@ -55,8 +55,14 @@ import uk.ac.ox.poseidon.geography.paths.PathFinder;
 @SuperBuilder(toBuilder = true)
 public class TravelAlongPathFactory extends TaskFactory<TravelAlongPath> {
 
-  private final VesselComponent<? extends Engine> engine;
-  private final VesselComponent<? extends FuelTank> fuelTank;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Engine
+  > engine;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends FuelTank
+  > fuelTank;
   private final Factory<
     ? super AgentScope<Vessel>,
     ? extends PathFinder<Cell>
@@ -81,8 +87,8 @@ public class TravelAlongPathFactory extends TaskFactory<TravelAlongPath> {
   @Override
   protected TravelAlongPath newInstance(final AgentScope<Vessel> scope) {
     return new TravelAlongPath(
-      engine,
-      fuelTank,
+      resolve(engine, scope),
+      resolve(fuelTank, scope),
       resolve(pathFinder, scope).get(),
       resolve(distance, scope).get(),
       resolve(destination, scope).get(),

@@ -28,7 +28,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.FUEL_TANK;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.setTaskObject;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.vesselCruisingAtTenKph;
 
@@ -45,6 +44,8 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 
 class RefuelTest {
 
+  private final TravelTasks travelTasks = new TravelTasks();
+
   private static final CurrencyUnit EUR = CurrencyUnit.of("EUR");
 
   private static FuelStation station(
@@ -60,11 +61,11 @@ class RefuelTest {
     );
   }
 
-  private static Refuel refuelAt(
+  private Refuel refuelAt(
     final Vessel vessel,
     final FuelStationGrid fuelStationGrid
   ) throws Exception {
-    final Refuel refuel = new Refuel(FUEL_TANK, fuelStationGrid);
+    final Refuel refuel = new Refuel(travelTasks::fuelTank, fuelStationGrid);
     setTaskObject(refuel, vessel);
     return refuel;
   }

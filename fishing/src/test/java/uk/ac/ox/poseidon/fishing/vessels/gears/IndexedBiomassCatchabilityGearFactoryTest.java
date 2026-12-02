@@ -24,6 +24,8 @@ package uk.ac.ox.poseidon.fishing.vessels.gears;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
@@ -32,13 +34,24 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 class IndexedBiomassCatchabilityGearFactoryTest {
+
+  private final Simulation simulation = mock(Simulation.class);
+
+  @BeforeEach
+  void setUp() {
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+  }
 
   @Test
   void expectsTheDurationItIsGivenBesideAVaryingOne() {
@@ -55,7 +68,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
       massOf(1, KILOGRAM)
     );
 
-    final var gear = factory.get(Scope.GLOBAL_SCOPE);
+    final var gear = factory.get(SimulationScope.of(simulation));
 
     assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(2));
   }
@@ -72,7 +85,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
       massOf(1, KILOGRAM)
     );
 
-    final var gear = factory.get(Scope.GLOBAL_SCOPE);
+    final var gear = factory.get(SimulationScope.of(simulation));
 
     assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(3));
     assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
@@ -92,7 +105,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
       globalReporter((Object _, Species _) -> 0.5),
       massOf(1, KILOGRAM)
     );
-    final var gear = factory.get(Scope.GLOBAL_SCOPE);
+    final var gear = factory.get(SimulationScope.of(simulation));
     assertThat(gear.getProportions().getDouble(0)).isEqualTo(0.5);
   }
 
@@ -110,8 +123,8 @@ class IndexedBiomassCatchabilityGearFactoryTest {
       globalReporter((Object _, Species _) -> 1.5),
       massOf(1, KILOGRAM)
     );
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE)).isInstanceOf(
-      IllegalArgumentException.class
-    );
+    assertThatThrownBy(() ->
+      factory.get(SimulationScope.of(simulation))
+    ).isInstanceOf(IllegalArgumentException.class);
   }
 }

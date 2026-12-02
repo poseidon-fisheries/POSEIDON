@@ -22,20 +22,22 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link ComponentProperty},
+ * A {@link AgentLevelFactory} counterpart of {@link ComponentProperty},
  * built via {@link Factories#componentProperty}.
  *
  * @param <R> the type of the property; not checked
@@ -46,15 +48,17 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ComponentPropertyFactory<R>
-  extends GlobalLevelFactory<Reporter<Vessel, Object, R>>
-  implements ReporterFactory<Scope, Vessel, Object, R>
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, R>>
+  implements ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, R>
 {
 
-  private final VesselComponent<?> component;
+  private final ComponentSource<? super AgentScope<Vessel>, ?> component;
   private final String propertyPath;
 
   @Override
-  protected Reporter<Vessel, Object, R> newInstance(final Scope scope) {
-    return new ComponentProperty<>(component, propertyPath);
+  protected Reporter<Vessel, Object, R> newInstance(
+    final AgentScope<Vessel> scope
+  ) {
+    return new ComponentProperty<>(resolve(component, scope), propertyPath);
   }
 }

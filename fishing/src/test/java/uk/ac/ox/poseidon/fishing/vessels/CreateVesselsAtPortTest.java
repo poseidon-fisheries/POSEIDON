@@ -31,10 +31,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
@@ -107,8 +106,8 @@ final class CreateVesselsAtPortTest {
       SimulationScope.of(simulation),
       fleet,
       schedule,
-      behaviour(vesselComponentFactory(_ -> mock(VesselTask.class))),
-      ImmutableMap.of()
+      vesselComponentFactory(_ -> mock(VesselTask.class)),
+      ImmutableList.of()
     );
 
     new CreateVesselsAtPort(

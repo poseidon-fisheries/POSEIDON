@@ -30,10 +30,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -83,16 +82,14 @@ class VoyageHomeTest {
     SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
-    behaviour(
-      fallbackTask(
-        sequenceTask(
-          vesselComponentFactory(scope -> new IsDockedAtHomePort()),
-          vesselComponentFactory(scope -> new Departure())
-        ),
-        vesselComponentFactory(scope -> new VoyageHome())
-      )
+    fallbackTask(
+      sequenceTask(
+        vesselComponentFactory(scope -> new IsDockedAtHomePort()),
+        vesselComponentFactory(scope -> new Departure())
+      ),
+      vesselComponentFactory(scope -> new VoyageHome())
     ),
-    ImmutableMap.of()
+    ImmutableList.of()
   );
 
   private static final class IsDockedAtHomePort extends VesselTask {

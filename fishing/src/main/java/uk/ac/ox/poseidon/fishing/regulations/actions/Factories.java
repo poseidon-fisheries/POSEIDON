@@ -22,7 +22,9 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
@@ -39,7 +41,7 @@ public final class Factories {
    * @see DepartNow
    */
   public static DepartNowActionFunctionFactory departNow(
-    final VesselComponent<? extends Gear> gear
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear
   ) {
     return new DepartNowActionFunctionFactory(gear);
   }

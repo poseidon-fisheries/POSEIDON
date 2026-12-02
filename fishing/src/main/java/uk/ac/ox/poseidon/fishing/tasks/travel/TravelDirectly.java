@@ -28,10 +28,10 @@ import static uk.ac.ox.poseidon.geography.distance.DistanceCalculator.travelDura
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTripTask;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
@@ -46,8 +46,8 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @RequiredArgsConstructor(access = PACKAGE)
 public class TravelDirectly extends ExtendedTripTask {
 
-  private final VesselComponent<? extends Engine> engine;
-  private final VesselComponent<? extends FuelTank> fuelTank;
+  private final Supplier<? extends Engine> engine;
+  private final Supplier<? extends FuelTank> fuelTank;
   private final DistanceCalculator distanceCalculator;
   private final Clock clock;
   private LocalDateTime startDateTime;
@@ -77,10 +77,7 @@ public class TravelDirectly extends ExtendedTripTask {
    */
   @Override
   protected Duration getDuration() {
-    return travelDuration(
-      distanceInKm,
-      engine.of(getVessel()).getCruisingSpeedInKph()
-    );
+    return travelDuration(distanceInKm, engine.get().getCruisingSpeedInKph());
   }
 
   /**
@@ -93,10 +90,8 @@ public class TravelDirectly extends ExtendedTripTask {
   @Override
   protected Status complete() {
     fuelTank
-      .of(getVessel())
-      .consumeFuel(
-        engine.of(getVessel()).getLitresOfFuelConsumedPerKm() * distanceInKm
-      );
+      .get()
+      .consumeFuel(engine.get().getLitresOfFuelConsumedPerKm() * distanceInKm);
     getVessel().setCurrentCell(destination);
     getTrip()
       .getEventManager()

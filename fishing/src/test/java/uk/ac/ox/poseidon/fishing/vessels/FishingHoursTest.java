@@ -38,10 +38,9 @@ import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilSuccess;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.succeedOrWait;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -135,21 +134,19 @@ class FishingHoursTest {
       SimulationScope.of(simulation),
       fleet,
       schedule,
-      behaviour(
-        fallbackTask(
-          sequenceTask(
-            untilSuccess(
-              succeedOrWait(
-                checkThat(now(), withinTimeWindow(nightHours)),
-                waitFor(durationUntilTimeWindowOpens(now(), nightHours))
-              )
-            ),
-            vesselComponentFactory(scope -> new FishingSet())
+      fallbackTask(
+        sequenceTask(
+          untilSuccess(
+            succeedOrWait(
+              checkThat(now(), withinTimeWindow(nightHours)),
+              waitFor(durationUntilTimeWindowOpens(now(), nightHours))
+            )
           ),
-          vesselComponentFactory(scope -> new CountFailure())
-        )
+          vesselComponentFactory(scope -> new FishingSet())
+        ),
+        vesselComponentFactory(scope -> new CountFailure())
       ),
-      ImmutableMap.of()
+      ImmutableList.of()
     );
   }
 

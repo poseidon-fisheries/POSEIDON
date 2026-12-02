@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.examples.petersnapper;
 
 import static java.time.Period.ofDays;
 import static java.time.Period.ofYears;
-import static java.util.Map.entry;
 import static tech.units.indriya.unit.Units.*;
 import static uk.ac.ox.poseidon.biology.allocators.Factories.proportionOfCarryingCapacityAllocator;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.*;
@@ -309,27 +308,24 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     // The proportion is a scenario component, so that calibration can vary it
     final var gearProportion = object(0.000641964);
 
-    final var gear = vesselComponent(
-      fixedBiomassProportionGear(
-        gearProportion,
-        massOf(1, KILOGRAM),
-        hours(1),
-        volumetricFlowRateOf(70.0, LITRE_PER_HOUR)
-      )
+    final var gear = fixedBiomassProportionGear(
+      gearProportion,
+      massOf(1, KILOGRAM),
+      hours(1),
+      volumetricFlowRateOf(70.0, LITRE_PER_HOUR)
     );
 
-    final var hold = vesselComponent(
-      standardBiomassHold(
-        massOf(15_000, KILOGRAM),
-        uniformCatchCategoriser(catchCategory)
-      )
+    final var hold = standardBiomassHold(
+      massOf(15_000, KILOGRAM),
+      uniformCatchCategoriser(catchCategory)
     );
 
-    final var engine = vesselComponent(
-      simpleEngine(speedOf(16, KILOMETRE_PER_HOUR), volumeOf(3, LITRE))
+    final var engine = simpleEngine(
+      speedOf(16, KILOMETRE_PER_HOUR),
+      volumeOf(3, LITRE)
     );
 
-    final var fuelTank = vesselComponent(fullTank(volumeOf(100000, LITRE)));
+    final var fuelTank = fullTank(volumeOf(100000, LITRE));
 
     final var fleet = fleet(vesselField, portGrid);
 
@@ -353,11 +349,10 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       profitPerHourByCell,
       keepLastReceived()
     );
-    final var ownTripRecorder = vesselComponent(
-      vesselEventListener(tripRecorder)
-    );
-    final var friendTripRecorder = vesselComponent(
-      sharedFishingTripEndListener(tripRecorder, tripSharer)
+    final var ownTripRecorder = vesselEventListener(tripRecorder);
+    final var friendTripRecorder = sharedFishingTripEndListener(
+      tripRecorder,
+      tripSharer
     );
 
     final var cellValues = memoryBasedOptionValues(profitPerHourByCell);
@@ -401,47 +396,45 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       hours(12)
     );
 
-    final var behaviour = behaviour(
-      sequenceTask(
-        checkThat(vesselIsDockedAt(homePort())),
-        fallbackTask(
-          sequenceTask(
-            checkThat(condition(now(), dateTimeIsBefore(departureDateTime))),
-            waitFor(durationBetween(now(), departureDateTime))
-          ),
-          succeedOrWait(
-            fishingTrip(
-              destination,
-              travelToTripDestination,
-              untilFail(
-                sequenceTask(
-                  fishing(
-                    gear,
-                    hold,
-                    fuelTank,
-                    currentCellFisheable(biomassGrid),
-                    proportionallyLimitingBiomassToHold(),
-                    uniformDiscardMortality(1)
-                  ),
-                  checkThat(
-                    allOf(
-                      condition(
-                        componentProperty(hold, "availableCapacityInKg"),
-                        greaterThan(1)
-                      ),
-                      condition(currentTimeAtSea(), lessThan(days(10)))
-                    )
+    final var behaviour = sequenceTask(
+      checkThat(vesselIsDockedAt(homePort())),
+      fallbackTask(
+        sequenceTask(
+          checkThat(condition(now(), dateTimeIsBefore(departureDateTime))),
+          waitFor(durationBetween(now(), departureDateTime))
+        ),
+        succeedOrWait(
+          fishingTrip(
+            destination,
+            travelToTripDestination,
+            untilFail(
+              sequenceTask(
+                fishing(
+                  gear,
+                  hold,
+                  fuelTank,
+                  currentCellFisheable(biomassGrid),
+                  proportionallyLimitingBiomassToHold(),
+                  uniformDiscardMortality(1)
+                ),
+                checkThat(
+                  allOf(
+                    condition(
+                      componentProperty(hold, "availableCapacityInKg"),
+                      greaterThan(1)
+                    ),
+                    condition(currentTimeAtSea(), lessThan(days(10)))
                   )
                 )
-              ),
-              setDestinationToOrigin(),
-              travelToTripDestination,
-              dockAtDestination(),
-              landCatches(hold, hours(1), marketGrid),
-              refuel(fuelTank, fuelStationGrid)
+              )
             ),
-            waitFor(hours(1))
-          )
+            setDestinationToOrigin(),
+            travelToTripDestination,
+            dockAtDestination(),
+            landCatches(hold, hours(1), marketGrid),
+            refuel(fuelTank, fuelStationGrid)
+          ),
+          waitFor(hours(1))
         )
       )
     );
@@ -449,12 +442,8 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     final var vesselSpecification = vesselSpecification(
       fleet,
       behaviour,
-      entry("gear", gear),
-      entry("engine", engine),
-      entry("fuelTank", fuelTank),
-      entry("hold", hold),
-      entry("ownTripRecorder", ownTripRecorder),
-      entry("friendTripRecorder", friendTripRecorder)
+      ownTripRecorder,
+      friendTripRecorder
     );
 
     // Benoa's vessels are created first, then Kupang's

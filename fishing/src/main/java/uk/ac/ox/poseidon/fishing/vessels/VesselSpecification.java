@@ -26,20 +26,21 @@ import static lombok.AccessLevel.NONE;
 import static lombok.AccessLevel.PACKAGE;
 
 import com.badlogic.gdx.ai.btree.Task;
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NonNull;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * What a vessel of a scenario is made of: the component that is the behaviour
- * it steps and its other components, by name. Creation sources supply each
+ * it steps and its additional components. Creation sources supply each
  * vessel's home-port code and attributes separately; the specification holds
  * no attribute names and receives nothing about a vessel that already exists.
  * <p>
@@ -70,21 +71,16 @@ public class VesselSpecification {
 
   /** The component that is the behaviour each vessel steps. */
   @NonNull
-  private final VesselComponent<? extends Task<Vessel>> behaviour;
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Task<Vessel>
+  > behaviour;
 
-  /**
-   * Each vessel's other components, by name, in the order they are built.
-   */
+  /** Components built at each vessel's creation, in the order given. */
   @NonNull
-  private final ImmutableMap<String, VesselComponent<?>> components;
-
-  /**
-   * @return the behaviour, then the other components, in the order they are
-   *         built
-   */
-  public Stream<VesselComponent<?>> listedComponents() {
-    return Stream.concat(Stream.of(behaviour), components.values().stream());
-  }
+  private final ImmutableList<
+    Factory<? super AgentScope<Vessel>, ?>
+  > additionalComponents;
 
   /**
    * @return the scope of {@code vessel}, under which its components are built
@@ -113,7 +109,7 @@ public class VesselSpecification {
   ) {
     final Vessel vessel = fleet.createVessel(id, this);
     vessel.setStartingState(homePortCode, attributes, clock.now());
-    vessel.selectComponents();
+    vessel.initialiseComponents();
     vessel.scheduleFirstStep();
     return vessel;
   }

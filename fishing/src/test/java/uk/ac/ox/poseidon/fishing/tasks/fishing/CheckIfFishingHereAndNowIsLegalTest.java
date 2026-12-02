@@ -30,8 +30,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import java.time.Duration;
@@ -84,7 +82,7 @@ class CheckIfFishingHereAndNowIsLegalTest {
   ) {
     final List<ExtendedFishingAction> checked = new ArrayList<>();
     final var task = new CheckIfFishingHereAndNowIsLegal(
-      componentGiving(vessel, gear),
+      () -> gear,
       action -> {
         checked.add(action);
         return permitted;
@@ -119,11 +117,13 @@ class CheckIfFishingHereAndNowIsLegalTest {
 
   @Test
   void readsTheCurrentTimePositionAndGearAgainOnEachExecution() {
-    final var gearComponent = componentGiving(vessel, gear);
+    final var gearComponent = new java.util.concurrent.atomic.AtomicReference<>(
+      gear
+    );
     final var now = new AtomicReference<>(NOW);
     final List<ExtendedFishingAction> checked = new ArrayList<>();
     final var task = new CheckIfFishingHereAndNowIsLegal(
-      gearComponent,
+      gearComponent::get,
       action -> checked.add(action),
       () -> now.get()
     );
@@ -133,7 +133,7 @@ class CheckIfFishingHereAndNowIsLegalTest {
 
     final Gear otherGear = mock(Gear.class);
     when(otherGear.getExpectedDuration()).thenReturn(Duration.ofMinutes(30));
-    giveComponent(vessel, gearComponent, otherGear);
+    gearComponent.set(otherGear);
     when(vessel.getCell()).thenReturn(new Cell(1, 0));
     when(vessel.getAttributes()).thenReturn(Map.of("main_fishing_gear", "PS"));
     now.set(NOW.plusHours(3));

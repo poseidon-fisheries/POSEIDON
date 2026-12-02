@@ -26,13 +26,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
 
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.holds.InfiniteBiomassHold;
 
@@ -46,16 +44,15 @@ class ComponentPropertyFactoryTest {
     final Hold otherHold = mock(Hold.class);
     when(hold.getAvailableCapacityInKg()).thenReturn(1.0);
     when(otherHold.getAvailableCapacityInKg()).thenReturn(2.0);
-    final VesselComponent<Hold> component = componentGiving(vessel, hold);
-    giveComponent(otherVessel, component, otherHold);
+    final var component = componentGiving(vessel, hold);
+    component.giveTo(otherVessel, otherHold);
 
-    final var property = componentProperty(
-      component,
-      "availableCapacityInKg"
-    ).get(Scope.GLOBAL_SCOPE);
+    final var factory = componentProperty(component, "availableCapacityInKg");
+    final var property = factory.get(scopeOf(vessel));
+    final var otherProperty = factory.get(scopeOf(otherVessel));
 
     assertThat(property.apply(vessel, null)).isEqualTo(1.0);
-    assertThat(property.apply(otherVessel, null)).isEqualTo(2.0);
+    assertThat(otherProperty.apply(otherVessel, null)).isEqualTo(2.0);
   }
 
   @Test
@@ -64,16 +61,15 @@ class ComponentPropertyFactoryTest {
     final Vessel otherVessel = mock(Vessel.class);
     final Hold hold = mock(Hold.class);
     when(hold.getAvailableCapacityInKg()).thenReturn(1.0);
-    final VesselComponent<Hold> component = componentGiving(vessel, hold);
-    giveComponent(otherVessel, component, new InfiniteBiomassHold(null));
+    final var component = componentGiving(vessel, hold);
+    component.giveTo(otherVessel, new InfiniteBiomassHold(null));
 
-    final var property = componentProperty(
-      component,
-      "availableCapacityInKg"
-    ).get(Scope.GLOBAL_SCOPE);
+    final var factory = componentProperty(component, "availableCapacityInKg");
+    final var property = factory.get(scopeOf(vessel));
+    final var otherProperty = factory.get(scopeOf(otherVessel));
 
     assertThat(property.apply(vessel, null)).isEqualTo(1.0);
-    assertThat(property.apply(otherVessel, null)).isEqualTo(
+    assertThat(otherProperty.apply(otherVessel, null)).isEqualTo(
       Double.POSITIVE_INFINITY
     );
   }

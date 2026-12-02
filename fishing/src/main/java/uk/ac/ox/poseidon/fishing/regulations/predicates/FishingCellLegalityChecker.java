@@ -25,11 +25,11 @@ package uk.ac.ox.poseidon.fishing.regulations.predicates;
 import static lombok.AccessLevel.PACKAGE;
 
 import java.time.LocalDateTime;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.regulations.Regulations;
@@ -53,7 +53,7 @@ public class FishingCellLegalityChecker
   implements Reporter<Vessel, Cell, Boolean>
 {
 
-  private final VesselComponent<? extends Gear> gear;
+  private final Supplier<? extends Gear> gear;
   private final Regulations<? super ExtendedFishingAction> regulations;
   private final Reporter<
     ? super Vessel,
@@ -74,7 +74,7 @@ public class FishingCellLegalityChecker
         vessel,
         expectedFishingStart.apply(vessel, fishingCell),
         fishingCell,
-        gear.of(vessel)
+        gear.get()
       )
     );
   }

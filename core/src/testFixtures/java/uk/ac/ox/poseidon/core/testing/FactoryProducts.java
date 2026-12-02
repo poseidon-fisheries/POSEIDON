@@ -49,6 +49,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import uk.ac.ox.poseidon.core.ComponentFactory;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -139,11 +140,11 @@ public final class FactoryProducts {
       raw.isEnum()
     ) {
       argument = FactoriesHelpers.argumentOf(Primitives.unwrap(raw));
-    } else if (Factory.class.isAssignableFrom(raw)) {
+    } else if (ComponentSource.class.isAssignableFrom(raw)) {
       final Type produced = TypeToken.of(type)
-        .resolveType(Factory.class.getTypeParameters()[1])
+        .resolveType(ComponentSource.class.getTypeParameters()[1])
         .getType();
-      if (raw == Factory.class) {
+      if (raw == ComponentSource.class || raw == Factory.class) {
         argument = globally(argumentOf(produced));
       } else if (raw == ReporterFactory.class) {
         argument = globalReporter((Reporter<?, ?, ?>) argumentOf(produced));

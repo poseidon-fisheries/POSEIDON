@@ -26,6 +26,7 @@ import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.Duration;
+import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.Fisheable;
@@ -39,7 +40,6 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTripTask;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
@@ -57,13 +57,13 @@ import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 public class Fishing extends ExtendedTripTask {
 
   @NonNull
-  private final VesselComponent<? extends Gear> gear;
+  private final Supplier<? extends Gear> gear;
 
   @NonNull
-  private final VesselComponent<? extends Hold> hold;
+  private final Supplier<? extends Hold> hold;
 
   @NonNull
-  private final VesselComponent<? extends FuelTank> fuelTank;
+  private final Supplier<? extends FuelTank> fuelTank;
 
   @NonNull
   private final Reporter<? super Vessel, ? super Void, Fisheable> fisheable;
@@ -96,7 +96,7 @@ public class Fishing extends ExtendedTripTask {
       "Vessel %s is fishing while not on a fishing trip.",
       getVessel().getId()
     );
-    final Gear gear = this.gear.of(getVessel());
+    final Gear gear = this.gear.get();
     action = new ExtendedFishingAction(
       getVessel(),
       clock.now(),
@@ -129,9 +129,9 @@ public class Fishing extends ExtendedTripTask {
   @Override
   protected Status complete() {
     final Fisheable fisheable = this.fisheable.apply(getVessel(), null);
-    final Gear gear = this.gear.of(getVessel());
+    final Gear gear = this.gear.get();
     final Bucket grossCatch = gear.fish(fisheable);
-    final Hold hold = this.hold.of(getVessel());
+    final Hold hold = this.hold.get();
     final Bucket keptCatch = catchSorting.keep(
       grossCatch,
       hold.getAvailableCapacityInKg()
@@ -157,7 +157,7 @@ public class Fishing extends ExtendedTripTask {
     final double fuelPerHour = gear.getLitresOfFuelConsumedPerHourOfFishing();
     if (fuelPerHour > 0) {
       final double hours = getDuration().toSeconds() / 3600.0;
-      fuelTank.of(getVessel()).consumeFuel(fuelPerHour * hours);
+      fuelTank.get().consumeFuel(fuelPerHour * hours);
     }
     return SUCCEEDED;
   }

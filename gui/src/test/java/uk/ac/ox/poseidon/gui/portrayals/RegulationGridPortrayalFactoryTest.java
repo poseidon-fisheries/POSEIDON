@@ -23,9 +23,10 @@
 package uk.ac.ox.poseidon.gui.portrayals;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory.UpdateFrequency.EVERY_DAY;
 
 import java.time.LocalDateTime;
@@ -35,12 +36,15 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import sim.field.continuous.Continuous2D;
 import sim.util.Double2D;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
-import uk.ac.ox.poseidon.fishing.vessels.FactoryComponent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -64,12 +68,41 @@ class RegulationGridPortrayalFactoryTest {
   private final Vessel seiner2 = vessel();
   private final Vessel trawler = vessel();
 
+  private final Simulation simulation = mock(Simulation.class);
+  private final AgentLevelFactory<Vessel, Gear> gear =
+    new AgentLevelFactory<>() {
+      @Override
+      protected Gear newInstance(final AgentScope<Vessel> scope) {
+        return mock(Gear.class);
+      }
+    };
+
+  private Gear buildGear(final Vessel vessel) {
+    return resolve(
+      gear,
+      AgentScope.of(SimulationScope.of(simulation), vessel)
+    ).get();
+  }
+
+  @Test
+  void identifiesAPresentVesselThatHasNoGearForTheFactory() {
+    final var portrayal = portrayal((vessel, _) -> vessel == seiner1);
+    when(seiner1.toString()).thenReturn("seiner 1");
+
+    assertThatIllegalStateException()
+      .isThrownBy(portrayal::updateGrid)
+      .withMessageContaining("seiner 1")
+      .withMessageContaining(gear.toString());
+  }
+
   @Test
   void marksOnlyCellsClosedToEveryVesselOfTheFleet() {
     final RegulationGridPortrayalFactory.Portrayal portrayal = portrayal(
       (vessel, _) -> Set.of(seiner1, seiner2).contains(vessel)
     );
 
+    buildGear(seiner1);
+    buildGear(seiner2);
     portrayal.updateGrid();
 
     assertThat(portrayal.getGrid().field[0][0]).isEqualTo("FORBIDDEN");
@@ -117,7 +150,7 @@ class RegulationGridPortrayalFactoryTest {
       Stream.of(CLOSED_TO_FLEET, CLOSED_TO_ONE_VESSEL, OPEN)
     );
     return new RegulationGridPortrayalFactory.Portrayal(
-      gear(),
+      gear,
       () -> LocalDateTime.of(2013, 1, 2, 0, 0),
       regulations,
       vesselField,
@@ -132,15 +165,8 @@ class RegulationGridPortrayalFactoryTest {
   private static Vessel vessel() {
     final Vessel vessel = mock(Vessel.class);
     when(vessel.isPresent()).thenReturn(true);
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     return vessel;
-  }
-
-  /** @return a gear component giving every vessel a gear */
-  @SuppressWarnings("unchecked")
-  private static VesselComponent<Gear> gear() {
-    final VesselComponent<Gear> gear = mock(FactoryComponent.class);
-    when(gear.of(any())).thenReturn(mock(Gear.class));
-    return gear;
   }
 }

@@ -24,14 +24,19 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import com.badlogic.gdx.ai.btree.Task;
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableList;
 import java.util.Optional;
 import java.util.function.Function;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -82,21 +87,36 @@ public final class SpecificationFixtures {
    *         building over a simulation scope of a mocked simulation; it has no
    *         fleet, so it creates no vessel, and a mocked clock
    */
+  @SafeVarargs
+  @SuppressWarnings("varargs")
   static VesselSpecification specificationOf(
-    final VesselComponent<? extends Task<Vessel>> behaviour,
-    final VesselComponent<?>... components
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    > behaviour,
+    final ComponentSource<? super AgentScope<Vessel>, ?>... components
   ) {
-    final ImmutableMap.Builder<String, VesselComponent<?>> componentsByName =
-      ImmutableMap.builder();
-    for (int i = 0; i < components.length; i++) {
-      componentsByName.put("component" + i, components[i]);
-    }
+    return specificationOf(behaviour, ImmutableList.copyOf(components));
+  }
+
+  private static VesselSpecification specificationOf(
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    > behaviour,
+    final ImmutableList<
+      ComponentSource<? super AgentScope<Vessel>, ?>
+    > components
+  ) {
     return new VesselSpecification(
       SimulationScope.of(mock(Simulation.class)),
       null,
       mock(Clock.class),
       behaviour,
-      componentsByName.build()
+      components
+        .stream()
+        .map(SpecificationFixtures::resolving)
+        .collect(ImmutableList.toImmutableList())
     );
   }
 
@@ -106,12 +126,17 @@ public final class SpecificationFixtures {
    *         an account, {@code behaviour} and the other {@code components},
    *         but no attribute and no component built yet
    */
+  @SafeVarargs
+  @SuppressWarnings("varargs")
   static Vessel newVessel(
     final TemporalSchedule schedule,
     final VesselField vesselField,
     final PortGrid portGrid,
-    final VesselComponent<? extends Task<Vessel>> behaviour,
-    final VesselComponent<?>... components
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    > behaviour,
+    final ComponentSource<? super AgentScope<Vessel>, ?>... components
   ) {
     return new Fleet(
       schedule,
@@ -119,5 +144,35 @@ public final class SpecificationFixtures {
       vesselField,
       portGrid
     ).createVessel("vessel", specificationOf(behaviour, components));
+  }
+
+  /** Builds a component that resolves an input without reading it. */
+  static AgentLevelFactory<Vessel, Object> resolving(
+    final ComponentSource<? super AgentScope<Vessel>, ?> source
+  ) {
+    return vesselComponentFactory(scope -> resolve(source, scope));
+  }
+
+  /** @return a scenario for round-trip tests of its vessel's components */
+  @SafeVarargs
+  @SuppressWarnings("varargs")
+  public static Scenario scenarioHolding(
+    final Factory<? super AgentScope<Vessel>, ?>... components
+  ) {
+    return Scenario.builder()
+      .component(
+        "specification",
+        Factories.vesselSpecification(
+          literalStandIn(),
+          literalStandIn(),
+          components
+        )
+      )
+      .build();
+  }
+
+  @SuppressWarnings("unchecked")
+  private static <T> Factory<SimulationScope<?>, T> literalStandIn() {
+    return (Factory<SimulationScope<?>, T>) (Factory<?, ?>) object("unused");
   }
 }

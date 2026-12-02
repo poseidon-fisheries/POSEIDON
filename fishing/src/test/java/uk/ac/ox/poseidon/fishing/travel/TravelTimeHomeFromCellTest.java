@@ -28,16 +28,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
 
 import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
@@ -58,10 +56,7 @@ class TravelTimeHomeFromCellTest {
   private final DistanceCalculator distanceCalculator = mock(
     DistanceCalculator.class
   );
-  private final VesselComponent<Engine> engineComponent = componentGiving(
-    vessel,
-    engine
-  );
+  private final Supplier<Engine> engineComponent = () -> engine;
   private final TravelTimeHomeFromCell travelTimeHomeFromCell =
     new TravelTimeHomeFromCell(
       engineComponent,
@@ -122,15 +117,17 @@ class TravelTimeHomeFromCellTest {
     final Vessel otherVessel = mock(Vessel.class);
     final Engine otherEngine = mock(Engine.class);
     when(otherEngine.getCruisingSpeedInKph()).thenReturn(20.0);
-    giveComponent(otherVessel, engineComponent, otherEngine);
     when(otherVessel.getHomePortCell()).thenReturn(Optional.of(portCell));
 
     assertThat(travelTimeHomeFromCell.apply(vessel, cell)).isEqualTo(
       Duration.ofMinutes(60)
     );
-    assertThat(travelTimeHomeFromCell.apply(otherVessel, cell)).isEqualTo(
-      Duration.ofMinutes(30)
-    );
+    assertThat(
+      new TravelTimeHomeFromCell(
+        () -> otherEngine,
+        new PathLengthCalculator(pathFinder, distanceCalculator)
+      ).apply(otherVessel, cell)
+    ).isEqualTo(Duration.ofMinutes(30));
   }
 
   @Test

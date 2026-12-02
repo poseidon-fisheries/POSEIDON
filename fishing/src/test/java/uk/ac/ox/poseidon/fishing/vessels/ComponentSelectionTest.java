@@ -26,16 +26,16 @@ import static java.time.Duration.ofDays;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
-import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.resolving;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.badlogic.gdx.ai.btree.Task;
@@ -49,8 +49,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSelector;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.choices.Factories;
 import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
@@ -127,8 +130,11 @@ class ComponentSelectionTest {
   }
 
   private void startSimulation(
-    final VesselComponent<? extends Task<Vessel>> behaviour,
-    final VesselComponent<?> gear,
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    > behaviour,
+    final ComponentSource<? super AgentScope<Vessel>, ?> gear,
     final String rows
   ) {
     final var fleet = fleet(
@@ -138,8 +144,8 @@ class ComponentSelectionTest {
     final var vesselSpecification = vesselSpecification(
       fleet,
       behaviour,
-      entry("gear", gear),
-      entry("hold", vesselComponent(componentBuilder("hold")))
+      resolving(gear),
+      componentBuilder("hold")
     );
     simulation = Scenario.builder()
       .startingDateTime(dateTime(START))
@@ -168,12 +174,14 @@ class ComponentSelectionTest {
   }
 
   /** The behaviour chosen by gear, for PS, OTB and LLS, each running a day. */
-  private VesselComponent<Task<Vessel>> behaviourByGear() {
+  private ComponentSelector<Vessel, Task<Vessel>> behaviourByGear() {
     return behaviourByGear(1);
   }
 
-  private VesselComponent<Task<Vessel>> behaviourByGear(final int psDays) {
-    return varyingBy(
+  private ComponentSelector<Vessel, Task<Vessel>> behaviourByGear(
+    final int psDays
+  ) {
+    return selectedBy(
       "gear",
       entry("PS", behaviourBuilder("PS", psDays)),
       entry("OTB", behaviourBuilder("OTB", 1)),
@@ -182,8 +190,8 @@ class ComponentSelectionTest {
   }
 
   /** The gear chosen by gear, for PS, OTB and LLS. */
-  private VesselComponent<Object> gearByGear() {
-    return varyingBy(
+  private ComponentSelector<Vessel, Object> gearByGear() {
+    return selectedBy(
       "gear",
       entry("PS", componentBuilder("gear PS")),
       entry("OTB", componentBuilder("gear OTB")),
@@ -254,13 +262,17 @@ class ComponentSelectionTest {
     );
     stepUntil(START.plusDays(1));
     final Vessel vessel = fleet.getVessel("V1").orElseThrow();
-    final Task<Vessel> purseSeineBehaviour = behaviour.of(vessel);
+    final var selection = resolve(
+      behaviour,
+      AgentScope.of(SimulationScope.of(simulation), vessel)
+    );
+    final Task<Vessel> purseSeineBehaviour = selection.get();
     stepUntil(START.plusDays(3));
-    assertThat(behaviour.of(vessel)).isNotSameAs(purseSeineBehaviour);
+    assertThat(selection.get()).isNotSameAs(purseSeineBehaviour);
 
     stepUntil(START.plusDays(6));
 
-    assertThat(behaviour.of(vessel)).isSameAs(purseSeineBehaviour);
+    assertThat(selection.get()).isSameAs(purseSeineBehaviour);
     assertThat(events)
       .filteredOn(event -> event.startsWith("build behaviour"))
       .containsExactly("build behaviour PS", "build behaviour OTB");
@@ -294,7 +306,7 @@ class ComponentSelectionTest {
   @Test
   void aValueTheBehaviourDoesNotListKeepsTheVesselAbsentWithWhatItListsUntilItIsListed() {
     startSimulation(
-      varyingBy("gear", entry("PS", behaviourBuilder("PS", 1))),
+      selectedBy("gear", entry("PS", behaviourBuilder("PS", 1))),
       gearByGear(),
       """
       V1,CEN,2000-01-01,,P1,GNS,1
@@ -318,7 +330,7 @@ class ComponentSelectionTest {
   @Test
   void teardownRunsOnlyAtExitInReverseRegistrationOrder() {
     startSimulation(
-      behaviour(behaviourBuilder("single", 1)),
+      behaviourBuilder("single", 1),
       gearByGear(),
       """
       V1,CEN,2000-01-01,,P1,OTB,1

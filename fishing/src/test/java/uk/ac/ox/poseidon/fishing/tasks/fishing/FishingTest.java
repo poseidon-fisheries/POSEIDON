@@ -25,12 +25,12 @@ package uk.ac.ox.poseidon.fishing.tasks.fishing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import uk.ac.ox.poseidon.biology.Fisheable;
@@ -46,7 +46,6 @@ import uk.ac.ox.poseidon.fishing.catches.disposition.UniformDiscardMortality;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
@@ -82,9 +81,9 @@ class FishingTest {
 
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
     final ExposedFishing fishing = new ExposedFishing(
-      componentGiving(vessel, gear),
-      componentGiving(vessel, hold),
-      componentGiving(vessel, mock(FuelTank.class)),
+      () -> gear,
+      () -> hold,
+      () -> mock(FuelTank.class),
       (v, _) -> fisheable,
       catchSorting,
       (discards, fishingAction) -> {
@@ -138,9 +137,9 @@ class FishingTest {
     when(trip.getEventManager()).thenReturn(eventManager);
 
     final ExposedFishing fishing = new ExposedFishing(
-      componentGiving(vessel, gear),
-      componentGiving(vessel, hold),
-      componentGiving(vessel, mock(FuelTank.class)),
+      () -> gear,
+      () -> hold,
+      () -> mock(FuelTank.class),
       (v, _) -> fisheable,
       catchSorting,
       new UniformDiscardMortality(0.5)
@@ -173,9 +172,9 @@ class FishingTest {
     final Vessel vessel = mock(Vessel.class);
     when(vessel.getCurrentTrip()).thenReturn(mock(Trip.class));
     final ExposedFishing fishing = new ExposedFishing(
-      componentGiving(vessel, mock(Gear.class)),
-      componentGiving(vessel, mock(Hold.class)),
-      componentGiving(vessel, mock(FuelTank.class)),
+      () -> mock(Gear.class),
+      () -> mock(Hold.class),
+      () -> mock(FuelTank.class),
       (v, _) -> mock(Fisheable.class),
       mock(CatchSorting.class),
       new UniformDiscardMortality(0.5)
@@ -190,9 +189,9 @@ class FishingTest {
   private static final class ExposedFishing extends Fishing {
 
     private ExposedFishing(
-      final VesselComponent<Gear> gear,
-      final VesselComponent<Hold> hold,
-      final VesselComponent<FuelTank> fuelTank,
+      final Supplier<Gear> gear,
+      final Supplier<Hold> hold,
+      final Supplier<FuelTank> fuelTank,
       final Reporter<? super Vessel, ? super Void, Fisheable> fisheable,
       final CatchSorting catchSorting,
       final DiscardMortality discardMortality
