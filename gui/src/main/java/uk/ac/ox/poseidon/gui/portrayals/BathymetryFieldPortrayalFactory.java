@@ -22,29 +22,37 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.gui.palettes.PaletteColorMap.OLERON;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import sim.portrayal.FieldPortrayal2D;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 
 /**
- * A {@link SimpleFieldPortrayalFactory} preset for a {@link BathymetricGrid}:
- * labelled "Bathymetry", diverging colour range around zero elevation.
+ * A {@link SimulationLevelFactory} that builds a {@link NamedPortrayal} of
+ * the simulation's bathymetry, with a colour range around zero elevation.
  */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
-// Lombok's static builder() here hides the generic one of the superclass
-@SuppressWarnings("unchecked")
 @SuperBuilder(toBuilder = true)
 public class BathymetryFieldPortrayalFactory
-  extends SimpleFieldPortrayalFactory<SimulationScope<Void>>
+  extends SimulationLevelFactory<NamedPortrayal>
 {
+
+  private final String name;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends FieldPortrayal2D
+  > portrayal;
+  private final boolean visible;
 
   /** @param bathymetricGrid the grid to portray; starts visible */
   public BathymetryFieldPortrayalFactory(
@@ -67,15 +75,18 @@ public class BathymetryFieldPortrayalFactory
     > bathymetricGrid,
     final boolean visible
   ) {
-    super(
-      "Bathymetry",
-      new DivergingNumberGridPortrayalFactory(
-        OLERON,
-        "Elevation",
-        true,
-        bathymetricGrid
-      ),
-      visible
+    name = "Bathymetry";
+    portrayal = new DivergingNumberGridPortrayalFactory(
+      OLERON,
+      "Elevation",
+      true,
+      bathymetricGrid
     );
+    this.visible = visible;
+  }
+
+  @Override
+  protected NamedPortrayal newInstance(final SimulationScope<Void> scope) {
+    return new NamedPortrayal(name, resolve(portrayal, scope).get(), visible);
   }
 }
