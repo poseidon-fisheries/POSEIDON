@@ -46,7 +46,7 @@ public final class Factories {
     final String attribute,
     final Map.Entry<
       String,
-      ? extends ComponentSource<? super AgentScope<? extends A>, ? extends C>
+      ? extends ComponentSource<? super AgentScope<A>, ? extends C>
     >... entries
   ) {
     return new ComponentSelector<>(

@@ -98,7 +98,7 @@ public final class AgentScope<A> extends SimulationScope<A> {
 
   /** Reselects the agent's components after an attribute update. */
   public void reselectComponents() {
-    getFactoryComponents().reselect(this);
+    getFactoryComponents().reselect();
   }
 
   /** @return the agent's current attributes */

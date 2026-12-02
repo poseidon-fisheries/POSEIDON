@@ -56,15 +56,15 @@ public abstract class ComponentFactory<
   C
 > implements Factory<S, C> {
 
-  private static final ThreadLocal<ComponentFactory<?, ?, ?>> BUILDING =
+  private static final ThreadLocal<Class<?>> CURRENT_BUILD_FACTORY_CLASS =
     new ThreadLocal<>();
 
   static void checkSelectionRead(final ComponentSelector<?, ?> selector) {
-    final var reader = BUILDING.get();
+    final var reader = CURRENT_BUILD_FACTORY_CLASS.get();
     if (reader != null) {
       throw new IllegalStateException(
         "%s cannot read %s during a build. Read the selection when using the component.".formatted(
-          reader.getClass().getName(),
+          reader.getName(),
           selector
         )
       );
@@ -128,15 +128,15 @@ public abstract class ComponentFactory<
   // for its inputs, which may be stored in the same store.
   private C getFrom(final Components store, final Scope scope) {
     if (!store.contains(this)) {
-      final var enclosingBuild = BUILDING.get();
-      BUILDING.set(this);
+      final var enclosingBuild = CURRENT_BUILD_FACTORY_CLASS.get();
+      CURRENT_BUILD_FACTORY_CLASS.set(getClass());
       try {
         store.put(this, newInstance(buildScope(scope)));
       } finally {
         if (enclosingBuild == null) {
-          BUILDING.remove();
+          CURRENT_BUILD_FACTORY_CLASS.remove();
         } else {
-          BUILDING.set(enclosingBuild);
+          CURRENT_BUILD_FACTORY_CLASS.set(enclosingBuild);
         }
       }
     }

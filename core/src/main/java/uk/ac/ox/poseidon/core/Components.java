@@ -32,6 +32,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
 
 /**
  * The components built for one owner, keyed by the identity of their factory
@@ -47,7 +48,7 @@ public final class Components {
 
   private final Map<ComponentSource<?, ?>, Object> components =
     new IdentityHashMap<>();
-  private final List<ComponentSelector<?, ?>> selectors = new ArrayList<>();
+  private final List<Selection<?>> selections = new ArrayList<>();
   private final Deque<Runnable> teardowns = new ArrayDeque<>();
   private boolean ended;
 
@@ -83,64 +84,69 @@ public final class Components {
     components.put(factory, product);
   }
 
+  @SuppressWarnings("unchecked")
   <C> Supplier<C> resolveSelection(
     final ComponentSelector<?, ? extends C> selector,
     final AgentScope<?> scope
   ) {
     checkNotEnded();
-    if (!components.containsKey(selector)) {
-      select(selector, scope);
-      selectors.add(selector);
+    Selection<C> selection = (Selection<C>) components.get(selector);
+    if (selection == null) {
+      selection = new Selection<>(selector, scope);
+      selection.update();
+      components.put(selector, selection);
+      selections.add(selection);
     }
-    return () -> readSelection(selector, scope);
+    return selection;
   }
 
-  void reselect(final AgentScope<?> scope) {
+  void reselect() {
     checkNotEnded();
     // A newly built component may resolve another selector. That selector
     // already follows the latest attributes when it is first resolved.
-    final int count = selectors.size();
+    final int count = selections.size();
     for (int i = 0; i < count; i++) {
-      select(selectors.get(i), scope);
+      selections.get(i).update();
     }
   }
 
-  // The selector's declared scope accepts this agent's scope, and the scope
-  // accepted by every entry in the chain accepts the selector's scope.
-  @SuppressWarnings("unchecked")
-  private <C> void select(
-    final ComponentSelector<?, ? extends C> selector,
-    final AgentScope<?> scope
-  ) {
-    final var factory = (ComponentFactory<
-      Scope,
-      ?,
-      ? extends C
-    >) selector.selectedFactory(scope.getAttributes());
-    final C selection = factory == null ? null : factory.get(scope);
-    components.put(selector, selection);
-  }
+  @RequiredArgsConstructor
+  private final class Selection<C> implements Supplier<C> {
 
-  @SuppressWarnings("unchecked")
-  private <C> C readSelection(
-    final ComponentSelector<?, ? extends C> selector,
-    final AgentScope<?> scope
-  ) {
-    checkSelectionRead(selector);
-    final C selection = (C) components.get(selector);
-    if (selection == null) {
-      checkNotEnded();
-      final String attribute = selector.getAttribute();
-      throw new IllegalStateException(
-        "%s has no selection for %s with attribute %s = %s".formatted(
-          scope.agentDescription(),
-          selector,
-          attribute,
-          scope.getAttributes().get(attribute)
-        )
-      );
+    private final ComponentSelector<?, ? extends C> selector;
+    private final AgentScope<?> scope;
+    private C component;
+
+    // AgentScope takes its context type only in argument positions. Every
+    // entry in the chain can build for this agent.
+    @SuppressWarnings("unchecked")
+    private void update() {
+      final var factory = (ComponentFactory<
+        Scope,
+        ?,
+        ? extends C
+      >) selector.selectedFactory(scope.getAttributes());
+      component = factory == null ? null : factory.get(scope);
     }
-    return selection;
+
+    @Override
+    public C get() {
+      checkSelectionRead(selector);
+      final C selection = component;
+      if (selection == null) {
+        checkNotEnded();
+        final String attribute = selector.getAttribute();
+        throw new IllegalStateException(
+          "%s has no selection for %s with attribute %s = %s".formatted(
+            scope.agentDescription(),
+            selector,
+            attribute,
+            scope.getAttributes().get(attribute)
+          )
+        );
+      }
+      return selection;
+    }
   }
 
   /**
@@ -165,7 +171,8 @@ public final class Components {
       teardowns.pop().run();
     }
     components.clear();
-    selectors.clear();
+    selections.forEach(selection -> selection.component = null);
+    selections.clear();
     ended = true;
   }
 

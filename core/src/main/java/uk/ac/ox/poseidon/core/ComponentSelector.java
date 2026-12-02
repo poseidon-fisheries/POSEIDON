@@ -61,7 +61,7 @@ public final class ComponentSelector<
   @Singular
   private final ImmutableMap<
     String,
-    ComponentSource<? super AgentScope<? extends A>, ? extends C>
+    ComponentSource<? super AgentScope<A>, ? extends C>
   > entries;
 
   /**
