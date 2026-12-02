@@ -178,6 +178,7 @@ class BiomassMarketTest {
       mock(Port.class),
       "M4",
       CurrencyUnit.EUR,
+      _ -> "SALE",
       eventManager
     );
     market.setPrice(pricedCategory, pricedSpecies, eurosPerKg(2.37), DATE_TIME);
@@ -272,6 +273,7 @@ class BiomassMarketTest {
       mock(Port.class),
       "M6",
       CurrencyUnit.EUR,
+      _ -> "SALE",
       mock(EventManager.class)
     );
 
@@ -334,6 +336,7 @@ class BiomassMarketTest {
       mock(Port.class),
       code,
       CurrencyUnit.EUR,
+      _ -> "SALE",
       mock(EventManager.class)
     );
     prices.forEach((category, pricesBySpecies) ->
@@ -425,6 +428,22 @@ class BiomassMarketTest {
   }
 
   @Test
+  void aSaleTakesItsIdFromTheMarketsSaleIds() {
+    final Vessel vessel = vesselWithAHomePort();
+    final BiomassMarket market = new BiomassMarket(
+      mock(Port.class),
+      "M7",
+      CurrencyUnit.EUR,
+      seller -> seller == vessel ? "SALE-7" : "OTHER",
+      mock(EventManager.class)
+    );
+
+    final Sale sale = market.sell(vessel, CategorisedCatch.empty(), DATE_TIME);
+
+    assertThat(sale.getId()).isEqualTo("SALE-7");
+  }
+
+  @Test
   void sellBroadcastsTheSale() {
     final EventManager eventManager = mock(EventManager.class);
     final BiomassMarket market = newMarket(eventManager);
@@ -443,6 +462,7 @@ class BiomassMarketTest {
       mock(Port.class),
       "M5",
       CurrencyUnit.EUR,
+      _ -> "SALE",
       eventManager
     );
   }

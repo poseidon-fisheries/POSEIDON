@@ -47,6 +47,7 @@ import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
+import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
@@ -68,7 +69,7 @@ class VesselSpecificationTest {
     vesselField,
     portGrid
   );
-  /** What happened, in order: builds, entries and steps, by vessel id. */
+  /** What happened, in order: builds and steps, by vessel id. */
   private final List<String> events = new ArrayList<>();
   private final VesselSpecification specification = new VesselSpecification(
     new SimulationScope(mock(Simulation.class)),
@@ -114,7 +115,6 @@ class VesselSpecificationTest {
   void setUp() {
     when(portGrid.getObject("P1")).thenReturn(Optional.of(port));
     when(portGrid.getCell(port)).thenReturn(PORT_CELL);
-    fleet.addEntryListener(vessel -> events.add("entry " + vessel.getId()));
     // Keeps the schedule from running out of events, which would stop it.
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
   }
@@ -124,7 +124,7 @@ class VesselSpecificationTest {
   }
 
   @Test
-  void theFleetAnnouncesEachCompleteVesselInOrderBeforeItsFirstStep() {
+  void creationBuildsEachVesselsComponentsInOrderBeforeItsFirstStep() {
     create("V1");
     create("V2");
 
@@ -132,15 +132,24 @@ class VesselSpecificationTest {
       "behaviour V1",
       "gear V1",
       "hold V1",
-      "entry V1",
       "behaviour V2",
       "gear V2",
-      "hold V2",
-      "entry V2"
+      "hold V2"
     );
 
     schedule.stepFor(simState, ofSeconds(2));
-    assertThat(events.subList(8, events.size())).contains("step V1", "step V2");
+    assertThat(events.subList(6, events.size())).contains("step V1", "step V2");
+  }
+
+  @Test
+  void aNewVesselIsDockedAtItsHomePortInAStayStartingAtItsCreation() {
+    final LocalDateTime creationDateTime = schedule.now();
+
+    final Vessel vessel = create("V1");
+
+    assertThat(vessel.getWhereabouts()).isEqualTo(
+      new Docked(port, creationDateTime)
+    );
   }
 
   @Test

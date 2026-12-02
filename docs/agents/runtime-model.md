@@ -98,9 +98,8 @@ Creation runs in a fixed order: the vessel joins the fleet with an account,
 takes its home port and attributes (which place it at its home port if it is
 present; see "Whereabouts"), and, if present, builds its components, the
 behaviour first, then the others as listed; an absent vessel builds nothing;
-only then does the fleet announce its entry to its entry listeners
-(`addEntryListener`), so a listener only ever sees a complete vessel, before its
-first step.
+only then is its first step scheduled, at the current instant. The fleet
+announces no entry.
 
 ## Statements, rebuilds and exits
 
@@ -180,10 +179,10 @@ clock: creation gives no earlier arrival. `Docked` holds that start, so
 `CurrentPortStayStartDateTime` reads it from the whereabouts and holds nothing,
 and the answer does not depend on when the reader was built.
 
-A fleet-wide listener (`addEntryListener`) sees a vessel's whereabouts at entry
-as its starting state: creation announces nothing. The events give every change
-after that, including the exit of a docked vessel, whose `BecameAbsentEvent`
-reaches fleet-level listeners before the fleet's exit announcement.
+A vessel's whereabouts at creation are its starting state: creation announces
+nothing. The events give every change after that, including the exit of a docked
+vessel, whose `BecameAbsentEvent` reaches fleet-level listeners before the
+fleet's exit announcement.
 
 The vessel register
 (`scheduledByDateTime(vesselRegister(table, vesselSpecification, vesselIdColumn, eventCodeColumn, eventDateColumn, homePortCodeColumn, attributeColumns, creationCodes, changeCodes, exitCodes))`)

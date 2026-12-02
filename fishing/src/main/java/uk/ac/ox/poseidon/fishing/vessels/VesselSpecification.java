@@ -47,9 +47,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  * placed docked at that port, in a stay starting at its creation, if it is
  * modelled, or left absent otherwise;
  * its components are built, the behaviour first, then the others in the
- * order they are listed; the fleet announces its entry, so that a listener
- * only ever sees a complete vessel; and its first step is scheduled, at that
- * instant.
+ * order they are listed; and its first step is scheduled, at that instant.
  * <p>
  * Built via {@link Factories#vesselSpecification}.
  */
@@ -115,7 +113,6 @@ public class VesselSpecification {
     final Vessel vessel = fleet.createVessel(id, this);
     vessel.setStartingState(homePortCode, attributes, clock.now());
     vessel.buildComponents();
-    fleet.announceEntry(vessel);
     vessel.scheduleFirstStep();
     return vessel;
   }

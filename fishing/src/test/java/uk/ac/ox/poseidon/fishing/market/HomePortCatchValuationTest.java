@@ -69,6 +69,7 @@ class HomePortCatchValuationTest {
     homePort,
     "M",
     CurrencyUnit.EUR,
+    _ -> "SALE",
     mock(EventManager.class)
   );
   private HomePortCatchValuation valuation;
@@ -154,6 +155,7 @@ class HomePortCatchValuationTest {
       otherPort,
       "N",
       CurrencyUnit.EUR,
+      _ -> "SALE",
       mock(EventManager.class)
     );
     valuation = valuationOver(market, otherMarket);
@@ -173,6 +175,7 @@ class HomePortCatchValuationTest {
       otherPort,
       "N",
       CurrencyUnit.EUR,
+      _ -> "SALE",
       mock(EventManager.class)
     );
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
@@ -230,6 +233,7 @@ class HomePortCatchValuationTest {
       homePort,
       "N",
       CurrencyUnit.EUR,
+      _ -> "SALE",
       mock(EventManager.class)
     );
     valuation = valuationOver(market, otherMarket);

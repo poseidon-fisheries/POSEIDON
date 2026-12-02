@@ -27,7 +27,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -41,23 +41,22 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param fleet         the fleet whose present vessels get charged
-   * @param cost computes the amount to subtract from each vessel's
-   *                      account
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @param fleet the fleet whose present vessels get charged
+   * @param cost  computes the amount to subtract from each vessel's account
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link FixedCostCollector}
    * @see FixedCostCollector
    */
-  public static <S extends Scope> FixedCostCollectorFactory<S> fixedCostCollector(
-    final Factory<? super S, ? extends Fleet> fleet,
+  public static FixedCostCollectorFactory fixedCostCollector(
+    final Factory<? super SimulationScope, ? extends Fleet> fleet,
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope,
       ? super Vessel,
       ? super Void,
       ? extends Money
     > cost
   ) {
-    return new FixedCostCollectorFactory<>(fleet, cost);
+    return new FixedCostCollectorFactory(fleet, cost);
   }
 
   /**
@@ -66,9 +65,9 @@ public final class Factories {
    * @return the same as {@link #fixedCostCollector(Factory, ReporterFactory)},
    *         over a constant {@code cost}
    */
-  public static <S extends Scope> FixedCostCollectorFactory<S> fixedCostCollector(
-    final Factory<? super S, ? extends Fleet> fleet,
-    final Factory<? super S, ? extends Money> cost
+  public static FixedCostCollectorFactory fixedCostCollector(
+    final Factory<? super SimulationScope, ? extends Fleet> fleet,
+    final Factory<? super SimulationScope, ? extends Money> cost
   ) {
     return fixedCostCollector(fleet, constant(cost));
   }

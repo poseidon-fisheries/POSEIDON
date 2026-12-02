@@ -28,15 +28,15 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link FixedCostCollector},
+ * A {@link SimulationLevelFactory} counterpart of {@link FixedCostCollector},
  * built via {@link Factories#fixedCostCollector}.
  */
 @Getter
@@ -44,21 +44,20 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FixedCostCollectorFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  FixedCostCollector
-> {
+public class FixedCostCollectorFactory
+  extends SimulationLevelFactory<FixedCostCollector>
+{
 
-  private final Factory<? super S, ? extends Fleet> fleet;
+  private final Factory<? super SimulationScope, ? extends Fleet> fleet;
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope,
     ? super Vessel,
     ? super Void,
     ? extends Money
   > cost;
 
   @Override
-  protected FixedCostCollector newInstance(final S scope) {
+  protected FixedCostCollector newInstance(final SimulationScope scope) {
     return new FixedCostCollector(fleet.get(scope), cost.get(scope));
   }
 }

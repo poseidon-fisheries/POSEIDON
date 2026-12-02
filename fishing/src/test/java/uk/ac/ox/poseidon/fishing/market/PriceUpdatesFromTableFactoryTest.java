@@ -187,6 +187,7 @@ class PriceUpdatesFromTableFactoryTest {
       mock(Port.class),
       code,
       CurrencyUnit.EUR,
+      _ -> "SALE",
       mock(EventManager.class)
     );
   }

@@ -26,6 +26,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,19 +36,31 @@ import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 final class BiomassMarketFactoryTest {
+
+  private static final LocalDateTime DATE_TIME = LocalDateTime.of(
+    2000,
+    1,
+    1,
+    0,
+    0
+  );
 
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope scope = new SimulationScope(simulation);
   private final Port port = mock(Port.class);
   private final EventManager eventManager = mock(EventManager.class);
+  private final Vessel vessel = mock(Vessel.class);
 
   @BeforeEach
   void setUp() {
     when(simulation.getProductStore()).thenReturn(new ProductStore());
     when(port.getCode()).thenReturn("PORT");
+    when(vessel.getHomePort()).thenReturn(Optional.of(port));
   }
 
   @Test
@@ -72,5 +87,24 @@ final class BiomassMarketFactoryTest {
     ).get(scope);
 
     assertThat(market.getCode()).isEqualTo("PORT");
+  }
+
+  @Test
+  void numbersTheMarketsSalesUnderItsCode() {
+    final BiomassMarket market = new BiomassMarketFactory(
+      _ -> port,
+      "MARKET",
+      "EUR",
+      _ -> eventManager
+    ).get(scope);
+
+    assertThat(List.of(saleId(market), saleId(market))).containsExactly(
+      "MARKET0",
+      "MARKET1"
+    );
+  }
+
+  private String saleId(final BiomassMarket market) {
+    return market.sell(vessel, CategorisedCatch.empty(), DATE_TIME).getId();
   }
 }

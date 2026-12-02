@@ -47,8 +47,8 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
  * The set of vessels operating out of a set of ports, indexed by id, and the
- * markets they sell into. It announces each vessel's entry and exit to
- * whatever follows the fleet, and routes each statement about a vessel to that
+ * markets they sell into. It announces each vessel's exit to whatever
+ * follows the fleet, and routes each statement about a vessel to that
  * vessel. It keeps the id of every vessel that exited, with the date it
  * exited: ids are never reused, and a statement about an exited vessel is an
  * error.
@@ -57,8 +57,6 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 public class Fleet implements VesselsGetter {
 
   private final BiMap<String, Vessel> vesselsById = HashBiMap.create();
-  private final List<Consumer<? super Vessel>> entryListeners =
-    new ArrayList<>();
   private final List<Consumer<? super Vessel>> exitListeners =
     new ArrayList<>();
   /** The date each exited vessel exited, by its id. */
@@ -113,20 +111,6 @@ public class Fleet implements VesselsGetter {
     );
     vesselsById.put(vesselId, vessel);
     return vessel;
-  }
-
-  /**
-   * @param listener told of each vessel that enters this fleet, once it is
-   *                 complete and before its first step, in the order the
-   *                 vessels are created
-   */
-  public void addEntryListener(final Consumer<? super Vessel> listener) {
-    entryListeners.add(listener);
-  }
-
-  /** Tells every entry listener that {@code vessel} has entered this fleet. */
-  void announceEntry(final Vessel vessel) {
-    entryListeners.forEach(listener -> listener.accept(vessel));
   }
 
   /**

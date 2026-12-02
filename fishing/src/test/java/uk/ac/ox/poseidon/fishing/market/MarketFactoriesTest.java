@@ -27,7 +27,9 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +38,8 @@ import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -78,6 +82,34 @@ final class MarketFactoriesTest {
     assertThat(markets)
       .extracting(BiomassMarket::getCurrencyUnit)
       .containsOnly(CurrencyUnit.EUR);
+  }
+
+  @Test
+  void numbersEachMarketsSalesUnderItsPortsCodeWithItsOwnCounter() {
+    when(portGrid.getPorts()).thenReturn(Stream.of(portA, portB));
+    final List<BiomassMarket> markets = new OneBiomassMarketPerPortFactory(
+      _ -> portGrid,
+      "EUR",
+      _ -> eventManager
+    ).get(scope);
+    final BiomassMarket marketA = markets.get(0);
+    final BiomassMarket marketB = markets.get(1);
+
+    assertThat(
+      List.of(saleId(marketA), saleId(marketB), saleId(marketA))
+    ).containsExactly("A0", "B0", "A1");
+  }
+
+  private String saleId(final BiomassMarket market) {
+    final Vessel vessel = mock(Vessel.class);
+    when(vessel.getHomePort()).thenReturn(Optional.of(market.getPort()));
+    return market
+      .sell(
+        vessel,
+        CategorisedCatch.empty(),
+        LocalDateTime.of(2000, 1, 1, 0, 0)
+      )
+      .getId();
   }
 
   @Test
