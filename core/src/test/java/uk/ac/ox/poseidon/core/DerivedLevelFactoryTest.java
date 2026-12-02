@@ -28,6 +28,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -53,8 +55,10 @@ class DerivedLevelFactoryTest {
   }
 
   @Test
-  void aCollectionOfFactoriesWithAConcreteScopeIsHeld() {
-    assertThat(inputReadMethodNamesOf(CollectionHeldFactory.class)).isEmpty();
+  void aCollectionOfFactoriesWithAParameterisedScopeIsAnInput() {
+    assertThat(
+      inputReadMethodNamesOf(CollectionScopedFactory.class)
+    ).containsExactly("getChildFactories");
   }
 
   @Test
@@ -76,9 +80,7 @@ class DerivedLevelFactoryTest {
 
   @Test
   void aCollectionWithAnUntypedFactoryElementIsRefused() {
-    assertThatThrownBy(() ->
-      DerivedLevelFactory.inputReadMethodsOf(CollectionUntypedFactory.class)
-    )
+    assertThatThrownBy(() -> new CollectionUntypedFactory())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining(CollectionUntypedFactory.class.getName())
       .hasMessageContaining("inputs");
@@ -95,6 +97,38 @@ class DerivedLevelFactoryTest {
     assertThatThrownBy(() -> factory.levelFor(Scope.GLOBAL_SCOPE))
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("neither of which is narrower");
+  }
+
+  @Test
+  void aFactoryInsideARecordIsRefusedAtConstruction() {
+    assertThatThrownBy(RecordInputFactory::new)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining(RecordInputFactory.class.getName())
+      .hasMessageContaining("wrapper");
+  }
+
+  @Test
+  void aFactoryInAMapKeyIsRefusedAtConstruction() {
+    assertThatThrownBy(MapKeyFactory::new)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining(MapKeyFactory.class.getName())
+      .hasMessageContaining("entries");
+  }
+
+  @Test
+  void aNarrowerScopeIsRefusedAtConstruction() {
+    assertThatThrownBy(NarrowScopeFactory<SimulationScope<Void>>::new)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining(NarrowScopeFactory.class.getName())
+      .hasMessageContaining("SimulationLevelFactory");
+  }
+
+  @Test
+  void anInheritedNarrowerScopeIsRefusedByTheBuilder() {
+    assertThatThrownBy(() -> InheritedNarrowScopeFactory.builder().build())
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining(InheritedNarrowScopeFactory.class.getName())
+      .hasMessageContaining("SimulationLevelFactory");
   }
 
   private static List<String> inputReadMethodNamesOf(
@@ -141,7 +175,7 @@ class DerivedLevelFactoryTest {
   }
 
   @SuppressWarnings("unused")
-  static final class CollectionHeldFactory
+  static final class CollectionScopedFactory
     extends DerivedLevelFactory<Scope, Object>
   {
 
@@ -198,10 +232,10 @@ class DerivedLevelFactoryTest {
     extends DerivedLevelFactory<Scope, Object>
   {
 
-    private final Factory<? super SimulationScope<?>, ?> childFactory =
-      new Factory<SimulationScope<?>, Object>() {};
+    private final Factory<? super SchedulingScope, ?> childFactory =
+      new Factory<SchedulingScope, Object>() {};
 
-    public Factory<? super SimulationScope<?>, ?> getChildFactory() {
+    public Factory<? super SchedulingScope, ?> getChildFactory() {
       return childFactory;
     }
 
@@ -227,6 +261,51 @@ class DerivedLevelFactoryTest {
       return new Object();
     }
   }
+
+  record Wrapper(Factory<Scope, ?> factory) {}
+
+  static final class RecordInputFactory
+    extends DerivedLevelFactory<Scope, Object>
+  {
+
+    public Wrapper getWrapper() {
+      return new Wrapper(null);
+    }
+
+    @Override
+    protected Object newInstance(final Scope scope) {
+      return new Object();
+    }
+  }
+
+  static final class MapKeyFactory extends DerivedLevelFactory<Scope, Object> {
+
+    public Map<Factory<Scope, ?>, String> getEntries() {
+      return Map.of();
+    }
+
+    @Override
+    protected Object newInstance(final Scope scope) {
+      return new Object();
+    }
+  }
+
+  @NoArgsConstructor
+  @SuperBuilder(toBuilder = true, builderMethodName = "")
+  static class NarrowScopeFactory<S extends SimulationScope<?>> extends DerivedLevelFactory<
+    S,
+    Object
+  > {
+
+    @Override
+    protected Object newInstance(final S scope) {
+      return new Object();
+    }
+  }
+
+  @SuperBuilder(toBuilder = true)
+  static final class InheritedNarrowScopeFactory
+    extends NarrowScopeFactory<SimulationScope<Void>> {}
 
   private abstract static class LeftScope extends Scope {}
 

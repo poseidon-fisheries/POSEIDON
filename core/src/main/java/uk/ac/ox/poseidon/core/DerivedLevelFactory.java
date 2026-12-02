@@ -28,41 +28,39 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.reflect.TypeToken;
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link Factory} whose level is derived from its inputs rather than
- * declared: the narrowest level among them, or global if it has none. Its
- * inputs are the component sources its bean properties hold that are typed in
- * its own scope variable ({@code ComponentSource<? super S, ...>}, or a collection or map of
- * them); a child typed with a concrete scope class ({@code Factory<? super
- * AgentScope<Vessel>, ...>}) is held, not an input: the build cannot pass its
- * own scope to it, so it can only build it later, under a scope it makes, and
- * its level does not count. A property typed as a factory whose scope
- * argument is neither, such as a raw {@code Factory} or
- * {@code Factory<?, ?>}, is refused, since its type cannot tell an input from
- * a held child.
+ * A {@link Factory} whose level is derived from its inputs. It takes their
+ * narrowest level, or global if it has none. A context-level input, directly
+ * or through other derived factories, keeps the asking scope. An input of
+ * unknown level also keeps it.
  * <p>
- * A derived factory's bound is {@link Scope}: a class that needs a minimum
- * level, because its product holds mutable state of its own, its build
- * registers through the scope or has side effects on what its inputs give it,
- * declares its level with a level base class instead.
+ * Inputs are readable bean properties typed as component sources in the
+ * factory's own scope parameter or a parameterised scope, including sources
+ * in collections and map values. A source typed on a different,
+ * non-parameterised scope class is a held child. Construction rejects
+ * factory-holding properties whose shape discovery cannot traverse.
  * <p>
- * An input that is not an {@link ComponentFactory}, such as a lambda in a test,
- * has no level to read: the factory then takes the level of the scope it is
- * asked with, so that it never shares a product too widely.
+ * The scope parameter must be {@link Scope} or a type variable bounded by
+ * {@code Scope} itself. A factory whose build needs a narrower scope
+ * declares its level with a level base class.
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
@@ -79,10 +77,12 @@ public abstract class DerivedLevelFactory<
       }
     };
 
-  // The narrowest level of the inputs that have one, here or in nested
-  // relative inputs, or null if none has; and whether an input, here or
-  // nested, has no level to read. Transient, so that neither is a property.
-  // Both are computed on first use, never during construction.
+  {
+    INPUT_READ_METHODS.get(getClass());
+  }
+
+  // Read the inputs only after construction, once per factory.
+  // Transient keeps these caches out of the scenario's properties.
   @SuppressWarnings("this-escape")
   private final transient Supplier<Class<? extends Scope>> inputLevel =
     Suppliers.memoize(() ->
@@ -94,12 +94,13 @@ public abstract class DerivedLevelFactory<
     );
 
   @SuppressWarnings("this-escape")
-  private final transient Supplier<Boolean> hasUnlevelledInput =
+  private final transient Supplier<Boolean> requiresAskingScope =
     Suppliers.memoize(() ->
       inputs().anyMatch(input ->
-        input instanceof final DerivedLevelFactory<?, ?> relative
-          ? relative.hasUnlevelledInput.get()
-          : !(
+        input instanceof final DerivedLevelFactory<?, ?> derived
+          ? derived.requiresAskingScope.get()
+          : input instanceof ContextLevelFactory ||
+            !(
               input instanceof ComponentFactory ||
               input instanceof ComponentSelector
             )
@@ -109,9 +110,8 @@ public abstract class DerivedLevelFactory<
   /**
    * @param factoryClass a derived factory class
    * @return the read methods of its properties that hold inputs
-   * @throws IllegalStateException naming the class and the property, if a
-   *                               property typed as a factory cannot be told
-   *                               to be an input or a held child
+   * @throws IllegalStateException if the class declares a narrower scope or
+   *                               an untraversable factory-holding property
    */
   public static List<Method> inputReadMethodsOf(
     final Class<? extends DerivedLevelFactory<?, ?>> factoryClass
@@ -121,7 +121,8 @@ public abstract class DerivedLevelFactory<
 
   /**
    * @return the narrowest level of this factory's inputs, or global if it has
-   *         none; the level of {@code scope} if an input has no level to read
+   *         none; at least the level of {@code scope} if an input needs the
+   *         asking scope
    * @throws IllegalStateException if two inputs are at levels neither of
    *                               which is narrower than the other
    */
@@ -131,7 +132,9 @@ public abstract class DerivedLevelFactory<
       inputLevel.get(),
       Scope.class
     );
-    return hasUnlevelledInput.get() ? narrower(level, scope.getClass()) : level;
+    return requiresAskingScope.get()
+      ? narrower(level, scope.getClass())
+      : level;
   }
 
   /**
@@ -148,10 +151,8 @@ public abstract class DerivedLevelFactory<
 
   private static Class<? extends Scope> levelOf(final Object input) {
     return switch (input) {
-      case final DerivedLevelFactory<
-        ?,
-        ?
-      > relative -> relative.inputLevel.get();
+      case final DerivedLevelFactory<?, ?> derived -> derived.inputLevel.get();
+      case ContextLevelFactory<?, ?> _ -> SimulationScope.class;
       case final ComponentFactory<?, ?, ?> declared -> declared.scopeClass();
       case ComponentSelector<?, ?> _ -> AgentScope.class;
       default -> null;
@@ -207,6 +208,16 @@ public abstract class DerivedLevelFactory<
     final Type scopeVariable = classType
       .resolveType(DerivedLevelFactory.class.getTypeParameters()[0])
       .getType();
+    checkState(
+      scopeVariable == Scope.class ||
+        (scopeVariable instanceof final TypeVariable<?> variable &&
+          Arrays.equals(variable.getBounds(), new Type[] { Scope.class })),
+      "%s declares derived scope %s. Use Scope or a type variable bounded " +
+        "by Scope itself, or extend GlobalLevelFactory, SimulationLevelFactory, " +
+        "AgentLevelFactory or ContextLevelFactory to declare a level.",
+      factoryClass.getName(),
+      scopeVariable.getTypeName()
+    );
     return ReadableProperties.of(factoryClass)
       .stream()
       .filter(property -> {
@@ -216,14 +227,13 @@ public abstract class DerivedLevelFactory<
         return switch (kindOf(type, scopeVariable)) {
           case INPUT -> true;
           case HELD, NOT_A_FACTORY -> false;
-          case UNTYPED -> throw new IllegalStateException(
+          case UNTRAVERSABLE -> throw new IllegalStateException(
             "Property " +
               property.getName() +
               " of " +
               factoryClass.getName() +
-              " is typed as a factory whose scope argument is neither the " +
-              "class's scope variable (an input) nor a concrete scope class " +
-              "(held): " +
+              " may hold a component source whose scope or location " +
+              "cannot be determined by input discovery: " +
               type.getTypeName()
           );
         };
@@ -256,7 +266,7 @@ public abstract class DerivedLevelFactory<
   private enum Kind {
     INPUT,
     HELD,
-    UNTYPED,
+    UNTRAVERSABLE,
     NOT_A_FACTORY
   }
 
@@ -271,35 +281,70 @@ public abstract class DerivedLevelFactory<
         scopeVariable
       );
     } else if (Map.class.isAssignableFrom(rawType)) {
-      kind = elementKind(token, Map.class, 1, scopeVariable);
+      final Type mapType = token.getSupertype(Map.class).getType();
+      kind =
+        mapType instanceof final ParameterizedType parameterized &&
+        !mentionsComponentSource(
+          parameterized.getActualTypeArguments()[0],
+          new HashSet<>()
+        )
+          ? kindOf(parameterized.getActualTypeArguments()[1], scopeVariable)
+          : Kind.UNTRAVERSABLE;
     } else if (Collection.class.isAssignableFrom(rawType)) {
-      kind = elementKind(token, Collection.class, 0, scopeVariable);
+      final Type collectionType = token
+        .getSupertype(Collection.class)
+        .getType();
+      kind =
+        collectionType instanceof final ParameterizedType parameterized
+          ? kindOf(parameterized.getActualTypeArguments()[0], scopeVariable)
+          : Kind.UNTRAVERSABLE;
     } else {
-      kind = Kind.NOT_A_FACTORY;
+      kind = mentionsComponentSource(type, new HashSet<>())
+        ? Kind.UNTRAVERSABLE
+        : Kind.NOT_A_FACTORY;
     }
     return kind;
   }
 
-  @SuppressWarnings({ "rawtypes", "unchecked" })
-  private static Kind elementKind(
-    final TypeToken token,
-    final Class<?> container,
-    final int index,
-    final Type scopeVariable
+  // Look through types that can name a source even when factoriesIn cannot
+  // reach it. Track visited types because records and bounds can be recursive.
+  private static boolean mentionsComponentSource(
+    final Type type,
+    final Set<Type> visitedTypes
   ) {
-    final Type containerType = token.getSupertype(container).getType();
-    return containerType instanceof final ParameterizedType parameterized
-      ? kindOf(
-          upperBound(parameterized.getActualTypeArguments()[index]),
-          scopeVariable
-        )
-      : Kind.NOT_A_FACTORY;
-  }
-
-  private static Type upperBound(final Type type) {
-    return type instanceof final WildcardType wildcard
-      ? wildcard.getUpperBounds()[0]
-      : type;
+    return (
+      visitedTypes.add(type) &&
+      switch (type) {
+        case final Class<?> clazz -> ComponentSource.class.isAssignableFrom(
+          clazz
+        ) ||
+          (clazz.isArray() &&
+            mentionsComponentSource(clazz.getComponentType(), visitedTypes)) ||
+          (clazz.isRecord() &&
+            Arrays.stream(clazz.getRecordComponents()).anyMatch(component ->
+              mentionsComponentSource(component.getGenericType(), visitedTypes)
+            ));
+        case final ParameterizedType parameterized -> mentionsComponentSource(
+          parameterized.getRawType(),
+          visitedTypes
+        ) ||
+          Arrays.stream(parameterized.getActualTypeArguments()).anyMatch(
+            argument -> mentionsComponentSource(argument, visitedTypes)
+          );
+        case final WildcardType wildcard -> Stream.concat(
+          Arrays.stream(wildcard.getUpperBounds()),
+          Arrays.stream(wildcard.getLowerBounds())
+        ).anyMatch(bound -> mentionsComponentSource(bound, visitedTypes));
+        case final GenericArrayType array -> mentionsComponentSource(
+          array.getGenericComponentType(),
+          visitedTypes
+        );
+        case final TypeVariable<?> variable -> Arrays.stream(
+          variable.getBounds()
+        ).anyMatch(bound -> mentionsComponentSource(bound, visitedTypes));
+        default -> false;
+      }
+    );
   }
 
   private static Kind scopeArgumentKind(
@@ -308,20 +353,20 @@ public abstract class DerivedLevelFactory<
   ) {
     final Type scope = scopeIn(factoryType);
     final Kind kind;
-    if (scope == null) {
-      kind = Kind.UNTYPED;
-    } else if (scope.equals(scopeVariable)) {
-      kind = Kind.INPUT;
-    } else if (
-      (scope instanceof final Class<?> scopeClass &&
-        Scope.class.isAssignableFrom(scopeClass)) ||
+    if (
+      scopeVariable.equals(scope) ||
       (scope instanceof final ParameterizedType parameterized &&
         parameterized.getRawType() instanceof final Class<?> rawScopeClass &&
         Scope.class.isAssignableFrom(rawScopeClass))
     ) {
+      kind = Kind.INPUT;
+    } else if (
+      scope instanceof final Class<?> scopeClass &&
+      Scope.class.isAssignableFrom(scopeClass)
+    ) {
       kind = Kind.HELD;
     } else {
-      kind = Kind.UNTYPED;
+      kind = Kind.UNTRAVERSABLE;
     }
     return kind;
   }

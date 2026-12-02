@@ -24,9 +24,12 @@ package uk.ac.ox.poseidon.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.core.utils.Factories.pair;
 
 import java.util.function.Function;
 import lombok.EqualsAndHashCode;
@@ -117,6 +120,30 @@ class LevelsTest {
   }
 
   @Test
+  void derivedFactoriesKeepTheAskingScopeThroughNestedInputs() {
+    final var firstAgent = mock(Agent.class);
+    final var secondAgent = mock(Agent.class);
+    when(firstAgent.getFactoryComponents()).thenReturn(new Components());
+    when(secondAgent.getFactoryComponents()).thenReturn(new Components());
+    final var firstAgentScope = AgentScope.of(firstScope, firstAgent);
+    final var secondAgentScope = AgentScope.of(firstScope, secondAgent);
+    final var factory = pair(
+      pair(new ContextProductFactory(), new GlobalProductFactory()),
+      new SimulationProductFactory()
+    );
+
+    final var firstProduct = resolve(factory, firstAgentScope).get();
+    final var secondProduct = resolve(factory, secondAgentScope).get();
+
+    assertThat(firstProduct).isSameAs(resolve(factory, firstAgentScope).get());
+    assertThat(secondProduct).isNotSameAs(firstProduct);
+    assertThat(resolve(factory, firstScope).get()).isNotSameAs(firstProduct);
+    assertThat(secondProduct.getSecond()).isSameAs(firstProduct.getSecond());
+    java.lang.ref.Reference.reachabilityFence(firstAgent);
+    java.lang.ref.Reference.reachabilityFence(secondAgent);
+  }
+
+  @Test
   void aSimulationLevelFactoryContextualisesWithVoidFromANarrowerScope() {
     final var narrowerScope = new TestContextScope(firstScope, "bow");
     final var factory = new VoidContextProductFactory();
@@ -157,7 +184,7 @@ class LevelsTest {
   void aDerivedFactoryIgnoresTheLevelOfAChildItHolds() {
     final DerivedProductFactory<Scope> factory = new DerivedProductFactory<>(
       new GlobalProductFactory(),
-      new SimulationProductFactory()
+      new Factory<SchedulingScope, Object>() {}
     );
 
     assertThat(resolve(factory, firstScope).get()).isSameAs(
@@ -269,11 +296,11 @@ class LevelsTest {
   > {
 
     private final Factory<? super S, ?> input;
-    private final Factory<? super SimulationScope<?>, ?> childFactory;
+    private final Factory<? super SchedulingScope, ?> childFactory;
 
     DerivedProductFactory(
       final Factory<? super S, ?> input,
-      final Factory<? super SimulationScope<?>, ?> childFactory
+      final Factory<? super SchedulingScope, ?> childFactory
     ) {
       this.input = input;
       this.childFactory = childFactory;
@@ -283,7 +310,7 @@ class LevelsTest {
       return input;
     }
 
-    public Factory<? super SimulationScope<?>, ?> getChildFactory() {
+    public Factory<? super SchedulingScope, ?> getChildFactory() {
       return childFactory;
     }
 
