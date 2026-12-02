@@ -34,14 +34,14 @@ import lombok.NonNull;
 import lombok.ToString;
 import lombok.Value;
 import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
  * A single fuel station at a {@link Port}, selling fuel at a per-litre price
  * and a fixed pump rate; each {@link #refill} broadcasts its resulting
- * {@link Purchase} through the station's {@link EventManager}. The price per
+ * {@link Purchase} through the station's {@link EventPublisher}. The price per
  * litre is read for the station on each sale, so it can vary over the run or
  * between stations; everything else about a station is fixed for its lifetime.
  * A station is equal only to itself: it is a thing in the model, not a value.
@@ -52,7 +52,7 @@ public class FuelStation {
 
   private final @NonNull Port port;
   private final @NonNull String code;
-  private final @NonNull EventManager eventManager;
+  private final @NonNull EventPublisher eventPublisher;
 
   // read through getPricePerLitre, which a reporter can make throw
   @ToString.Exclude
@@ -63,7 +63,7 @@ public class FuelStation {
   /**
    * @param port                      the port this station is located at
    * @param code                      this station's unique identifier
-   * @param eventManager              the event manager this station reports
+   * @param eventPublisher            the event publisher this station reports
    *                                  through
    * @param pricePerLitre             gives the non-negative price per litre,
    *                                  read for the station on each sale
@@ -72,15 +72,15 @@ public class FuelStation {
   public FuelStation(
     final @NonNull Port port,
     final @NonNull String code,
-    final @NonNull EventManager eventManager,
+    final @NonNull EventPublisher eventPublisher,
     final @NonNull Function<? super FuelStation, Money> pricePerLitre,
     final double pumpRateInLitresPerMinute
   ) {
     this.port = checkNotNull(port, "port must not be null");
     this.code = checkNotNull(code, "code must not be null");
-    this.eventManager = checkNotNull(
-      eventManager,
-      "eventManager must not be null"
+    this.eventPublisher = checkNotNull(
+      eventPublisher,
+      "eventPublisher must not be null"
     );
     this.pricePerLitre = checkNotNull(
       pricePerLitre,
@@ -109,7 +109,7 @@ public class FuelStation {
   /**
    * Tops {@code fuelTank} up to its capacity, charges for and times the fill,
    * and broadcasts the resulting {@link Purchase} through
-   * {@link #eventManager}. A tank holding more than its capacity gets nothing.
+   * {@link #eventPublisher}. A tank holding more than its capacity gets nothing.
    *
    * @return the completed purchase: litres added, price charged, and time taken
    */
@@ -124,7 +124,7 @@ public class FuelStation {
       priceFor(litresToAdd),
       durationFor(litresToAdd)
     );
-    eventManager.broadcast(purchase);
+    eventPublisher.broadcast(purchase);
     return purchase;
   }
 

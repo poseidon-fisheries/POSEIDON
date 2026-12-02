@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
-import static uk.ac.ox.poseidon.core.events.Factories.eventManager;
+import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
@@ -62,7 +62,7 @@ public final class Factories {
       port,
       marketCode,
       currencyCode,
-      eventManager()
+      eventPublisher()
     );
   }
 
@@ -167,7 +167,7 @@ public final class Factories {
     return new OneBiomassMarketPerPortFactory(
       portGrid,
       currencyCode,
-      eventManager()
+      eventPublisher()
     );
   }
 

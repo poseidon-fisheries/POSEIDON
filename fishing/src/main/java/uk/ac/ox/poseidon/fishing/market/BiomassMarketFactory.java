@@ -33,7 +33,7 @@ import org.joda.money.CurrencyUnit;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -57,8 +57,8 @@ public class BiomassMarketFactory
   private final String currencyCode;
   private final Factory<
     ? super SimulationScope<?>,
-    ? extends EventManager
-  > eventManager;
+    ? extends EventPublisher
+  > eventPublisher;
 
   @Override
   protected BiomassMarket newInstance(final SimulationScope<Void> scope) {
@@ -72,7 +72,7 @@ public class BiomassMarketFactory
       marketCode,
       CurrencyUnit.of(currencyCode),
       new IdSequence(marketCode),
-      eventManager.get(scope)
+      eventPublisher.get(scope)
     );
   }
 }

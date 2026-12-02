@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.core.events;
 
-import uk.ac.ox.poseidon.core.EventManagerFactory;
+import uk.ac.ox.poseidon.core.EventPublisherFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 
@@ -36,11 +36,11 @@ public final class Factories {
 
   /**
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
-   *         simulation's {@link EventManager}
-   * @see EventManagerFactory
+   *         simulation's {@link EventManager}, as an {@link EventPublisher}
+   * @see EventPublisherFactory
    */
-  public static EventManagerFactory eventManager() {
-    return new EventManagerFactory();
+  public static EventPublisherFactory eventPublisher() {
+    return new EventPublisherFactory();
   }
 
   /**

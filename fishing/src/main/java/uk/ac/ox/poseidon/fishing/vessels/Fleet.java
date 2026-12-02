@@ -39,7 +39,7 @@ import java.util.function.Consumer;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import sim.engine.Steppable;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.core.events.ForwardingEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
@@ -62,7 +62,7 @@ public class Fleet implements VesselsGetter {
   /** The date each exited vessel exited, by its id. */
   private final Map<String, LocalDateTime> exitDatesById = new HashMap<>();
   private final TemporalSchedule schedule;
-  private final EventManager eventManager;
+  private final EventPublisher eventPublisher;
   private final VesselField vesselField;
 
   @Getter
@@ -103,7 +103,7 @@ public class Fleet implements VesselsGetter {
     final Vessel vessel = new Vessel(
       step -> new StepScheduler(schedule, step),
       member -> () -> remove(member),
-      new ForwardingEventManager(eventManager),
+      new ForwardingEventManager(eventPublisher),
       vesselId,
       vesselField,
       portGrid,

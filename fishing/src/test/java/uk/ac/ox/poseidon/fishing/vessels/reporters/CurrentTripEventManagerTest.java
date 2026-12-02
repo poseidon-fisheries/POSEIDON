@@ -27,7 +27,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
@@ -41,8 +43,9 @@ final class CurrentTripEventManagerTest {
     when(vessel.getCurrentTrip()).thenReturn(trip);
     when(trip.getEventManager()).thenReturn(eventManager);
 
-    assertThat(new CurrentTripEventManager().apply(vessel, null)).isSameAs(
-      eventManager
-    );
+    final Reporter<Vessel, Object, EventPublisher> reporter =
+      new CurrentTripEventManager();
+
+    assertThat(reporter.apply(vessel, null)).isSameAs(eventManager);
   }
 }

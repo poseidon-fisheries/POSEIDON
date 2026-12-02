@@ -31,7 +31,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
@@ -74,8 +74,8 @@ public class TravelAlongPathFactory extends TaskFactory<TravelAlongPath> {
     ? super VesselComponentScope,
     ? super Vessel,
     ? super Void,
-    EventManager
-  > eventManager;
+    EventPublisher
+  > eventPublisher;
 
   @Override
   protected TravelAlongPath newInstance(final VesselComponentScope scope) {
@@ -85,7 +85,7 @@ public class TravelAlongPathFactory extends TaskFactory<TravelAlongPath> {
       pathFinder.get(scope),
       distance.get(scope),
       destination.get(scope),
-      eventManager.get(scope),
+      eventPublisher.get(scope),
       clock().get(scope)
     );
   }

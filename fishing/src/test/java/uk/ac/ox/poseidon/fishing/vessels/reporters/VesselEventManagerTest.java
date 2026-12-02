@@ -27,7 +27,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 final class VesselEventManagerTest {
@@ -38,8 +40,9 @@ final class VesselEventManagerTest {
     final EventManager eventManager = mock(EventManager.class);
     when(vessel.getEventManager()).thenReturn(eventManager);
 
-    assertThat(new VesselEventManager().apply(vessel, null)).isSameAs(
-      eventManager
-    );
+    final Reporter<Vessel, Object, EventPublisher> reporter =
+      new VesselEventManager();
+
+    assertThat(reporter.apply(vessel, null)).isSameAs(eventManager);
   }
 }

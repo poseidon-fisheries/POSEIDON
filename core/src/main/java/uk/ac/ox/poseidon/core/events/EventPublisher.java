@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2026, University of Oxford.
+ * Copyright (c) 2024-2025, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -20,28 +20,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.core;
-
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
-import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.events.EventManager;
+package uk.ac.ox.poseidon.core.events;
 
 /**
- * A {@link SimulationLevelFactory} for the simulation's {@link EventManager}:
- * the one its products broadcast their events on. A factory whose product
- * publishes events takes this as an input rather than reading the simulation.
- * Built via {@link uk.ac.ox.poseidon.core.events.Factories#eventManager()}.
+ * The broadcast operation of an {@link EventManager}, and nothing else: what a
+ * product needs to publish events, without being able to subscribe to them.
  */
-@ToString
-@NoArgsConstructor
-@EqualsAndHashCode(callSuper = true)
-@SuperBuilder(toBuilder = true)
-public class EventManagerFactory extends SimulationLevelFactory<EventManager> {
-
-  @Override
-  protected EventManager newInstance(final SimulationScope<Void> scope) {
-    return scope.getSimulation().getEventManager();
-  }
+public interface EventPublisher {
+  /**
+   * @param event the event to dispatch to every matching registered listener
+   */
+  <E> void broadcast(E event);
 }

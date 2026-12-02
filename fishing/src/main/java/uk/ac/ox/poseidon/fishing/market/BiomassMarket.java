@@ -40,7 +40,7 @@ import org.joda.money.Money;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.buckets.BucketBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
@@ -79,28 +79,28 @@ public class BiomassMarket implements Market {
   private LocalDateTime lastPriceChangeDateTime;
 
   private final IdSequence saleIds;
-  private final EventManager eventManager;
+  private final EventPublisher eventPublisher;
 
   BiomassMarket(
     final Port port,
     final String code,
     final CurrencyUnit currencyUnit,
     final IdSequence saleIds,
-    final EventManager eventManager
+    final EventPublisher eventPublisher
   ) {
     this.port = port;
     this.code = code;
     this.currencyUnit = checkNotNull(currencyUnit);
     this.prices = new LinkedHashMap<>();
     this.saleIds = checkNotNull(saleIds);
-    this.eventManager = eventManager;
+    this.eventPublisher = eventPublisher;
   }
 
   /**
    * Splits {@code categorisedCatch} into sold items (priced via
    * {@link #getPrice}) and unsold remainder (no price for that category, or
    * that species within it), broadcasts the resulting {@link Sale} on
-   * {@link #eventManager}, and returns it.
+   * {@link #eventPublisher}, and returns it.
    */
   @Override
   public Sale sell(
@@ -134,7 +134,7 @@ public class BiomassMarket implements Market {
       soldItems,
       unsold
     );
-    eventManager.broadcast(sale);
+    eventPublisher.broadcast(sale);
     return sale;
   }
 

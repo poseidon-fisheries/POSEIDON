@@ -34,7 +34,7 @@ import org.joda.money.CurrencyUnit;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
@@ -60,14 +60,14 @@ public class OneBiomassMarketPerPortFactory
   private final String currencyCode;
   private final Factory<
     ? super SimulationScope<?>,
-    ? extends EventManager
-  > eventManager;
+    ? extends EventPublisher
+  > eventPublisher;
 
   @Override
   protected List<BiomassMarket> newInstance(final SimulationScope<Void> scope) {
     checkNotNull(currencyCode, "currencyCode must not be null");
     final CurrencyUnit currencyUnit = CurrencyUnit.of(currencyCode);
-    final EventManager eventManager = this.eventManager.get(scope);
+    final EventPublisher eventPublisher = this.eventPublisher.get(scope);
     return portGrid
       .get(scope)
       .getPorts()
@@ -78,7 +78,7 @@ public class OneBiomassMarketPerPortFactory
           code,
           currencyUnit,
           new IdSequence(code),
-          eventManager
+          eventPublisher
         );
       })
       .toList();

@@ -34,7 +34,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
@@ -65,12 +65,12 @@ public class OneFuelStationPerPortFactory
   private final double pumpRateInLitresPerMinute;
   private final Factory<
     ? super SimulationScope<Void>,
-    ? extends EventManager
-  > eventManager;
+    ? extends EventPublisher
+  > eventPublisher;
 
   @Override
   protected List<FuelStation> newInstance(final SimulationScope<Void> scope) {
-    final EventManager eventManager = this.eventManager.get(scope);
+    final EventPublisher eventPublisher = this.eventPublisher.get(scope);
     final Function<? super FuelStation, Money> pricePerLitre = contextualised(
       scope,
       this.pricePerLitre
@@ -82,7 +82,7 @@ public class OneFuelStationPerPortFactory
         new FuelStation(
           port,
           port.getCode(),
-          eventManager,
+          eventPublisher,
           pricePerLitre,
           pumpRateInLitresPerMinute
         )

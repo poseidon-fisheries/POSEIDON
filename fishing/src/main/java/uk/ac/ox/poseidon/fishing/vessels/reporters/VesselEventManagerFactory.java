@@ -28,7 +28,7 @@ import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -38,12 +38,12 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class VesselEventManagerFactory
-  extends GlobalLevelFactory<Reporter<Vessel, Object, EventManager>>
-  implements ReporterFactory<Scope, Vessel, Object, EventManager>
+  extends GlobalLevelFactory<Reporter<Vessel, Object, EventPublisher>>
+  implements ReporterFactory<Scope, Vessel, Object, EventPublisher>
 {
 
   @Override
-  protected Reporter<Vessel, Object, EventManager> newInstance(
+  protected Reporter<Vessel, Object, EventPublisher> newInstance(
     final Scope scope
   ) {
     return new VesselEventManager();

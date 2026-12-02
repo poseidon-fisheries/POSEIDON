@@ -27,9 +27,9 @@ package uk.ac.ox.poseidon.core.events;
  * care about, and {@link #broadcast} dispatches an event to every listener
  * whose {@link Listener#getEventClass()} matches the event's class or any of
  * its superclasses/interfaces. Decouples event producers from consumers across
- * the simulation.
+ * the simulation. Its broadcast operation is that of its {@link EventPublisher}.
  */
-public interface EventManager {
+public interface EventManager extends EventPublisher {
   /**
    * @param listener the listener to register, for its
    *                 {@link Listener#getEventClass()}
@@ -38,9 +38,4 @@ public interface EventManager {
 
   /** @param listener the listener to unregister */
   void removeListener(Listener<?> listener);
-
-  /**
-   * @param event the event to dispatch to every matching registered listener
-   */
-  <E> void broadcast(E event);
 }

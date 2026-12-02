@@ -34,7 +34,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
@@ -67,8 +67,8 @@ public class TravelAlongPath extends VesselTask {
   private final Reporter<
     ? super Vessel,
     ? super Void,
-    EventManager
-  > eventManager;
+    EventPublisher
+  > eventPublisher;
   private final Clock clock;
   private List<Cell> currentPath;
 
@@ -147,7 +147,7 @@ public class TravelAlongPath extends VesselTask {
   }
 
   private Status arrive(final Vessel vessel) {
-    eventManager
+    eventPublisher
       .apply(vessel, null)
       .broadcast(
         new TravelEvent(

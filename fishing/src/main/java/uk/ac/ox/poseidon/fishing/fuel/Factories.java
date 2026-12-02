@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.fuel;
 
-import static uk.ac.ox.poseidon.core.events.Factories.eventManager;
+import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.util.List;
@@ -77,7 +77,7 @@ public final class Factories {
       portGrid,
       pricePerLitre,
       pumpRateInLitresPerMinute,
-      eventManager()
+      eventPublisher()
     );
   }
 

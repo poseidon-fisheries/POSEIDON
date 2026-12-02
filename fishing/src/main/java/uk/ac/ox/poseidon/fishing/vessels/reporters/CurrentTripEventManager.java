@@ -23,20 +23,21 @@
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * Gives a vessel's current trip's event manager; the vessel must have a
+ * Gives a vessel's current trip's event manager as an {@link EventPublisher}:
+ * a build can publish on it, not subscribe to it. The vessel must have a
  * current trip.
  */
 public class CurrentTripEventManager
-  implements Reporter<Vessel, Object, EventManager>
+  implements Reporter<Vessel, Object, EventPublisher>
 {
 
   /** @throws NullPointerException if the vessel has no current trip */
   @Override
-  public EventManager apply(final Vessel vessel, final Object argument) {
+  public EventPublisher apply(final Vessel vessel, final Object argument) {
     return vessel.getCurrentTrip().getEventManager();
   }
 }

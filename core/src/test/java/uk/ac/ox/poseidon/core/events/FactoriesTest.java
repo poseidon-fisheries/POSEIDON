@@ -27,7 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.events.Factories.eventClearer;
-import static uk.ac.ox.poseidon.core.events.Factories.eventManager;
+import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,11 +46,18 @@ class FactoriesTest {
   }
 
   @Test
-  void eventManagerResolvesToTheSimulationsEventManager() {
+  void eventPublisherResolvesToTheSimulationsEventManager() {
     final EventManager eventManager = mock(EventManager.class);
     when(simulation.getEventManager()).thenReturn(eventManager);
 
-    assertThat(eventManager().get(scope)).isSameAs(eventManager);
+    final EventPublisher publisher = eventPublisher().get(scope);
+
+    assertThat(publisher).isSameAs(eventManager);
+  }
+
+  @Test
+  void anEventManagerIsAnEventPublisher() {
+    assertThat(EventManager.class).isAssignableTo(EventPublisher.class);
   }
 
   @Test

@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
-import static uk.ac.ox.poseidon.core.events.Factories.eventManager;
+import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.startingDateTime;
 
 import com.badlogic.gdx.ai.btree.Task;
@@ -86,7 +86,7 @@ public final class Factories {
     > vesselField,
     final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid
   ) {
-    return new FleetFactory(vesselField, portGrid, eventManager());
+    return new FleetFactory(vesselField, portGrid, eventPublisher());
   }
 
   /**

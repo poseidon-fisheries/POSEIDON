@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.tasks.travel;
 
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
@@ -68,7 +68,7 @@ public final class Factories {
    *                     hop
    * @param destination  the destination to path to the cell of, read for the
    *                     vessel once, at task start
-   * @param eventManager the event manager to broadcast the arrival
+   * @param eventPublisher the event publisher to broadcast the arrival
    *                     {@link TravelEvent} on, read for the vessel on arrival
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link TravelAlongPath}
@@ -95,8 +95,8 @@ public final class Factories {
       ? super VesselComponentScope,
       ? super Vessel,
       ? super Void,
-      EventManager
-    > eventManager
+      EventPublisher
+    > eventPublisher
   ) {
     return new TravelAlongPathFactory(
       engine,
@@ -104,7 +104,7 @@ public final class Factories {
       pathFinder,
       distance,
       destination,
-      eventManager
+      eventPublisher
     );
   }
 

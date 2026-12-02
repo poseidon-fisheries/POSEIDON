@@ -28,15 +28,15 @@ import lombok.RequiredArgsConstructor;
  * An {@link EventManager} that forwards every
  * {@link #addListener}/{@link #removeListener} and {@link #broadcast} call to a
  * private, always-fresh {@link SimpleEventManager}, and additionally forwards
- * every broadcast event to a given secondary {@link EventManager} — used to fan
- * a single event stream out to a second, independently-managed set of
+ * every broadcast event to a given secondary {@link EventPublisher} — used to
+ * fan a single event stream out to a second, independently-managed set of
  * listeners.
  */
 @RequiredArgsConstructor
 public class ForwardingEventManager implements EventManager {
 
   private final EventManager primaryEventManager = new SimpleEventManager();
-  private final EventManager secondaryEventManager;
+  private final EventPublisher secondaryEventPublisher;
 
   @Override
   public void addListener(final Listener<?> listener) {
@@ -51,6 +51,6 @@ public class ForwardingEventManager implements EventManager {
   @Override
   public <E> void broadcast(final E event) {
     primaryEventManager.broadcast(event);
-    secondaryEventManager.broadcast(event);
+    secondaryEventPublisher.broadcast(event);
   }
 }

@@ -33,7 +33,7 @@ class ForwardingEventManagerTest {
 
   @Test
   void broadcastForwardsToBothPrimaryAndSecondaryManagers() {
-    final EventManager secondary = mock(EventManager.class);
+    final EventPublisher secondary = mock(EventPublisher.class);
     final ForwardingEventManager forwarding = new ForwardingEventManager(
       secondary
     );
@@ -50,7 +50,7 @@ class ForwardingEventManagerTest {
 
   @Test
   void addAndRemoveAffectOnlyPrimaryManager() {
-    final EventManager secondary = mock(EventManager.class);
+    final EventPublisher secondary = mock(EventPublisher.class);
     final ForwardingEventManager forwarding = new ForwardingEventManager(
       secondary
     );

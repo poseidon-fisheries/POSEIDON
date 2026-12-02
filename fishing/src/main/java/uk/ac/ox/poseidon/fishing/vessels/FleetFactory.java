@@ -31,7 +31,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SchedulingFactory;
 import uk.ac.ox.poseidon.core.SchedulingScope;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
@@ -56,14 +56,14 @@ public class FleetFactory extends SchedulingFactory<Fleet> {
   > portGrid;
   private final Factory<
     ? super SimulationScope<?>,
-    ? extends EventManager
-  > eventManager;
+    ? extends EventPublisher
+  > eventPublisher;
 
   @Override
   protected Fleet newInstance(final SchedulingScope scope) {
     return new Fleet(
       scope.getSchedule(),
-      eventManager.get(scope),
+      eventPublisher.get(scope),
       vesselField.get(scope),
       portGrid.get(scope)
     );
