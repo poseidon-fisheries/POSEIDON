@@ -108,6 +108,14 @@ class DerivedLevelFactoryTest {
   }
 
   @Test
+  void anErasedCollectionIsRefusedAtConstruction() {
+    assertThatThrownBy(RawInputFactory::new)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining(RawInputFactory.class.getName())
+      .hasMessageContaining("inputs");
+  }
+
+  @Test
   void aFactoryInAMapKeyIsRefusedAtConstruction() {
     assertThatThrownBy(MapKeyFactory::new)
       .isInstanceOf(IllegalStateException.class)
@@ -270,6 +278,21 @@ class DerivedLevelFactoryTest {
 
     public Wrapper getWrapper() {
       return new Wrapper(null);
+    }
+
+    @Override
+    protected Object newInstance(final Scope scope) {
+      return new Object();
+    }
+  }
+
+  static final class RawInputFactory
+    extends DerivedLevelFactory<Scope, Object>
+  {
+
+    @SuppressWarnings("rawtypes")
+    public List getInputs() {
+      return List.of();
     }
 
     @Override

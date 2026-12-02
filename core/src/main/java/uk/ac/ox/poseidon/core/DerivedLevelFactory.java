@@ -28,7 +28,6 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.reflect.TypeToken;
 import java.beans.PropertyDescriptor;
-import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
@@ -37,14 +36,13 @@ import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Stream;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.utils.Literals;
 
 /**
  * A {@link Factory} whose level is derived from its inputs. It takes their
@@ -56,7 +54,8 @@ import lombok.experimental.SuperBuilder;
  * factory's own scope parameter or a parameterised scope, including sources
  * in collections and map values. A source typed on a different,
  * non-parameterised scope class is a held child. Construction rejects
- * factory-holding properties whose shape discovery cannot traverse.
+ * property types that can hide sources, such as raw collections, factory
+ * map keys and wrappers other than collections or maps.
  * <p>
  * The scope parameter must be {@link Scope} or a type variable bounded by
  * {@code Scope} itself. A factory whose build needs a narrower scope
@@ -275,19 +274,24 @@ public abstract class DerivedLevelFactory<
     final TypeToken token = TypeToken.of(type);
     final Class<?> rawType = token.getRawType();
     final Kind kind;
-    if (ComponentSource.class.isAssignableFrom(rawType)) {
+    if (type instanceof final WildcardType wildcard) {
+      kind =
+        wildcard.getLowerBounds().length == 0
+          ? kindOf(wildcard.getUpperBounds()[0], scopeVariable)
+          : Kind.UNTRAVERSABLE;
+    } else if (ComponentSource.class.isAssignableFrom(rawType)) {
       kind = scopeArgumentKind(
         token.getSupertype(ComponentSource.class).getType(),
         scopeVariable
       );
+    } else if (type == rawType && rawType.getTypeParameters().length > 0) {
+      kind = Kind.UNTRAVERSABLE;
     } else if (Map.class.isAssignableFrom(rawType)) {
       final Type mapType = token.getSupertype(Map.class).getType();
       kind =
         mapType instanceof final ParameterizedType parameterized &&
-        !mentionsComponentSource(
-          parameterized.getActualTypeArguments()[0],
-          new HashSet<>()
-        )
+        kindOf(parameterized.getActualTypeArguments()[0], scopeVariable) ==
+          Kind.NOT_A_FACTORY
           ? kindOf(parameterized.getActualTypeArguments()[1], scopeVariable)
           : Kind.UNTRAVERSABLE;
     } else if (Collection.class.isAssignableFrom(rawType)) {
@@ -299,52 +303,15 @@ public abstract class DerivedLevelFactory<
           ? kindOf(parameterized.getActualTypeArguments()[0], scopeVariable)
           : Kind.UNTRAVERSABLE;
     } else {
-      kind = mentionsComponentSource(type, new HashSet<>())
-        ? Kind.UNTRAVERSABLE
-        : Kind.NOT_A_FACTORY;
+      // A generic literal property relies on its factory's literal check.
+      kind =
+        Literals.isScalarType(rawType) ||
+        (type instanceof final TypeVariable<?> variable &&
+          Arrays.equals(variable.getBounds(), new Type[] { Object.class }))
+          ? Kind.NOT_A_FACTORY
+          : Kind.UNTRAVERSABLE;
     }
     return kind;
-  }
-
-  // Look through types that can name a source even when factoriesIn cannot
-  // reach it. Track visited types because records and bounds can be recursive.
-  private static boolean mentionsComponentSource(
-    final Type type,
-    final Set<Type> visitedTypes
-  ) {
-    return (
-      visitedTypes.add(type) &&
-      switch (type) {
-        case final Class<?> clazz -> ComponentSource.class.isAssignableFrom(
-          clazz
-        ) ||
-          (clazz.isArray() &&
-            mentionsComponentSource(clazz.getComponentType(), visitedTypes)) ||
-          (clazz.isRecord() &&
-            Arrays.stream(clazz.getRecordComponents()).anyMatch(component ->
-              mentionsComponentSource(component.getGenericType(), visitedTypes)
-            ));
-        case final ParameterizedType parameterized -> mentionsComponentSource(
-          parameterized.getRawType(),
-          visitedTypes
-        ) ||
-          Arrays.stream(parameterized.getActualTypeArguments()).anyMatch(
-            argument -> mentionsComponentSource(argument, visitedTypes)
-          );
-        case final WildcardType wildcard -> Stream.concat(
-          Arrays.stream(wildcard.getUpperBounds()),
-          Arrays.stream(wildcard.getLowerBounds())
-        ).anyMatch(bound -> mentionsComponentSource(bound, visitedTypes));
-        case final GenericArrayType array -> mentionsComponentSource(
-          array.getGenericComponentType(),
-          visitedTypes
-        );
-        case final TypeVariable<?> variable -> Arrays.stream(
-          variable.getBounds()
-        ).anyMatch(bound -> mentionsComponentSource(bound, visitedTypes));
-        default -> false;
-      }
-    );
   }
 
   private static Kind scopeArgumentKind(
