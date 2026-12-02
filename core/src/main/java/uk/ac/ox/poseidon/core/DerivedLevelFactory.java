@@ -99,7 +99,10 @@ public abstract class DerivedLevelFactory<
       inputs().anyMatch(input ->
         input instanceof final DerivedLevelFactory<?, ?> relative
           ? relative.hasUnlevelledInput.get()
-          : !(input instanceof ComponentFactory)
+          : !(
+              input instanceof ComponentFactory ||
+              input instanceof ComponentSelector
+            )
       )
     );
 
@@ -150,6 +153,7 @@ public abstract class DerivedLevelFactory<
         ?
       > relative -> relative.inputLevel.get();
       case final ComponentFactory<?, ?, ?> declared -> declared.scopeClass();
+      case ComponentSelector<?, ?> _ -> AgentScope.class;
       default -> null;
     };
   }

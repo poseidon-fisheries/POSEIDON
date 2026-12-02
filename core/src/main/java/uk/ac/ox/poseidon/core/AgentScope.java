@@ -92,6 +92,15 @@ public final class AgentScope<A> extends SimulationScope<A> {
     return (Agent) agent.get();
   }
 
+  String agentDescription() {
+    return String.valueOf(getAgent());
+  }
+
+  /** Reselects the agent's components after an attribute update. */
+  public void reselectComponents() {
+    getFactoryComponents().reselect(this);
+  }
+
   /** @return the agent's current attributes */
   public Map<String, Object> getAttributes() {
     return getAgent().getAttributes();

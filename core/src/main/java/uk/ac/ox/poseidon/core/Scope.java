@@ -58,20 +58,33 @@ public class Scope {
    * @throws IllegalArgumentException if the scope is wider than the input's
    *                                  level or the source kind is unknown
    */
+  @SuppressWarnings("unchecked")
   public static <S extends Scope, C> Supplier<C> resolve(
     final ComponentSource<? super S, ? extends C> input,
     final S scope
   ) {
-    if (
-      !(requireNonNull(input) instanceof
-        final ComponentFactory<? super S, ?, ? extends C> factory)
-    ) {
-      throw new IllegalArgumentException(
+    return switch (requireNonNull(input)) {
+      case final ComponentFactory<? super S, ?, ? extends C> factory -> {
+        final C component = factory.get(scope);
+        yield () -> component;
+      }
+      case final ComponentSelector<?, ?> selector -> {
+        if (!(scope instanceof final AgentScope<?> agentScope)) {
+          throw new IllegalArgumentException(
+            selector +
+              " requires an agent scope, got " +
+              scope.getClass().getName()
+          );
+        }
+        // The input type bounds the selector result by C.
+        yield (Supplier<C>) agentScope
+          .getFactoryComponents()
+          .resolveSelection(selector, agentScope);
+      }
+      default -> throw new IllegalArgumentException(
         "Unknown component source: " + input.getClass().getName()
       );
-    }
-    final C component = factory.get(scope);
-    return () -> component;
+    };
   }
 
   /**

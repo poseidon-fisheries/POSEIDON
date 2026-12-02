@@ -56,6 +56,21 @@ public abstract class ComponentFactory<
   C
 > implements Factory<S, C> {
 
+  private static final ThreadLocal<ComponentFactory<?, ?, ?>> BUILDING =
+    new ThreadLocal<>();
+
+  static void checkSelectionRead(final ComponentSelector<?, ?> selector) {
+    final var reader = BUILDING.get();
+    if (reader != null) {
+      throw new IllegalStateException(
+        "%s cannot read %s during a build. Read the selection when using the component.".formatted(
+          reader.getClass().getName(),
+          selector
+        )
+      );
+    }
+  }
+
   // Transient, so that it is not a property: SnakeYAML doesn't write it,
   // equality ignores it, and, being final and initialised, it is not a
   // builder parameter, so a copy made through toBuilder() starts empty.
@@ -113,7 +128,17 @@ public abstract class ComponentFactory<
   // for its inputs, which may be stored in the same store.
   private C getFrom(final Components store, final Scope scope) {
     if (!store.contains(this)) {
-      store.put(this, newInstance(buildScope(scope)));
+      final var enclosingBuild = BUILDING.get();
+      BUILDING.set(this);
+      try {
+        store.put(this, newInstance(buildScope(scope)));
+      } finally {
+        if (enclosingBuild == null) {
+          BUILDING.remove();
+        } else {
+          BUILDING.set(enclosingBuild);
+        }
+      }
     }
     return store.get(this);
   }

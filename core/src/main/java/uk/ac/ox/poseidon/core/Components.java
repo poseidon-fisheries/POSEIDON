@@ -23,16 +23,20 @@
 package uk.ac.ox.poseidon.core;
 
 import static com.google.common.base.Preconditions.checkState;
+import static uk.ac.ox.poseidon.core.ComponentFactory.checkSelectionRead;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
- * The components built for one owner, keyed by the identity of the factory
- * that built them. Two distinct factory objects have separate components even
- * if the factories are equal. The owner's components end together. Teardowns
+ * The components built for one owner, keyed by the identity of their factory
+ * or selector. Two distinct sources have separate entries even if the sources
+ * are equal. The owner's components end together. Teardowns
  * run in reverse registration order, and subsequent access fails.
  *
  * <p>A store is used by one thread at a time: the simulation that owns it, or
@@ -41,7 +45,9 @@ import java.util.Map;
  */
 public final class Components {
 
-  private final Map<Factory<?, ?>, Object> components = new IdentityHashMap<>();
+  private final Map<ComponentSource<?, ?>, Object> components =
+    new IdentityHashMap<>();
+  private final List<ComponentSelector<?, ?>> selectors = new ArrayList<>();
   private final Deque<Runnable> teardowns = new ArrayDeque<>();
   private boolean ended;
 
@@ -77,6 +83,66 @@ public final class Components {
     components.put(factory, product);
   }
 
+  <C> Supplier<C> resolveSelection(
+    final ComponentSelector<?, ? extends C> selector,
+    final AgentScope<?> scope
+  ) {
+    checkNotEnded();
+    if (!components.containsKey(selector)) {
+      select(selector, scope);
+      selectors.add(selector);
+    }
+    return () -> readSelection(selector, scope);
+  }
+
+  void reselect(final AgentScope<?> scope) {
+    checkNotEnded();
+    // A newly built component may resolve another selector. That selector
+    // already follows the latest attributes when it is first resolved.
+    final int count = selectors.size();
+    for (int i = 0; i < count; i++) {
+      select(selectors.get(i), scope);
+    }
+  }
+
+  // The selector's declared scope accepts this agent's scope, and the scope
+  // accepted by every entry in the chain accepts the selector's scope.
+  @SuppressWarnings("unchecked")
+  private <C> void select(
+    final ComponentSelector<?, ? extends C> selector,
+    final AgentScope<?> scope
+  ) {
+    final var factory = (ComponentFactory<
+      Scope,
+      ?,
+      ? extends C
+    >) selector.selectedFactory(scope.getAttributes());
+    final C selection = factory == null ? null : factory.get(scope);
+    components.put(selector, selection);
+  }
+
+  @SuppressWarnings("unchecked")
+  private <C> C readSelection(
+    final ComponentSelector<?, ? extends C> selector,
+    final AgentScope<?> scope
+  ) {
+    checkSelectionRead(selector);
+    final C selection = (C) components.get(selector);
+    if (selection == null) {
+      checkNotEnded();
+      final String attribute = selector.getAttribute();
+      throw new IllegalStateException(
+        "%s has no selection for %s with attribute %s = %s".formatted(
+          scope.agentDescription(),
+          selector,
+          attribute,
+          scope.getAttributes().get(attribute)
+        )
+      );
+    }
+    return selection;
+  }
+
   /**
    * @param teardown takes back a registration made for one of this store's
    *                 products, when this store ends
@@ -99,6 +165,7 @@ public final class Components {
       teardowns.pop().run();
     }
     components.clear();
+    selectors.clear();
     ended = true;
   }
 
