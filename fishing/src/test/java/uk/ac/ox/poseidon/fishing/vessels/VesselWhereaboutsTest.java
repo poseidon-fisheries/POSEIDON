@@ -32,6 +32,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
@@ -44,17 +45,24 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
+import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
+import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
+import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
+import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
+import uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntries;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
@@ -63,7 +71,10 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.HomePortUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Absent;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.AtSea;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
+import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
+import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHold;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentPortStayStartDateTime;
+import uk.ac.ox.poseidon.fishing.vessels.tanks.SimpleFuelTank;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
@@ -73,6 +84,8 @@ class VesselWhereaboutsTest {
   private static final LocalDateTime START = LocalDateTime.of(2013, 1, 1, 0, 0);
   private static final String OTHER_PORT_CODE = "P2";
   private static final Cell PORT_CELL = new Cell(0, 0);
+  private static final CatchCategory CATEGORY = new CatchCategory("C");
+  private static final Species SPECIES = new Species("S", null, null);
 
   private final TemporalSchedule schedule = new TemporalSchedule(START);
   private final SimState simState = new SimState(0, schedule) {};
@@ -450,14 +463,40 @@ class VesselWhereaboutsTest {
   }
 
   @Test
-  void noComponentHearsItsVesselBecomeAbsent() {
+  void aComponentChosenWhileBecomingAbsentHearsIt() {
     final List<HasVessel> oldEvents = new ArrayList<>();
     final List<HasVessel> newEvents = new ArrayList<>();
 
-    movedFromTo(HOME_PORT_CODE, "nowhere", oldEvents, newEvents);
+    final Vessel vessel = movedFromTo(
+      HOME_PORT_CODE,
+      "nowhere",
+      oldEvents,
+      newEvents
+    );
 
     assertThat(oldEvents).isEmpty();
-    assertThat(newEvents).isEmpty();
+    assertThat(newEvents).containsExactly(
+      new BecameAbsentEvent(vessel, homePort, START)
+    );
+  }
+
+  @Test
+  void noComponentHearsItsVesselsExit() {
+    final List<HasVessel> events = new ArrayList<>();
+    final Vessel vessel = createVessel(
+      Optional.of(HOME_PORT_CODE),
+      Map.of(),
+      vesselComponent(recordingEventsIn(events))
+    );
+
+    vessel.queue(new Exit());
+    stepToTheNextBoundary();
+
+    assertThat(events).isEmpty();
+    assertThat(heard).containsExactly(
+      new BecameAbsentEvent(vessel, homePort, START),
+      "exit"
+    );
   }
 
   /** @return a behaviour listed for the gears PS and OTB only */
@@ -485,8 +524,33 @@ class VesselWhereaboutsTest {
     );
   }
 
+  /**
+   * @return a behaviour listed for the gears PS and OTB, recording in
+   *         {@code log} the builds and ends of each gear's behaviour
+   */
+  private static VesselComponent<Task<Vessel>> behaviourForPsAndOtbRecordingIn(
+    final List<String> log
+  ) {
+    return varyingBy(
+      "gear",
+      entry("PS", behaviourRecordingBuildsIn(log, "PS")),
+      entry("OTB", behaviourRecordingBuildsIn(log, "OTB"))
+    );
+  }
+
+  private static Factory<
+    VesselComponentScope,
+    Task<Vessel>
+  > behaviourRecordingBuildsIn(final List<String> log, final String gear) {
+    return scope -> {
+      log.add("build behaviour " + gear);
+      scope.addTeardown(_ -> log.add("end behaviour " + gear));
+      return new HourTask();
+    };
+  }
+
   @Test
-  void aVesselWhoseBehaviourIsNotListedIsCreatedAbsentAndBuildsNothing() {
+  void aVesselWhoseBehaviourIsNotListedIsCreatedAbsentWithItsOtherComponents() {
     final List<String> log = new ArrayList<>();
     final Vessel vessel = createVessel(
       behaviourForPsAndOtb(),
@@ -497,15 +561,30 @@ class VesselWhereaboutsTest {
 
     assertThat(vessel.getWhereabouts()).isEqualTo(new Absent());
     assertThat(vessel.isPresent()).isFalse();
-    assertThat(log).isEmpty();
+    assertThat(log).containsExactly("build");
     assertThat(heard).isEmpty();
   }
 
   @Test
-  void aDockedVesselWhoseBehaviourStopsResolvingDropsItsComponentsAndBecomesAbsent() {
+  void aVesselWithNoMatchingHomePortIsCreatedWithItsBehaviourAndComponents() {
     final List<String> log = new ArrayList<>();
     final Vessel vessel = createVessel(
-      behaviourForPsAndOtb(),
+      behaviourForPsAndOtbRecordingIn(log),
+      Optional.of("nowhere"),
+      Map.of("gear", "PS"),
+      vesselComponent(recordingBuildsIn(log))
+    );
+
+    assertThat(vessel.isPresent()).isFalse();
+    assertThat(log).containsExactly("build behaviour PS", "build");
+    assertThat(heard).isEmpty();
+  }
+
+  @Test
+  void aDockedVesselWhoseBehaviourStopsResolvingKeepsItsOtherComponentsAndBecomesAbsent() {
+    final List<String> log = new ArrayList<>();
+    final Vessel vessel = createVessel(
+      behaviourForPsAndOtbRecordingIn(log),
       Optional.of(HOME_PORT_CODE),
       Map.of("gear", "PS"),
       vesselComponent(recordingBuildsIn(log))
@@ -516,7 +595,11 @@ class VesselWhereaboutsTest {
 
     assertThat(vessel.getWhereabouts()).isEqualTo(new Absent());
     assertThat(vessel.isPresent()).isFalse();
-    assertThat(log).containsExactly("build", "end");
+    assertThat(log).containsExactly(
+      "build behaviour PS",
+      "build",
+      "end behaviour PS"
+    );
     assertThat(heard).containsExactly(
       new BecameAbsentEvent(vessel, homePort, START)
     );
@@ -524,10 +607,10 @@ class VesselWhereaboutsTest {
   }
 
   @Test
-  void anAbsentVesselWhoseBehaviourResolvesAgainBuildsItsComponentsAndDocks() {
+  void anAbsentVesselWhoseBehaviourResolvesAgainBuildsOnlyItsBehaviourAndDocks() {
     final List<String> log = new ArrayList<>();
     final Vessel vessel = createVessel(
-      behaviourForPsAndOtb(),
+      behaviourForPsAndOtbRecordingIn(log),
       Optional.of(HOME_PORT_CODE),
       Map.of("gear", "GNS"),
       vesselComponent(recordingBuildsIn(log))
@@ -538,17 +621,17 @@ class VesselWhereaboutsTest {
 
     assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort, START));
     assertThat(vessel.isPresent()).isTrue();
-    assertThat(log).containsExactly("build");
+    assertThat(log).containsExactly("build", "build behaviour PS");
     assertThat(heard).containsExactly(
       new BecamePresentEvent(vessel, homePort, START)
     );
   }
 
   @Test
-  void anAbsentVesselBuildsNothingWhateverItsAttributesDo() {
+  void anAttributeUpdateWhileAbsentReselectsTheBehaviour() {
     final List<String> log = new ArrayList<>();
     final Vessel vessel = createVessel(
-      behaviourForPsAndOtb(),
+      behaviourForPsAndOtbRecordingIn(log),
       Optional.of("nowhere"),
       Map.of("gear", "PS"),
       varyingBy(
@@ -562,8 +645,113 @@ class VesselWhereaboutsTest {
     step();
 
     assertThat(vessel.getWhereabouts()).isEqualTo(new Absent());
-    assertThat(log).isEmpty();
+    assertThat(log).containsExactly(
+      "build behaviour PS",
+      "build",
+      "end",
+      "end behaviour PS",
+      "build behaviour OTB",
+      "build"
+    );
     assertThat(heard).isEmpty();
+  }
+
+  @Test
+  void becomingPresentBuildsNothingAndStartsTheBehaviourStepping() {
+    final List<String> log = new ArrayList<>();
+    final List<LocalDateTime> runs = new ArrayList<>();
+    final VesselComponent<Task<Vessel>> behaviour = behaviour(_ ->
+      new VesselTask() {
+        @Override
+        public Status execute() {
+          runs.add(schedule.now());
+          return getStatus() == Status.RUNNING
+            ? Status.SUCCEEDED
+            : runFor(ofHours(1));
+        }
+      }
+    );
+    final Vessel vessel = createVessel(
+      behaviour,
+      Optional.of("nowhere"),
+      Map.of(),
+      vesselComponent(recordingBuildsIn(log))
+    );
+    stepToTheNextBoundary();
+    assertThat(runs).isEmpty();
+
+    vessel.queue(setting(HOME_PORT_CODE));
+    step();
+
+    assertThat(vessel.isPresent()).isTrue();
+    assertThat(log).containsExactly("build");
+    assertThat(runs).containsExactly(START.plusHours(1));
+  }
+
+  @Test
+  void aVesselKeepsItsMemoryHoldAndTankAcrossAbsence() {
+    final MemoryFactory<Cell, Double> memory = numbersByCell();
+    final VesselComponent<MutableMemoryEntries<Cell, Double>> memoryEntries =
+      vesselComponent(scope ->
+        memory.get(scope).apply(scope.getVessel(), null)
+      );
+    final VesselComponent<Hold> hold = vesselComponent(_ ->
+      new StandardBiomassHold(
+        bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
+        10.0
+      )
+    );
+    final VesselComponent<SimpleFuelTank> tank = vesselComponent(_ ->
+      new SimpleFuelTank(100, 100)
+    );
+    final Vessel vessel = createVessel(
+      Optional.of(HOME_PORT_CODE),
+      Map.of(),
+      memoryEntries,
+      hold,
+      tank
+    );
+    memoryEntries
+      .of(vessel)
+      .record(PORT_CELL, 1.0, START, (_, observation, _) -> observation);
+    hold
+      .of(vessel)
+      .addContent(
+        new CategorisedCatch(Map.of(CATEGORY, Bucket.of(SPECIES, 6.0)))
+      );
+    tank.of(vessel).consumeFuel(40);
+
+    vessel.queue(removingTheHomePort());
+    stepToTheNextBoundary();
+    assertThat(vessel.isPresent()).isFalse();
+    vessel.queue(setting(HOME_PORT_CODE));
+    stepToTheNextBoundary();
+
+    assertThat(vessel.isPresent()).isTrue();
+    final Map<Cell, Double> rememberedValues = new HashMap<>();
+    memoryEntries.of(vessel).forEachEntry(rememberedValues::put);
+    assertThat(rememberedValues).containsExactly(entry(PORT_CELL, 1.0));
+    assertThat(hold.of(vessel).getContent().getTotalBiomassInKg()).isEqualTo(
+      6.0
+    );
+    assertThat(tank.of(vessel).getCurrentFuelInLitres()).isEqualTo(60);
+  }
+
+  @Test
+  void aVesselBecomingPresentWithAValueItsVaryingComponentDoesNotListFails() {
+    final Vessel vessel = createVessel(
+      Optional.of("nowhere"),
+      Map.of("gear", "OTB"),
+      varyingBy("gear", entry("PS", recordingBuildsIn(new ArrayList<>())))
+    );
+    assertThat(vessel.isPresent()).isFalse();
+
+    vessel.queue(setting(HOME_PORT_CODE));
+
+    assertThatThrownBy(this::step)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining("gear")
+      .hasMessageContaining("OTB");
   }
 
   @Test

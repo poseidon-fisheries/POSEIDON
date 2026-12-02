@@ -35,9 +35,10 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselRegistry;
 
 /**
  * Shares each event it hears, intact and at once, with the vessels that the
- * event's vessel tells at that moment. A tie made later gives no history, and
- * a tie dropped later takes nothing back from what the recipient has already
- * recorded.
+ * event's vessel tells at that moment and that are present then: an absent
+ * recipient takes no part, though its listener stays registered until its
+ * vessel exits. A tie made later gives no history, and a tie dropped later
+ * takes nothing back from what the recipient has already recorded.
  *
  * @param <E> the type of event shared
  */
@@ -84,7 +85,7 @@ public class EventSharer<E extends HasVessel>
       final Listener<? super E> sharedEventListener = sharedEventListeners.get(
         recipient
       );
-      if (sharedEventListener != null) {
+      if (sharedEventListener != null && recipient.isPresent()) {
         sharedEventListener.receive(event);
       }
     }

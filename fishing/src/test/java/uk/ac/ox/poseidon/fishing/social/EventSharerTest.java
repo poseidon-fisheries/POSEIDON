@@ -33,6 +33,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.core.events.Listener;
@@ -50,6 +51,12 @@ class EventSharerTest {
     new EventSharer<>(FishingActionEvent.class, network);
   private final List<FishingActionEvent> heardByA = new ArrayList<>();
   private final List<FishingActionEvent> heardByB = new ArrayList<>();
+
+  @BeforeEach
+  void makeBothVesselsPresent() {
+    when(a.isPresent()).thenReturn(true);
+    when(b.isPresent()).thenReturn(true);
+  }
 
   private static FishingActionEvent fishingEventBy(final Vessel vessel) {
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
@@ -85,6 +92,20 @@ class EventSharerTest {
 
     assertThat(heardByB).containsExactly(fishingEventByA);
     assertThat(heardByA).isEmpty();
+  }
+
+  @Test
+  void anAbsentRecipientHearsNothingAndStaysRegistered() {
+    fishingActionSharer.register(b, listener(heardByB));
+    network.addTie(a, b);
+    when(b.isPresent()).thenReturn(false);
+
+    fishingActionSharer.receive(fishingEventBy(a));
+    when(b.isPresent()).thenReturn(true);
+    final FishingActionEvent eventAfterReturn = fishingEventBy(a);
+    fishingActionSharer.receive(eventAfterReturn);
+
+    assertThat(heardByB).containsExactly(eventAfterReturn);
   }
 
   @Test

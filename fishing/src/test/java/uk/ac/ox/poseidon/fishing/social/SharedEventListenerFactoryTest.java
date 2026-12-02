@@ -80,9 +80,11 @@ class SharedEventListenerFactoryTest {
   }
 
   @BeforeEach
-  void giveTheMocksStores() {
+  void giveTheMocksStoresAndPresence() {
     when(a.getProductStore()).thenReturn(new ProductStore());
     when(b.getProductStore()).thenReturn(new ProductStore());
+    when(a.isPresent()).thenReturn(true);
+    when(b.isPresent()).thenReturn(true);
   }
 
   private static Simulation simulation() {

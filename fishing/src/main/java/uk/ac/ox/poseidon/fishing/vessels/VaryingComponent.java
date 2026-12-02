@@ -40,12 +40,12 @@ import uk.ac.ox.poseidon.core.Scope;
  * the factory that builds the component for it. The listed values are strings,
  * since the component selects by category. A missing attribute or a value that
  * is not a string is an error. A value that is not listed gives no factory:
- * for the behaviour, the vessel is then absent; for any other component of a
- * present vessel, building it fails.
+ * for the behaviour, the vessel is then absent; any other component gives an
+ * absent vessel nothing, and fails to build for a present one.
  * <p>
- * A present vessel builds the selected factory's component when it becomes
- * present and again whenever the attribute changes, even if the same factory
- * is selected.
+ * A vessel, present or absent, builds the selected factory's component when it
+ * is created and again whenever the attribute changes, even if the same
+ * factory is selected.
  * Building this factory only builds a reader of the vessel's stored component.
  * Components are compared by identity, as the keys under which vessels store
  * them. Built via {@link Factories Factories.varyingBy(...)}.

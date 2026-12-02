@@ -41,6 +41,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -144,6 +145,12 @@ class SharedTripLearningTest {
 
   private void friendReports(final FishingTripEndEvent event) {
     tripSharer.get(simulationScope).receive(event);
+  }
+
+  @BeforeEach
+  void makeBothVesselsPresent() {
+    when(a.isPresent()).thenReturn(true);
+    when(b.isPresent()).thenReturn(true);
   }
 
   @Test

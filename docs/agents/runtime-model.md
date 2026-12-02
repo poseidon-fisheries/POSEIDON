@@ -60,14 +60,15 @@ A varying component
 maps values of one required vessel attribute directly to the factory that builds
 the component for each. A value it does not list gives no factory: for the
 behaviour, the vessel is then absent, so the behaviour's listing states which
-values the model covers; any other component of a present vessel fails to build,
-naming the vessel, the attribute and the value. A present vessel thus has every
-component its specification lists. Duplicate keys and mixed key types fail when
-the component is constructed. Missing attributes and values of another type fail
-when the vessel is given the component. With no listed values, there is no key
-type to check, but the attribute is still required. A varying component reads an
-attribute only, never another component, and a component property drawn by
-`oneValueFrom` is drawn when its component is built.
+values the model covers; any other component gives an absent vessel nothing, and
+fails to build for a present one, naming the vessel, the attribute and the
+value, including when an absent vessel becomes present. A present vessel thus
+has every component its specification lists. Duplicate keys and mixed key types
+fail when the component is constructed. Missing attributes and values of another
+type fail when the vessel is given the component. With no listed values, there
+is no key type to check, but the attribute is still required. A varying
+component reads an attribute only, never another component, and a component
+property drawn by `oneValueFrom` is drawn when its component is built.
 
 Only the vessel builds what a component's factories build: building the
 component itself builds only its reader. Before a simulation starts, the
@@ -96,10 +97,10 @@ the vessel, if there is none, as do `HomePortCatchValuation` and
 
 Creation runs in a fixed order: the vessel joins the fleet with an account,
 takes its home port and attributes (which place it at its home port if it is
-present; see "Whereabouts"), and, if present, builds its components, the
-behaviour first, then the others as listed; an absent vessel builds nothing;
-only then is its first step scheduled, at the current instant. The fleet
-announces no entry.
+present; see "Whereabouts"), and builds its components, present or absent, the
+behaviour first if its attributes select one, then the others as listed; only
+then is its first step scheduled, at the current instant. The fleet announces no
+entry.
 
 ## Statements, rebuilds and exits
 
@@ -118,24 +119,28 @@ vessel takes its first step at the instant it is created. A vessel's account
 changes at once, from any call.
 
 The vessel compares what a source states with its current state, since another
-source may already have applied it: once the queue is applied, a vessel that
-stays present rebuilds every component that varies by an attribute whose value
+source may already have applied it: once the queue is applied, a vessel, present
+or absent, rebuilds every component that varies by an attribute whose value
 actually changed, even if the same factory is picked: their stores end in the
 reverse of the build order, then they are built in that order, each under a
 fresh store; every other component, the vessel's own store (its memories) and
-its account stay. A hold that still holds catch refuses to have its store ended,
-so a rebuild, an absence or an exit only ever drops an empty hold.
+its account stay. The behaviour is one of them: an absent vessel's attributes
+select it as a present one's do, and its tree is renewed there and then. A hold
+that still holds catch refuses to have its store ended, so a rebuild or an exit
+only ever drops an empty hold.
 
 Once the queue is applied, the vessel is present or absent as "Whereabouts"
-says. One that becomes absent drops every component, ending their stores in the
-reverse of the build order, and one that becomes present builds them all, in
-order; one that stays absent builds nothing. An exit ends the queue: the vessel
-checks it is not at sea, ends its component stores in the reverse of the build
-order, then its own store; it leaves the vessel field and becomes absent,
-announcing `BecameAbsentEvent` if it was docked when the queue started; then it
-leaves the fleet, which announces the exit to its exit listeners
-(`addExitListener`) and keeps the id with its exit date, so that a later
-statement about it is an error and ids are never reused.
+says. A vessel's components last its life: absence only stops its behaviour
+stepping, so becoming absent drops nothing and becoming present builds only what
+a change of attributes selects. Its listeners stay registered while it is
+absent, and the fishing event sharer delivers shared observations only to
+present recipients. An exit ends the queue: the vessel checks it is not at sea,
+ends its component stores in the reverse of the build order, then its own store;
+it leaves the vessel field and becomes absent, announcing `BecameAbsentEvent` if
+it was docked when the queue started; then it leaves the fleet, which announces
+the exit to its exit listeners (`addExitListener`) and keeps the id with its
+exit date, so that a later statement about it is an error and ids are never
+reused.
 
 ## Whereabouts
 
@@ -164,13 +169,13 @@ resolves again becomes present, docked at its home port. A move between modelled
 home ports leaves the vessel where it is and announces nothing: whether and when
 it travels to its new home port is up to the scenario's behaviour. The vessel
 compares its whereabouts before and after its whole queue, announces at most one
-net change after the components are dropped, built or rebuilt, and checks the
-at-sea error on the net result. Both events carry the vessel, the date and the
-port, go on the vessel's own event manager (which forwards to the fleet's), and
-are distinct from docking events, so trip and effort listeners never read them
-as departures or arrivals. The date is the step's, which `StepScheduler` passes
-to the vessel; the vessel holds no clock. Both `DockingEvent` and
-`BecamePresentEvent` are a `PortStayStartEvent`.
+net change after the components are rebuilt, and checks the at-sea error on the
+net result. Both events carry the vessel, the date and the port, go on the
+vessel's own event manager (which forwards to the fleet's), and are distinct
+from docking events, so trip and effort listeners never read them as departures
+or arrivals. The date is the step's, which `StepScheduler` passes to the vessel;
+the vessel holds no clock. Both `DockingEvent` and `BecamePresentEvent` are a
+`PortStayStartEvent`.
 
 A stay at port starts when the vessel docks, at the docking's date, when it
 becomes present, at the step's date, or, for a vessel placed docked at creation,

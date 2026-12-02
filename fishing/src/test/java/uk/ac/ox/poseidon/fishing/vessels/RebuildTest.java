@@ -291,7 +291,7 @@ class RebuildTest {
   }
 
   @Test
-  void aValueTheBehaviourDoesNotListKeepsTheVesselAbsentAndBuildingNothingUntilItIsListed() {
+  void aValueTheBehaviourDoesNotListKeepsTheVesselAbsentWithWhatItListsUntilItIsListed() {
     startSimulation(
       varyingBy("gear", entry("PS", behaviourBuilder("PS", 1))),
       gearByGear(),
@@ -303,14 +303,14 @@ class RebuildTest {
     stepUntil(START.plusDays(1));
     final Vessel vessel = fleet.getVessel("V1").orElseThrow();
     assertThat(vessel.isPresent()).isFalse();
-    assertThat(events).isEmpty();
+    assertThat(events).containsExactly("build hold");
 
     stepUntil(START.plusDays(2).plusSeconds(1));
     assertThat(vessel.isPresent()).isTrue();
     assertThat(events).containsExactly(
+      "build hold",
       "build behaviour PS",
-      "build gear PS",
-      "build hold"
+      "build gear PS"
     );
   }
 
