@@ -31,6 +31,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.leaf.Success;
 import java.time.LocalDateTime;
@@ -66,7 +67,7 @@ class VesselComponentTest {
       mock(TemporalSchedule.class),
       mock(VesselField.class),
       portGridWithTheHomePort(),
-      behaviour(scope -> new Success<>()),
+      behaviour(vesselComponentFactory(scope -> new Success<>())),
       components
     );
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), CREATION);

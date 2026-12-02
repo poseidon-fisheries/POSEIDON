@@ -39,6 +39,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.succeedOrWait;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
@@ -143,9 +144,9 @@ class FishingHoursTest {
                 waitFor(durationUntilTimeWindowOpens(now(), nightHours))
               )
             ),
-            scope -> new FishingSet()
+            vesselComponentFactory(scope -> new FishingSet())
           ),
-          scope -> new CountFailure()
+          vesselComponentFactory(scope -> new CountFailure())
         )
       ),
       ImmutableMap.of()

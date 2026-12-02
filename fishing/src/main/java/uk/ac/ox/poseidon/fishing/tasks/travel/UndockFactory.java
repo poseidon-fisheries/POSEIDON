@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -45,6 +46,6 @@ public class UndockFactory extends TaskFactory<Undock> {
 
   @Override
   protected Undock newInstance(final VesselComponentScope scope) {
-    return new Undock(clock().get(scope));
+    return new Undock(resolve(clock(), scope).get());
   }
 }

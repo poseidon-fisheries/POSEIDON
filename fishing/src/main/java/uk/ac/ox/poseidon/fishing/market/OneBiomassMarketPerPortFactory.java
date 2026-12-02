@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -67,9 +68,12 @@ public class OneBiomassMarketPerPortFactory
   protected List<BiomassMarket> newInstance(final SimulationScope<Void> scope) {
     checkNotNull(currencyCode, "currencyCode must not be null");
     final CurrencyUnit currencyUnit = CurrencyUnit.of(currencyCode);
-    final EventPublisher eventPublisher = this.eventPublisher.get(scope);
-    return portGrid
-      .get(scope)
+    final EventPublisher eventPublisher = resolve(
+      this.eventPublisher,
+      scope
+    ).get();
+    return resolve(portGrid, scope)
+      .get()
       .getPorts()
       .map(port -> {
         final String code = port.getCode();

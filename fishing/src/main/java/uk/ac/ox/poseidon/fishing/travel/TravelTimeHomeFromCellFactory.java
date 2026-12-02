@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.travel;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.Duration;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -61,6 +63,9 @@ public class TravelTimeHomeFromCellFactory<S extends Scope>
 
   @Override
   protected Reporter<Vessel, Cell, Duration> newInstance(final S scope) {
-    return new TravelTimeHomeFromCell(engine, pathLengthCalculator.get(scope));
+    return new TravelTimeHomeFromCell(
+      engine,
+      resolve(pathLengthCalculator, scope).get()
+    );
   }
 }

@@ -35,6 +35,8 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.quantities.Factories.volumetricFlowRateOf;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.*;
 import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
@@ -42,6 +44,7 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.biomassMarket;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.fixedBiomassProportionGear;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
@@ -127,7 +130,7 @@ class TripBalanceTest {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     final var scope = SimulationScope.of(simulation);
     final ModelGrid grid = ModelGrid.create(2, 1, new Envelope(10, 12, 40, 41));
-    final var field = vesselField(_ -> grid).get(scope);
+    final var field = vesselField(globally(grid)).get(scope);
     final Port port = mock(Port.class);
     final PortGrid ports = mock(PortGrid.class);
     when(ports.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
@@ -147,16 +150,24 @@ class TripBalanceTest {
       40
     );
     final var tank = new SimpleFuelTank(100, 100);
-    final var engineComponent = new FactoryComponent<>(_ -> engine);
-    final var gearComponent = new FactoryComponent<>(_ -> gear);
-    final var holdComponent = new FactoryComponent<>(_ -> hold);
-    final var tankComponent = new FactoryComponent<>(_ -> tank);
+    final var engineComponent = new FactoryComponent<>(
+      vesselComponentFactory(_ -> engine)
+    );
+    final var gearComponent = new FactoryComponent<>(
+      vesselComponentFactory(_ -> gear)
+    );
+    final var holdComponent = new FactoryComponent<>(
+      vesselComponentFactory(_ -> hold)
+    );
+    final var tankComponent = new FactoryComponent<>(
+      vesselComponentFactory(_ -> tank)
+    );
     final Vessel vessel = spy(
       newVessel(
         mock(TemporalSchedule.class),
         field,
         ports,
-        behaviour(_ -> new Success<>()),
+        behaviour(vesselComponentFactory(_ -> new Success<>())),
         engineComponent,
         gearComponent,
         holdComponent,
@@ -174,7 +185,9 @@ class TripBalanceTest {
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     vessel.buildComponents();
     vessel.getAccount().add(Money.of(CurrencyUnit.EUR, 1000));
-    final var market = biomassMarket(_ -> port, "market", "EUR").get(scope);
+    final var market = biomassMarket(globally(port), "market", "EUR").get(
+      scope
+    );
     market.setPrice(
       CATEGORY,
       TARGET,
@@ -214,7 +227,7 @@ class TripBalanceTest {
         )
       );
     final var disposition = compositeCatchSorting(
-      selectedSpeciesRetention(_ -> List.of(TARGET)),
+      selectedSpeciesRetention(globally(List.of(TARGET))),
       proportionallyLimitingBiomassToHold()
     ).get(GLOBAL_SCOPE);
     final var tripBlock = new FishingTripBlock(
@@ -341,10 +354,14 @@ class TripBalanceTest {
     return new TravelAlongPathFactory(
       engine,
       tank,
-      _ -> pathFinder,
-      _ -> distance,
-      _ -> (givenVessel, _) -> givenVessel.getCurrentTrip().getDestination(),
-      _ -> (givenVessel, _) -> givenVessel.getCurrentTrip().getEventManager()
+      vesselComponentFactory(_ -> pathFinder),
+      vesselComponentFactory(_ -> distance),
+      globalReporter((givenVessel, _) ->
+        givenVessel.getCurrentTrip().getDestination()
+      ),
+      globalReporter((givenVessel, _) ->
+        givenVessel.getCurrentTrip().getEventManager()
+      )
     ).get(
       new VesselComponentScope(AgentScope.of(scope, vessel), new ProductStore())
     );

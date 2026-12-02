@@ -27,11 +27,13 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -48,14 +50,14 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  */
 class VesselComponentWiringTest {
 
-  private final VesselComponent<Hold> listedHold = vesselComponent(_ ->
-    mock(Hold.class)
+  private final VesselComponent<Hold> listedHold = vesselComponent(
+    vesselComponentFactory(_ -> mock(Hold.class))
   );
 
   @Test
   void aComponentTheSpecificationLeavesOutFailsBeforeTheSimulationStarts() {
-    final VesselComponent<Hold> unlistedHold = vesselComponent(_ ->
-      mock(Hold.class)
+    final VesselComponent<Hold> unlistedHold = vesselComponent(
+      vesselComponentFactory(_ -> mock(Hold.class))
     );
     final Scenario scenario = scenarioLanding(unlistedHold);
 
@@ -78,10 +80,15 @@ class VesselComponentWiringTest {
       .component(
         "vesselSpecification",
         vesselSpecification(
-          fleet(_ -> mock(VesselField.class), _ -> mock(PortGrid.class)),
+          fleet(
+            globally(mock(VesselField.class)),
+            globally(mock(PortGrid.class))
+          ),
           behaviour(
-            landCatches(hold, constant(_ -> Duration.ZERO), _ ->
-              mock(MarketGrid.class)
+            landCatches(
+              hold,
+              constant(vesselComponentFactory(_ -> Duration.ZERO)),
+              vesselComponentFactory(_ -> mock(MarketGrid.class))
             )
           ),
           entry("hold", listedHold)

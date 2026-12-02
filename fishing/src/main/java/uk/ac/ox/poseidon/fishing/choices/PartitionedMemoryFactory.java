@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -63,6 +65,6 @@ public class PartitionedMemoryFactory<
   protected PartitionedMemory<T, P, K, M> newInstance(
     final AgentScope<Vessel> scope
   ) {
-    return new PartitionedMemory<>(partitionKey.get(scope));
+    return new PartitionedMemory<>(resolve(partitionKey, scope).get());
   }
 }

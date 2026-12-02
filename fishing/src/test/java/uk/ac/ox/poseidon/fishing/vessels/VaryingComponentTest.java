@@ -26,6 +26,7 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
@@ -34,6 +35,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
 
 import java.time.Duration;
@@ -60,8 +62,10 @@ import uk.ac.ox.poseidon.io.ScenarioWriter;
  */
 class VaryingComponentTest {
 
-  private final Factory<VesselComponentScope, Object> ps = _ -> "PS";
-  private final Factory<VesselComponentScope, Object> other = _ -> "other";
+  private final Factory<VesselComponentScope, Object> ps =
+    vesselComponentFactory(_ -> "PS");
+  private final Factory<VesselComponentScope, Object> other =
+    vesselComponentFactory(_ -> "other");
 
   /** A behaviour that runs for a day, so that a present vessel can step. */
   private static final class WaitingADay extends VesselTask {
@@ -77,12 +81,12 @@ class VaryingComponentTest {
     final Map<String, Object> attributes
   ) {
     final var fleet = fleet(
-      _ -> mock(VesselField.class),
-      _ -> portGridWithTheHomePort()
+      globally(mock(VesselField.class)),
+      globally(portGridWithTheHomePort())
     );
     final var specification = vesselSpecification(
       fleet,
-      behaviour(scope -> new WaitingADay()),
+      behaviour(vesselComponentFactory(scope -> new WaitingADay())),
       entry("gear", component)
     );
     final var simulation = Scenario.builder()
@@ -230,8 +234,10 @@ class VaryingComponentTest {
 
   @Test
   void factoriesOfTwoGearClassesGiveAComponentOfAGear() {
-    final Factory<VesselComponentScope, SeineGear> seine = _ -> new SeineGear();
-    final Factory<VesselComponentScope, TrawlGear> trawl = _ -> new TrawlGear();
+    final Factory<VesselComponentScope, SeineGear> seine =
+      vesselComponentFactory(_ -> new SeineGear());
+    final Factory<VesselComponentScope, TrawlGear> trawl =
+      vesselComponentFactory(_ -> new TrawlGear());
 
     final var gear = takesAGear(
       varyingBy("gear", entry("PS", seine), entry("OTB", trawl))

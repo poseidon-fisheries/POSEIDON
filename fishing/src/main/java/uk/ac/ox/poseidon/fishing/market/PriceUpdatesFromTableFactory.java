@@ -29,6 +29,7 @@ import static java.util.Map.entry;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
 
 import java.time.LocalDateTime;
@@ -96,7 +97,7 @@ public class PriceUpdatesFromTableFactory<S extends Scope> extends DerivedLevelF
   @Override
   protected List<Entry<LocalDateTime, PriceUpdate>> newInstance(final S scope) {
     final List<? extends Species> configuredSpecies = stream(
-      this.species.get(scope)
+      resolve(this.species, scope).get()
     ).toList();
     final Map<String, Species> speciesByKey = configuredSpecies
       .stream()
@@ -106,16 +107,16 @@ public class PriceUpdatesFromTableFactory<S extends Scope> extends DerivedLevelF
       .map(Species::getCode)
       .collect(toSet());
 
-    final Map<String, BiomassMarket> marketsByCode = marketGrid
-      .get(scope)
+    final Map<String, BiomassMarket> marketsByCode = resolve(marketGrid, scope)
+      .get()
       .stream()
       .filter(BiomassMarket.class::isInstance)
       .map(BiomassMarket.class::cast)
       .collect(toMap(BiomassMarket::getCode, identity()));
     final Map<String, CatchCategory> catchCategories = new HashMap<>();
 
-    return data
-      .get(scope)
+    return resolve(data, scope)
+      .get()
       .stream()
       .map(row -> {
         final String marketCode = row.getString(marketCodeColumn);

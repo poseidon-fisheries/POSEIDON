@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.fishing;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -77,10 +78,10 @@ public class FishingFactory extends TaskFactory<Fishing> {
       gear,
       hold,
       fuelTank,
-      fisheable.get(scope),
-      catchSorting.get(scope),
-      discardMortality.get(scope),
-      clock().get(scope)
+      resolve(fisheable, scope).get(),
+      resolve(catchSorting, scope).get(),
+      resolve(discardMortality, scope).get(),
+      resolve(clock(), scope).get()
     );
   }
 }

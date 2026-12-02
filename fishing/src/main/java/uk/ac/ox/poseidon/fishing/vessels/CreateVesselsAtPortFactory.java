@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -63,9 +65,9 @@ public class CreateVesselsAtPortFactory
   @Override
   protected CreateVesselsAtPort newInstance(final SimulationScope<Void> scope) {
     return new CreateVesselsAtPort(
-      vesselSpecification.get(scope),
+      resolve(vesselSpecification, scope).get(),
       contextualised(scope, vesselIds),
-      port.get(scope),
+      resolve(port, scope).get(),
       numberOfVessels
     );
   }

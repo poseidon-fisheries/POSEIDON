@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -82,11 +83,11 @@ public class TravelAlongPathFactory extends TaskFactory<TravelAlongPath> {
     return new TravelAlongPath(
       engine,
       fuelTank,
-      pathFinder.get(scope),
-      distance.get(scope),
-      destination.get(scope),
-      eventPublisher.get(scope),
-      clock().get(scope)
+      resolve(pathFinder, scope).get(),
+      resolve(distance, scope).get(),
+      resolve(destination, scope).get(),
+      resolve(eventPublisher, scope).get(),
+      resolve(clock(), scope).get()
     );
   }
 }

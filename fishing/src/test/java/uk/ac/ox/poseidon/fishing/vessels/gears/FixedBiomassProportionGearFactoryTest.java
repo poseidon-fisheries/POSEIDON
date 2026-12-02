@@ -30,6 +30,7 @@ import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.quantities.Factories.volumetricFlowRateOf;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -40,14 +41,13 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void expectsTheDurationItIsGivenBesideAVaryingOne() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
-      (context, _) ->
-        Duration.ofHours(1);
+    final ReporterFactory<Scope, Object, Object, Duration> duration =
+      globalReporter((context, _) -> Duration.ofHours(1));
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(2, KILOGRAM),
       duration,
-      _ -> Duration.ofHours(2),
+      globally(Duration.ofHours(2)),
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
 
@@ -73,14 +73,13 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void resolvesMinimumCatchThreshold() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
-      (context, _) ->
-        Duration.ofHours(1);
+    final ReporterFactory<Scope, Object, Object, Duration> duration =
+      globalReporter((context, _) -> Duration.ofHours(1));
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(2, KILOGRAM),
       duration,
-      _ -> Duration.ofHours(1),
+      globally(Duration.ofHours(1)),
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
     final var gear = factory.get(Scope.GLOBAL_SCOPE);
@@ -92,14 +91,13 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void rejectsNegativeThreshold() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
-      (context, _) ->
-        Duration.ofHours(1);
+    final ReporterFactory<Scope, Object, Object, Duration> duration =
+      globalReporter((context, _) -> Duration.ofHours(1));
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(-1, KILOGRAM),
       duration,
-      _ -> Duration.ofHours(1),
+      globally(Duration.ofHours(1)),
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
     assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE)).isInstanceOf(

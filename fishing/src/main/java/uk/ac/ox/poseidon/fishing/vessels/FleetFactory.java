@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -63,9 +65,9 @@ public class FleetFactory extends SchedulingFactory<Fleet> {
   protected Fleet newInstance(final SchedulingScope scope) {
     return new Fleet(
       scope.getSchedule(),
-      eventPublisher.get(scope),
-      vesselField.get(scope),
-      portGrid.get(scope)
+      resolve(eventPublisher, scope).get(),
+      resolve(vesselField, scope).get(),
+      resolve(portGrid, scope).get()
     );
   }
 }

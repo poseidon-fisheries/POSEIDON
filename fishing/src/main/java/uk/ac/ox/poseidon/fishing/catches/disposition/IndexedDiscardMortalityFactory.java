@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.catches.disposition;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -66,7 +68,7 @@ public class IndexedDiscardMortalityFactory
     final SimulationScope<Void> scope
   ) {
     return new IndexedDiscardMortality(
-      SpeciesIndex.of(species.get(scope)).mapToDoubleArray(
+      SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(
         contextualised(scope, rateFunction)
       )
     );

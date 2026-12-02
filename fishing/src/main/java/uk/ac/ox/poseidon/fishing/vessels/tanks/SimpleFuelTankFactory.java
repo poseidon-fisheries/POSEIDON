@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.tanks;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static tech.units.indriya.unit.Units.LITRE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import javax.measure.Quantity;
 import javax.measure.quantity.Volume;
@@ -61,19 +62,19 @@ public class SimpleFuelTankFactory
 
   @Override
   protected FuelTank newInstance(final VesselComponentScope scope) {
-    final double capacityInLitres = checkNotNull(
-      capacity,
-      "capacity must not be null"
+    final double capacityInLitres = resolve(
+      checkNotNull(capacity, "capacity must not be null"),
+      scope
     )
-      .get(scope)
+      .get()
       .to(LITRE)
       .getValue()
       .doubleValue();
-    final double currentFuelInLitres = checkNotNull(
-      currentFuel,
-      "currentFuel must not be null"
+    final double currentFuelInLitres = resolve(
+      checkNotNull(currentFuel, "currentFuel must not be null"),
+      scope
     )
-      .get(scope)
+      .get()
       .to(LITRE)
       .getValue()
       .doubleValue();

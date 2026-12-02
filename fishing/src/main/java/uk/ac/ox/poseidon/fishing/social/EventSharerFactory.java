@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.social;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -74,6 +75,6 @@ public class EventSharerFactory<E extends HasVessel> extends SimulationEventList
         e
       );
     }
-    return new EventSharer<>(eventClass, network.get(scope));
+    return new EventSharer<>(eventClass, resolve(network, scope).get());
   }
 }

@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.tasks.travel;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
@@ -51,13 +52,13 @@ final class TravelTasks {
   static final LocalDateTime NOW = LocalDateTime.of(2026, 1, 1, 0, 0);
 
   /** The engine component of the vessels made here. */
-  static final VesselComponent<Engine> ENGINE = new FactoryComponent<>(scope ->
-    mock(Engine.class)
+  static final VesselComponent<Engine> ENGINE = new FactoryComponent<>(
+    vesselComponentFactory(scope -> mock(Engine.class))
   );
 
   /** The fuel tank component of the vessels made here. */
   static final VesselComponent<FuelTank> FUEL_TANK = new FactoryComponent<>(
-    scope -> mock(FuelTank.class)
+    vesselComponentFactory(scope -> mock(FuelTank.class))
   );
 
   private TravelTasks() {}

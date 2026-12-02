@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.holds;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -54,7 +56,7 @@ public class InfiniteBiomassHoldFactory
   @Override
   protected InfiniteBiomassHold newInstance(final VesselComponentScope scope) {
     final InfiniteBiomassHold hold = new InfiniteBiomassHold(
-      catchCategoriser.get(scope)
+      resolve(catchCategoriser, scope).get()
     );
     BiomassHold.refuseToEndWithCatch(scope, hold);
     return hold;

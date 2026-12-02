@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.predicates;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -72,8 +74,8 @@ public class FishingCellLegalityCheckerFactory<S extends Scope>
   protected Reporter<Vessel, Cell, Boolean> newInstance(final S scope) {
     return new FishingCellLegalityChecker(
       gear,
-      regulations.get(scope),
-      expectedFishingStart.get(scope)
+      resolve(regulations, scope).get(),
+      resolve(expectedFishingStart, scope).get()
     );
   }
 }

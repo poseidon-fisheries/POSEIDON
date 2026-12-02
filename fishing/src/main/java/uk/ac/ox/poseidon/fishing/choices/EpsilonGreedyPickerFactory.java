@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import ec.util.MersenneTwisterFast;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
@@ -82,10 +84,10 @@ public class EpsilonGreedyPickerFactory<O>
     final VesselComponentScope scope
   ) {
     return new EpsilonGreedyPicker<>(
-      epsilon.get(scope),
-      explorer.get(scope),
-      exploiter.get(scope),
-      rng.get(scope)
+      resolve(epsilon, scope).get(),
+      resolve(explorer, scope).get(),
+      resolve(exploiter, scope).get(),
+      resolve(rng, scope).get()
     );
   }
 }

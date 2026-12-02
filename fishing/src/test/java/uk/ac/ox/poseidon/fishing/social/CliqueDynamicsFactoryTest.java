@@ -25,6 +25,8 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.social.Factories.cliqueDynamics;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 
@@ -57,8 +59,8 @@ class CliqueDynamicsFactoryTest {
   private final Vessel b = vessel(simulationEventManager);
   private final Fleet fleet = fleetOf(a, b);
   private final ReporterFactory<Scope, Vessel, Object, String> groupingValue =
-    scope -> (vessel, _) -> "X";
-  private final SocialNetworkFactory network = socialNetwork(_ -> fleet);
+    globalReporter((vessel, _) -> "X");
+  private final SocialNetworkFactory network = socialNetwork(globally(fleet));
   private final CliqueDynamicsFactory factory = cliqueDynamics(
     network,
     List.of(groupingValue),

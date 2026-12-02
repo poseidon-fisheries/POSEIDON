@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.util.List;
@@ -70,10 +71,10 @@ final class FuelStationFactoriesTest {
     final Money price = Money.of(CurrencyUnit.EUR, 1.5);
 
     final List<FuelStation> fuelStations = new OneFuelStationPerPortFactory(
-      _ -> portGrid,
+      globally(portGrid),
       globalReporter((_, _) -> price),
       20.0,
-      _ -> eventManager
+      globally(eventManager)
     ).get(scope);
 
     assertThat(fuelStations)
@@ -97,8 +98,8 @@ final class FuelStationFactoriesTest {
     when(stationB.getPort()).thenReturn(portB);
 
     final FuelStationGrid grid = new FuelStationGridFactory<SimulationScope<?>>(
-      _ -> portGrid,
-      _ -> List.of(stationA, stationB)
+      globally(portGrid),
+      globally(List.of(stationA, stationB))
     ).get(scope);
 
     assertThat(grid.getCell(stationA)).isEqualTo(new Cell(1, 2));

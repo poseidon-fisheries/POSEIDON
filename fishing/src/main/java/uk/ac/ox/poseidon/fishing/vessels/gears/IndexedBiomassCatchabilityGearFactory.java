@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels.gears;
 
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
@@ -83,14 +84,18 @@ public class IndexedBiomassCatchabilityGearFactory<S extends Scope> extends Deri
 
   @Override
   protected IndexedBiomassCatchabilityGear newInstance(final S scope) {
-    final var function = toFunction(proportionFunction.get(scope));
+    final var function = toFunction(resolve(proportionFunction, scope).get());
     return new IndexedBiomassCatchabilityGear(
-      SpeciesIndex.of(species.get(scope)).mapToDoubleArray(s ->
+      SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(s ->
         checkUnitRange(function.apply(s), "proportion")
       ),
-      minimumCatchThreshold.get(scope).to(KILOGRAM).getValue().doubleValue(),
-      toSupplier(toFunction(duration.get(scope))),
-      expectedDuration.get(scope)
+      resolve(minimumCatchThreshold, scope)
+        .get()
+        .to(KILOGRAM)
+        .getValue()
+        .doubleValue(),
+      toSupplier(toFunction(resolve(duration, scope).get())),
+      resolve(expectedDuration, scope).get()
     );
   }
 }

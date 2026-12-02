@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -59,6 +61,6 @@ public class VesselHoldIsFilledToFactory<S extends Scope>
 
   @Override
   protected Reporter<Vessel, Object, Boolean> newInstance(final S scope) {
-    return new VesselHoldIsFilledTo(hold, proportion.get(scope));
+    return new VesselHoldIsFilledTo(hold, resolve(proportion, scope).get());
   }
 }

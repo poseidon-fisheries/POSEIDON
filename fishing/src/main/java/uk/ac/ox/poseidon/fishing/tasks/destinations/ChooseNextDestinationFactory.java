@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.destinations;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -58,6 +60,6 @@ public class ChooseNextDestinationFactory
   protected ChooseNextDestination newInstance(
     final VesselComponentScope scope
   ) {
-    return new ChooseNextDestination(destination.get(scope));
+    return new ChooseNextDestination(resolve(destination, scope).get());
   }
 }

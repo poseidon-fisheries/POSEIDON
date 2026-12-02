@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -65,6 +67,6 @@ public class OneValueFromFactory<R>
   protected Reporter<Object, Object, R> newInstance(
     final VesselComponentScope scope
   ) {
-    return new Constant<>(delegate.get(scope).apply(null, null));
+    return new Constant<>(resolve(delegate, scope).get().apply(null, null));
   }
 }

@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -60,8 +61,8 @@ public class TravelDirectlyFactory extends TaskFactory<TravelDirectly> {
     return new TravelDirectly(
       engine,
       fuelTank,
-      distance.get(scope),
-      clock().get(scope)
+      resolve(distance, scope).get(),
+      resolve(clock(), scope).get()
     );
   }
 }

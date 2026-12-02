@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
@@ -98,7 +99,7 @@ class VesselTest {
    */
   private Vessel vesselWithItsBehaviour(final Task<Vessel> behaviour) {
     final VesselComponent<Task<Vessel>> behaviourComponent = behaviour(
-      scope -> behaviour
+      vesselComponentFactory(scope -> behaviour)
     );
     final Vessel vessel = vesselWithAHomePort(behaviourComponent);
     vessel.buildComponents();
@@ -370,7 +371,7 @@ class VesselTest {
       mock(TemporalSchedule.class),
       vesselField,
       portGrid,
-      behaviour(_ -> mock(VesselTask.class))
+      behaviour(vesselComponentFactory(_ -> mock(VesselTask.class)))
     );
     when(vesselField.getCell(vessel)).thenReturn(PORT_CELL);
     when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
@@ -389,7 +390,7 @@ class VesselTest {
       schedule,
       mock(VesselField.class),
       portGrid,
-      behaviour(_ -> behaviour)
+      behaviour(vesselComponentFactory(_ -> behaviour))
     );
 
     vessel.setStartingState(Optional.of("P1"), Map.of(), START);
@@ -568,7 +569,7 @@ class VesselTest {
       schedule,
       mock(VesselField.class),
       portGrid,
-      behaviour(_ -> behaviour)
+      behaviour(vesselComponentFactory(_ -> behaviour))
     );
     vessel.setStartingState(Optional.of("P1"), Map.of("gear", "PS"), START);
     vessel.buildComponents();
@@ -604,7 +605,9 @@ class VesselTest {
 
   @Test
   void aRecordOfAVesselWithoutAModelledHomePortFailsNamingTheVessel() {
-    final Vessel vessel = vesselWithAHomePort(behaviour(_ -> behaviour));
+    final Vessel vessel = vesselWithAHomePort(
+      behaviour(vesselComponentFactory(_ -> behaviour))
+    );
     vessel.setStartingState(Optional.empty(), Map.of(), START);
 
     assertThatThrownBy(() ->
@@ -646,7 +649,7 @@ class VesselTest {
       schedule,
       vesselField,
       portGrid,
-      behaviour(_ -> behaviour)
+      behaviour(vesselComponentFactory(_ -> behaviour))
     );
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     final Cell destination = new Cell(4, 3);
@@ -671,7 +674,7 @@ class VesselTest {
       schedule,
       vesselField,
       portGrid,
-      behaviour(_ -> behaviour)
+      behaviour(vesselComponentFactory(_ -> behaviour))
     );
     vessel.setStartingState(Optional.of("P1"), Map.of(), START);
     final Double2D point = new Double2D(1, 2);

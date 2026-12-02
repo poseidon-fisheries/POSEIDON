@@ -27,6 +27,7 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -49,7 +50,7 @@ final class DepartNowActionFunctionTest {
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     final Gear gear = mock(Gear.class);
     final VesselComponent<Gear> gearComponent = new FactoryComponent<>(
-      scope -> gear
+      vesselComponentFactory(scope -> gear)
     );
     giveComponent(vessel, gearComponent, gear);
 

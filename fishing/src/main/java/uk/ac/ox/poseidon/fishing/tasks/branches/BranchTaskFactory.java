@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.branches;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.badlogic.gdx.ai.btree.BranchTask;
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
@@ -65,7 +67,7 @@ public abstract class BranchTaskFactory<T extends BranchTask<Vessel>> extends Ta
     if (children != null) {
       this.children
         .stream()
-        .map(t -> t.get(scope))
+        .map(t -> resolve(t, scope).get())
         .forEach(task::addChild);
     }
     return task;

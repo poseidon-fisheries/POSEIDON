@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
@@ -82,17 +83,17 @@ public class TripBlockFactory extends TaskFactory<TripBlock> {
   @Override
   protected TripBlock newInstance(final VesselComponentScope scope) {
     return newTripBlock(
-      initialDestination.get(scope),
-      clock().get(scope),
+      resolve(initialDestination, scope).get(),
+      resolve(clock(), scope).get(),
       tripCosts
         .stream()
         .<Function<? super Trip, ? extends Money>>map(tripCost ->
-          toFunction(tripCost.get(scope))
+          toFunction(resolve(tripCost, scope).get())
         )
         .collect(toImmutableList()),
       children
         .stream()
-        .<Task<Vessel>>map(child -> child.get(scope))
+        .<Task<Vessel>>map(child -> resolve(child, scope).get())
         .collect(toImmutableList())
     );
   }

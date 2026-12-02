@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -67,9 +69,9 @@ public class DestinationAtCoordinateFactory<S extends Scope, C>
   @Override
   protected Reporter<C, Object, Optional<Cell>> newInstance(final S scope) {
     return new DestinationAtCoordinate<>(
-      modelGrid.get(scope),
-      longitude.get(scope),
-      latitude.get(scope)
+      resolve(modelGrid, scope).get(),
+      resolve(longitude, scope).get(),
+      resolve(latitude, scope).get()
     );
   }
 }

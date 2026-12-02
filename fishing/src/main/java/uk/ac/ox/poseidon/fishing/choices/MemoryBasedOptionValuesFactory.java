@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -66,11 +68,11 @@ public class MemoryBasedOptionValuesFactory<
   @Override
   protected MemoryBasedOptionValues<O, M> newInstance(final S scope) {
     return new MemoryBasedOptionValues<>(
-      memorySelector.get(scope),
+      resolve(memorySelector, scope).get(),
       valuation == null
         ? vessel -> recollection ->
             Double.class.cast(recollection).doubleValue()
-        : valuation.get(scope)
+        : resolve(valuation, scope).get()
     );
   }
 }

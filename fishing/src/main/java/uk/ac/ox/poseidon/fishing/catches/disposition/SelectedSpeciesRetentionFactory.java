@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.catches.disposition;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -55,6 +57,6 @@ public class SelectedSpeciesRetentionFactory<S extends Scope> extends DerivedLev
 
   @Override
   protected SelectedSpeciesRetention newInstance(final S scope) {
-    return new SelectedSpeciesRetention(selectedSpecies.get(scope));
+    return new SelectedSpeciesRetention(resolve(selectedSpecies, scope).get());
   }
 }

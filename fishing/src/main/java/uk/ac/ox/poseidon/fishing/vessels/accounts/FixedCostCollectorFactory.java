@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.accounts;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -58,6 +60,9 @@ public class FixedCostCollectorFactory
 
   @Override
   protected FixedCostCollector newInstance(final SimulationScope<Void> scope) {
-    return new FixedCostCollector(fleet.get(scope), cost.get(scope));
+    return new FixedCostCollector(
+      resolve(fleet, scope).get(),
+      resolve(cost, scope).get()
+    );
   }
 }

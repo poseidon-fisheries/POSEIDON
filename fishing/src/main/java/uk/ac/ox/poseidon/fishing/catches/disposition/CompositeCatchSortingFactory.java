@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.catches.disposition;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
@@ -71,7 +72,7 @@ public class CompositeCatchSortingFactory<S extends Scope> extends DerivedLevelF
     return new CompositeCatchSorting(
       steps
         .stream()
-        .map(f -> f.get(scope))
+        .map(f -> resolve(f, scope).get())
         .collect(toImmutableList())
     );
   }

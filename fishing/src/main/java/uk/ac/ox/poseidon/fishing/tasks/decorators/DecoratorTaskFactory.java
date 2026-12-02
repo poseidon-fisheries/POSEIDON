@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.badlogic.gdx.ai.btree.Decorator;
 import com.badlogic.gdx.ai.btree.Task;
 import lombok.AllArgsConstructor;
@@ -63,7 +65,7 @@ public abstract class DecoratorTaskFactory<T extends Decorator<Vessel>> extends 
   @Override
   protected T newInstance(final VesselComponentScope scope) {
     final T task = newTask();
-    task.addChild(child.get(scope));
+    task.addChild(resolve(child, scope).get());
     return task;
   }
 

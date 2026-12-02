@@ -27,6 +27,7 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
@@ -133,7 +134,10 @@ class RebuildTest {
     final VesselComponent<?> gear,
     final String rows
   ) {
-    final var fleet = fleet(_ -> mock(VesselField.class), _ -> portGrid);
+    final var fleet = fleet(
+      globally(mock(VesselField.class)),
+      globally(portGrid)
+    );
     final var vesselSpecification = vesselSpecification(
       fleet,
       behaviour,

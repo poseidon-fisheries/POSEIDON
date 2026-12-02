@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.engines;
 
 import static tech.units.indriya.unit.Units.KILOMETRE_PER_HOUR;
 import static tech.units.indriya.unit.Units.LITRE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import javax.measure.Quantity;
 import javax.measure.quantity.Speed;
@@ -60,8 +61,12 @@ public class SimpleEngineFactory<S extends Scope> extends DerivedLevelFactory<
   @Override
   protected Engine newInstance(final S scope) {
     return new SimpleEngine(
-      cruisingSpeed.get(scope).to(KILOMETRE_PER_HOUR).getValue().doubleValue(),
-      fuelConsumedPerKm.get(scope).to(LITRE).getValue().doubleValue()
+      resolve(cruisingSpeed, scope)
+        .get()
+        .to(KILOMETRE_PER_HOUR)
+        .getValue()
+        .doubleValue(),
+      resolve(fuelConsumedPerKm, scope).get().to(LITRE).getValue().doubleValue()
     );
   }
 }

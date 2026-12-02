@@ -29,6 +29,7 @@ import static uk.ac.ox.poseidon.core.functions.Factories.combinedDuration;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dateTimeAfter;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.duration;
 import static uk.ac.ox.poseidon.core.time.Factories.time;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.dailyTimeWindow;
@@ -45,6 +46,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
@@ -76,8 +78,9 @@ class FishingHoursTripLimitTest {
     vessel,
     engineGoing10Kph()
   );
-  private final Factory<SimulationScope<?>, PathLengthCalculator> pathLengths =
-    scope -> pathLengthCalculator();
+  private final Factory<Scope, PathLengthCalculator> pathLengths = globally(
+    pathLengthCalculator()
+  );
 
   private static Engine engineGoing10Kph() {
     final Engine engine = mock(Engine.class);

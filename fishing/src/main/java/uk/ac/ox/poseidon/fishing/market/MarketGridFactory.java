@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static java.util.function.Function.identity;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -56,11 +57,11 @@ public class MarketGridFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected MarketGrid newInstance(final S scope) {
-    final PortGrid portGrid = this.portGrid.get(scope);
+    final PortGrid portGrid = resolve(this.portGrid, scope).get();
     return new ImmutableMarketGrid(
       portGrid.getModelGrid(),
-      markets
-        .get(scope)
+      resolve(markets, scope)
+        .get()
         .stream()
         // An ordered map: markets hash by identity, so a HashMap's order would
         // change from run to run with the same seed

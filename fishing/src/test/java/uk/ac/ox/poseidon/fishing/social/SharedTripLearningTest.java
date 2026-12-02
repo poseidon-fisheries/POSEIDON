@@ -25,6 +25,8 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fishingTripEndRecorder;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.keepLastReceived;
 import static uk.ac.ox.poseidon.fishing.social.Factories.fishingTripEndSharer;
@@ -70,8 +72,8 @@ class SharedTripLearningTest {
   private final SimulationScope<Void> simulationScope = SimulationScope.of(
     simulation
   );
-  private final SocialNetworkFactory network = socialNetwork(_ ->
-    fleetOf(a, b)
+  private final SocialNetworkFactory network = socialNetwork(
+    globally(fleetOf(a, b))
   );
   private final EventSharerFactory<FishingTripEndEvent> tripSharer =
     fishingTripEndSharer(network);
@@ -81,14 +83,15 @@ class SharedTripLearningTest {
     Object,
     Object,
     Optional<Cell>
-  > destinationCell = _ -> (_, _) -> Optional.of(cell);
+  > destinationCell = globalReporter((_, _) -> Optional.of(cell));
   private final ReporterFactory<
     Scope,
     Object,
     FishingTripEndEvent,
     Double
-  > hoursAtSea = _ -> (_, event) ->
-    (double) event.getTotalTimeAtSea().toHours();
+  > hoursAtSea = globalReporter(
+    (_, event) -> (double) event.getTotalTimeAtSea().toHours()
+  );
   private final VesselComponentScope scopeB;
 
   SharedTripLearningTest() {

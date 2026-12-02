@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.fisheables;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.Fisheable;
@@ -44,7 +45,9 @@ final class CurrentCellFisheableFactoryTest {
   @Test
   void isNotAnAgentLevelFactory() {
     assertThat(
-      new CurrentCellFisheableFactory<Scope>(_ -> mock(FisheableGrid.class))
+      new CurrentCellFisheableFactory<Scope>(
+        globally(mock(FisheableGrid.class))
+      )
     ).isNotInstanceOf(AgentLevelFactory.class);
   }
 
@@ -55,7 +58,7 @@ final class CurrentCellFisheableFactoryTest {
     final FisheableGrid grid = mock(FisheableGrid.class);
     when(grid.getFisheableCell(HERE)).thenReturn(fisheableHere);
     when(grid.getFisheableCell(THERE)).thenReturn(fisheableThere);
-    final Factory<Scope, FisheableGrid> gridFactory = _ -> grid;
+    final Factory<Scope, FisheableGrid> gridFactory = globally(grid);
 
     final Reporter<Vessel, Object, Fisheable> reporter =
       new CurrentCellFisheableFactory<>(gridFactory).get(Scope.GLOBAL_SCOPE);

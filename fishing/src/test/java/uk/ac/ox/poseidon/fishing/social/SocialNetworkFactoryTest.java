@@ -25,16 +25,17 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.leaf.Success;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -56,17 +57,13 @@ class SocialNetworkFactoryTest {
     mock(VesselField.class),
     mock(PortGrid.class)
   );
-  private final SocialNetworkFactory factory = socialNetwork(fleetFactory());
+  private final SocialNetworkFactory factory = socialNetwork(globally(fleet));
 
   @BeforeEach
   void giveTheMocksStores() {
     when(simulation.getProductStore()).thenReturn(new ProductStore());
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
-  }
-
-  private Factory<SimulationScope<?>, Fleet> fleetFactory() {
-    return scope -> fleet;
   }
 
   @Test
@@ -85,8 +82,8 @@ class SocialNetworkFactoryTest {
     final SocialNetwork network = factory.get(SimulationScope.of(simulation));
 
     final Vessel vessel = vesselSpecification(
-      fleetFactory(),
-      behaviour(scope -> new Success<>())
+      globally(fleet),
+      behaviour(vesselComponentFactory(scope -> new Success<>()))
     )
       .get(SimulationScope.of(simulation))
       .create("A", Optional.empty(), Map.of());

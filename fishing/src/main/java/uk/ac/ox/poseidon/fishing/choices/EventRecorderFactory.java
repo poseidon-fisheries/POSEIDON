@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import java.util.Optional;
@@ -101,10 +102,10 @@ public class EventRecorderFactory<
     }
     return new EventRecorder<>(
       eventClass,
-      toFunction(key.get(scope)),
-      toFunction(observation.get(scope)),
-      memory.get(scope),
-      updateRule.get(scope)
+      toFunction(resolve(key, scope).get()),
+      toFunction(resolve(observation, scope).get()),
+      resolve(memory, scope).get(),
+      resolve(updateRule, scope).get()
     );
   }
 }

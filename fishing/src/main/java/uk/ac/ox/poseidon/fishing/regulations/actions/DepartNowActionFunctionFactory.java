@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -57,6 +58,6 @@ public class DepartNowActionFunctionFactory
   protected Reporter<Vessel, Object, DepartNow> newInstance(
     final SimulationScope<Void> scope
   ) {
-    return new DepartNowActionFunction(gear, clock().get(scope));
+    return new DepartNowActionFunction(gear, resolve(clock(), scope).get());
   }
 }

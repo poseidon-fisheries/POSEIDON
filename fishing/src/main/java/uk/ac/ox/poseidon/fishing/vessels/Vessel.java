@@ -27,6 +27,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static lombok.AccessLevel.NONE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.google.common.collect.ImmutableMap;
@@ -585,9 +586,10 @@ public class Vessel implements Oriented2D, Agent {
       componentStores.put(component, store);
       components.put(
         component,
-        factory
-          .get()
-          .get(new VesselComponentScope(specification.scopeOf(this), store))
+        resolve(
+          factory.get(),
+          new VesselComponentScope(specification.scopeOf(this), store)
+        ).get()
       );
       if (component == specification.getBehaviour()) {
         tree = new BehaviorTree<>(specification.getBehaviour().of(this));

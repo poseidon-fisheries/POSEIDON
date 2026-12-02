@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.social;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
@@ -82,10 +83,10 @@ public class FriendshipDynamicsFactory
     );
     checkNotNull(friendshipCondition, "friendshipCondition must not be null");
     return new FriendshipDynamics(
-      network.get(scope),
-      targetNumberOfFriends.get(scope),
-      friendshipCondition.get(scope),
-      rng.get(scope)
+      resolve(network, scope).get(),
+      resolve(targetNumberOfFriends, scope).get(),
+      resolve(friendshipCondition, scope).get(),
+      resolve(rng, scope).get()
     );
   }
 }

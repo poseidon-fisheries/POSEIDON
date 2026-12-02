@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -71,9 +72,9 @@ final class MarketFactoriesTest {
     when(portGrid.getPorts()).thenReturn(Stream.of(portA, portB));
 
     final List<BiomassMarket> markets = new OneBiomassMarketPerPortFactory(
-      _ -> portGrid,
+      globally(portGrid),
       "EUR",
-      _ -> eventManager
+      globally(eventManager)
     ).get(scope);
 
     assertThat(markets)
@@ -88,9 +89,9 @@ final class MarketFactoriesTest {
   void numbersEachMarketsSalesUnderItsPortsCodeWithItsOwnCounter() {
     when(portGrid.getPorts()).thenReturn(Stream.of(portA, portB));
     final List<BiomassMarket> markets = new OneBiomassMarketPerPortFactory(
-      _ -> portGrid,
+      globally(portGrid),
       "EUR",
-      _ -> eventManager
+      globally(eventManager)
     ).get(scope);
     final BiomassMarket marketA = markets.get(0);
     final BiomassMarket marketB = markets.get(1);
@@ -122,8 +123,8 @@ final class MarketFactoriesTest {
     final Market marketB = MarketGridTest.market(portB);
 
     final MarketGrid grid = new MarketGridFactory<SimulationScope<?>>(
-      _ -> portGrid,
-      _ -> List.of(marketA, marketB)
+      globally(portGrid),
+      globally(List.of(marketA, marketB))
     ).get(scope);
 
     assertThat(grid.getCell(marketA)).isEqualTo(new Cell(1, 2));

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import java.util.Optional;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -46,7 +47,7 @@ public final class GivenComponents {
     final T product
   ) {
     final VesselComponent<T> component = new FactoryComponent<>(
-      scope -> product
+      vesselComponentFactory(scope -> product)
     );
     giveComponent(vessel, component, product);
     return component;

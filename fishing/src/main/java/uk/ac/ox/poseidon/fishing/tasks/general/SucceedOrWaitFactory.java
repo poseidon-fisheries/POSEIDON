@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.general;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.badlogic.gdx.ai.btree.Task;
 import com.badlogic.gdx.ai.btree.branch.Selector;
 import com.badlogic.gdx.ai.btree.decorator.AlwaysFail;
@@ -65,8 +67,8 @@ public class SucceedOrWaitFactory extends TaskFactory<Selector<Vessel>> {
   @Override
   protected Selector<Vessel> newInstance(final VesselComponentScope scope) {
     final Selector<Vessel> selector = new Selector<>();
-    selector.addChild(mainTask.get(scope));
-    selector.addChild(new AlwaysFail<>(waitTask.get(scope)));
+    selector.addChild(resolve(mainTask, scope).get());
+    selector.addChild(new AlwaysFail<>(resolve(waitTask, scope).get()));
     return selector;
   }
 }

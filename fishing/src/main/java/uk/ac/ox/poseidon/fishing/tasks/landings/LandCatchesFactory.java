@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.landings;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.Duration;
@@ -66,9 +67,9 @@ public class LandCatchesFactory extends TaskFactory<LandCatches> {
   protected LandCatches newInstance(final VesselComponentScope scope) {
     return new LandCatches(
       hold,
-      duration.get(scope),
-      clock().get(scope),
-      marketGrid.get(scope)
+      resolve(duration, scope).get(),
+      resolve(clock(), scope).get(),
+      resolve(marketGrid, scope).get()
     );
   }
 }

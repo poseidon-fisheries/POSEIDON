@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.general;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -54,6 +56,6 @@ public class VesselPredicateTaskFactory
 
   @Override
   protected VesselPredicateTask newInstance(final VesselComponentScope scope) {
-    return new VesselPredicateTask(predicate.get(scope));
+    return new VesselPredicateTask(resolve(predicate, scope).get());
   }
 }

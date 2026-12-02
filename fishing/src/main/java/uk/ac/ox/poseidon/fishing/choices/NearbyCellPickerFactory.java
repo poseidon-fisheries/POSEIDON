@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import ec.util.MersenneTwisterFast;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
@@ -86,12 +88,12 @@ public class NearbyCellPickerFactory
     final VesselComponentScope scope
   ) {
     return new NearbyCellPicker(
-      pathFinder.get(scope),
-      cellEligibilityCriteria.get(scope),
-      searchRadius.get(scope),
+      resolve(pathFinder, scope).get(),
+      resolve(cellEligibilityCriteria, scope).get(),
+      resolve(searchRadius, scope).get(),
       maximumWidening,
-      searchCentre.get(scope),
-      rng.get(scope)
+      resolve(searchCentre, scope).get(),
+      resolve(rng, scope).get()
     );
   }
 }

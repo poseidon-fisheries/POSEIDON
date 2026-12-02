@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
@@ -102,7 +103,7 @@ class TripBlockTest {
       mock(TemporalSchedule.class),
       vesselField,
       portGrid,
-      behaviour(_ -> new ScriptedTask())
+      behaviour(vesselComponentFactory(_ -> new ScriptedTask()))
     );
     when(vesselField.getCell(vessel)).thenReturn(PORT);
     when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));

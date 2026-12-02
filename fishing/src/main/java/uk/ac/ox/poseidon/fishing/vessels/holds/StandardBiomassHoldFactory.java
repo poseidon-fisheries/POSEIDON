@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels.holds;
 
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import javax.measure.Quantity;
 import javax.measure.quantity.Mass;
@@ -62,8 +63,8 @@ public class StandardBiomassHoldFactory
   @Override
   protected StandardBiomassHold newInstance(final VesselComponentScope scope) {
     final StandardBiomassHold hold = new StandardBiomassHold(
-      catchCategoriser.get(scope),
-      capacity.get(scope).to(KILOGRAM).getValue().doubleValue()
+      resolve(catchCategoriser, scope).get(),
+      resolve(capacity, scope).get().to(KILOGRAM).getValue().doubleValue()
     );
     BiomassHold.refuseToEndWithCatch(scope, hold);
     return hold;

@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.market.Factories.initialPrices;
 import static uk.ac.ox.poseidon.fishing.market.Factories.marketPrices;
 import static uk.ac.ox.poseidon.fishing.market.Factories.uniformMarketPrices;
@@ -70,8 +71,8 @@ class InitialPricesFactoryTest {
     final BiomassMarket m2 = market("M2");
 
     initialPrices(
-      marketPrices(_ -> m1, _ -> List.of(entry(1.0))),
-      marketPrices(_ -> m2, _ -> List.of(entry(2.0)))
+      marketPrices(globally(m1), globally(List.of(entry(1.0)))),
+      marketPrices(globally(m2), globally(List.of(entry(2.0))))
     ).get(scope());
 
     assertThat(amount(m1)).isEqualTo(1.0);
@@ -91,7 +92,7 @@ class InitialPricesFactoryTest {
     );
 
     final List<MarketPrice> applied = initialPrices(
-      uniformMarketPrices(_ -> marketGrid, _ -> List.of(entry(3.0)))
+      uniformMarketPrices(globally(marketGrid), globally(List.of(entry(3.0))))
     ).get(scope());
 
     assertThat(applied).hasSize(2);

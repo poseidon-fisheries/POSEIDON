@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.google.common.collect.ImmutableMap;
 import java.time.LocalDateTime;
@@ -76,10 +77,12 @@ class VesselSpecificationTest {
     SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
-    behaviour(scope -> {
-      events.add("behaviour " + vesselOf(scope).getId());
-      return new RecordingTask();
-    }),
+    behaviour(
+      vesselComponentFactory(scope -> {
+        events.add("behaviour " + vesselOf(scope).getId());
+        return new RecordingTask();
+      })
+    ),
     ImmutableMap.of(
       "gear",
       recordedComponent("gear"),
@@ -106,10 +109,12 @@ class VesselSpecificationTest {
   }
 
   private VesselComponent<Object> recordedComponent(final String name) {
-    return vesselComponent(scope -> {
-      events.add(name + " " + vesselOf(scope).getId());
-      return new Object();
-    });
+    return vesselComponent(
+      vesselComponentFactory(scope -> {
+        events.add(name + " " + vesselOf(scope).getId());
+        return new Object();
+      })
+    );
   }
 
   @BeforeEach
@@ -160,14 +165,16 @@ class VesselSpecificationTest {
       SimulationScope.of(mock(Simulation.class)),
       fleet,
       schedule,
-      behaviour(scope -> {
-        final Vessel vessel = vesselOf(scope);
-        assertThat(vessel.getAttributes()).containsEntry("gear", "PS");
-        assertThat(vessel.getHomePort()).containsSame(port);
-        assertThat(vessel.getAccount()).isNotNull();
-        vesselsBuilt.add(vessel);
-        return new RecordingTask();
-      }),
+      behaviour(
+        vesselComponentFactory(scope -> {
+          final Vessel vessel = vesselOf(scope);
+          assertThat(vessel.getAttributes()).containsEntry("gear", "PS");
+          assertThat(vessel.getHomePort()).containsSame(port);
+          assertThat(vessel.getAccount()).isNotNull();
+          vesselsBuilt.add(vessel);
+          return new RecordingTask();
+        })
+      ),
       ImmutableMap.of()
     );
 

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.fishing.fuel;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static java.util.function.Function.identity;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -59,11 +60,11 @@ public class FuelStationGridFactory<S extends Scope> extends DerivedLevelFactory
 
   @Override
   protected FuelStationGrid newInstance(final S scope) {
-    final PortGrid portGrid = this.portGrid.get(scope);
+    final PortGrid portGrid = resolve(this.portGrid, scope).get();
     return new ImmutableFuelStationGrid(
       portGrid.getModelGrid(),
-      fuelStations
-        .get(scope)
+      resolve(fuelStations, scope)
+        .get()
         .stream()
         // An ordered map: stations hash by identity, so a HashMap's order would
         // change from run to run with the same seed

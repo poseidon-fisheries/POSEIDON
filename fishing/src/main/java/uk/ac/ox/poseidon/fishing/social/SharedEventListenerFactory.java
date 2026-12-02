@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.social;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -66,8 +67,8 @@ public class SharedEventListenerFactory<
   protected L newInstance(final VesselComponentScope scope) {
     checkNotNull(listener, "listener must not be null");
     checkNotNull(eventSharer, "eventSharer must not be null");
-    final L listener = this.listener.get(scope);
-    scope.register(eventSharer.get(scope), listener);
+    final L listener = resolve(this.listener, scope).get();
+    scope.register(resolve(eventSharer, scope).get(), listener);
     return listener;
   }
 }

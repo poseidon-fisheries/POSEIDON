@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -52,6 +54,9 @@ public class NetOptionValuesFactory<
 
   @Override
   protected NetOptionValues<O> newInstance(final S scope) {
-    return new NetOptionValues<>(optionValues.get(scope), cost.get(scope));
+    return new NetOptionValues<>(
+      resolve(optionValues, scope).get(),
+      resolve(cost, scope).get()
+    );
   }
 }

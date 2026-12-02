@@ -29,6 +29,7 @@ import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static java.util.Comparator.comparing;
 import static java.util.Map.entry;
 import static java.util.Objects.requireNonNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -189,10 +190,13 @@ public class VesselRegisterFactory
   protected List<Entry<LocalDateTime, Steppable>> newInstance(
     final SimulationScope<Void> scope
   ) {
-    final VesselSpecification specification = vesselSpecification.get(scope);
+    final VesselSpecification specification = resolve(
+      vesselSpecification,
+      scope
+    ).get();
     final Fleet fleet = specification.getFleet();
-    final LocalDateTime start = startingDateTime.get(scope);
-    final Table table = data.get(scope);
+    final LocalDateTime start = resolve(startingDateTime, scope).get();
+    final Table table = resolve(data, scope).get();
     ImmutableList.<String>builder()
       .add(vesselIdColumn, eventCodeColumn, eventDateColumn, homePortCodeColumn)
       .addAll(attributeColumns)

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import com.badlogic.gdx.ai.btree.Task;
@@ -112,8 +113,8 @@ public class VesselSpecificationFactory
   protected VesselSpecification newInstance(final SimulationScope<Void> scope) {
     return new VesselSpecification(
       scope,
-      fleet.get(scope),
-      clock().get(scope),
+      resolve(fleet, scope).get(),
+      resolve(clock(), scope).get(),
       checkNotNull(behaviour),
       components
     );

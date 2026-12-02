@@ -31,6 +31,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -90,11 +91,13 @@ class FleetTest {
     SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
-    behaviour(scope -> {
-      scope.register(endRecorder, "behaviour");
-      vesselMemory.get(scope);
-      return new RecordingTask();
-    }),
+    behaviour(
+      vesselComponentFactory(scope -> {
+        scope.register(endRecorder, "behaviour");
+        vesselMemory.get(scope);
+        return new RecordingTask();
+      })
+    ),
     ImmutableMap.of(
       "gear",
       componentEndingWith("gear"),
@@ -121,10 +124,12 @@ class FleetTest {
   }
 
   private VesselComponent<Object> componentEndingWith(final String name) {
-    return vesselComponent(scope -> {
-      scope.register(endRecorder, name);
-      return new Object();
-    });
+    return vesselComponent(
+      vesselComponentFactory(scope -> {
+        scope.register(endRecorder, name);
+        return new Object();
+      })
+    );
   }
 
   @BeforeEach

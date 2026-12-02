@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -54,9 +56,9 @@ public class PriceEntryFactory<S extends Scope> extends DerivedLevelFactory<
   @Override
   protected PriceEntry newInstance(final S scope) {
     return new PriceEntry(
-      catchCategory.get(scope),
-      species.get(scope),
-      price.get(scope)
+      resolve(catchCategory, scope).get(),
+      resolve(species, scope).get(),
+      resolve(price, scope).get()
     );
   }
 }

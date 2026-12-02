@@ -24,6 +24,8 @@ package uk.ac.ox.poseidon.fishing.catches.disposition;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.discardRates;
 
 import java.util.Set;
@@ -32,7 +34,6 @@ import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
-import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 class IndexedDiscardRatesTest {
@@ -61,16 +62,17 @@ class IndexedDiscardRatesTest {
   void factoryAppliesFunctionPerSpecies() {
     final Species adult = new Species("A", "adult", null);
     final Species juvenile = new Species("A", "juvenile", null);
-    final Set<Species> species = Set.of(adult, juvenile);
+    final Set<Species> speciesSet = Set.of(adult, juvenile);
 
     final IndexedDiscardRatesFactory<Scope> factory = discardRates(
-      _ -> species,
-      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
-        adult.equals(s) || juvenile.equals(s) ? 0.25 : 0.0
+      globally(speciesSet),
+      globalReporter((Object context, Species species) ->
+        adult.equals(species) || juvenile.equals(species) ? 0.25 : 0.0
+      )
     );
 
     final IndexedDiscardRates process = factory.get(Scope.GLOBAL_SCOPE);
-    final SpeciesIndex index = SpeciesIndex.of(species);
+    final SpeciesIndex index = SpeciesIndex.of(speciesSet);
     final Bucket retained = Bucket.of(new double[] { 8.0, 4.0 }, index);
 
     final Bucket keptCatch = process.keep(retained, 0.0);

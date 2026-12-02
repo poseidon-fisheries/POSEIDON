@@ -29,6 +29,7 @@ import static org.mockito.Mockito.when;
 import static tech.units.indriya.quantity.Quantities.getQuantity;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
 
@@ -59,11 +60,14 @@ class HoldStoreTest {
   );
 
   static Stream<Factory<? super VesselComponentScope, ? extends Hold>> holds() {
-    final Factory<VesselComponentScope, CatchCategoriser> categoriser = _ ->
-      mock(CatchCategoriser.class);
+    final Factory<VesselComponentScope, CatchCategoriser> categoriser =
+      vesselComponentFactory(_ -> mock(CatchCategoriser.class));
     return Stream.of(
       infiniteBiomassHold(categoriser),
-      standardBiomassHold(_ -> getQuantity(100, KILOGRAM), categoriser)
+      standardBiomassHold(
+        vesselComponentFactory(_ -> getQuantity(100, KILOGRAM)),
+        categoriser
+      )
     );
   }
 

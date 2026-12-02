@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -52,7 +54,7 @@ public class VesselEventListenerFactory<L extends Listener<?>> extends VesselCom
 
   @Override
   protected L newInstance(final VesselComponentScope scope) {
-    final L listener = this.listener.get(scope);
+    final L listener = resolve(this.listener, scope).get();
     scope.addListener(listener);
     return listener;
   }

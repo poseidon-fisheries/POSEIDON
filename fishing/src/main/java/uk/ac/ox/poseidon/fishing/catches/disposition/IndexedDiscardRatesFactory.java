@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.catches.disposition;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import java.util.Collection;
@@ -66,8 +67,8 @@ public class IndexedDiscardRatesFactory<S extends Scope> extends DerivedLevelFac
   @Override
   protected IndexedDiscardRates newInstance(final S scope) {
     return new IndexedDiscardRates(
-      SpeciesIndex.of(species.get(scope)).mapToDoubleArray(
-        toFunction(rateFunction.get(scope))
+      SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(
+        toFunction(resolve(rateFunction, scope).get())
       )
     );
   }

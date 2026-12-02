@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -53,6 +55,6 @@ public class RefuelFactory extends TaskFactory<Refuel> {
 
   @Override
   protected Refuel newInstance(final VesselComponentScope scope) {
-    return new Refuel(fuelTank, fuelStationGrid.get(scope));
+    return new Refuel(fuelTank, resolve(fuelStationGrid, scope).get());
   }
 }

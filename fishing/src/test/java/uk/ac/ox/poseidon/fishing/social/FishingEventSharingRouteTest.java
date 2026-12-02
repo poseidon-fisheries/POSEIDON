@@ -29,6 +29,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.core.time.Factories.days;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.catchesByCellPartitionedBy;
@@ -48,6 +49,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.TripFixtures.startFishingTrip;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
@@ -119,7 +121,7 @@ class FishingEventSharingRouteTest {
   private final Hold hold = mock(Hold.class);
   private final Engine engine = mock(Engine.class);
   private final VesselComponent<Gear> gearComponent = vesselComponent(
-    _ -> gear
+    vesselComponentFactory(_ -> gear)
   );
   private final PartitionedMemoryFactory<
     HasAttributes,
@@ -127,7 +129,10 @@ class FishingEventSharingRouteTest {
     Cell,
     Bucket
   > vesselMemory = catchesByCellPartitionedBy(stringAttribute("gear"));
-  private final FleetFactory baseFleet = fleet(_ -> vesselField, _ -> portGrid);
+  private final FleetFactory baseFleet = fleet(
+    globally(vesselField),
+    globally(portGrid)
+  );
   private final SocialNetworkFactory network = socialNetwork(baseFleet);
   private final EventSharerFactory<FishingActionEvent> fishingActionSharer =
     fishingActionSharer(network);
@@ -160,8 +165,12 @@ class FishingEventSharingRouteTest {
     final boolean withSharing
   ) {
     final var vesselBehaviour = behaviour(waitFor(constant(days(1))));
-    final var holdComponent = vesselComponent(_ -> hold);
-    final var engineComponent = vesselComponent(_ -> engine);
+    final var holdComponent = vesselComponent(
+      vesselComponentFactory(_ -> hold)
+    );
+    final var engineComponent = vesselComponent(
+      vesselComponentFactory(_ -> engine)
+    );
     final var vesselSpecification = withSharing
       ? vesselSpecification(
           baseFleet,

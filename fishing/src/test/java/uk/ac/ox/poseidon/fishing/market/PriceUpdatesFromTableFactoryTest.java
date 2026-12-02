@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -155,7 +156,7 @@ class PriceUpdatesFromTableFactoryTest {
     final List<? extends Species> species
   ) {
     return new PriceUpdatesFromTableFactory<>(
-      _ -> priceTable,
+      globally(priceTable),
       "date",
       "market_code",
       "species_code",
@@ -163,8 +164,8 @@ class PriceUpdatesFromTableFactoryTest {
       "price",
       "currency",
       "measurement_unit",
-      _ -> marketGrid,
-      _ -> species
+      globally(marketGrid),
+      globally(species)
     );
   }
 

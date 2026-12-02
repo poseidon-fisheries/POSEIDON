@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.functions.Factories.some;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.epsilonGreedyPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fallbackPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
@@ -99,7 +100,7 @@ class PickerContractsFactoryTest {
         constant(0.0),
         some(constant(9)),
         fallbackPicker(some(constant(7))),
-        ignored -> new MersenneTwisterFast(42)
+        globally(new MersenneTwisterFast(42))
       );
     assertThat(
       factory

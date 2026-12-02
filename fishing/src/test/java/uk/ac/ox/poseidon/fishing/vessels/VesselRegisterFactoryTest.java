@@ -31,11 +31,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.google.common.collect.ImmutableMap;
@@ -176,10 +178,10 @@ class VesselRegisterFactoryTest {
     final List<String> attributeColumns,
     final String rows
   ) {
-    final var fleet = fleet(_ -> vesselField, _ -> portGrid);
+    final var fleet = fleet(globally(vesselField), globally(portGrid));
     final var vesselSpecification = vesselSpecification(
       fleet,
-      behaviour(scope -> new RecordingTask())
+      behaviour(vesselComponentFactory(scope -> new RecordingTask()))
     );
     simulation = Scenario.builder()
       .startingDateTime(dateTime(START))

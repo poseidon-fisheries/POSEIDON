@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -64,7 +65,7 @@ public class BiomassMarketFactory
   protected BiomassMarket newInstance(final SimulationScope<Void> scope) {
     checkNotNull(port, "port must not be null");
     checkNotNull(currencyCode, "currencyCode must not be null");
-    final Port port = this.port.get(scope);
+    final Port port = resolve(this.port, scope).get();
     final String marketCode =
       this.marketCode != null ? this.marketCode : port.getCode();
     return new BiomassMarket(
@@ -72,7 +73,7 @@ public class BiomassMarketFactory
       marketCode,
       CurrencyUnit.of(currencyCode),
       new IdSequence(marketCode),
-      eventPublisher.get(scope)
+      resolve(eventPublisher, scope).get()
     );
   }
 }

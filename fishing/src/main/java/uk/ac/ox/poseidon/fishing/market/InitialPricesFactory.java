@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.startingDateTime;
 
 import com.google.common.collect.ImmutableList;
@@ -66,9 +67,9 @@ public class InitialPricesFactory
   protected List<MarketPrice> newInstance(final SimulationScope<Void> scope) {
     final List<MarketPrice> resolved = marketPrices
       .stream()
-      .flatMap(factory -> factory.get(scope).stream())
+      .flatMap(factory -> resolve(factory, scope).get().stream())
       .collect(toImmutableList());
-    final LocalDateTime dateTime = startingDateTime().get(scope);
+    final LocalDateTime dateTime = resolve(startingDateTime(), scope).get();
     resolved.forEach(marketPrice -> marketPrice.apply(dateTime));
     return resolved;
   }

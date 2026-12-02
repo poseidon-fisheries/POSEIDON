@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.Duration;
@@ -54,6 +55,6 @@ public class CurrentTimeAtSeaFactory
   protected Reporter<Vessel, Object, Duration> newInstance(
     final SimulationScope<Void> scope
   ) {
-    return new CurrentTimeAtSea(clock().get(scope));
+    return new CurrentTimeAtSea(resolve(clock(), scope).get());
   }
 }

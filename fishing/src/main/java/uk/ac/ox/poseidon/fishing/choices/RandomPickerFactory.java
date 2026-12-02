@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Optional;
@@ -74,9 +76,9 @@ public class RandomPickerFactory<O>
     final AgentScope<Vessel> scope
   ) {
     return new RandomPicker<>(
-      candidates.get(scope),
-      optionEligibilityCriteria.get(scope),
-      rng.get(scope)
+      resolve(candidates, scope).get(),
+      resolve(optionEligibilityCriteria, scope).get(),
+      resolve(rng, scope).get()
     );
   }
 }

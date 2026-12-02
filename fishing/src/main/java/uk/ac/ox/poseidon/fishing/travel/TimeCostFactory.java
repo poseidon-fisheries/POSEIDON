@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.travel;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.Duration;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -63,6 +65,9 @@ public class TimeCostFactory<
 
   @Override
   protected TimeCost<T> newInstance(final S scope) {
-    return new TimeCost<>(travelTime.get(scope), hourlyCost.get(scope));
+    return new TimeCost<>(
+      resolve(travelTime, scope).get(),
+      resolve(hourlyCost, scope).get()
+    );
   }
 }

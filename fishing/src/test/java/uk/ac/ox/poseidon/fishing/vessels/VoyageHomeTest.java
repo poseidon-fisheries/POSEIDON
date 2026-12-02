@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
@@ -85,10 +86,10 @@ class VoyageHomeTest {
     behaviour(
       fallbackTask(
         sequenceTask(
-          scope -> new IsDockedAtHomePort(),
-          scope -> new Departure()
+          vesselComponentFactory(scope -> new IsDockedAtHomePort()),
+          vesselComponentFactory(scope -> new Departure())
         ),
-        scope -> new VoyageHome()
+        vesselComponentFactory(scope -> new VoyageHome())
       )
     ),
     ImmutableMap.of()

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.fisheables;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -55,6 +57,6 @@ public class CurrentCellFisheableFactory<S extends Scope>
 
   @Override
   protected Reporter<Vessel, Object, Fisheable> newInstance(final S scope) {
-    return new CurrentCellFisheable(fisheableGrid.get(scope));
+    return new CurrentCellFisheable(resolve(fisheableGrid, scope).get());
   }
 }

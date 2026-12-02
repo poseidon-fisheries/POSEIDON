@@ -28,6 +28,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.giveComponent;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -75,7 +76,7 @@ class FishingCellLegalityCheckerTest {
   private final Vessel vessel = mock(Vessel.class);
   private final Gear gear = mock(Gear.class);
   private final VesselComponent<Gear> gearComponent = new FactoryComponent<>(
-    scope -> gear
+    vesselComponentFactory(scope -> gear)
   );
 
   @BeforeEach

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels.gears;
 
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
@@ -75,16 +76,20 @@ public class FixedBiomassProportionGearFactory<S extends Scope> extends DerivedL
 
   @Override
   protected FixedBiomassProportionGear newInstance(final S scope) {
-    final double fuelPerHour = fuelConsumptionRate
-      .get(scope)
+    final double fuelPerHour = resolve(fuelConsumptionRate, scope)
+      .get()
       .to(LITRE_PER_HOUR)
       .getValue()
       .doubleValue();
     return new FixedBiomassProportionGear(
-      proportion.get(scope),
-      minimumCatchThreshold.get(scope).to(KILOGRAM).getValue().doubleValue(),
-      toSupplier(toFunction(duration.get(scope))),
-      expectedDuration.get(scope),
+      resolve(proportion, scope).get(),
+      resolve(minimumCatchThreshold, scope)
+        .get()
+        .to(KILOGRAM)
+        .getValue()
+        .doubleValue(),
+      toSupplier(toFunction(resolve(duration, scope).get())),
+      resolve(expectedDuration, scope).get(),
       fuelPerHour
     );
   }

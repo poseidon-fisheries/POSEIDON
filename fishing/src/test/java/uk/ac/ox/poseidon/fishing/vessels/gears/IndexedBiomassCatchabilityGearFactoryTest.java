@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.time.Duration;
 import java.util.Collection;
@@ -41,17 +42,16 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void expectsTheDurationItIsGivenBesideAVaryingOne() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
-      (context, _) ->
-        Duration.ofHours(1);
-    final Factory<Scope, Collection<? extends Species>> species = scope ->
-      List.of(new Species("COD", "adult", "Cod"));
+    final ReporterFactory<Scope, Object, Object, Duration> duration =
+      globalReporter((context, _) -> Duration.ofHours(1));
+    final Factory<Scope, Collection<? extends Species>> species = globally(
+      List.of(new Species("COD", "adult", "Cod"))
+    );
     final var factory = Factories.indexedBiomassCatchabilityGear(
       duration,
-      _ -> Duration.ofHours(2),
+      globally(Duration.ofHours(2)),
       species,
-      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
-        0.5,
+      globalReporter((Object _, Species _) -> 0.5),
       massOf(1, KILOGRAM)
     );
 
@@ -62,13 +62,13 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void expectsItsConstantDuration() {
-    final Factory<Scope, Collection<? extends Species>> species = scope ->
-      List.of(new Species("COD", "adult", "Cod"));
+    final Factory<Scope, Collection<? extends Species>> species = globally(
+      List.of(new Species("COD", "adult", "Cod"))
+    );
     final var factory = Factories.indexedBiomassCatchabilityGear(
       globally(Duration.ofHours(3)),
       species,
-      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
-        0.5,
+      globalReporter((Object _, Species _) -> 0.5),
       massOf(1, KILOGRAM)
     );
 
@@ -80,17 +80,16 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void appliesFunctionPerSpecies() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
-      (context, _) ->
-        Duration.ofHours(1);
-    final Factory<Scope, Collection<? extends Species>> species = scope ->
-      List.of(new Species("COD", "adult", "Cod"));
+    final ReporterFactory<Scope, Object, Object, Duration> duration =
+      globalReporter((context, _) -> Duration.ofHours(1));
+    final Factory<Scope, Collection<? extends Species>> species = globally(
+      List.of(new Species("COD", "adult", "Cod"))
+    );
     final var factory = Factories.indexedBiomassCatchabilityGear(
       duration,
-      _ -> Duration.ofHours(1),
+      globally(Duration.ofHours(1)),
       species,
-      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
-        0.5,
+      globalReporter((Object _, Species _) -> 0.5),
       massOf(1, KILOGRAM)
     );
     final var gear = factory.get(Scope.GLOBAL_SCOPE);
@@ -99,17 +98,16 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void rejectsOutOfRangeProportions() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration = scope ->
-      (context, _) ->
-        Duration.ofHours(1);
-    final Factory<Scope, Collection<? extends Species>> species = scope ->
-      List.of(new Species("COD", "adult", "Cod"));
+    final ReporterFactory<Scope, Object, Object, Duration> duration =
+      globalReporter((context, _) -> Duration.ofHours(1));
+    final Factory<Scope, Collection<? extends Species>> species = globally(
+      List.of(new Species("COD", "adult", "Cod"))
+    );
     final var factory = Factories.indexedBiomassCatchabilityGear(
       duration,
-      _ -> Duration.ofHours(1),
+      globally(Duration.ofHours(1)),
       species,
-      (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
-        1.5,
+      globalReporter((Object _, Species _) -> 1.5),
       massOf(1, KILOGRAM)
     );
     assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE)).isInstanceOf(

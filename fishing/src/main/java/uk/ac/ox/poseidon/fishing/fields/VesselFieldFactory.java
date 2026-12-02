@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.fields;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -50,6 +52,6 @@ public class VesselFieldFactory extends SimulationLevelFactory<VesselField> {
 
   @Override
   protected VesselField newInstance(final SimulationScope<Void> scope) {
-    return new VesselField(modelGrid.get(scope));
+    return new VesselField(resolve(modelGrid, scope).get());
   }
 }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -55,6 +57,6 @@ public class AccessibleWaterCellsFactory<S extends Scope>
 
   @Override
   protected Reporter<Vessel, Object, List<Cell>> newInstance(final S scope) {
-    return new AccessibleWaterCells(pathFinder.get(scope));
+    return new AccessibleWaterCells(resolve(pathFinder, scope).get());
   }
 }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -57,6 +59,6 @@ public class VesselIsDockedAtFactory<S extends Scope>
 
   @Override
   protected Reporter<Vessel, Object, Boolean> newInstance(final S scope) {
-    return new VesselIsDockedAt(port.get(scope));
+    return new VesselIsDockedAt(resolve(port, scope).get());
   }
 }

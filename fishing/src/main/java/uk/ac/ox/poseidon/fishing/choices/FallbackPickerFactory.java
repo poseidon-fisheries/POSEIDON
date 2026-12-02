@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableList;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
@@ -67,7 +69,7 @@ public class FallbackPickerFactory<S extends Scope, O>
     return new FallbackPicker<>(
       pickers
         .stream()
-        .map(picker -> picker.get(scope))
+        .map(picker -> resolve(picker, scope).get())
         .toList()
     );
   }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.general;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.Duration;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -53,6 +55,6 @@ public class WaitForFactory extends TaskFactory<WaitFor> {
 
   @Override
   protected WaitFor newInstance(final VesselComponentScope scope) {
-    return new WaitFor(duration.get(scope));
+    return new WaitFor(resolve(duration, scope).get());
   }
 }

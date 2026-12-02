@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.social;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import ec.util.MersenneTwisterFast;
@@ -74,13 +75,13 @@ public class CliqueDynamicsFactory
     checkNotNull(network, "network must not be null");
     checkNotNull(groupingKeys, "groupingKeys must not be null");
     return new CliqueDynamics(
-      network.get(scope),
+      resolve(network, scope).get(),
       groupingKeys
         .stream()
-        .map(value -> value.get(scope))
+        .map(value -> resolve(value, scope).get())
         .toList(),
       maximumCliqueSize,
-      rng.get(scope)
+      resolve(rng, scope).get()
     );
   }
 }

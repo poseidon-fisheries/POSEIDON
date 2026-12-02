@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -45,6 +46,6 @@ public class DockAtDestinationFactory extends TaskFactory<DockAtDestination> {
 
   @Override
   protected DockAtDestination newInstance(final VesselComponentScope scope) {
-    return new DockAtDestination(clock().get(scope));
+    return new DockAtDestination(resolve(clock(), scope).get());
   }
 }

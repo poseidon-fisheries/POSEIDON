@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -60,9 +61,9 @@ public class HomePortCatchValuationFactory
   @Override
   protected HomePortCatchValuation newInstance(final AgentScope<Vessel> scope) {
     return new HomePortCatchValuation(
-      catchCategoriser.get(scope),
-      clock().get(scope),
-      marketGrid.get(scope)
+      resolve(catchCategoriser, scope).get(),
+      resolve(clock(), scope).get(),
+      resolve(marketGrid, scope).get()
     );
   }
 }

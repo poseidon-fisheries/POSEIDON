@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
+import java.util.function.Function;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -39,15 +40,27 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * Specifications for tests that have a fleet construct vessels rather than
- * creating them through a specification, and the vessels constructed so.
+ * Factories and specifications for tests that build vessels and their
+ * components.
  */
-final class SpecificationFixtures {
+public final class SpecificationFixtures {
 
   /** The code of the home port the vessels of tests are given. */
   static final String HOME_PORT_CODE = "P1";
 
   private SpecificationFixtures() {}
+
+  /** Builds the given component separately for each vessel component scope. */
+  public static <T> VesselComponentScopeFactory<T> vesselComponentFactory(
+    final Function<VesselComponentScope, T> build
+  ) {
+    return new VesselComponentScopeFactory<>() {
+      @Override
+      protected T newInstance(final VesselComponentScope scope) {
+        return build.apply(scope);
+      }
+    };
+  }
 
   /**
    * @return a mocked port grid with one port, of code {@link #HOME_PORT_CODE},

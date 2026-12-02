@@ -25,7 +25,9 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
@@ -63,9 +65,11 @@ final class TripBlockFactoryTest {
   @Test
   void buildsATripBlockWithItsChildren() {
     final TripBlockFactory factory = new TripBlockFactory(
-      _ -> (_, _) -> Optional.empty(),
-      ImmutableList.of(_ -> (_, _) -> Money.of(CurrencyUnit.EUR, 1.0)),
-      ImmutableList.of(_ -> child)
+      globalReporter((_, _) -> Optional.empty()),
+      ImmutableList.of(
+        globalReporter((_, _) -> Money.of(CurrencyUnit.EUR, 1.0))
+      ),
+      ImmutableList.of(vesselComponentFactory(_ -> child))
     );
 
     final TripBlock tripBlock = factory.get(scope);
@@ -78,9 +82,9 @@ final class TripBlockFactoryTest {
   @Test
   void buildsAFishingTripBlockWithItsChildren() {
     final TripBlockFactory factory = new FishingTripBlockFactory(
-      _ -> (_, _) -> Optional.empty(),
+      globalReporter((_, _) -> Optional.empty()),
       ImmutableList.of(),
-      ImmutableList.of(_ -> child)
+      ImmutableList.of(vesselComponentFactory(_ -> child))
     );
 
     final TripBlock tripBlock = factory.get(scope);

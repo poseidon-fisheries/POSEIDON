@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.fishingActionSharer;
 import static uk.ac.ox.poseidon.fishing.social.Factories.sharedFishingActionListener;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
@@ -62,7 +63,7 @@ class SharedEventListenerFactoryTest {
     AgentScope.of(simulationScope, b),
     componentStoreB
   );
-  private final SocialNetworkFactory network = socialNetwork(_ -> fleet);
+  private final SocialNetworkFactory network = socialNetwork(globally(fleet));
   private final EventSharerFactory<FishingActionEvent> fishingActionSharer =
     fishingActionSharer(network);
   private final RecordingListenerFactory listener =

@@ -29,6 +29,7 @@ import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.LeafTask;
 import com.badlogic.gdx.ai.btree.Task;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.testing.GlobalFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
@@ -75,11 +76,7 @@ class FallbackTaskFactoryTest {
 
   private static BehaviorTree<Vessel> tree(final StubTask... children) {
     final FallbackTaskFactory factory = new FallbackTaskFactory(
-      java.util.Arrays.stream(children)
-        .<
-          uk.ac.ox.poseidon.core.Factory<VesselComponentScope, Task<Vessel>>
-        >map(child -> _ -> child)
-        .toList()
+      java.util.Arrays.stream(children).map(GlobalFactory::globally).toList()
     );
     return new BehaviorTree<>(
       factory.newInstance(mock(VesselComponentScope.class)),

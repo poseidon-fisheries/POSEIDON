@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -59,7 +60,7 @@ public class HasStartedFishingTripTodayFactory
     final AgentScope<Vessel> scope
   ) {
     final HasStartedFishingTripToday hasStartedFishingTripToday =
-      new HasStartedFishingTripToday(clock().get(scope));
+      new HasStartedFishingTripToday(resolve(clock(), scope).get());
     addListener(scope, hasStartedFishingTripToday);
     return hasStartedFishingTripToday;
   }

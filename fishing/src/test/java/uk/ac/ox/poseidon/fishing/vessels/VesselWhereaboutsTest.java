@@ -39,6 +39,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.specificationOf;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentPortStayStartDateTime;
 
 import com.badlogic.gdx.ai.btree.Task;
@@ -136,7 +137,7 @@ class VesselWhereaboutsTest {
     final VesselComponent<?>... components
   ) {
     return createVessel(
-      behaviour(_ -> new HourTask()),
+      behaviour(vesselComponentFactory(_ -> new HourTask())),
       homePortCode,
       attributes,
       components
@@ -343,21 +344,22 @@ class VesselWhereaboutsTest {
     VesselComponentScope,
     SimpleListener<HasVessel>
   > recordingEventsIn(final List<HasVessel> events) {
-    return scope -> {
+    return vesselComponentFactory(scope -> {
       final SimpleListener<HasVessel> listener = new SimpleListener<>(
         HasVessel.class,
         events::add
       );
       scope.addListener(listener);
       return listener;
-    };
+    });
   }
 
   @Test
   void anUpdateEqualToTheCurrentStateRebuildsNothing() {
     final List<Object> builtComponents = new ArrayList<>();
-    final Factory<VesselComponentScope, Object> build = _ ->
-      builtComponents.add(new Object());
+    final Factory<VesselComponentScope, Object> build = vesselComponentFactory(
+      _ -> builtComponents.add(new Object())
+    );
     final Vessel vessel = createVessel(
       Optional.of(HOME_PORT_CODE),
       Map.of("generation", "old"),
@@ -434,9 +436,9 @@ class VesselWhereaboutsTest {
     final Factory<
       VesselComponentScope,
       Reporter<Vessel, Object, LocalDateTime>
-    > neverRead = _ -> (_, _) -> {
+    > neverRead = vesselComponentFactory(_ -> (_, _) -> {
       throw new AssertionError("The old generation was read");
-    };
+    });
     final VesselComponent<Reporter<Vessel, Object, LocalDateTime>> reader =
       varyingBy(
         "generation",
@@ -502,8 +504,8 @@ class VesselWhereaboutsTest {
 
   /** @return a behaviour listed for the gears PS and OTB only */
   private static VesselComponent<Task<Vessel>> behaviourForPsAndOtb() {
-    final Factory<VesselComponentScope, Task<Vessel>> hourTask = _ ->
-      new HourTask();
+    final Factory<VesselComponentScope, Task<Vessel>> hourTask =
+      vesselComponentFactory(_ -> new HourTask());
     return varyingBy("gear", entry("PS", hourTask), entry("OTB", hourTask));
   }
 
@@ -511,11 +513,11 @@ class VesselWhereaboutsTest {
   private static Factory<VesselComponentScope, Object> recordingBuildsIn(
     final List<String> log
   ) {
-    return scope -> {
+    return vesselComponentFactory(scope -> {
       log.add("build");
       scope.addTeardown(_ -> log.add("end"));
       return new Object();
-    };
+    });
   }
 
   private static AttributeUpdate settingGear(final String gear) {
@@ -543,11 +545,11 @@ class VesselWhereaboutsTest {
     VesselComponentScope,
     Task<Vessel>
   > behaviourRecordingBuildsIn(final List<String> log, final String gear) {
-    return scope -> {
+    return vesselComponentFactory(scope -> {
       log.add("build behaviour " + gear);
       scope.addTeardown(_ -> log.add("end behaviour " + gear));
       return new HourTask();
-    };
+    });
   }
 
   @Test
@@ -661,16 +663,18 @@ class VesselWhereaboutsTest {
   void becomingPresentBuildsNothingAndStartsTheBehaviourStepping() {
     final List<String> log = new ArrayList<>();
     final List<LocalDateTime> runs = new ArrayList<>();
-    final VesselComponent<Task<Vessel>> behaviour = behaviour(_ ->
-      new VesselTask() {
-        @Override
-        public Status execute() {
-          runs.add(schedule.now());
-          return getStatus() == Status.RUNNING
-            ? Status.SUCCEEDED
-            : runFor(ofHours(1));
+    final VesselComponent<Task<Vessel>> behaviour = behaviour(
+      vesselComponentFactory(_ ->
+        new VesselTask() {
+          @Override
+          public Status execute() {
+            runs.add(schedule.now());
+            return getStatus() == Status.RUNNING
+              ? Status.SUCCEEDED
+              : runFor(ofHours(1));
+          }
         }
-      }
+      )
     );
     final Vessel vessel = createVessel(
       behaviour,
@@ -693,15 +697,21 @@ class VesselWhereaboutsTest {
   void aVesselKeepsItsMemoryHoldAndTankAcrossAbsence() {
     final MemoryFactory<Cell, Double> memory = numbersByCell();
     final VesselComponent<MutableMemoryEntries<Cell, Double>> memoryEntries =
-      vesselComponent(scope -> memory.get(scope).apply(vesselOf(scope), null));
-    final VesselComponent<Hold> hold = vesselComponent(_ ->
-      new StandardBiomassHold(
-        bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
-        10.0
+      vesselComponent(
+        vesselComponentFactory(scope ->
+          memory.get(scope).apply(vesselOf(scope), null)
+        )
+      );
+    final VesselComponent<Hold> hold = vesselComponent(
+      vesselComponentFactory(_ ->
+        new StandardBiomassHold(
+          bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
+          10.0
+        )
       )
     );
-    final VesselComponent<SimpleFuelTank> tank = vesselComponent(_ ->
-      new SimpleFuelTank(100, 100)
+    final VesselComponent<SimpleFuelTank> tank = vesselComponent(
+      vesselComponentFactory(_ -> new SimpleFuelTank(100, 100))
     );
     final Vessel vessel = createVessel(
       Optional.of(HOME_PORT_CODE),

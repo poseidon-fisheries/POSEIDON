@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -58,6 +60,6 @@ public class TimeAtSeaCostFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, Trip, Money> newInstance(final S scope) {
-    return new TimeAtSeaCost(hourlyCosts.get(scope));
+    return new TimeAtSeaCost(resolve(hourlyCosts, scope).get());
   }
 }

@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.market;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -66,10 +67,10 @@ final class BiomassMarketFactoryTest {
   @Test
   void usesTheGivenMarketCode() {
     final BiomassMarket market = new BiomassMarketFactory(
-      _ -> port,
+      globally(port),
       "MARKET",
       "EUR",
-      _ -> eventManager
+      globally(eventManager)
     ).get(scope);
 
     assertThat(market.getCode()).isEqualTo("MARKET");
@@ -80,10 +81,10 @@ final class BiomassMarketFactoryTest {
   @Test
   void defaultsTheMarketCodeToThePortsCode() {
     final BiomassMarket market = new BiomassMarketFactory(
-      _ -> port,
+      globally(port),
       null,
       "EUR",
-      _ -> eventManager
+      globally(eventManager)
     ).get(scope);
 
     assertThat(market.getCode()).isEqualTo("PORT");
@@ -93,10 +94,10 @@ final class BiomassMarketFactoryTest {
   @Test
   void numbersTheMarketsSalesUnderItsCode() {
     final BiomassMarket market = new BiomassMarketFactory(
-      _ -> port,
+      globally(port),
       "MARKET",
       "EUR",
-      _ -> eventManager
+      globally(eventManager)
     ).get(scope);
 
     assertThat(List.of(saleId(market), saleId(market))).containsExactly(

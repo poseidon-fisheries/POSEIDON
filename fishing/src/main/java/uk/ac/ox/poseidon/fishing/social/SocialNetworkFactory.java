@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.social;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -54,7 +55,7 @@ public class SocialNetworkFactory
   @Override
   protected SocialNetwork newInstance(final SimulationScope<Void> scope) {
     checkNotNull(fleet, "fleet must not be null");
-    final Fleet fleet = this.fleet.get(scope);
+    final Fleet fleet = resolve(this.fleet, scope).get();
     final SocialNetwork network = new SocialNetwork(fleet);
     fleet.addExitListener(network::removeVessel);
     return network;

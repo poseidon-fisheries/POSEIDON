@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.fuel;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.List;
 import java.util.function.Function;
 import lombok.AllArgsConstructor;
@@ -70,13 +72,16 @@ public class OneFuelStationPerPortFactory
 
   @Override
   protected List<FuelStation> newInstance(final SimulationScope<Void> scope) {
-    final EventPublisher eventPublisher = this.eventPublisher.get(scope);
+    final EventPublisher eventPublisher = resolve(
+      this.eventPublisher,
+      scope
+    ).get();
     final Function<? super FuelStation, Money> pricePerLitre = contextualised(
       scope,
       this.pricePerLitre
     );
-    return portGrid
-      .get(scope)
+    return resolve(portGrid, scope)
+      .get()
       .getPorts()
       .map(port ->
         new FuelStation(

@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.fishing;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
@@ -63,8 +64,8 @@ public class CheckIfFishingHereAndNowIsLegalFactory
   ) {
     return new CheckIfFishingHereAndNowIsLegal(
       gear,
-      regulations.get(scope),
-      clock().get(scope)
+      resolve(regulations, scope).get(),
+      resolve(clock(), scope).get()
     );
   }
 }

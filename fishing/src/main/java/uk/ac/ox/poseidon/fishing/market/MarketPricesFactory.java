@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -54,9 +55,9 @@ public class MarketPricesFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected List<MarketPrice> newInstance(final S scope) {
-    final BiomassMarket market = this.market.get(scope);
-    return priceEntries
-      .get(scope)
+    final BiomassMarket market = resolve(this.market, scope).get();
+    return resolve(priceEntries, scope)
+      .get()
       .stream()
       .map(priceEntry -> new MarketPrice(market, priceEntry))
       .collect(toImmutableList());

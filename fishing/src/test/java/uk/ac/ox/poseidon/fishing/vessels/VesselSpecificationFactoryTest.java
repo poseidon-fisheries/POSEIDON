@@ -25,10 +25,12 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
@@ -39,7 +41,9 @@ import uk.ac.ox.poseidon.io.ScenarioWriter;
 
 class VesselSpecificationFactoryTest {
 
-  private final Factory<? super SimulationScope<?>, Fleet> fleet = _ -> null;
+  private final Factory<? super SimulationScope<?>, Fleet> fleet = globally(
+    null
+  );
   private final VesselComponent<?> holdComponent = vesselComponent(
     object("hold")
   );
@@ -58,7 +62,7 @@ class VesselSpecificationFactoryTest {
   void keepsListingOrder() {
     final var specification = vesselSpecification(
       fleet,
-      behaviour(_ -> null),
+      behaviour(vesselComponentFactory(_ -> null)),
       entry("z", holdComponent),
       entry("a", gearComponent)
     );
@@ -102,7 +106,7 @@ class VesselSpecificationFactoryTest {
     assertThatThrownBy(() ->
       vesselSpecification(
         fleet,
-        behaviour(_ -> null),
+        behaviour(vesselComponentFactory(_ -> null)),
         entry("hold", holdComponent),
         entry("hold", gearComponent)
       )

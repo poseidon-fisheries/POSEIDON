@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.catches;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -50,6 +52,6 @@ public class UniformCatchCategoriserFactory<S extends Scope> extends DerivedLeve
 
   @Override
   protected CatchCategoriser newInstance(final S scope) {
-    return new UniformCatchCategoriser(catchCategory.get(scope));
+    return new UniformCatchCategoriser(resolve(catchCategory, scope).get());
   }
 }
