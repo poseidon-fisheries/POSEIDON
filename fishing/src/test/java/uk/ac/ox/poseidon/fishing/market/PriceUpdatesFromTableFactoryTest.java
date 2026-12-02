@@ -45,6 +45,7 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
+import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -187,7 +188,7 @@ class PriceUpdatesFromTableFactoryTest {
       mock(Port.class),
       code,
       CurrencyUnit.EUR,
-      _ -> "SALE",
+      new IdSequence(code),
       mock(EventManager.class)
     );
   }

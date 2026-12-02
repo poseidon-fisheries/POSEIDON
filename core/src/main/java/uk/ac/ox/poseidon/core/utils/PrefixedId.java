@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.utils;
 
-import java.util.concurrent.atomic.AtomicLong;
-import lombok.Getter;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
@@ -42,21 +40,23 @@ import uk.ac.ox.poseidon.core.Reporter;
  */
 public class PrefixedId implements Reporter<Object, Object, String> {
 
-  @Getter
-  private final String prefix;
-
-  private final AtomicLong counter = new AtomicLong();
+  private final IdSequence idSequence;
 
   /**
    * @param prefix the prefix prepended to every id, with a fresh counter
    *               starting at 0
    */
   public PrefixedId(final String prefix) {
-    this.prefix = prefix;
+    this.idSequence = new IdSequence(prefix);
+  }
+
+  /** @return the prefix prepended to every id */
+  public String getPrefix() {
+    return idSequence.getPrefix();
   }
 
   @Override
   public String apply(final Object context, final Object argument) {
-    return prefix + counter.getAndIncrement();
+    return idSequence.nextId();
   }
 }

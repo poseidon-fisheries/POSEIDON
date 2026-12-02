@@ -87,6 +87,7 @@ final class BiomassMarketFactoryTest {
     ).get(scope);
 
     assertThat(market.getCode()).isEqualTo("PORT");
+    assertThat(saleId(market)).isEqualTo("PORT0");
   }
 
   @Test

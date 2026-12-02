@@ -46,6 +46,7 @@ import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
@@ -69,7 +70,7 @@ class HomePortCatchValuationTest {
     homePort,
     "M",
     CurrencyUnit.EUR,
-    _ -> "SALE",
+    new IdSequence("M"),
     mock(EventManager.class)
   );
   private HomePortCatchValuation valuation;
@@ -155,7 +156,7 @@ class HomePortCatchValuationTest {
       otherPort,
       "N",
       CurrencyUnit.EUR,
-      _ -> "SALE",
+      new IdSequence("N"),
       mock(EventManager.class)
     );
     valuation = valuationOver(market, otherMarket);
@@ -175,7 +176,7 @@ class HomePortCatchValuationTest {
       otherPort,
       "N",
       CurrencyUnit.EUR,
-      _ -> "SALE",
+      new IdSequence("N"),
       mock(EventManager.class)
     );
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
@@ -233,7 +234,7 @@ class HomePortCatchValuationTest {
       homePort,
       "N",
       CurrencyUnit.EUR,
-      _ -> "SALE",
+      new IdSequence("N"),
       mock(EventManager.class)
     );
     valuation = valuationOver(market, otherMarket);

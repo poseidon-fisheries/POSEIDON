@@ -32,7 +32,6 @@ import java.util.*;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.ToString;
@@ -42,6 +41,7 @@ import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.buckets.BucketBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -78,14 +78,14 @@ public class BiomassMarket implements Market {
   @Getter(AccessLevel.NONE)
   private LocalDateTime lastPriceChangeDateTime;
 
-  private final Function<Vessel, String> saleIds;
+  private final IdSequence saleIds;
   private final EventManager eventManager;
 
   BiomassMarket(
     final Port port,
     final String code,
     final CurrencyUnit currencyUnit,
-    final Function<Vessel, String> saleIds,
+    final IdSequence saleIds,
     final EventManager eventManager
   ) {
     this.port = port;
@@ -128,7 +128,7 @@ public class BiomassMarket implements Market {
         );
     final Sale sale = new Sale(
       dateTime,
-      saleIds.apply(vessel),
+      saleIds.nextId(),
       this,
       vessel,
       soldItems,

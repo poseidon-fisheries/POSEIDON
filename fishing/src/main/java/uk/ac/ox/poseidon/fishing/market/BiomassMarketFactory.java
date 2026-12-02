@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -35,7 +34,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
-import uk.ac.ox.poseidon.core.utils.PrefixedId;
+import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
@@ -72,7 +71,7 @@ public class BiomassMarketFactory
       port,
       marketCode,
       CurrencyUnit.of(currencyCode),
-      toFunction(new PrefixedId(marketCode)),
+      new IdSequence(marketCode),
       eventManager.get(scope)
     );
   }

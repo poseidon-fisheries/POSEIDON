@@ -43,6 +43,7 @@ import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -178,7 +179,7 @@ class BiomassMarketTest {
       mock(Port.class),
       "M4",
       CurrencyUnit.EUR,
-      _ -> "SALE",
+      new IdSequence("M4"),
       eventManager
     );
     market.setPrice(pricedCategory, pricedSpecies, eurosPerKg(2.37), DATE_TIME);
@@ -273,7 +274,7 @@ class BiomassMarketTest {
       mock(Port.class),
       "M6",
       CurrencyUnit.EUR,
-      _ -> "SALE",
+      new IdSequence("M6"),
       mock(EventManager.class)
     );
 
@@ -336,7 +337,7 @@ class BiomassMarketTest {
       mock(Port.class),
       code,
       CurrencyUnit.EUR,
-      _ -> "SALE",
+      new IdSequence(code),
       mock(EventManager.class)
     );
     prices.forEach((category, pricesBySpecies) ->
@@ -429,18 +430,27 @@ class BiomassMarketTest {
 
   @Test
   void aSaleTakesItsIdFromTheMarketsSaleIds() {
-    final Vessel vessel = vesselWithAHomePort();
     final BiomassMarket market = new BiomassMarket(
       mock(Port.class),
       "M7",
       CurrencyUnit.EUR,
-      seller -> seller == vessel ? "SALE-7" : "OTHER",
+      new IdSequence("SALE-"),
       mock(EventManager.class)
     );
 
-    final Sale sale = market.sell(vessel, CategorisedCatch.empty(), DATE_TIME);
+    final Sale firstSale = market.sell(
+      vesselWithAHomePort(),
+      CategorisedCatch.empty(),
+      DATE_TIME
+    );
+    final Sale secondSale = market.sell(
+      vesselWithAHomePort(),
+      CategorisedCatch.empty(),
+      DATE_TIME
+    );
 
-    assertThat(sale.getId()).isEqualTo("SALE-7");
+    assertThat(firstSale.getId()).isEqualTo("SALE-0");
+    assertThat(secondSale.getId()).isEqualTo("SALE-1");
   }
 
   @Test
@@ -462,7 +472,7 @@ class BiomassMarketTest {
       mock(Port.class),
       "M5",
       CurrencyUnit.EUR,
-      _ -> "SALE",
+      new IdSequence("M5"),
       eventManager
     );
   }
