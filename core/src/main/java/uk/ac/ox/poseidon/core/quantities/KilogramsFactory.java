@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.quantities;
 
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import javax.measure.Quantity;
 import javax.measure.quantity.Mass;
@@ -57,6 +58,6 @@ public class KilogramsFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected Double newInstance(final S scope) {
-    return mass.get(scope).to(KILOGRAM).getValue().doubleValue();
+    return resolve(mass, scope).get().to(KILOGRAM).getValue().doubleValue();
   }
 }

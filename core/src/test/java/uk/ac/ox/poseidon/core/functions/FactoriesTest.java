@@ -32,10 +32,12 @@ import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
 import static uk.ac.ox.poseidon.core.functions.Factories.multiStringKeyFromFunctions;
 import static uk.ac.ox.poseidon.core.functions.Factories.some;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.time.Duration;
 import java.time.LocalDate;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NoSuchElementException;
@@ -54,15 +56,16 @@ class FactoriesTest {
 
   /** The length of the context, a string. */
   private final ReporterFactory<Scope, String, Object, Integer> contextLength =
-    scope -> (context, _) -> context.length();
+    globalReporter((context, _) -> context.length());
 
   /** The input, an integer, plus the length of the context. */
   private final ReporterFactory<Scope, String, Integer, Integer> plusLength =
-    scope -> (context, i) -> i + context.length();
+    globalReporter((context, i) -> i + context.length());
 
   /** Names of a few numbers. */
-  private final Factory<Scope, Map<Integer, String>> names = scope ->
-    Map.of(3, "three", 5, "five");
+  private final Factory<Scope, Map<Integer, String>> names = globally(
+    Map.of(3, "three", 5, "five")
+  );
 
   @Test
   void aLookupFindsTheReportedKey() {
@@ -88,8 +91,9 @@ class FactoriesTest {
   }
 
   /** A series of names, from 3 and from 5 on. */
-  private final Factory<Scope, NavigableMap<Integer, String>> series = scope ->
-    new TreeMap<>(Map.of(3, "three", 5, "five"));
+  private final Factory<Scope, NavigableMap<Integer, String>> series = globally(
+    new TreeMap<>(Map.of(3, "three", 5, "five"))
+  );
 
   @Test
   void aFloorLookupFindsTheNearestEarlierEntry() {
@@ -108,20 +112,19 @@ class FactoriesTest {
 
   @Test
   void aFloorLookupReturnsAnEntrysNullValue() {
+    final NavigableMap<Integer, String> map = new TreeMap<>();
+    map.put(2, null);
+
     final Reporter<String, Object, String> reporter = floorMapLookup(
       contextLength,
-      (Factory<Scope, NavigableMap<Integer, String>>) scope -> {
-        final NavigableMap<Integer, String> map = new TreeMap<>();
-        map.put(2, null);
-        return map;
-      }
+      globally(map)
     ).get(GLOBAL_SCOPE);
     assertThat(reporter.apply("abc", null)).isNull();
   }
 
   @Test
   void aFloorLookupWorksOnDates() {
-    final Factory<Scope, NavigableMap<LocalDate, String>> prices = scope ->
+    final Factory<Scope, NavigableMap<LocalDate, String>> prices = globally(
       new TreeMap<>(
         Map.of(
           LocalDate.of(2026, 1, 1),
@@ -129,11 +132,10 @@ class FactoriesTest {
           LocalDate.of(2026, 7, 1),
           "high"
         )
-      );
+      )
+    );
     final Reporter<String, LocalDate, String> mapping = floorMapLookup(
-      (ReporterFactory<Scope, String, LocalDate, LocalDate>) scope ->
-        (context, date) ->
-          date,
+      globalReporter((String context, LocalDate date) -> date),
       prices
     ).get(GLOBAL_SCOPE);
     assertThat(mapping.apply("", LocalDate.of(2026, 3, 15))).isEqualTo("low");
@@ -144,11 +146,9 @@ class FactoriesTest {
   }
 
   /** A map with an entry whose value is null. */
-  private final Factory<Scope, Map<Integer, String>> withNullValue = scope -> {
-    final Map<Integer, String> map = new HashMap<>();
-    map.put(2, null);
-    return map;
-  };
+  private final Factory<Scope, Map<Integer, String>> withNullValue = globally(
+    Collections.singletonMap(2, null)
+  );
 
   @Test
   void aLookupReturnsAnEntrysNullValueRatherThanItsDefault() {
@@ -190,12 +190,11 @@ class FactoriesTest {
 
   @Test
   void reportedDurationsAddUp() {
-    final ReporterFactory<Scope, String, Integer, Duration> hours = scope ->
-      (context, i) ->
-        Duration.ofHours(i + context.length());
+    final ReporterFactory<Scope, String, Integer, Duration> hours =
+      globalReporter((context, i) -> Duration.ofHours(i + context.length()));
     final Reporter<String, Integer, Duration> mapping = combinedDuration(
       hours,
-      constant(_ -> Duration.ofHours(2))
+      constant(globally(Duration.ofHours(2)))
     ).get(GLOBAL_SCOPE);
     assertThat(mapping.apply("a", 1)).isEqualTo(Duration.ofHours(4));
   }

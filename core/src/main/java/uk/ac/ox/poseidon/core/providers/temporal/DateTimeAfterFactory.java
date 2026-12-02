@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAmount;
 import lombok.AllArgsConstructor;
@@ -64,8 +66,8 @@ public class DateTimeAfterFactory<S extends Scope, C, T>
   @Override
   protected Reporter<C, T, LocalDateTime> newInstance(final S scope) {
     return new DateTimeAfter<>(
-      referenceDateTime.get(scope),
-      amountToAdd.get(scope)
+      resolve(referenceDateTime, scope).get(),
+      resolve(amountToAdd, scope).get()
     );
   }
 }

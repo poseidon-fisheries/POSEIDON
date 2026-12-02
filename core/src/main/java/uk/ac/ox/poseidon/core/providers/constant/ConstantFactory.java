@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.constant;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -51,6 +53,6 @@ public class ConstantFactory<S extends Scope, R>
 
   @Override
   protected Reporter<Object, Object, R> newInstance(final S scope) {
-    return new Constant<>(object.get(scope));
+    return new Constant<>(resolve(object, scope).get());
   }
 }

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.predicates.logical;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
@@ -60,7 +61,7 @@ public class AllOfFactory<S extends Scope, C, T>
     return new AllOf<>(
       predicates
         .stream()
-        .map(f -> f.get(scope))
+        .map(f -> resolve(f, scope).get())
         .collect(toImmutableList())
     );
   }

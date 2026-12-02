@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -58,7 +59,7 @@ class ScheduledByDateTimeFactoryTest {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
 
     final List<Entry<LocalDateTime, Steppable>> result =
-      Factories.scheduledByDateTime(_ -> steppables).get(
+      Factories.scheduledByDateTime(globally(steppables)).get(
         SimulationScope.of(simulation)
       );
 

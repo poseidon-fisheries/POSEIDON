@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -56,6 +58,6 @@ public class SomeFactory<S extends Scope, C, T>
 
   @Override
   protected Reporter<C, Object, Optional<T>> newInstance(final S scope) {
-    return new Some<>(delegate.get(scope));
+    return new Some<>(resolve(delegate, scope).get());
   }
 }

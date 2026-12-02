@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSortedMap;
 import lombok.EqualsAndHashCode;
@@ -73,6 +75,9 @@ public class IntervalLabelFactory<S extends Scope, C, T>
     lowerBoundsByLabel.forEach((label, bound) ->
       labelsByLowerBound.put(bound, label)
     );
-    return new IntervalLabel<>(number.get(scope), labelsByLowerBound.build());
+    return new IntervalLabel<>(
+      resolve(number, scope).get(),
+      labelsByLowerBound.build()
+    );
   }
 }

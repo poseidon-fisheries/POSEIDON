@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.schedule;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map.Entry;
@@ -63,9 +65,10 @@ public class ScheduledByDateTimeFactory<P extends Steppable> extends SchedulingF
   protected List<Entry<LocalDateTime, P>> newInstance(
     final SchedulingScope scope
   ) {
-    final List<Entry<LocalDateTime, P>> steppables = steppablesByDateTime.get(
+    final List<Entry<LocalDateTime, P>> steppables = resolve(
+      steppablesByDateTime,
       scope
-    );
+    ).get();
     scope.getSchedule().scheduleByDateTime(steppables);
     return steppables;
   }

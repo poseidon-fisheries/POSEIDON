@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.time.windows;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -52,6 +54,6 @@ public class WithinTimeWindowFactory<S extends Scope, C>
 
   @Override
   protected Reporter<C, LocalDateTime, Boolean> newInstance(final S scope) {
-    return new WithinTimeWindow<>(timeWindow.get(scope));
+    return new WithinTimeWindow<>(resolve(timeWindow, scope).get());
   }
 }

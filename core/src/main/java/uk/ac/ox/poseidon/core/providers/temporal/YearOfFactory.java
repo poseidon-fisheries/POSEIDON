@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -56,6 +58,6 @@ public class YearOfFactory<S extends Scope, C>
 
   @Override
   protected Reporter<C, Object, Integer> newInstance(final S scope) {
-    return new YearOf<>(dateTime.get(scope));
+    return new YearOf<>(resolve(dateTime, scope).get());
   }
 }

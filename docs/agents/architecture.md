@@ -18,9 +18,9 @@ The model is built around a declarative configuration → runtime object pattern
   call `.get(scope)`, `.apply(...)`, or `.test(...)` directly in
   scenario-building code; resolving the graph is the framework's job at
   simulation-start time, not something scenario code does itself.
-- When creating a new factory, extend `AbstractFactory`
-  (`core/.../AbstractFactory.java`) rather than implementing `Factory` directly
-  unless you have a specific reason not to.
+- Extend one of the `ComponentFactory` level classes. In a build, obtain an
+  input with `resolve(input, scope)`. Read a fixed input needed during the build
+  with `resolve(input, scope).get()`.
 - **`DerivedLevelFactory` is the default level for every factory, and a fixed
   level (`GlobalLevelFactory`, `SimulationLevelFactory`, `AgentLevelFactory`)
   needs a reason tying the product to it.** There are three:

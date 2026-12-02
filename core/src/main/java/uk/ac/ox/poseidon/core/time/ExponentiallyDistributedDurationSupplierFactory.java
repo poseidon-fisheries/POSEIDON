@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.time;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import ec.util.MersenneTwisterFast;
 import java.time.Duration;
 import lombok.AllArgsConstructor;
@@ -61,8 +63,8 @@ public class ExponentiallyDistributedDurationSupplierFactory
     final SimulationScope<Void> scope
   ) {
     return new ExponentiallyDistributedDuration(
-      meanDuration.get(scope),
-      rng.get(scope)
+      resolve(meanDuration, scope).get(),
+      resolve(rng, scope).get()
     );
   }
 }

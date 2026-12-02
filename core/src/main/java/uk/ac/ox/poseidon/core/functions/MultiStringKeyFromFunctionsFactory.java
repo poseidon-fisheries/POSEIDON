@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -59,7 +61,7 @@ public class MultiStringKeyFromFunctionsFactory<S extends Scope, C, T>
     return new MultiStringKeyFromFunctions<>(
       functions
         .stream()
-        .map(f -> f.get(scope))
+        .map(f -> resolve(f, scope).get())
         .toList()
     );
   }

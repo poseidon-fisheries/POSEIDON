@@ -25,6 +25,8 @@ package uk.ac.ox.poseidon.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.util.function.Function;
 import lombok.EqualsAndHashCode;
@@ -69,6 +71,26 @@ class LevelsTest {
     assertThatThrownBy(() -> factory.get(GLOBAL_SCOPE))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining(SimulationProductFactory.class.getName());
+  }
+
+  @Test
+  @SuppressWarnings({ "rawtypes", "unchecked" })
+  void resolvingAnInputAtAWiderScopeIsRefused() {
+    final ComponentSource input = new SimulationProductFactory();
+
+    assertThatThrownBy(() -> resolve(input, GLOBAL_SCOPE))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining(SimulationProductFactory.class.getName())
+      .hasMessageContaining("wider Scope");
+  }
+
+  @Test
+  void resolvingAnUnknownSourceIsRefused() {
+    final ComponentSource<Scope, Object> source = new ComponentSource<>() {};
+
+    assertThatThrownBy(() -> resolve(source, GLOBAL_SCOPE))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("Unknown component source");
   }
 
   @Test
@@ -207,7 +229,9 @@ class LevelsTest {
     ) {
       return contextualised(
         scope,
-        ignored -> (context, argument) -> "%s:%d".formatted(context, argument)
+        globalReporter((context, argument) ->
+          "%s:%d".formatted(context, argument)
+        )
       );
     }
   }
@@ -222,7 +246,9 @@ class LevelsTest {
     ) {
       return contextualised(
         scope,
-        ignored -> (context, argument) -> "%s:%d".formatted(context, argument)
+        globalReporter((context, argument) ->
+          "%s:%d".formatted(context, argument)
+        )
       );
     }
   }

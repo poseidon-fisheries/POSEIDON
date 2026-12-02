@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static tech.units.indriya.unit.Units.GRAM;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.totalCarryingCapacityGrid;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.uniformCarryingCapacityGrid;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -65,7 +66,7 @@ final class CarryingCapacityFactoriesTest {
     final CarryingCapacityGrid grid = uniformCarryingCapacityGrid(
       scope -> modelGrid,
       scope -> bathymetricGrid,
-      scope -> Quantities.getQuantity(6000, GRAM)
+      globally(Quantities.getQuantity(6000, GRAM))
     ).get(simulationScope);
 
     assertThat(grid.getCarryingCapacity(new Cell(0, 0))).isEqualTo(6);
@@ -83,7 +84,7 @@ final class CarryingCapacityFactoriesTest {
     final CarryingCapacityGrid grid = totalCarryingCapacityGrid(
       scope -> modelGrid,
       scope -> bathymetricGrid,
-      scope -> Quantities.getQuantity(6000, GRAM)
+      globally(Quantities.getQuantity(6000, GRAM))
     ).get(simulationScope);
 
     assertThat(grid.getCarryingCapacity(new Cell(0, 0))).isEqualTo(3);

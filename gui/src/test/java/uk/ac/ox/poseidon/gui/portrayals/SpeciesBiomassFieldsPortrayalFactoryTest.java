@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.gui.portrayals;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 
 import java.time.LocalDateTime;
@@ -53,9 +54,11 @@ class SpeciesBiomassFieldsPortrayalFactoryTest {
     when(biomassGrid.getModelGrid()).thenReturn(modelGrid);
     when(biomassGrid.getField()).thenReturn(new DoubleGrid2D(3, 1));
     final var factory = new SpeciesBiomassFieldsPortrayalFactory(
-      listOf(_ -> biomassGrid),
-      listOf(_ ->
-        new CarryingCapacityGrid(new MutableDoubleGrid(modelGrid, 1.0))
+      listOf(globally(biomassGrid)),
+      listOf(
+        globally(
+          new CarryingCapacityGrid(new MutableDoubleGrid(modelGrid, 1.0))
+        )
       ),
       true
     );

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.utils.Factories.finalProcess;
 
 import java.util.ArrayList;
@@ -30,10 +31,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
 import sim.engine.Steppable;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.testing.GlobalFactory;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 class FinalProcessFactoryTest {
@@ -46,11 +47,9 @@ class FinalProcessFactoryTest {
   @Test
   void theBuiltProcessIsRegisteredToRunAtFinish() {
     final List<String> ran = new ArrayList<>();
-    final Factory<SimulationScope<?>, Steppable> process = scope ->
-      (
-        final SimState simState
-      ) ->
-        ran.add("ran");
+    final var process = GlobalFactory.<Steppable>globally(
+      (final SimState simState) -> ran.add("ran")
+    );
 
     finalProcess(process).get(SimulationScope.of(simulation));
 
@@ -62,7 +61,7 @@ class FinalProcessFactoryTest {
   @Test
   void theFactoryResolvesToTheProcessItself() {
     final Steppable steppable = simState -> {};
-    final Factory<SimulationScope<?>, Steppable> process = scope -> steppable;
+    final var process = globally(steppable);
 
     assertThat(
       finalProcess(process).get(SimulationScope.of(simulation))

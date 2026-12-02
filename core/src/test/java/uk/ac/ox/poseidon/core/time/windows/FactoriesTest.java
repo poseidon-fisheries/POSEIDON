@@ -26,6 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.Factories.time;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.dailyTimeWindow;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.durationUntilTimeWindowOpens;
@@ -69,10 +71,10 @@ class FactoriesTest {
   };
 
   private final ReporterFactory<Scope, Object, Object, LocalDateTime> dateTime =
-    scope -> (context, _) -> NOON;
+    globalReporter((context, _) -> NOON);
 
   private final ReporterFactory<Scope, Object, Integer, LocalDateTime> arrival =
-    scope -> (context, hours) -> NOON.plusHours(hours);
+    globalReporter((context, hours) -> NOON.plusHours(hours));
 
   @Test
   void withinTimeWindowTestsADateTimeUsedAsAPredicateOfACondition() {
@@ -105,7 +107,7 @@ class FactoriesTest {
   @Test
   void durationUntilTimeWindowOpensNamesTheWindowAndDateTimeWhenItNeverOpens() {
     final Reporter<Object, Object, Duration> fromNoon =
-      durationUntilTimeWindowOpens(dateTime, scope -> ONE_OFF).get(
+      durationUntilTimeWindowOpens(dateTime, globally(ONE_OFF)).get(
         GLOBAL_SCOPE
       );
 

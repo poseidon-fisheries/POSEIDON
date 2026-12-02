@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -42,13 +43,12 @@ import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
 class IntervalLabelFactoryTest {
 
   /** The input, a number, as the number to place. */
-  private final ReporterFactory<Scope, Object, Double, Double> number = scope ->
-    (context, n) ->
-      n;
+  private final ReporterFactory<Scope, Object, Double, Double> number =
+    globalReporter((context, n) -> n);
 
   /** The length of the context, a string, as the number to place. */
   private final ReporterFactory<Scope, String, Object, Double> contextLength =
-    scope -> (context, _) -> (double) context.length();
+    globalReporter((context, _) -> (double) context.length());
 
   private Reporter<Object, Double, String> threeIntervals() {
     return intervalLabel(

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.schedule;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAmount;
 import lombok.AllArgsConstructor;
@@ -63,14 +65,14 @@ public class ScheduledRepeatingFactory<P extends Steppable> extends SchedulingFa
 
   @Override
   protected P newInstance(final SchedulingScope scope) {
-    final P steppableObject = steppable.get(scope);
+    final P steppableObject = resolve(steppable, scope).get();
     scope
       .getSchedule()
       .scheduleRepeating(
-        startingDateTime.get(scope),
+        resolve(startingDateTime, scope).get(),
         ordering,
         steppableObject,
-        interval.get(scope)
+        resolve(interval, scope).get()
       );
     return steppableObject;
   }

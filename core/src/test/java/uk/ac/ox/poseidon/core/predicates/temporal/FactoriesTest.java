@@ -30,6 +30,8 @@ import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.afterTime;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.dateIsBefore;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.dateTimeIsBefore;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.timeIsBefore;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -52,20 +54,21 @@ class FactoriesTest {
     0
   );
 
-  private final Factory<Scope, LocalDate> dateFactory = scope -> DATE;
-  private final Factory<Scope, LocalTime> timeFactory = scope -> TIME;
-  private final Factory<Scope, LocalDateTime> dateTimeFactory = scope ->
-    DATE_TIME;
+  private final Factory<Scope, LocalDate> dateFactory = globally(DATE);
+  private final Factory<Scope, LocalTime> timeFactory = globally(TIME);
+  private final Factory<Scope, LocalDateTime> dateTimeFactory = globally(
+    DATE_TIME
+  );
   private final ReporterFactory<Scope, Object, Object, LocalDate> dateValue =
-    scope -> (context, _) -> DATE;
+    globalReporter((context, _) -> DATE);
   private final ReporterFactory<Scope, Object, Object, LocalTime> timeValue =
-    scope -> (context, _) -> TIME;
+    globalReporter((context, _) -> TIME);
   private final ReporterFactory<
     Scope,
     Object,
     Object,
     LocalDateTime
-  > dateTimeValue = scope -> (context, _) -> DATE_TIME;
+  > dateTimeValue = globalReporter((context, _) -> DATE_TIME);
 
   @Test
   void afterTimeFromAConstantFactoryIsTrueOnlyAfterTheReference() {

@@ -27,10 +27,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.AbstractFactory;
+import uk.ac.ox.poseidon.core.ComponentFactory;
 
 /**
- * An {@link AbstractFactory} whose product belongs to one vessel component:
+ * An {@link ComponentFactory} whose product belongs to one vessel component:
  * built once per component, kept in the store the vessel keeps for it, and
  * gone when the component is. Use for what holds working state of one
  * component: tasks, holds, stateful tanks and gears, learners, and the
@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.AbstractFactory;
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-public abstract class VesselComponentScopeFactory<P> extends AbstractFactory<
+public abstract class VesselComponentScopeFactory<P> extends ComponentFactory<
   VesselComponentScope,
   VesselComponentScope,
   P

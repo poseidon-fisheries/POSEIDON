@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.utils;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -51,6 +53,9 @@ public class PairFactory<
 
   @Override
   protected Pair<A, B> newInstance(final S scope) {
-    return new Pair<>(first.get(scope), second.get(scope));
+    return new Pair<>(
+      resolve(first, scope).get(),
+      resolve(second, scope).get()
+    );
   }
 }

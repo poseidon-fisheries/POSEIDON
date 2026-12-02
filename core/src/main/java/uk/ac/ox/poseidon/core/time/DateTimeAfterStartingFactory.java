@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.time;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAmount;
 import lombok.AllArgsConstructor;
@@ -60,6 +62,8 @@ public class DateTimeAfterStartingFactory
 
   @Override
   protected LocalDateTime newInstance(final SimulationScope<Void> scope) {
-    return startingDateTime.get(scope).plus(amountToAdd.get(scope));
+    return resolve(startingDateTime, scope)
+      .get()
+      .plus(resolve(amountToAdd, scope).get());
   }
 }

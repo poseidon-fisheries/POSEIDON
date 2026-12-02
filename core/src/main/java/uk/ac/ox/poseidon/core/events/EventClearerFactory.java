@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.events;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -52,6 +54,6 @@ public class EventClearerFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected EventClearer newInstance(final S scope) {
-    return new EventClearer(eventAccumulator.get(scope));
+    return new EventClearer(resolve(eventAccumulator, scope).get());
   }
 }

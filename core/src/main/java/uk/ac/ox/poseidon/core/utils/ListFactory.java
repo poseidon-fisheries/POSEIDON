@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.utils;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import lombok.*;
@@ -55,7 +57,7 @@ public class ListFactory<
   protected List<P> newInstance(final S scope) {
     return factories
       .stream()
-      .map(f -> (P) f.get(scope))
+      .map(f -> (P) resolve(f, scope).get())
       .toList();
   }
 }

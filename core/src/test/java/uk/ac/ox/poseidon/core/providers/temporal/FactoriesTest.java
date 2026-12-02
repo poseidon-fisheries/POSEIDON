@@ -39,6 +39,8 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.timeOfDay;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.timeOfDayOf;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.today;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.yearOf;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.Factories.duration;
 import static uk.ac.ox.poseidon.core.time.Factories.period;
 import static uk.ac.ox.poseidon.core.time.Factories.time;
@@ -80,7 +82,7 @@ class FactoriesTest {
     Object,
     Object,
     LocalDateTime
-  > REFERENCE_FACTORY = constant(_ -> REFERENCE);
+  > REFERENCE_FACTORY = constant(globally(REFERENCE));
 
   private final Simulation simulation = Scenario.builder()
     .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
@@ -153,7 +155,7 @@ class FactoriesTest {
 
     assertThat(
       nextOccurrenceAfter(
-        constant(_ -> lateEvening),
+        constant(globally(lateEvening)),
         time(6, 0, 0),
         time(22, 0, 0)
       )
@@ -172,7 +174,7 @@ class FactoriesTest {
   @Test
   void dateTimeAfterAddsAReporterFactory() {
     assertThat(
-      dateTimeAfter(REFERENCE_FACTORY, constant(_ -> Duration.ofHours(2)))
+      dateTimeAfter(REFERENCE_FACTORY, constant(globally(Duration.ofHours(2))))
         .get(scope)
         .apply(null, null)
     ).isEqualTo(REFERENCE.plusHours(2));
@@ -199,7 +201,7 @@ class FactoriesTest {
   @Test
   void dateTimeAfterAddsAnAmountReadFromTheInputToAFixedReference() {
     final ReporterFactory<Scope, Object, Integer, Duration> travelHours =
-      scope -> (_, hours) -> Duration.ofHours(hours);
+      globalReporter((_, hours) -> Duration.ofHours(hours));
     final var arrival = dateTimeAfter(REFERENCE_FACTORY, travelHours).get(
       scope
     );
@@ -209,12 +211,10 @@ class FactoriesTest {
 
   @Test
   void dateTimeAfterAddsAnAmountReadFromTheInputToAReferenceReadFromIt() {
-    final ReporterFactory<Scope, Object, Integer, LocalDateTime> stop = scope ->
-      (_, hours) ->
-        REFERENCE.plusHours(hours);
-    final ReporterFactory<Scope, Object, Integer, Duration> leg = scope ->
-      (_, hours) ->
-        Duration.ofMinutes(hours);
+    final ReporterFactory<Scope, Object, Integer, LocalDateTime> stop =
+      globalReporter((_, hours) -> REFERENCE.plusHours(hours));
+    final ReporterFactory<Scope, Object, Integer, Duration> leg =
+      globalReporter((_, hours) -> Duration.ofMinutes(hours));
     assertThat(dateTimeAfter(stop, leg).get(scope).apply(null, 3)).isEqualTo(
       REFERENCE.plusHours(3).plusMinutes(3)
     );
@@ -223,7 +223,7 @@ class FactoriesTest {
   @Test
   void dateTimeBeforeSubtractsAReporterFactory() {
     assertThat(
-      dateTimeBefore(REFERENCE_FACTORY, constant(_ -> Duration.ofHours(2)))
+      dateTimeBefore(REFERENCE_FACTORY, constant(globally(Duration.ofHours(2))))
         .get(scope)
         .apply(null, null)
     ).isEqualTo(REFERENCE.minusHours(2));

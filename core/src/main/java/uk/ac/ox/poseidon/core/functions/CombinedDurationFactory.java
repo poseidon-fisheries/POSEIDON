@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import lombok.AllArgsConstructor;
@@ -59,7 +61,7 @@ public class CombinedDurationFactory<S extends Scope, C, T>
     return new CombinedDuration<>(
       durations
         .stream()
-        .map(f -> f.get(scope))
+        .map(f -> resolve(f, scope).get())
         .toList()
     );
   }

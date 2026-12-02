@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.NavigableMap;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -62,6 +64,9 @@ public class FloorMapLookupFactory<S extends Scope, C, T, K, V>
 
   @Override
   protected Reporter<C, T, V> newInstance(final S scope) {
-    return new FloorMapLookup<>(key.get(scope), map.get(scope));
+    return new FloorMapLookup<>(
+      resolve(key, scope).get(),
+      resolve(map, scope).get()
+    );
   }
 }

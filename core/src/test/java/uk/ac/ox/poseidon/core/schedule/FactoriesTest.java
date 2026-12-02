@@ -28,6 +28,7 @@ import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledRepeating;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledRepeatingFromStart;
 import static uk.ac.ox.poseidon.core.schedule.Factories.steppableRandomSequence;
 import static uk.ac.ox.poseidon.core.schedule.Factories.steppableSequence;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 
@@ -60,9 +61,10 @@ class FactoriesTest {
   void scheduledOnceSchedulesTheSteppableAndReturnsIt() {
     final LocalDateTime at = START.plusHours(2);
 
-    final Steppable result = scheduledOnce(dateTime(at), _ -> recordFiring).get(
-      scope
-    );
+    final Steppable result = scheduledOnce(
+      dateTime(at),
+      globally(recordFiring)
+    ).get(scope);
 
     assertThat(result).isSameAs(recordFiring);
     schedule.stepUntil(simulation, at.plusSeconds(1));
@@ -75,7 +77,7 @@ class FactoriesTest {
 
     final Steppable result = scheduledOnce(
       dateTime(at),
-      _ -> recordFiring,
+      globally(recordFiring),
       3
     ).get(scope);
 
@@ -91,7 +93,7 @@ class FactoriesTest {
     final Steppable result = scheduledRepeating(
       dateTime(first),
       hours(2),
-      _ -> recordFiring
+      globally(recordFiring)
     ).get(scope);
 
     assertThat(result).isSameAs(recordFiring);
@@ -110,7 +112,7 @@ class FactoriesTest {
     final Steppable result = scheduledRepeating(
       dateTime(first),
       hours(2),
-      _ -> recordFiring,
+      globally(recordFiring),
       3
     ).get(scope);
 
@@ -127,7 +129,7 @@ class FactoriesTest {
   void scheduledRepeatingFromStartStartsAtTheSimulationsStart() {
     final Steppable result = scheduledRepeatingFromStart(
       hours(1),
-      _ -> recordFiring
+      globally(recordFiring)
     ).get(scope);
 
     assertThat(result).isSameAs(recordFiring);
@@ -143,7 +145,7 @@ class FactoriesTest {
   void scheduledRepeatingFromStartWithAnOrderingStartsAtTheStart() {
     final Steppable result = scheduledRepeatingFromStart(
       hours(1),
-      _ -> recordFiring,
+      globally(recordFiring),
       3
     ).get(scope);
 
@@ -162,9 +164,10 @@ class FactoriesTest {
     final Steppable first = _ -> runs.add("first");
     final Steppable second = _ -> runs.add("second");
 
-    final Steppable sequence = steppableSequence(_ -> first, _ -> second).get(
-      scope
-    );
+    final Steppable sequence = steppableSequence(
+      globally(first),
+      globally(second)
+    ).get(scope);
     sequence.step(simulation);
 
     assertThat(sequence).isInstanceOf(Sequence.class);
@@ -178,8 +181,8 @@ class FactoriesTest {
     final Steppable second = _ -> runs.add("second");
 
     final RandomSequence sequence = steppableRandomSequence(
-      _ -> first,
-      _ -> second
+      globally(first),
+      globally(second)
     ).get(scope);
     sequence.step(simulation);
 

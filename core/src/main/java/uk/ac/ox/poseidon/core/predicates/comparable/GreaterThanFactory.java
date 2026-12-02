@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -55,6 +57,6 @@ public class GreaterThanFactory<S extends Scope, C, T>
 
   @Override
   protected Reporter<C, Comparable<T>, Boolean> newInstance(final S scope) {
-    return new GreaterThan<>(threshold.get(scope));
+    return new GreaterThan<>(resolve(threshold, scope).get());
   }
 }

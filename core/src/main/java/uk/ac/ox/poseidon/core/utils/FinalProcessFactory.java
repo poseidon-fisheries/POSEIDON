@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.utils;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -50,7 +52,7 @@ public class FinalProcessFactory<P extends Steppable> extends SimulationLevelFac
 
   @Override
   protected P newInstance(final SimulationScope<Void> scope) {
-    final P process = this.process.get(scope);
+    final P process = resolve(this.process, scope).get();
     scope.addFinalProcess(process);
     return process;
   }

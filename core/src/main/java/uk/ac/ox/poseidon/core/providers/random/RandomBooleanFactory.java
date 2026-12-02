@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -58,6 +60,6 @@ public class RandomBooleanFactory
   protected Reporter<Object, Object, Boolean> newInstance(
     final SimulationScope<Void> scope
   ) {
-    return new RandomBoolean(probability, rng.get(scope));
+    return new RandomBoolean(probability, resolve(rng, scope).get());
   }
 }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.schedule;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.temporal.Temporal;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -57,10 +59,10 @@ public class ScheduledOnceFactory<P extends Steppable> extends SchedulingFactory
 
   @Override
   protected P newInstance(final SchedulingScope scope) {
-    final P steppableObject = steppable.get(scope);
+    final P steppableObject = resolve(steppable, scope).get();
     scope
       .getSchedule()
-      .scheduleOnce(dateTime.get(scope), ordering, steppableObject);
+      .scheduleOnce(resolve(dateTime, scope).get(), ordering, steppableObject);
     return steppableObject;
   }
 }

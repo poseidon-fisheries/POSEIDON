@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Map;
 import java.util.NoSuchElementException;
 import lombok.EqualsAndHashCode;
@@ -81,7 +83,7 @@ public class MapEntryFactory<
 
   @Override
   protected V newInstance(final S scope) {
-    final Map<? super K, ? extends V> resolved = map.get(scope);
+    final Map<? super K, ? extends V> resolved = resolve(map, scope).get();
     final V value = resolved.get(key);
     if (value == null && !resolved.containsKey(key)) {
       throw new NoSuchElementException(

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.lang.ref.WeakReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -98,7 +100,7 @@ public class SimulationScope<X> extends Scope {
     final S scope,
     final ReporterFactory<? super S, ? super X, ? super T, ? extends R> input
   ) {
-    final var reporter = input.get(scope);
+    final var reporter = resolve(input, scope).get();
     // Read through the declaring class: a private field is no member of S.
     final SimulationScope<X> declaredScope = scope;
     final Supplier<? extends X> context = declaredScope.context;

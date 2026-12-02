@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -65,10 +67,10 @@ public class NextOccurrenceOfTimeOfDayFactory<S extends Scope, C>
   @Override
   protected Reporter<C, Object, LocalDateTime> newInstance(final S scope) {
     return new NextOccurrenceOfTimeOfDay<>(
-      referenceDateTime.get(scope),
+      resolve(referenceDateTime, scope).get(),
       times
         .stream()
-        .map(time -> time.get(scope))
+        .map(time -> resolve(time, scope).get())
         .toArray(LocalTime[]::new)
     );
   }

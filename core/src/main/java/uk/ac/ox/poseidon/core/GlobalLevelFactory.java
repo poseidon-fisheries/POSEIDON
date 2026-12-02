@@ -36,7 +36,7 @@ import lombok.experimental.SuperBuilder;
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
-public abstract class GlobalLevelFactory<P> extends AbstractFactory<
+public abstract class GlobalLevelFactory<P> extends ComponentFactory<
   Scope,
   Scope,
   P

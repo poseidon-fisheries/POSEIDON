@@ -26,6 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import com.google.common.primitives.Primitives;
 import com.google.common.reflect.ClassPath;
@@ -46,8 +48,10 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
-import uk.ac.ox.poseidon.core.AbstractFactory;
+import uk.ac.ox.poseidon.core.ComponentFactory;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
@@ -79,7 +83,7 @@ public final class FactoryProducts {
       .getTopLevelClassesRecursive(packagePrefix)
       .stream()
       .map(ClassPath.ClassInfo::load)
-      .filter(AbstractFactory.class::isAssignableFrom)
+      .filter(ComponentFactory.class::isAssignableFrom)
       .filter(clazz -> !Modifier.isAbstract(clazz.getModifiers()))
       .filter(FactoryProducts::hasBuilder)
       .filter(clazz -> !excluded.test(clazz))
@@ -139,11 +143,17 @@ public final class FactoryProducts {
       final Type produced = TypeToken.of(type)
         .resolveType(Factory.class.getTypeParameters()[1])
         .getType();
-      argument = mock(mockable(raw), invocation ->
-        invocation.getMethod().getName().equals("get")
-          ? argumentOf(produced)
-          : null
-      );
+      if (raw == Factory.class) {
+        argument = globally(argumentOf(produced));
+      } else if (raw == ReporterFactory.class) {
+        argument = globalReporter((Reporter<?, ?, ?>) argumentOf(produced));
+      } else {
+        argument = mock(mockable(raw), invocation ->
+          invocation.getMethod().getName().equals("get")
+            ? argumentOf(produced)
+            : null
+        );
+      }
     } else if (
       raw.isArray() ||
       raw == Collection.class ||

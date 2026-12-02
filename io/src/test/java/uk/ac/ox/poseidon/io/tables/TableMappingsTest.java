@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.io.tables;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
 import java.util.LinkedHashMap;
@@ -161,9 +162,8 @@ class TableMappingsTest {
     final var table = tableFromCsvString("key,value\nA,0.0\nB,2.5\n");
     final var rowKey = multiStringKeyFromRow("key");
     final var rowValue = doubleFromRow("value");
-    final ReporterFactory<Scope, String, String, String> mappingKey = _ ->
-      (context, item) ->
-        context + item;
+    final ReporterFactory<Scope, String, String, String> mappingKey =
+      globalReporter((context, item) -> context + item);
     final var mappingLookup = tableLookup(
       mappingKey,
       table,

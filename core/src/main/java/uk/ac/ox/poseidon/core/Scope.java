@@ -22,11 +22,15 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static java.util.Objects.requireNonNull;
+
+import java.util.function.Supplier;
+
 /**
  * Marks the sharing/lifecycle boundary a
- * {@link uk.ac.ox.poseidon.core.Factory}-produced object belongs to. The base
+ * {@link ComponentFactory}-produced object belongs to. The base
  * class itself represents the global scope, shared by every
- * {@code AbstractFactory} invocation regardless of the simulation it's built
+ * {@code ComponentFactory} invocation regardless of the simulation it's built
  * for; subclasses such as {@link SimulationScope} narrow that boundary to a
  * single simulation run.
  */
@@ -41,6 +45,34 @@ public class Scope {
   public static final Scope GLOBAL_SCOPE = new Scope();
 
   Scope() {}
+
+  /**
+   * Resolves an input for the owner at its level, building its component when
+   * first resolved.
+   *
+   * @param input the source of the component
+   * @param scope the asking scope
+   * @param <S> the type of the asking scope
+   * @param <C> the type of the component
+   * @return a supplier of the resolved component
+   * @throws IllegalArgumentException if the scope is wider than the input's
+   *                                  level or the source kind is unknown
+   */
+  public static <S extends Scope, C> Supplier<C> resolve(
+    final ComponentSource<? super S, ? extends C> input,
+    final S scope
+  ) {
+    if (
+      !(requireNonNull(input) instanceof
+        final ComponentFactory<? super S, ?, ? extends C> factory)
+    ) {
+      throw new IllegalArgumentException(
+        "Unknown component source: " + input.getClass().getName()
+      );
+    }
+    final C component = factory.get(scope);
+    return () -> component;
+  }
 
   /**
    * @param level the class of the scope to widen to: this scope's own class,

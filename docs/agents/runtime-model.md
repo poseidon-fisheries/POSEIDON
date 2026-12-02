@@ -5,7 +5,7 @@ writing factories and scenarios are in `architecture.md`.
 
 ## Product stores
 
-`AbstractFactory` (`core/.../AbstractFactory.java`) builds a factory's product
+`ComponentFactory` (`core/.../ComponentFactory.java`) builds a factory's product
 once per owner and keeps it in a `ProductStore` keyed by factory identity: the
 simulation's store for a simulation-level factory, the vessel's for a
 vessel-level one, and the factory's own store for a global one. Sharing is

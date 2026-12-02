@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
 public abstract class AgentLevelFactory<
   A,
   C
-> extends AbstractFactory<AgentScope<? extends A>, AgentScope<A>, C> {
+> extends ComponentFactory<AgentScope<? extends A>, AgentScope<A>, C> {
 
   /**
    * @param scope the agent's build scope

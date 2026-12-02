@@ -24,7 +24,7 @@
  * The framework's foundation: {@link uk.ac.ox.poseidon.core.Factory}, the
  * declarative configuration-to-runtime-object producer at the heart of the
  * Factory/Scenario pattern (see {@code docs/agents/architecture.md}), its
- * {@link uk.ac.ox.poseidon.core.AbstractFactory} base and {@code *ScopeFactory}
+ * {@link uk.ac.ox.poseidon.core.ComponentFactory} base and {@code *ScopeFactory}
  * caching variants ({@link uk.ac.ox.poseidon.core.GlobalLevelFactory},
  * {@link uk.ac.ox.poseidon.core.SimulationLevelFactory},
  * {@link uk.ac.ox.poseidon.core.DerivedLevelFactory}), the scopes a build

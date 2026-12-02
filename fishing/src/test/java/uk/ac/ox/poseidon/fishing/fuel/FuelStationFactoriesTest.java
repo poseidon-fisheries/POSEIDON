@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -70,7 +71,7 @@ final class FuelStationFactoriesTest {
 
     final List<FuelStation> fuelStations = new OneFuelStationPerPortFactory(
       _ -> portGrid,
-      _ -> (_, _) -> price,
+      globalReporter((_, _) -> price),
       20.0,
       _ -> eventManager
     ).get(scope);

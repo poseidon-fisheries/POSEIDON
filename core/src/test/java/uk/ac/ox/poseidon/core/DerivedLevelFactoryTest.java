@@ -63,7 +63,7 @@ class DerivedLevelFactoryTest {
   }
 
   @Test
-  void aDirectFactoryInTheScopeVariableIsAnInput() {
+  void aDirectSourceInTheScopeVariableIsAnInput() {
     assertThat(
       inputReadMethodNamesOf(DirectInputFactory.class)
     ).containsExactly("getInput");
@@ -178,9 +178,12 @@ class DerivedLevelFactoryTest {
     extends DerivedLevelFactory<Scope, Object>
   {
 
-    private final Factory<? super Scope, ?> input = scope -> new Object();
+    private final ComponentSource<? super Scope, ?> input = new ComponentSource<
+      Scope,
+      Object
+    >() {};
 
-    public Factory<? super Scope, ?> getInput() {
+    public ComponentSource<? super Scope, ?> getInput() {
       return input;
     }
 
@@ -230,7 +233,7 @@ class DerivedLevelFactoryTest {
   private abstract static class RightScope extends Scope {}
 
   private abstract static class LeftLevelFactory
-    extends AbstractFactory<LeftScope, LeftScope, Object>
+    extends ComponentFactory<LeftScope, LeftScope, Object>
   {
 
     @Override
@@ -245,7 +248,7 @@ class DerivedLevelFactoryTest {
   }
 
   private abstract static class RightLevelFactory
-    extends AbstractFactory<RightScope, RightScope, Object>
+    extends ComponentFactory<RightScope, RightScope, Object>
   {
 
     @Override

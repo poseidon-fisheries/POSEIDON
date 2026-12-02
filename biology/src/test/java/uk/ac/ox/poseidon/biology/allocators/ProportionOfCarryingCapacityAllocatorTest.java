@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static uk.ac.ox.poseidon.biology.allocators.Factories.fullCarryingCapacityAllocator;
 import static uk.ac.ox.poseidon.biology.allocators.Factories.proportionOfCarryingCapacityAllocator;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -89,7 +90,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
     final ProportionOfCarryingCapacityAllocator allocator =
       proportionOfCarryingCapacityAllocator(
         s -> capacityGrid,
-        s -> (context, _) -> proportion.get()
+        globalReporter((context, _) -> proportion.get())
       ).get(simulationScope);
 
     assertThat(allocator.applyAsDouble(CELL)).isEqualTo(20);

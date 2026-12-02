@@ -27,6 +27,7 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.maxDouble;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.minDouble;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
@@ -79,18 +80,20 @@ class DoubleFactoriesTest {
     final double[] context = { 2, 5 };
     final var readsOfA = new AtomicInteger();
     final var readsOfB = new AtomicInteger();
-    final ReporterFactory<Scope, double[], Object, Double> a = scope ->
+    final ReporterFactory<Scope, double[], Object, Double> a = globalReporter(
       (givenContext, _) -> {
         assertThat(givenContext).isSameAs(context);
         readsOfA.incrementAndGet();
         return givenContext[0];
-      };
-    final ReporterFactory<Scope, double[], Object, Double> b = scope ->
+      }
+    );
+    final ReporterFactory<Scope, double[], Object, Double> b = globalReporter(
       (givenContext, _) -> {
         assertThat(givenContext).isSameAs(context);
         readsOfB.incrementAndGet();
         return givenContext[1];
-      };
+      }
+    );
     final var minimum = minDouble(a, b).get(GLOBAL_SCOPE);
     final var maximum = maxDouble(a, b).get(GLOBAL_SCOPE);
 

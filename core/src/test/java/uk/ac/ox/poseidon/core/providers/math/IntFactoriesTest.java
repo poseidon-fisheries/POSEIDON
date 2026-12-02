@@ -27,6 +27,7 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.maxInt;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.minInt;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
@@ -72,18 +73,20 @@ class IntFactoriesTest {
     final int[] context = { 2, 5 };
     final var readsOfA = new AtomicInteger();
     final var readsOfB = new AtomicInteger();
-    final ReporterFactory<Scope, int[], Object, Integer> a = scope ->
+    final ReporterFactory<Scope, int[], Object, Integer> a = globalReporter(
       (givenContext, _) -> {
         assertThat(givenContext).isSameAs(context);
         readsOfA.incrementAndGet();
         return givenContext[0];
-      };
-    final ReporterFactory<Scope, int[], Object, Integer> b = scope ->
+      }
+    );
+    final ReporterFactory<Scope, int[], Object, Integer> b = globalReporter(
       (givenContext, _) -> {
         assertThat(givenContext).isSameAs(context);
         readsOfB.incrementAndGet();
         return givenContext[1];
-      };
+      }
+    );
     final var minimum = minInt(a, b).get(GLOBAL_SCOPE);
     final var maximum = maxInt(a, b).get(GLOBAL_SCOPE);
 

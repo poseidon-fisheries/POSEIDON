@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.math;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -51,6 +53,6 @@ public class MaxDoubleFactory<S extends Scope, C>
 
   @Override
   protected Reporter<C, Object, Double> newInstance(final S scope) {
-    return new MaxDouble<>(a.get(scope), b.get(scope));
+    return new MaxDouble<>(resolve(a, scope).get(), resolve(b, scope).get());
   }
 }

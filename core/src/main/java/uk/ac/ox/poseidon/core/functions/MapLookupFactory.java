@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Map;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -94,6 +96,10 @@ public class MapLookupFactory<S extends Scope, C, T, K, V>
 
   @Override
   protected Reporter<C, T, V> newInstance(final S scope) {
-    return new MapLookup<>(key.get(scope), map.get(scope), defaultValue);
+    return new MapLookup<>(
+      resolve(key, scope).get(),
+      resolve(map, scope).get(),
+      defaultValue
+    );
   }
 }

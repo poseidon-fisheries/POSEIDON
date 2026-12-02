@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.time.windows;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -61,6 +63,9 @@ public class DailyTimeWindowFactory<
 
   @Override
   protected TimeWindow<C> newInstance(final S scope) {
-    return new DailyTimeWindow<>(startTime.get(scope), endTime.get(scope));
+    return new DailyTimeWindow<>(
+      resolve(startTime, scope).get(),
+      resolve(endTime, scope).get()
+    );
   }
 }

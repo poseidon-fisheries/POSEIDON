@@ -27,6 +27,8 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.between;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.lessThan;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
@@ -36,13 +38,13 @@ import uk.ac.ox.poseidon.core.Scope;
 
 class FactoriesTest {
 
-  private final Factory<Scope, Double> thresholdFactory = scope -> 1.5;
+  private final Factory<Scope, Double> thresholdFactory = globally(1.5);
   private final ReporterFactory<Scope, Object, Object, Double> thresholdValue =
-    scope -> (context, _) -> 1.5;
+    globalReporter((context, _) -> 1.5);
   private final ReporterFactory<Scope, Object, Object, Double> minimum =
-    scope -> (context, _) -> 1.0;
+    globalReporter((context, _) -> 1.0);
   private final ReporterFactory<Scope, Object, Object, Double> maximum =
-    scope -> (context, _) -> 2.0;
+    globalReporter((context, _) -> 2.0);
 
   @Test
   void lessThanADoubleIsTrueBelowTheThreshold() {

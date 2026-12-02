@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates.temporal;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -56,6 +58,6 @@ public class DateTimeIsBeforeFactory<S extends Scope, C>
 
   @Override
   protected Reporter<C, LocalDateTime, Boolean> newInstance(final S scope) {
-    return new DateTimeIsBefore<>(referenceDateTime.get(scope));
+    return new DateTimeIsBefore<>(resolve(referenceDateTime, scope).get());
   }
 }

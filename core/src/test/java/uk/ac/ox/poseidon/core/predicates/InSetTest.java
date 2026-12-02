@@ -25,6 +25,8 @@ package uk.ac.ox.poseidon.core.predicates;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.predicates.Factories.in;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 
 import java.util.Collection;
@@ -60,15 +62,16 @@ class InSetTest {
   @Test
   void factoryBuildsTheSamePredicateOverAConstantCollection() {
     final ReporterFactory<Scope, Object, Object, Collection<String>> values =
-      scope -> (context, _) -> List.of("a", "b", "c");
+      globalReporter((context, _) -> List.of("a", "b", "c"));
 
     assertThat(in(values).get(GLOBAL_SCOPE).apply(null, "a")).isTrue();
   }
 
   @Test
   void factoryBuildsTheSamePredicateOverAConstantFactory() {
-    final Factory<Scope, Collection<String>> values = scope ->
-      List.of("a", "b", "c");
+    final Factory<Scope, Collection<String>> values = globally(
+      List.of("a", "b", "c")
+    );
 
     assertThat(in(values).get(GLOBAL_SCOPE).apply(null, "b")).isTrue();
   }

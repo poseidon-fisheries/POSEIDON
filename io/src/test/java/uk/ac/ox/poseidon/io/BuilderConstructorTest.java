@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
-import uk.ac.ox.poseidon.core.AbstractFactory;
+import uk.ac.ox.poseidon.core.ComponentFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 
@@ -188,7 +188,7 @@ class BuilderConstructorTest {
   }
 
   @SuperBuilder
-  public abstract static class TestFactory<P> extends AbstractFactory<
+  public abstract static class TestFactory<P> extends ComponentFactory<
     Scope,
     Scope,
     P

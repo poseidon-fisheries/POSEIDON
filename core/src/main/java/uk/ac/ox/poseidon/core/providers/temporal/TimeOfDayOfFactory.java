@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import lombok.AllArgsConstructor;
@@ -57,6 +59,6 @@ public class TimeOfDayOfFactory<S extends Scope, C>
 
   @Override
   protected Reporter<C, Object, LocalTime> newInstance(final S scope) {
-    return new TimeOfDayOf<>(dateTime.get(scope));
+    return new TimeOfDayOf<>(resolve(dateTime, scope).get());
   }
 }

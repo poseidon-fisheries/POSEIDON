@@ -28,6 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.events.Factories.eventClearer;
 import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,7 +68,7 @@ class FactoriesTest {
     );
     accumulator.receive("a");
     final EventClearerFactory<SimulationScope<?>> factory = eventClearer(
-      _ -> accumulator
+      globally(accumulator)
     );
 
     factory.get(scope).step(simulation);

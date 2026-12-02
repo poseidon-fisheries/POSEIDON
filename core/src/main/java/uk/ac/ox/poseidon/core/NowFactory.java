@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.LocalDateTime;
@@ -49,6 +50,6 @@ public class NowFactory
   protected Reporter<Object, Object, LocalDateTime> newInstance(
     final SimulationScope<Void> scope
   ) {
-    return new Now(clock().get(scope));
+    return new Now(resolve(clock(), scope).get());
   }
 }

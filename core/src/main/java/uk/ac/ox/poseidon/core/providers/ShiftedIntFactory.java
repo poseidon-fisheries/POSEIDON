@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -56,6 +58,6 @@ public class ShiftedIntFactory<S extends Scope, C>
 
   @Override
   protected Reporter<C, Object, Integer> newInstance(final S scope) {
-    return new ShiftedInt<>(delegate.get(scope), shift);
+    return new ShiftedInt<>(resolve(delegate, scope).get(), shift);
   }
 }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.time.windows;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -61,8 +63,8 @@ public class DurationUntilTimeWindowOpensFactory<S extends Scope, C, T>
   @Override
   protected Reporter<C, T, Duration> newInstance(final S scope) {
     return new DurationUntilTimeWindowOpens<>(
-      dateTime.get(scope),
-      timeWindow.get(scope)
+      resolve(dateTime, scope).get(),
+      resolve(timeWindow, scope).get()
     );
   }
 }

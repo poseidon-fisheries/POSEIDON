@@ -183,9 +183,9 @@ class FactoryLiteralChecksTest {
 
   @Test
   void aMapEntryStillLooksTheKeyUp() throws IOException {
-    assertThat(mapEntry(_ -> Map.of("k", 7), "k").get(GLOBAL_SCOPE)).isEqualTo(
-      7
-    );
+    assertThat(
+      mapEntry(object(Map.of("k", 7)), "k").get(GLOBAL_SCOPE)
+    ).isEqualTo(7);
     assertThat(entry("k", 7).getValue()).isEqualTo(7);
   }
 }

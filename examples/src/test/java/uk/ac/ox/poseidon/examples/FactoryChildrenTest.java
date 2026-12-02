@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.AbstractFactory;
+import uk.ac.ox.poseidon.core.ComponentFactory;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 
@@ -50,7 +50,7 @@ import uk.ac.ox.poseidon.core.Factory;
  * possibly inside a map or a collection: the YAML writer,
  * {@code DerivedLevelFactory}'s scope inference and anything else that walks
  * the factory graph find children that way, and a hidden child breaks all of
- * them. This test checks every {@link AbstractFactory} subclass in POSEIDON.
+ * them. This test checks every {@link ComponentFactory} subclass in POSEIDON.
  */
 class FactoryChildrenTest {
 

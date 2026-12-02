@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.schedule;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -60,7 +62,7 @@ public class SteppableRandomSequenceFactory
     return new RandomSequence(
       steppables
         .stream()
-        .map(steppable -> steppable.get(scope))
+        .map(steppable -> resolve(steppable, scope).get())
         .toList()
     );
   }

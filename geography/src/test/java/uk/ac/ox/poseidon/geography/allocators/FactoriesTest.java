@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.allocators;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 
@@ -70,7 +71,7 @@ final class FactoriesTest {
       c.getX() == 1;
     final Allocator allocator = filteredAllocator(
       supplierAllocator(3.0),
-      ignored -> predicate
+      globalReporter(predicate)
     ).get(simulationScope);
 
     assertThat(allocator.applyAsDouble(cell)).isEqualTo(3.0);

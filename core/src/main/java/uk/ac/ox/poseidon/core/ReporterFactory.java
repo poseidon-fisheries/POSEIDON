@@ -23,19 +23,19 @@
 package uk.ac.ox.poseidon.core;
 
 /**
- * A {@link Factory} of a {@link Reporter}, which computes and reports a result
+ * A {@link ComponentSource} of a {@link Reporter}, which computes and reports a result
  * when asked for its context, with an input when its question takes one.
  * A reporter that ignores its context or input declares {@code Object} there,
  * so it fits wherever any context or input is given.
  *
  * @param <S> the scope this factory resolves against
- * @param <C> the type of the context
+ * @param <X> the type of the context
  * @param <T> the type of the input
  * @param <R> the type of the result
  */
 public interface ReporterFactory<
   S extends Scope,
-  C,
+  X,
   T,
   R
-> extends Factory<S, Reporter<C, T, R>> {}
+> extends Factory<S, Reporter<X, T, R>> {}

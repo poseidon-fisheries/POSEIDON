@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core.predicates.temporal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.afterDateTime;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,7 @@ class AfterDateTimeTest {
     Object,
     Object,
     LocalDateTime
-  > reference = scope -> (context, _) -> REFERENCE;
+  > reference = globalReporter((context, _) -> REFERENCE);
 
   private final AfterDateTime<Object> predicate = new AfterDateTime<>(
     (context, _) -> REFERENCE

@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.anyOf;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -45,8 +46,8 @@ class AnyOfFactoryTest {
 
   @Test
   void aNullComponentFailsWhenBuilt() {
-    final ReporterFactory<Scope, Object, Object, Boolean> nullFactory = scope ->
-      null;
+    final ReporterFactory<Scope, Object, Object, Boolean> nullFactory =
+      globalReporter(null);
     assertThatThrownBy(() ->
       anyOf(nullFactory).get(Scope.GLOBAL_SCOPE)
     ).isInstanceOf(NullPointerException.class);

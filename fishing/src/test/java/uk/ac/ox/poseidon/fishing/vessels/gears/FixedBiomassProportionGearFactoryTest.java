@@ -29,6 +29,7 @@ import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.quantities.Factories.volumetricFlowRateOf;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -60,7 +61,7 @@ class FixedBiomassProportionGearFactoryTest {
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(2, KILOGRAM),
-      _ -> Duration.ofHours(3),
+      globally(Duration.ofHours(3)),
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
 

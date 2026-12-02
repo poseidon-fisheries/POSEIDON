@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -39,7 +40,7 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 class IntervalLabelScenarioTest {
 
   private static final ReporterFactory<Scope, Object, Double, Double> NUMBER =
-    scope -> (context, n) -> n;
+    globalReporter((context, n) -> n);
 
   private static final Scenario SCENARIO = Scenario.builder()
     .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))

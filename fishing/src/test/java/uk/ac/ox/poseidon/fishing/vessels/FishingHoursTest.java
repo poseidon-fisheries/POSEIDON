@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.dailyTimeWindow;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.durationUntilTimeWindowOpens;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.withinTimeWindow;
@@ -94,9 +95,9 @@ class FishingHoursTest {
     LocalTime.of(6, 0)
   );
   private final ReporterFactory<Scope, Object, Object, LocalTime> openingTime =
-    scope -> (context, _) -> opening.get();
+    globalReporter((context, _) -> opening.get());
   private final ReporterFactory<Scope, Object, Object, LocalTime> closingTime =
-    scope -> (context, _) -> closing.get();
+    globalReporter((context, _) -> closing.get());
   /** The date-times at which the vessel started a set, in order. */
   private final List<LocalDateTime> setStarts = new ArrayList<>();
 

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.schedule;
 
 import static sim.engine.Schedule.EPOCH;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -55,7 +56,7 @@ public class ScheduledOnceAtStartFactory<P extends Steppable> extends Scheduling
 
   @Override
   protected P newInstance(final SchedulingScope scope) {
-    final P steppableObject = steppable.get(scope);
+    final P steppableObject = resolve(steppable, scope).get();
     scope.getSchedule().scheduleOnce(EPOCH, ordering, steppableObject);
     return steppableObject;
   }

@@ -32,7 +32,7 @@ import lombok.experimental.SuperBuilder;
 /**
  * A {@link Factory} that builds its product once per owner: the same factory
  * object, asked for its product with scopes of the same owner (a simulation, a
- * vessel), always returns the same {@code P} instance. Products are kept in
+ * vessel), always returns the same {@code C} instance. Products are kept in
  * {@link ProductStore}s keyed by factory identity, so sharing is declared by
  * referencing one factory object from several places: two distinct factory
  * objects never share a product, however equal their values. A factory's
@@ -40,23 +40,21 @@ import lombok.experimental.SuperBuilder;
  * such as {@link GlobalLevelFactory}, {@link SimulationLevelFactory} or
  * {@link ContextLevelFactory}, or derived from its inputs by
  * {@link DerivedLevelFactory}.
- * Subclasses supply the actual construction logic (via {@link #newInstance}).
- * Extend a level base class or {@link DerivedLevelFactory} rather than
- * implementing {@link Factory} directly unless you have a specific reason not
- * to.
+ * Subclasses extend a level base class or {@link DerivedLevelFactory} and
+ * supply the construction logic in {@link #newInstance}.
  *
  * @param <S> the scope this factory resolves against
  * @param <B> the scope the build receives
- * @param <P> the type of the product
+ * @param <C> the type of the component
  */
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
 @EqualsAndHashCode()
-public abstract class AbstractFactory<
+public abstract class ComponentFactory<
   S extends Scope,
   B extends S,
-  P
-> implements Factory<S, P> {
+  C
+> implements Factory<S, C> {
 
   // Transient, so that it is not a property: SnakeYAML doesn't write it,
   // equality ignores it, and, being final and initialised, it is not a
@@ -79,7 +77,7 @@ public abstract class AbstractFactory<
    *                                  factory's level
    */
   @Override
-  public final P get(@NonNull final S scope) {
+  public final C get(@NonNull final S scope) {
     final Class<? extends Scope> level = levelFor(scope);
     checkArgument(
       level.isInstance(scope),
@@ -90,7 +88,7 @@ public abstract class AbstractFactory<
       scope.getClass().getSimpleName()
     );
     final Scope widened = scope.widenedTo(level);
-    final P product;
+    final C product;
     if (level == Scope.class) {
       synchronized (this) {
         product = getFrom(globalStore, widened);
@@ -113,7 +111,7 @@ public abstract class AbstractFactory<
 
   // Looked up, built and then stored, not filled in one call: the build asks
   // for its inputs, which may be stored in the same store.
-  private P getFrom(final ProductStore store, final Scope scope) {
+  private C getFrom(final ProductStore store, final Scope scope) {
     if (!store.contains(this)) {
       store.put(this, newInstance(buildScope(scope)));
     }
@@ -132,9 +130,9 @@ public abstract class AbstractFactory<
   /**
    * @param scope the scope being resolved against, of exactly this factory's
    *              level
-   * @return a freshly built {@code P}, called at most once per store
+   * @return a freshly built {@code C}, called at most once per store
    */
-  protected abstract P newInstance(B scope);
+  protected abstract C newInstance(B scope);
 
   /**
    * @return the level this factory declares: the concrete {@link Scope}

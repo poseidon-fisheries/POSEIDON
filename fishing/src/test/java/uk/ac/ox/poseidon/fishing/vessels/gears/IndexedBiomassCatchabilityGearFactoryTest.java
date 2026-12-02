@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.Duration;
 import java.util.Collection;
@@ -64,7 +65,7 @@ class IndexedBiomassCatchabilityGearFactoryTest {
     final Factory<Scope, Collection<? extends Species>> species = scope ->
       List.of(new Species("COD", "adult", "Cod"));
     final var factory = Factories.indexedBiomassCatchabilityGear(
-      _ -> Duration.ofHours(3),
+      globally(Duration.ofHours(3)),
       species,
       (ReporterFactory<Scope, Object, Species, Double>) scope -> (context, s) ->
         0.5,

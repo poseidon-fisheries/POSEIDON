@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
 import java.util.List;
@@ -33,6 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
@@ -47,16 +49,18 @@ class SteppableTableTest {
     when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
     final var readsOfName = new AtomicInteger();
     final var readsOfValue = new AtomicInteger();
-    final ReporterFactory<SimulationScope<?>, Void, Object, String> name = _ ->
+    final ReporterFactory<Scope, Void, Object, String> name = globalReporter(
       (context, _) -> {
         assertThat(context).isNull();
         return "row " + readsOfName.incrementAndGet();
-      };
-    final ReporterFactory<SimulationScope<?>, Void, Object, Double> value = _ ->
+      }
+    );
+    final ReporterFactory<Scope, Void, Object, Double> value = globalReporter(
       (context, _) -> {
         assertThat(context).isNull();
         return readsOfValue.incrementAndGet() * 1.25;
-      };
+      }
+    );
     final var factory = steppableTable(
       tableDefinition(
         columnDefinition("name", "STRING"),

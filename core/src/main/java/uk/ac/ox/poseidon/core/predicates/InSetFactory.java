@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -56,6 +58,6 @@ public class InSetFactory<S extends Scope, C, T>
 
   @Override
   protected Reporter<C, T, Boolean> newInstance(final S scope) {
-    return new InSet<>(members.get(scope));
+    return new InSet<>(resolve(members, scope).get());
   }
 }

@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromCells;
 
@@ -54,9 +55,8 @@ class PortsFromCellsFactoryTest {
 
   private final ModelGridFactory modelGrid = modelGrid(1, 0, 3, 0, 3);
 
-  private final ReporterFactory<Scope, Object, Cell, String> cellCode = scope ->
-    (context, cell) ->
-      cell.getX() + "_" + cell.getY();
+  private final ReporterFactory<Scope, Object, Cell, String> cellCode =
+    globalReporter((context, cell) -> cell.getX() + "_" + cell.getY());
 
   @Test
   void givesOnePortPerCellInOrderAtTheCellsCentre() {
@@ -74,9 +74,9 @@ class PortsFromCellsFactoryTest {
 
   @Test
   void aNullCodeIsAnError() {
-    final ReporterFactory<Scope, Object, Cell, String> noCode = scope ->
-      (context, cell) ->
-        null;
+    final ReporterFactory<Scope, Object, Cell, String> noCode = globalReporter(
+      (context, cell) -> null
+    );
     final PortsFromCellsFactory ports = portsFromCells(
       globally(List.of(new Cell(2, 1))),
       modelGrid,

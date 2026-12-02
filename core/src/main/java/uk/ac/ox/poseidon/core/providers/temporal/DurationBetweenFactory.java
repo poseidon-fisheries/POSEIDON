@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -64,8 +66,8 @@ public class DurationBetweenFactory<S extends Scope, C>
   @Override
   protected Reporter<C, Object, Duration> newInstance(final S scope) {
     return new DurationBetween<>(
-      startDateTime.get(scope),
-      endDateTime.get(scope)
+      resolve(startDateTime, scope).get(),
+      resolve(endDateTime, scope).get()
     );
   }
 }

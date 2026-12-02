@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates.logical;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -55,6 +57,6 @@ public class NotFactory<S extends Scope, C, T>
 
   @Override
   protected Reporter<C, T, Boolean> newInstance(final S scope) {
-    return new Not<>(predicate.get(scope));
+    return new Not<>(resolve(predicate, scope).get());
   }
 }

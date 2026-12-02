@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.schedule;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static sim.engine.Schedule.EPOCH;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +49,7 @@ class ScheduledOnceAtStartFactoryTest {
       steppedAt.add(simState.schedule.getTime());
 
     final Steppable result = Factories.scheduledOnceAtStart(
-      _ -> steppable,
+      globally(steppable),
       3
     ).get(SimulationScope.of(simulation));
 

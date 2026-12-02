@@ -38,7 +38,11 @@ import lombok.experimental.SuperBuilder;
 public abstract class ContextLevelFactory<
   X,
   C
-> extends AbstractFactory<SimulationScope<? extends X>, SimulationScope<X>, C> {
+> extends ComponentFactory<
+  SimulationScope<? extends X>,
+  SimulationScope<X>,
+  C
+> {
 
   /**
    * @param scope the asking scope
@@ -59,7 +63,9 @@ public abstract class ContextLevelFactory<
 
   @Override
   final Class<? extends Scope> levelFor(final Scope scope) {
-    return scope.getClass();
+    return scope instanceof SimulationScope<?>
+      ? scope.getClass()
+      : SimulationScope.class;
   }
 
   @Override

@@ -45,8 +45,8 @@ import lombok.experimental.SuperBuilder;
 /**
  * A {@link Factory} whose level is derived from its inputs rather than
  * declared: the narrowest level among them, or global if it has none. Its
- * inputs are the factories its bean properties hold that are typed in its own
- * scope variable ({@code Factory<? super S, ...>}, or a collection or map of
+ * inputs are the component sources its bean properties hold that are typed in
+ * its own scope variable ({@code ComponentSource<? super S, ...>}, or a collection or map of
  * them); a child typed with a concrete scope class ({@code Factory<? super
  * AgentScope<Vessel>, ...>}) is held, not an input: the build cannot pass its
  * own scope to it, so it can only build it later, under a scope it makes, and
@@ -60,7 +60,7 @@ import lombok.experimental.SuperBuilder;
  * registers through the scope or has side effects on what its inputs give it,
  * declares its level with a level base class instead.
  * <p>
- * An input that is not an {@link AbstractFactory}, such as a lambda in a test,
+ * An input that is not an {@link ComponentFactory}, such as a lambda in a test,
  * has no level to read: the factory then takes the level of the scope it is
  * asked with, so that it never shares a product too widely.
  */
@@ -69,7 +69,7 @@ import lombok.experimental.SuperBuilder;
 public abstract class DerivedLevelFactory<
   S extends Scope,
   P
-> extends AbstractFactory<S, S, P> {
+> extends ComponentFactory<S, S, P> {
 
   private static final ClassValue<List<Method>> INPUT_READ_METHODS =
     new ClassValue<>() {
@@ -99,7 +99,7 @@ public abstract class DerivedLevelFactory<
       inputs().anyMatch(input ->
         input instanceof final DerivedLevelFactory<?, ?> relative
           ? relative.hasUnlevelledInput.get()
-          : !(input instanceof AbstractFactory)
+          : !(input instanceof ComponentFactory)
       )
     );
 
@@ -149,7 +149,7 @@ public abstract class DerivedLevelFactory<
         ?,
         ?
       > relative -> relative.inputLevel.get();
-      case final AbstractFactory<?, ?, ?> declared -> declared.scopeClass();
+      case final ComponentFactory<?, ?, ?> declared -> declared.scopeClass();
       default -> null;
     };
   }
@@ -261,9 +261,9 @@ public abstract class DerivedLevelFactory<
     final TypeToken token = TypeToken.of(type);
     final Class<?> rawType = token.getRawType();
     final Kind kind;
-    if (Factory.class.isAssignableFrom(rawType)) {
+    if (ComponentSource.class.isAssignableFrom(rawType)) {
       kind = scopeArgumentKind(
-        token.getSupertype(Factory.class).getType(),
+        token.getSupertype(ComponentSource.class).getType(),
         scopeVariable
       );
     } else if (Map.class.isAssignableFrom(rawType)) {

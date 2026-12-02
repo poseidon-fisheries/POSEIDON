@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+
 import uk.ac.ox.poseidon.core.ContextLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -43,6 +45,6 @@ final class ContextVesselFactory extends ContextLevelFactory<Vessel, Vessel> {
   @Override
   protected Vessel newInstance(final SimulationScope<Vessel> scope) {
     final Reporter<Vessel, Object, Vessel> context = (vessel, _) -> vessel;
-    return contextualised(scope, _ -> context).apply(null);
+    return contextualised(scope, globalReporter(context)).apply(null);
   }
 }

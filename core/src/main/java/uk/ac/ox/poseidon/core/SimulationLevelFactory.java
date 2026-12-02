@@ -40,7 +40,7 @@ import lombok.experimental.SuperBuilder;
  */
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
-public abstract class SimulationLevelFactory<P> extends AbstractFactory<
+public abstract class SimulationLevelFactory<P> extends ComponentFactory<
   SimulationScope<?>,
   SimulationScope<Void>,
   P

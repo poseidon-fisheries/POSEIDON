@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -39,9 +40,8 @@ class ConditionFactoryTest {
 
   @Test
   void aConditionTestsTheReportedSubject() {
-    final ReporterFactory<Scope, String, Double, Double> plusLength = scope ->
-      (context, x) ->
-        x + context.length();
+    final ReporterFactory<Scope, String, Double, Double> plusLength =
+      globalReporter((context, x) -> x + context.length());
     final Reporter<String, Double, Boolean> mapping = condition(
       plusLength,
       greaterThan(2)

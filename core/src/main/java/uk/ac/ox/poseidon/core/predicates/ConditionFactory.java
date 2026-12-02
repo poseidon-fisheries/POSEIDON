@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -61,6 +63,9 @@ public class ConditionFactory<S extends Scope, C, T, U>
 
   @Override
   protected Reporter<C, T, Boolean> newInstance(final S scope) {
-    return new Condition<>(subject.get(scope), predicate.get(scope));
+    return new Condition<>(
+      resolve(subject, scope).get(),
+      resolve(predicate, scope).get()
+    );
   }
 }
