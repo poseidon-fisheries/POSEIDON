@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.regulations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.regulations.Factories.allOf;
 import static uk.ac.ox.poseidon.regulations.Factories.forbiddenIf;
@@ -111,7 +112,11 @@ class AllOfRegulationsTest {
       forbiddenIf(constant(true))
     );
 
-    assertThat(permitting.get(simulationScope).isPermitted(action)).isTrue();
-    assertThat(forbidding.get(simulationScope).isPermitted(action)).isFalse();
+    assertThat(
+      resolve(permitting, simulationScope).get().isPermitted(action)
+    ).isTrue();
+    assertThat(
+      resolve(forbidding, simulationScope).get().isPermitted(action)
+    ).isFalse();
   }
 }
