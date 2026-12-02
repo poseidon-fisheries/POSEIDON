@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import com.google.common.collect.ImmutableList;
@@ -97,7 +98,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
     final ImmutableMap<
       LocalDateTime,
       ImmutableList<ImmutableBiomassGrid>
-    > result = factory.get(Scope.GLOBAL_SCOPE);
+    > result = resolve(factory, Scope.GLOBAL_SCOPE).get();
 
     assertThat(result).isInstanceOf(ImmutableMap.class);
     assertThat(result.keySet()).containsExactly(
@@ -149,7 +150,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("Duplicate date");
   }
@@ -177,7 +178,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("UNKNOWN_CODE");
   }
@@ -205,7 +206,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("ANE");
   }
@@ -237,7 +238,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("does not align");
   }
@@ -270,8 +271,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    final ImmutableList<ImmutableBiomassGrid> grids = factory
-      .get(Scope.GLOBAL_SCOPE)
+    final ImmutableList<ImmutableBiomassGrid> grids = resolve(
+      factory,
+      Scope.GLOBAL_SCOPE
+    )
+      .get()
       .get(LocalDate.of(2020, 1, 1).atStartOfDay());
 
     assertThat(grids)
@@ -307,8 +311,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    final ImmutableList<ImmutableBiomassGrid> grids = factory
-      .get(Scope.GLOBAL_SCOPE)
+    final ImmutableList<ImmutableBiomassGrid> grids = resolve(
+      factory,
+      Scope.GLOBAL_SCOPE
+    )
+      .get()
       .get(LocalDate.of(2020, 1, 1).atStartOfDay());
 
     assertThat(grids)
@@ -343,7 +350,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("HKE_xxx");
   }
@@ -365,7 +372,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("AA_BB");
   }
@@ -422,9 +429,9 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         )
       );
 
-    assertThat(factory.get(Scope.GLOBAL_SCOPE).keySet()).containsExactly(
-      LocalDateTime.of(2020, 1, 1, 12, 0)
-    );
+    assertThat(
+      resolve(factory, Scope.GLOBAL_SCOPE).get().keySet()
+    ).containsExactly(LocalDateTime.of(2020, 1, 1, 12, 0));
   }
 
   private static double expectedValue(

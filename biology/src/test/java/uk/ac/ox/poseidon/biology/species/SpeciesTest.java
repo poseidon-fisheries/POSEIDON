@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.biology.species;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static uk.ac.ox.poseidon.biology.species.Factories.species;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scope;
@@ -33,7 +34,7 @@ final class SpeciesTest {
 
   @Test
   void codeOnlyFactorySuppliesADisplayNameWithoutALifeStage() {
-    final Species result = species("COD").get(Scope.GLOBAL_SCOPE);
+    final Species result = resolve(species("COD"), Scope.GLOBAL_SCOPE).get();
 
     assertThat(result.getCode()).isEqualTo("COD");
     assertThat(result.getName()).isEqualTo("Species COD");
@@ -42,9 +43,10 @@ final class SpeciesTest {
 
   @Test
   void fullFactoryKeepsNameAndLifeStageInTheirCorrectFields() {
-    final Species result = species("COD", "Cod", "adult").get(
+    final Species result = resolve(
+      species("COD", "Cod", "adult"),
       Scope.GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(result.getCode()).isEqualTo("COD");
     assertThat(result.getName()).isEqualTo("Cod");
@@ -53,7 +55,10 @@ final class SpeciesTest {
 
   @Test
   void missingDisplayNameDefaultsToTheSpeciesCode() {
-    final Species result = species("COD", null, null).get(Scope.GLOBAL_SCOPE);
+    final Species result = resolve(
+      species("COD", null, null),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThat(result.getName()).isEqualTo("Species COD");
     assertThat(result.getLifeStage()).isNull();
@@ -65,7 +70,7 @@ final class SpeciesTest {
       new Species(null, null, "Cod")
     );
     assertThatNullPointerException().isThrownBy(() ->
-      species(null).get(Scope.GLOBAL_SCOPE)
+      resolve(species(null), Scope.GLOBAL_SCOPE).get()
     );
   }
 

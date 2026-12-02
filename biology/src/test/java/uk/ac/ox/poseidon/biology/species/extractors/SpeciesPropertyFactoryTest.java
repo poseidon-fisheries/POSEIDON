@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.species.extractors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.biology.species.extractors.Factories.speciesProperty;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -36,22 +37,26 @@ class SpeciesPropertyFactoryTest {
   @Test
   void readsTheCode() {
     assertThat(
-      speciesProperty("code").get(Scope.GLOBAL_SCOPE).apply(null, juvenileHake)
+      resolve(speciesProperty("code"), Scope.GLOBAL_SCOPE)
+        .get()
+        .apply(null, juvenileHake)
     ).isEqualTo("HKE");
   }
 
   @Test
   void readsTheKey() {
     assertThat(
-      speciesProperty("key").get(Scope.GLOBAL_SCOPE).apply(null, juvenileHake)
+      resolve(speciesProperty("key"), Scope.GLOBAL_SCOPE)
+        .get()
+        .apply(null, juvenileHake)
     ).isEqualTo(juvenileHake.getKey());
   }
 
   @Test
   void readsTheLifeStage() {
     assertThat(
-      speciesProperty("lifeStage")
-        .get(Scope.GLOBAL_SCOPE)
+      resolve(speciesProperty("lifeStage"), Scope.GLOBAL_SCOPE)
+        .get()
         .apply(null, juvenileHake)
     ).isEqualTo("juvenile");
   }
@@ -59,8 +64,8 @@ class SpeciesPropertyFactoryTest {
   @Test
   void readsNullForASpeciesWithoutLifeStage() {
     assertThat(
-      speciesProperty("lifeStage")
-        .get(Scope.GLOBAL_SCOPE)
+      resolve(speciesProperty("lifeStage"), Scope.GLOBAL_SCOPE)
+        .get()
         .apply(null, new Species("HKE", null, null))
     ).isNull();
   }

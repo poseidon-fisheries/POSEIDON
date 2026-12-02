@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.fisheableBiomassGrids;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
@@ -61,9 +62,10 @@ final class FisheableBiomassGridsTest {
     HAD,
     20
   );
-  private final FisheableBiomassGrids grids = fisheableBiomassGrids(
-    globally(List.of(haddockGrid, codGrid))
-  ).get(Scope.GLOBAL_SCOPE);
+  private final FisheableBiomassGrids grids = resolve(
+    fisheableBiomassGrids(globally(List.of(haddockGrid, codGrid))),
+    Scope.GLOBAL_SCOPE
+  ).get();
 
   @Test
   void extractionCapsEachSpeciesAndUpdatesOnlyTheSelectedCell() {

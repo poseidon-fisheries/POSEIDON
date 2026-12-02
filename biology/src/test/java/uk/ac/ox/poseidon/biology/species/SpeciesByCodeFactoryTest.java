@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.species;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.biology.species.Factories.speciesByCode;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
@@ -43,10 +44,13 @@ final class SpeciesByCodeFactoryTest {
 
   @Test
   void selectedCodesKeepEveryLifeStageAndPreserveSpeciesListOrder() {
-    final List<? extends Species> result = speciesByCode(
-      globally(List.of("HAD", "COD", "COD", "UNKNOWN")),
-      globally(List.of(COD_JUVENILE, HKE, HAD, COD_ADULT))
-    ).get(Scope.GLOBAL_SCOPE);
+    final List<? extends Species> result = resolve(
+      speciesByCode(
+        globally(List.of("HAD", "COD", "COD", "UNKNOWN")),
+        globally(List.of(COD_JUVENILE, HKE, HAD, COD_ADULT))
+      ),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThat(result).hasSize(3);
     assertThat(result.get(0)).isSameAs(COD_JUVENILE);
@@ -56,20 +60,23 @@ final class SpeciesByCodeFactoryTest {
 
   @Test
   void emptyCodeSelectionKeepsNoSpecies() {
-    final List<? extends Species> result = speciesByCode(
-      globally(List.of()),
-      globally(List.of(COD_ADULT, HAD))
-    ).get(Scope.GLOBAL_SCOPE);
+    final List<? extends Species> result = resolve(
+      speciesByCode(globally(List.of()), globally(List.of(COD_ADULT, HAD))),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThat(result).isEmpty();
   }
 
   @Test
   void unknownCodesKeepNoSpecies() {
-    final List<? extends Species> result = speciesByCode(
-      globally(List.of("UNKNOWN")),
-      globally(List.of(COD_ADULT, HAD))
-    ).get(Scope.GLOBAL_SCOPE);
+    final List<? extends Species> result = resolve(
+      speciesByCode(
+        globally(List.of("UNKNOWN")),
+        globally(List.of(COD_ADULT, HAD))
+      ),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThat(result).isEmpty();
   }

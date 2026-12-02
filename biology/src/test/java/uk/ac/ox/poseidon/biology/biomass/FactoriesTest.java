@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.timeIndexedBiomassGridsFromNetCdf;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import com.google.common.collect.ImmutableList;
@@ -66,11 +67,14 @@ class FactoriesTest {
     final ImmutableMap<
       LocalDateTime,
       ImmutableList<ImmutableBiomassGrid>
-    > result = timeIndexedBiomassGridsFromNetCdf(
-      globally(modelGrid),
-      globally(List.of(HKE)),
-      globally(fixture)
-    ).get(Scope.GLOBAL_SCOPE);
+    > result = resolve(
+      timeIndexedBiomassGridsFromNetCdf(
+        globally(modelGrid),
+        globally(List.of(HKE)),
+        globally(fixture)
+      ),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThat(result.keySet()).containsExactly(
       LocalDateTime.of(2020, 1, 1, 0, 0)

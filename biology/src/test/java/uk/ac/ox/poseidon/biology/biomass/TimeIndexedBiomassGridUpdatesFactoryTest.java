@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDate;
@@ -84,7 +85,7 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
         )
       );
 
-    assertThat(factory.get(scope()))
+    assertThat(resolve(factory, scope()).get())
       .extracting(Entry::getKey)
       .containsExactlyInAnyOrder(midnight, noon);
   }
@@ -107,9 +108,10 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
         )
       );
 
-    final List<Entry<LocalDateTime, BiomassGridUpdate>> updates = factory.get(
+    final List<Entry<LocalDateTime, BiomassGridUpdate>> updates = resolve(
+      factory,
       scope()
-    );
+    ).get();
     assertThat(target.getValue(CELL)).isEqualTo(0.0);
 
     updates.forEach(update -> update.getValue().step(null));
@@ -139,7 +141,9 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
         )
       );
 
-    factory.get(scope()).forEach(update -> update.getValue().step(null));
+    resolve(factory, scope())
+      .get()
+      .forEach(update -> update.getValue().step(null));
 
     assertThat(hkeGrid.getValue(CELL)).isEqualTo(3.0);
     assertThat(aneGrid.getValue(CELL)).isEqualTo(7.0);

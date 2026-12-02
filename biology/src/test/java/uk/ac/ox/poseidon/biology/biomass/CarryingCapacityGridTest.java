@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,13 +39,10 @@ class CarryingCapacityGridTest {
 
   @BeforeEach
   void setUp() {
-    final ModelGrid modelGrid = new ModelGridFactory(
-      1.0,
-      -1.5,
-      1.5,
-      -1.5,
-      1.5
-    ).get(Scope.GLOBAL_SCOPE);
+    final ModelGrid modelGrid = resolve(
+      new ModelGridFactory(1.0, -1.5, 1.5, -1.5, 1.5),
+      Scope.GLOBAL_SCOPE
+    ).get();
     grid = new CarryingCapacityGrid(
       new BaseDoubleGrid(modelGrid, new double[][] {
         { 0, 0, 1 },

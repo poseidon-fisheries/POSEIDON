@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static tech.units.indriya.unit.Units.GRAM;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.totalCarryingCapacityGrid;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.uniformCarryingCapacityGrid;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
@@ -63,11 +64,14 @@ final class CarryingCapacityFactoriesTest {
 
   @Test
   void uniformCapacityConvertsToKilogramsAndAppliesOnlyToActiveWater() {
-    final CarryingCapacityGrid grid = uniformCarryingCapacityGrid(
-      globally(modelGrid),
-      globally(bathymetricGrid),
-      globally(Quantities.getQuantity(6000, GRAM))
-    ).get(simulationScope);
+    final CarryingCapacityGrid grid = resolve(
+      uniformCarryingCapacityGrid(
+        globally(modelGrid),
+        globally(bathymetricGrid),
+        globally(Quantities.getQuantity(6000, GRAM))
+      ),
+      simulationScope
+    ).get();
 
     assertThat(grid.getCarryingCapacity(new Cell(0, 0))).isEqualTo(6);
     assertThat(grid.getCarryingCapacity(new Cell(1, 0))).isEqualTo(6);
@@ -81,11 +85,14 @@ final class CarryingCapacityFactoriesTest {
 
   @Test
   void totalCapacityConvertsToKilogramsAndSplitsOnlyAcrossActiveWater() {
-    final CarryingCapacityGrid grid = totalCarryingCapacityGrid(
-      globally(modelGrid),
-      globally(bathymetricGrid),
-      globally(Quantities.getQuantity(6000, GRAM))
-    ).get(simulationScope);
+    final CarryingCapacityGrid grid = resolve(
+      totalCarryingCapacityGrid(
+        globally(modelGrid),
+        globally(bathymetricGrid),
+        globally(Quantities.getQuantity(6000, GRAM))
+      ),
+      simulationScope
+    ).get();
 
     assertThat(grid.getCarryingCapacity(new Cell(0, 0))).isEqualTo(3);
     assertThat(grid.getCarryingCapacity(new Cell(1, 0))).isEqualTo(3);

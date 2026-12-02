@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.species;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.biology.species.Factories.speciesFromData;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
@@ -43,12 +44,10 @@ final class SpeciesFromDataFactoryTest {
       StringColumn.create("stage", "juvenile", "adult")
     );
 
-    final List<Species> result = speciesFromData(
-      globally(table),
-      "code",
-      "display",
-      "stage"
-    ).get(Scope.GLOBAL_SCOPE);
+    final List<Species> result = resolve(
+      speciesFromData(globally(table), "code", "display", "stage"),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThat(result)
       .extracting(Species::getCode)
@@ -69,12 +68,10 @@ final class SpeciesFromDataFactoryTest {
       StringColumn.create("display", "Cod", "Haddock")
     );
 
-    final List<Species> result = speciesFromData(
-      globally(table),
-      "code",
-      "display",
-      null
-    ).get(Scope.GLOBAL_SCOPE);
+    final List<Species> result = resolve(
+      speciesFromData(globally(table), "code", "display", null),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThat(result)
       .extracting(Species::getCode)

@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.independentBiomassGrower;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.logisticGrowthRule;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
@@ -59,11 +60,14 @@ final class IndependentBiomassGrowerTest {
 
   @Test
   void growsEachHabitableCellUsingItsOwnBiomassAndCapacity() {
-    final IndependentBiomassGrower grower = independentBiomassGrower(
-      globally(biomassGrid),
-      globally(capacityGrid),
-      logisticGrowthRule(0.5)
-    ).get(Scope.GLOBAL_SCOPE);
+    final IndependentBiomassGrower grower = resolve(
+      independentBiomassGrower(
+        globally(biomassGrid),
+        globally(capacityGrid),
+        logisticGrowthRule(0.5)
+      ),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     grower.step(null);
 

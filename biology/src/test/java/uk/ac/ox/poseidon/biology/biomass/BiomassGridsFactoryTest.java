@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.biomassGrid;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.biomassGrids;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
@@ -65,11 +66,10 @@ final class BiomassGridsFactoryTest {
 
   @Test
   void singleGridUsesTheSpeciesAndEveryCellAllocation() {
-    final BiomassGrid grid = biomassGrid(
-      globally(modelGrid),
-      globally(COD),
-      globally(allocator)
-    ).get(scope);
+    final BiomassGrid grid = resolve(
+      biomassGrid(globally(modelGrid), globally(COD), globally(allocator)),
+      scope
+    ).get();
 
     assertThat(grid.getSpecies()).isEqualTo(COD);
     assertThat(grid.getModelGrid()).isSameAs(modelGrid);
@@ -79,11 +79,14 @@ final class BiomassGridsFactoryTest {
 
   @Test
   void singleAllocatorIsReusedForEverySpeciesWithIndependentStorage() {
-    final List<BiomassGrid> grids = biomassGrids(
-      globally(modelGrid),
-      globally(List.of(HAD, COD)),
-      globally(List.of(allocator))
-    ).get(scope);
+    final List<BiomassGrid> grids = resolve(
+      biomassGrids(
+        globally(modelGrid),
+        globally(List.of(HAD, COD)),
+        globally(List.of(allocator))
+      ),
+      scope
+    ).get();
 
     assertThat(grids)
       .extracting(BiomassGrid::getSpecies)
@@ -109,11 +112,14 @@ final class BiomassGridsFactoryTest {
       Double.NaN
     )::get;
 
-    final List<BiomassGrid> grids = biomassGrids(
-      globally(modelGrid),
-      globally(List.of(HAD, COD)),
-      globally(List.of(allocator, otherAllocator))
-    ).get(scope);
+    final List<BiomassGrid> grids = resolve(
+      biomassGrids(
+        globally(modelGrid),
+        globally(List.of(HAD, COD)),
+        globally(List.of(allocator, otherAllocator))
+      ),
+      scope
+    ).get();
 
     assertThat(grids)
       .extracting(BiomassGrid::getSpecies)
@@ -133,7 +139,7 @@ final class BiomassGridsFactoryTest {
     );
 
     assertThatIllegalStateException()
-      .isThrownBy(() -> factory.get(scope))
+      .isThrownBy(() -> resolve(factory, scope).get())
       .withMessage(
         "Number of biomass allocators must either be 1 or 2 (the same size as species) but was 3."
       );
@@ -147,6 +153,8 @@ final class BiomassGridsFactoryTest {
       globally(List.of())
     );
 
-    assertThatIllegalStateException().isThrownBy(() -> factory.get(scope));
+    assertThatIllegalStateException().isThrownBy(() ->
+      resolve(factory, scope).get()
+    );
   }
 }

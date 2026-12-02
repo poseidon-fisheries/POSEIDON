@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.smoothBiomassDiffusionRule;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.junit.jupiter.api.Test;
 import sim.util.Double2D;
@@ -33,10 +34,10 @@ final class SmoothBiomassDiffusionRuleTest {
 
   @Test
   void movesAFractionOfTheBiomassDifference() {
-    final SmoothBiomassDiffusionRule rule = smoothBiomassDiffusionRule(
-      0.25,
-      0.5
-    ).get(Scope.GLOBAL_SCOPE);
+    final SmoothBiomassDiffusionRule rule = resolve(
+      smoothBiomassDiffusionRule(0.25, 0.5),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     final Double2D result = rule.updatedBiomasses(100, 200, 20, 200);
 
@@ -45,10 +46,10 @@ final class SmoothBiomassDiffusionRuleTest {
 
   @Test
   void limitsMovementByDestinationSpareCapacity() {
-    final SmoothBiomassDiffusionRule rule = smoothBiomassDiffusionRule(
-      0.5,
-      0.8
-    ).get(Scope.GLOBAL_SCOPE);
+    final SmoothBiomassDiffusionRule rule = resolve(
+      smoothBiomassDiffusionRule(0.5, 0.8),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     final Double2D result = rule.updatedBiomasses(100, 200, 20, 30);
 
@@ -57,10 +58,10 @@ final class SmoothBiomassDiffusionRuleTest {
 
   @Test
   void capsMovementBySourceBiomass() {
-    final SmoothBiomassDiffusionRule rule = smoothBiomassDiffusionRule(
-      0.5,
-      0.1
-    ).get(Scope.GLOBAL_SCOPE);
+    final SmoothBiomassDiffusionRule rule = resolve(
+      smoothBiomassDiffusionRule(0.5, 0.1),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     final Double2D result = rule.updatedBiomasses(100, 200, 20, 200);
 
@@ -69,10 +70,10 @@ final class SmoothBiomassDiffusionRuleTest {
 
   @Test
   void doesNotMoveFromTheLessPopulatedCell() {
-    final SmoothBiomassDiffusionRule rule = smoothBiomassDiffusionRule(
-      0.5,
-      0.5
-    ).get(Scope.GLOBAL_SCOPE);
+    final SmoothBiomassDiffusionRule rule = resolve(
+      smoothBiomassDiffusionRule(0.5, 0.5),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     final Double2D result = rule.updatedBiomasses(20, 200, 100, 200);
 
@@ -81,10 +82,10 @@ final class SmoothBiomassDiffusionRuleTest {
 
   @Test
   void doesNotMoveIntoAFullCell() {
-    final SmoothBiomassDiffusionRule rule = smoothBiomassDiffusionRule(
-      0.5,
-      0.5
-    ).get(Scope.GLOBAL_SCOPE);
+    final SmoothBiomassDiffusionRule rule = resolve(
+      smoothBiomassDiffusionRule(0.5, 0.5),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     final Double2D result = rule.updatedBiomasses(100, 200, 20, 20);
 
@@ -93,10 +94,10 @@ final class SmoothBiomassDiffusionRuleTest {
 
   @Test
   void doesNotMoveIntoAnOverCapacityCell() {
-    final SmoothBiomassDiffusionRule rule = smoothBiomassDiffusionRule(
-      0.5,
-      0.5
-    ).get(Scope.GLOBAL_SCOPE);
+    final SmoothBiomassDiffusionRule rule = resolve(
+      smoothBiomassDiffusionRule(0.5, 0.5),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     final Double2D result = rule.updatedBiomasses(100, 200, 30, 20);
 
@@ -105,10 +106,10 @@ final class SmoothBiomassDiffusionRuleTest {
 
   @Test
   void leavesEqualBiomassesUnchanged() {
-    final SmoothBiomassDiffusionRule rule = smoothBiomassDiffusionRule(
-      0.5,
-      0.5
-    ).get(Scope.GLOBAL_SCOPE);
+    final SmoothBiomassDiffusionRule rule = resolve(
+      smoothBiomassDiffusionRule(0.5, 0.5),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     final Double2D result = rule.updatedBiomasses(40, 200, 40, 200);
 
