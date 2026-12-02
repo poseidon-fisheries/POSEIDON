@@ -144,7 +144,7 @@ components:
   marketGrid: &id007 !!uk.ac.ox.poseidon.fishing.market.MarketGridFactory
     markets: !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
       currencyCode: IDR
-      eventManager: !!uk.ac.ox.poseidon.core.EventManagerFactory {
+      eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
         }
       portGrid: *id006
     portGrid: *id006
@@ -183,7 +183,7 @@ components:
             }
     network: &id010 !!uk.ac.ox.poseidon.fishing.social.SocialNetworkFactory
       fleet: &id028 !!uk.ac.ox.poseidon.fishing.vessels.FleetFactory
-        eventManager: !!uk.ac.ox.poseidon.core.EventManagerFactory {
+        eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
           }
         portGrid: *id006
         vesselField: *id009
@@ -245,7 +245,7 @@ components:
                       unitString: l,
                       value: 3.0
                     }
-                eventManager: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripEventManagerFactory {
+                eventPublisher: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripEventManagerFactory {
                   }
                 fuelTank: &id014 !!uk.ac.ox.poseidon.fishing.vessels.FactoryComponent
                   factory: !!uk.ac.ox.poseidon.fishing.vessels.tanks.SimpleFuelTankFactory
@@ -345,7 +345,7 @@ components:
               - !!uk.ac.ox.poseidon.fishing.tasks.travel.RefuelFactory
                 fuelStationGrid: !!uk.ac.ox.poseidon.fishing.fuel.FuelStationGridFactory
                   fuelStations: !!uk.ac.ox.poseidon.fishing.fuel.OneFuelStationPerPortFactory
-                    eventManager: !!uk.ac.ox.poseidon.core.EventManagerFactory {
+                    eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
                       }
                     portGrid: *id006
                     pricePerLitre: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
