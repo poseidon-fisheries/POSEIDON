@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.io;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import java.util.Map;
@@ -153,7 +154,12 @@ class BuilderConstructorTest {
 
     @Override
     protected Map<String, T> newInstance(final Scope scope) {
-      return Map.of("first", first.get(scope), "second", second.get(scope));
+      return Map.of(
+        "first",
+        resolve(first, scope).get(),
+        "second",
+        resolve(second, scope).get()
+      );
     }
   }
 

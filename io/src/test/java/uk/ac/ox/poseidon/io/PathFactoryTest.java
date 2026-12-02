@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.io;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
@@ -40,7 +41,7 @@ class PathFactoryTest {
   @Test
   void newInstanceSimpleFile() {
     final PathFactory<Scope> pathFactory = path(FILENAME);
-    assertThat(pathFactory.get(Scope.GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(pathFactory, Scope.GLOBAL_SCOPE).get()).isEqualTo(
       Path.of(FILENAME)
     );
   }
@@ -48,7 +49,7 @@ class PathFactoryTest {
   @Test
   void newInstanceFileInFolder() {
     final PathFactory<Scope> pathFactory = path(FOLDERS + FILENAME);
-    assertThat(pathFactory.get(Scope.GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(pathFactory, Scope.GLOBAL_SCOPE).get()).isEqualTo(
       Path.of(FOLDERS + FILENAME)
     );
   }
@@ -56,7 +57,7 @@ class PathFactoryTest {
   @Test
   void newInstanceWithParent() {
     final PathFactory<Scope> pathFactory = path(FOLDERS).plus(FILENAME);
-    assertThat(pathFactory.get(Scope.GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(pathFactory, Scope.GLOBAL_SCOPE).get()).isEqualTo(
       Path.of(FOLDERS + FILENAME)
     );
   }

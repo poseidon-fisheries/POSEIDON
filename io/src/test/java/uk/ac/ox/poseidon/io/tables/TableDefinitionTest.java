@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.io.tables;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.io.tables.Factories.columnDefinition;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableDefinition;
@@ -37,9 +38,10 @@ class TableDefinitionTest {
 
   @Test
   void createsFreshColumnsWithTheConfiguredNameAndType() {
-    final var definition = columnDefinition("catch", "DOUBLE").get(
+    final var definition = resolve(
+      columnDefinition("catch", "DOUBLE"),
       GLOBAL_SCOPE
-    );
+    ).get();
     final var first = definition.get();
     first.appendObj(12.5);
 
@@ -57,10 +59,18 @@ class TableDefinitionTest {
     final var name = columnDefinition("name", "STRING");
     final var value = columnDefinition("value", "DOUBLE");
     final var definitions = List.of(
-      tableDefinition(name, value).get(GLOBAL_SCOPE),
-      tableDefinition(
-        globally(List.of(name.get(GLOBAL_SCOPE), value.get(GLOBAL_SCOPE)))
-      ).get(GLOBAL_SCOPE)
+      resolve(tableDefinition(name, value), GLOBAL_SCOPE).get(),
+      resolve(
+        tableDefinition(
+          globally(
+            List.of(
+              resolve(name, GLOBAL_SCOPE).get(),
+              resolve(value, GLOBAL_SCOPE).get()
+            )
+          )
+        ),
+        GLOBAL_SCOPE
+      ).get()
     );
 
     for (final var definition : definitions) {
@@ -82,7 +92,7 @@ class TableDefinitionTest {
   @Test
   void rejectsAnUnknownColumnType() {
     assertThatThrownBy(() ->
-      columnDefinition("value", "NOT_A_TYPE").get(GLOBAL_SCOPE)
+      resolve(columnDefinition("value", "NOT_A_TYPE"), GLOBAL_SCOPE).get()
     ).isInstanceOf(IllegalArgumentException.class);
   }
 }

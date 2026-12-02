@@ -28,6 +28,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
@@ -69,7 +70,7 @@ class CsvTablesTest {
     );
 
     for (final var factory : factories) {
-      final Table table = factory.get(GLOBAL_SCOPE);
+      final Table table = resolve(factory, GLOBAL_SCOPE).get();
 
       assertThat(table.columnNames()).containsExactly("name", "value");
       assertThat(table.stringColumn("name").asList()).containsExactly(
@@ -88,7 +89,9 @@ class CsvTablesTest {
     final var reader = spy(new StringReader("name,value\nport,1.25\n"));
     final Factory<Scope, DataSource> source = globally(() -> reader);
 
-    assertThat(tableFromCsv(source).get(GLOBAL_SCOPE).rowCount()).isEqualTo(1);
+    assertThat(
+      resolve(tableFromCsv(source), GLOBAL_SCOPE).get().rowCount()
+    ).isEqualTo(1);
 
     verify(reader).close();
   }
@@ -100,7 +103,7 @@ class CsvTablesTest {
     doThrow(failure).when(reader).close();
     final Factory<Scope, DataSource> source = globally(() -> reader);
 
-    assertThatThrownBy(() -> tableFromCsv(source).get(GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(tableFromCsv(source), GLOBAL_SCOPE).get())
       .isInstanceOf(RuntimeException.class)
       .hasCause(failure);
   }
@@ -115,12 +118,15 @@ class CsvTablesTest {
     final Table first = Table.create(StringColumn.create("name", "first"));
     final Table second = Table.create(StringColumn.create("name", "second"));
     final var currentTable = new AtomicReference<>(first);
-    final var writer = csvTableWriter(
-      globally(currentTable::get),
-      globally(file),
-      append,
-      clearAfterWriting
-    ).get(GLOBAL_SCOPE);
+    final var writer = resolve(
+      csvTableWriter(
+        globally(currentTable::get),
+        globally(file),
+        append,
+        clearAfterWriting
+      ),
+      GLOBAL_SCOPE
+    ).get();
 
     writer.step(null);
 
@@ -146,10 +152,16 @@ class CsvTablesTest {
       DoubleColumn.create("value", 1.25, -2.5)
     );
 
-    csvTableWriter(globally(() -> table), globally(file), false, false)
-      .get(GLOBAL_SCOPE)
+    resolve(
+      csvTableWriter(globally(() -> table), globally(file), false, false),
+      GLOBAL_SCOPE
+    )
+      .get()
       .step(null);
-    final Table restored = tableFromCsvFile(globally(file)).get(GLOBAL_SCOPE);
+    final Table restored = resolve(
+      tableFromCsvFile(globally(file)),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(
       restored.stringColumn("name").asList()
@@ -163,12 +175,10 @@ class CsvTablesTest {
   @Test
   void aFailedWriteReportsTheIoErrorAndKeepsTheRows() {
     final Table table = Table.create(StringColumn.create("name", "unsaved"));
-    final var writer = csvTableWriter(
-      globally(() -> table),
-      globally(directory),
-      false,
-      true
-    ).get(GLOBAL_SCOPE);
+    final var writer = resolve(
+      csvTableWriter(globally(() -> table), globally(directory), false, true),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThatThrownBy(() -> writer.step(null))
       .isInstanceOf(RuntimeException.class)

@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
@@ -70,12 +71,12 @@ class SteppableTableTest {
       value
     );
     final var scope = SimulationScope.of(simulation);
-    final var table = factory.get(scope);
+    final var table = resolve(factory, scope).get();
 
     assertThat(readsOfName.get()).isZero();
     assertThat(readsOfValue.get()).isZero();
     assertThat(table.get().rowCount()).isZero();
-    assertThat(factory.get(scope)).isSameAs(table);
+    assertThat(resolve(factory, scope).get()).isSameAs(table);
 
     table.step(null);
     table.step(null);
@@ -89,7 +90,10 @@ class SteppableTableTest {
     ).containsExactly(1.25, 2.5);
     assertThat(readsOfName.get()).isEqualTo(2);
     assertThat(readsOfValue.get()).isEqualTo(2);
-    final var otherTable = factory.get(SimulationScope.of(otherSimulation));
+    final var otherTable = resolve(
+      factory,
+      SimulationScope.of(otherSimulation)
+    ).get();
     assertThat(otherTable).isNotSameAs(table);
     assertThat(otherTable.get().rowCount()).isZero();
     assertThat(table.get().rowCount()).isEqualTo(2);
@@ -97,9 +101,10 @@ class SteppableTableTest {
 
   @Test
   void rejectsTooFewOrTooManyValueSuppliers() {
-    final var definition = tableDefinition(
-      columnDefinition("value", "DOUBLE")
-    ).get(uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE);
+    final var definition = resolve(
+      tableDefinition(columnDefinition("value", "DOUBLE")),
+      uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThatThrownBy(() ->
       new SteppableTable(definition, List.of())
