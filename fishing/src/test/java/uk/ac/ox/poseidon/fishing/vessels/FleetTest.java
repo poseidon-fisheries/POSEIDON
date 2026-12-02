@@ -179,8 +179,8 @@ class FleetTest {
     assertThat(events).containsExactly(
       "end hold",
       "end gear",
-      "end behaviour",
       "end vessel store",
+      "end behaviour",
       "off the field",
       "exit V1"
     );

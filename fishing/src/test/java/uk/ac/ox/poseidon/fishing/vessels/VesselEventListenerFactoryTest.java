@@ -26,7 +26,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
@@ -42,14 +41,8 @@ class VesselEventListenerFactoryTest {
   // Kept in fields: a scope holds its vessel weakly
   private final Vessel vesselA = newVessel();
   private final Vessel vesselB = newVessel();
-  private final Components componentStoreA = new Components();
-  private final VesselComponentScope scopeA = new VesselComponentScope(
-    scopeOf(vesselA),
-    componentStoreA
-  );
-  private final VesselComponentScope scopeB = componentScopeOf(
-    scopeOf(vesselB)
-  );
+  private final AgentScope<Vessel> scopeA = scopeOf(vesselA);
+  private final AgentScope<Vessel> scopeB = scopeOf(vesselB);
   private final CountingListenerFactory listener =
     new CountingListenerFactory();
   private final VesselEventListenerFactory<CountingListener> factory =
@@ -105,9 +98,9 @@ class VesselEventListenerFactoryTest {
   }
 
   @Test
-  void removesTheListenerWhenTheComponentsStoreEnds() {
+  void removesTheListenerWhenTheVesselComponentsEnd() {
     final CountingListener vesselListener = factory.get(scopeA);
-    componentStoreA.end();
+    vesselA.getFactoryComponents().end();
     broadcastOn(vesselA);
 
     assertThat(vesselListener.count).isZero();

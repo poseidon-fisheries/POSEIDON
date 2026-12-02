@@ -78,14 +78,11 @@ public final class Components {
   }
 
   /**
-   * Public, since the scopes that make registrations are not all in this
-   * package; a build never reaches a store.
-   *
    * @param teardown takes back a registration made for one of this store's
    *                 products, when this store ends
    * @throws IllegalStateException if this store has ended
    */
-  public void addTeardown(final Runnable teardown) {
+  void addTeardown(final Runnable teardown) {
     checkNotEnded();
     teardowns.push(teardown);
   }

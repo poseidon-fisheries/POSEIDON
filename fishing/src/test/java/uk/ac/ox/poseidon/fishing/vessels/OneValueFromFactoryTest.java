@@ -24,11 +24,13 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
+import static org.mockito.Mockito.when;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -45,12 +47,24 @@ class OneValueFromFactoryTest {
 
   // Kept in fields: a scope holds its vessel weakly
   private final Vessel vessel = mock(Vessel.class);
-  private final VesselComponentScope scopeA = componentScopeOf(
-    AgentScope.of(mock(SimulationScope.class), vessel)
+  private final Vessel otherVessel = mock(Vessel.class);
+  private final SimulationScope<?> simulationScope = mock(
+    SimulationScope.class
   );
-  private final VesselComponentScope scopeB = componentScopeOf(
-    AgentScope.of(mock(SimulationScope.class), vessel)
+  private final AgentScope<Vessel> scopeA = AgentScope.of(
+    simulationScope,
+    vessel
   );
+  private final AgentScope<Vessel> scopeB = AgentScope.of(
+    simulationScope,
+    otherVessel
+  );
+
+  @BeforeEach
+  void giveTheVesselsTheirComponents() {
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
+    when(otherVessel.getFactoryComponents()).thenReturn(new Components());
+  }
 
   @Test
   void returnedValueIsStable() {
@@ -61,14 +75,14 @@ class OneValueFromFactoryTest {
   }
 
   @Test
-  void delegateCalledOnlyOncePerComponent() {
+  void delegateCalledOnlyOncePerVessel() {
     factory.get(scopeA);
-    factory.get(scopeA);
+    factory.get(AgentScope.of(simulationScope, vessel));
     assertThat(counter).hasValue(1);
   }
 
   @Test
-  void eachComponentAsksTheValueOnceForItself() {
+  void eachVesselAsksTheValueOnceForItself() {
     assertThat(factory.get(scopeA).apply(null, null)).isEqualTo(1);
     assertThat(factory.get(scopeB).apply(null, null)).isEqualTo(2);
   }

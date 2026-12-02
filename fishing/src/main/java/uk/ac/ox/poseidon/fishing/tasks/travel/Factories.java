@@ -22,13 +22,13 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.Destination;
@@ -53,7 +53,7 @@ public final class Factories {
   public static RefuelFactory refuel(
     final VesselComponent<? extends FuelTank> fuelTank,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends FuelStationGrid
     > fuelStationGrid
   ) {
@@ -78,21 +78,21 @@ public final class Factories {
     final VesselComponent<? extends Engine> engine,
     final VesselComponent<? extends FuelTank> fuelTank,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends PathFinder<Cell>
     > pathFinder,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends DistanceCalculator
     > distance,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
     > destination,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       EventPublisher
@@ -120,7 +120,7 @@ public final class Factories {
     final VesselComponent<? extends Engine> engine,
     final VesselComponent<? extends FuelTank> fuelTank,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends DistanceCalculator
     > distance
   ) {

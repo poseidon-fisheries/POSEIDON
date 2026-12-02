@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.functions.Factories.some;
@@ -50,7 +49,6 @@ import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
@@ -102,11 +100,7 @@ class PickerContractsFactoryTest {
         fallbackPicker(some(constant(7))),
         globally(new MersenneTwisterFast(42))
       );
-    assertThat(
-      factory
-        .newInstance(mock(VesselComponentScope.class, CALLS_REAL_METHODS))
-        .apply(vessel, null)
-    ).contains(7);
+    assertThat(factory.get(scope).apply(vessel, null)).contains(7);
     assertThat(
       randomPicker(constant(List.of(7)))
         .get(scope)

@@ -29,19 +29,17 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.providers.constant.Constant;
 
 /**
- * A {@link VesselComponentScopeFactory} that asks the given reporter once per
- * vessel component, when built, and produces a {@link Constant} of that one
- * answer — a snapshot, not a live pass-through to the reporter, so a random
- * draw, for instance, is drawn once for each component and kept: a property of
- * the component, drawn anew when the component is rebuilt. The reporter is
- * asked with no context. Its level is declared, not derived: asking the
- * reporter can change the state it reads (a draw moves the random number
- * generator), so the level says how many times it is asked. Built via
+ * An {@link AgentLevelFactory} that asks the given reporter once per vessel
+ * and produces a {@link Constant} of that answer. The reporter is asked with
+ * no context. A fixed level keeps a random draw at one per vessel for this
+ * factory. Built via
  * {@link Factories#oneValueFrom(ReporterFactory)}.
  *
  * @param <R> the type of the result
@@ -52,12 +50,12 @@ import uk.ac.ox.poseidon.core.providers.constant.Constant;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class OneValueFromFactory<R>
-  extends VesselComponentScopeFactory<Reporter<Object, Object, R>>
-  implements ReporterFactory<VesselComponentScope, Object, Object, R>
+  extends AgentLevelFactory<Vessel, Reporter<Object, Object, R>>
+  implements ReporterFactory<AgentScope<? extends Vessel>, Object, Object, R>
 {
 
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Void,
     ? super Void,
     ? extends R
@@ -65,7 +63,7 @@ public class OneValueFromFactory<R>
 
   @Override
   protected Reporter<Object, Object, R> newInstance(
-    final VesselComponentScope scope
+    final AgentScope<Vessel> scope
   ) {
     return new Constant<>(resolve(delegate, scope).get().apply(null, null));
   }

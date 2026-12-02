@@ -24,9 +24,9 @@ package uk.ac.ox.poseidon.fishing.tasks.branches;
 
 import com.badlogic.gdx.ai.btree.Task;
 import java.util.List;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /** Factories for behavior-tree branch nodes (sequence, selector, parallel). */
 @SuppressWarnings("varargs")
@@ -43,7 +43,7 @@ public final class Factories {
   @SafeVarargs
   public static SequenceTaskFactory sequenceTask(
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
@@ -59,7 +59,7 @@ public final class Factories {
   @SafeVarargs
   public static FallbackTaskFactory fallbackTask(
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {

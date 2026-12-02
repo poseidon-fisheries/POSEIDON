@@ -32,6 +32,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -58,21 +59,21 @@ public class FishingTripBlockFactory extends TripBlockFactory {
    */
   public FishingTripBlockFactory(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final ImmutableList<
       ? extends ReporterFactory<
-        ? super VesselComponentScope,
+        ? super AgentScope<Vessel>,
         ? super Void,
         ? super Trip,
         ? extends Money
       >
     > tripCosts,
     final ImmutableList<
-      ? extends Factory<? super VesselComponentScope, ? extends Task<Vessel>>
+      ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
     > children
   ) {
     super(initialDestination, tripCosts, children);

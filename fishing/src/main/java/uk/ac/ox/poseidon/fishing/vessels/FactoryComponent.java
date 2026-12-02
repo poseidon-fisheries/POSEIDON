@@ -26,15 +26,15 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A vessel component that one factory builds, for every vessel alike: it has
- * no choice, so it is never rebuilt. Built via {@link Factories#vesselComponent}
- * or {@link Factories#behaviour}.
+ * A vessel component with a fixed factory. Built via
+ * {@link Factories#vesselComponent} or {@link Factories#behaviour}.
  *
  * @param <T> the type of the component
  */
@@ -47,12 +47,11 @@ public final class FactoryComponent<T>
 {
 
   /**
-   * Builds the component; its own level decides where its product lives: a
-   * component-level factory gives each vessel its own, built fresh. Only the
-   * vessel builds it.
+   * Builds the component for the owner at the factory's level. Every
+   * resolution for that owner shares the instance.
    */
   @NonNull
-  private final Factory<? super VesselComponentScope, ? extends T> factory;
+  private final Factory<? super AgentScope<Vessel>, ? extends T> factory;
 
   @Override
   protected Reporter<Vessel, Object, T> newInstance(final Scope scope) {

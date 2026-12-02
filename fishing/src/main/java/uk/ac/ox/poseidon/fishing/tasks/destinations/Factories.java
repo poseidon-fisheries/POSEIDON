@@ -23,9 +23,9 @@
 package uk.ac.ox.poseidon.fishing.tasks.destinations;
 
 import java.util.Optional;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /** Factories for tasks that pick a destination and redirect the current trip to it. */
@@ -41,7 +41,7 @@ public final class Factories {
    */
   public static ChooseNextDestinationFactory chooseNextDestination(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Optional<Cell>

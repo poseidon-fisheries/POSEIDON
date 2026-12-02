@@ -28,13 +28,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.quantity.Quantities.getQuantity;
 import static tech.units.indriya.unit.Units.KILOGRAM;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
 
 import java.util.Map;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
@@ -47,20 +47,24 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /** A hold that still holds catch refuses to have its store ended. */
 class HoldStoreTest {
 
   private final Vessel vessel = mock(Vessel.class);
   private final Components store = new Components();
-  private final VesselComponentScope scope = componentScopeOf(
-    AgentScope.of(mock(SimulationScope.class), vessel),
-    store
+  private final AgentScope<Vessel> scope = AgentScope.of(
+    mock(SimulationScope.class),
+    vessel
   );
 
-  static Stream<Factory<? super VesselComponentScope, ? extends Hold>> holds() {
-    final Factory<VesselComponentScope, CatchCategoriser> categoriser =
+  @BeforeEach
+  void giveTheVesselItsComponents() {
+    when(vessel.getFactoryComponents()).thenReturn(store);
+  }
+
+  static Stream<Factory<? super AgentScope<Vessel>, ? extends Hold>> holds() {
+    final Factory<? super AgentScope<Vessel>, CatchCategoriser> categoriser =
       vesselComponentFactory(_ -> mock(CatchCategoriser.class));
     return Stream.of(
       infiniteBiomassHold(categoriser),
@@ -74,7 +78,7 @@ class HoldStoreTest {
   @ParameterizedTest
   @MethodSource("holds")
   void aHoldWithCatchRefusesToEnd(
-    final Factory<? super VesselComponentScope, ? extends Hold> holdFactory
+    final Factory<? super AgentScope<Vessel>, ? extends Hold> holdFactory
   ) {
     when(vessel.toString()).thenReturn("V1");
     final Hold hold = holdFactory.get(scope);
@@ -96,7 +100,7 @@ class HoldStoreTest {
   @ParameterizedTest
   @MethodSource("holds")
   void anEmptyHoldEnds(
-    final Factory<? super VesselComponentScope, ? extends Hold> holdFactory
+    final Factory<? super AgentScope<Vessel>, ? extends Hold> holdFactory
   ) {
     holdFactory.get(scope);
 

@@ -33,12 +33,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link VesselComponentScopeFactory} counterpart of {@link SimpleFuelTank}, built via
+ * A {@link AgentLevelFactory} counterpart of {@link SimpleFuelTank}, built via
  * {@link Factories
  * Factories.tank(...)/Factories.fullTank(...)/Factories.emptyTank(...)}.
  */
@@ -47,21 +48,19 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SimpleFuelTankFactory
-  extends VesselComponentScopeFactory<FuelTank>
-{
+public class SimpleFuelTankFactory extends AgentLevelFactory<Vessel, FuelTank> {
 
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends Quantity<Volume>
   > capacity;
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends Quantity<Volume>
   > currentFuel;
 
   @Override
-  protected FuelTank newInstance(final VesselComponentScope scope) {
+  protected FuelTank newInstance(final AgentScope<Vessel> scope) {
     final double capacityInLitres = resolve(
       checkNotNull(capacity, "capacity must not be null"),
       scope

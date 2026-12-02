@@ -33,7 +33,6 @@ import static uk.ac.ox.poseidon.fishing.social.Factories.fishingTripEndSharer;
 import static uk.ac.ox.poseidon.fishing.social.Factories.sharedFishingTripEndListener;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -56,7 +55,6 @@ import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
@@ -92,16 +90,13 @@ class SharedTripLearningTest {
   > hoursAtSea = globalReporter(
     (_, event) -> (double) event.getTotalTimeAtSea().toHours()
   );
-  private final VesselComponentScope scopeB;
+  private final AgentScope<Vessel> scopeB;
 
   SharedTripLearningTest() {
     when(a.getFactoryComponents()).thenReturn(new Components());
     when(b.getFactoryComponents()).thenReturn(new Components());
     when(b.getEventManager()).thenReturn(new SimpleEventManager());
-    scopeB = componentScopeOf(
-      AgentScope.of(simulationScope, b),
-      new Components()
-    );
+    scopeB = AgentScope.of(simulationScope, b);
     final var tripRecorder = fishingTripEndRecorder(
       destinationCell,
       hoursAtSea,

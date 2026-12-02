@@ -42,7 +42,7 @@ class FactoriesTest {
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);
 
   @BeforeEach
-  void giveTheSimulationAProductStore() {
+  void giveTheSimulationItsFactoryComponents() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
   }
 

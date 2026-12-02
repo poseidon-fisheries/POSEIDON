@@ -27,6 +27,7 @@ import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -35,7 +36,6 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /** Factories for the ties between vessels. */
 public final class Factories {
@@ -191,7 +191,7 @@ public final class Factories {
   /**
    * @param listener            the factory giving the vessel's shared listener
    * @param fishingActionSharer the sharer to register the listener with
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory}
+   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.AgentLevelFactory}
    *         that registers the vessel's listener with the sharer and gives it;
    *         make it one of the vessel's components
    * @see SharedEventListenerFactory
@@ -200,7 +200,7 @@ public final class Factories {
     FishingActionEvent,
     L
   > sharedFishingActionListener(
-    final Factory<? super VesselComponentScope, ? extends L> listener,
+    final Factory<? super AgentScope<Vessel>, ? extends L> listener,
     final Factory<
       ? super SimulationScope<?>,
       ? extends EventSharer<FishingActionEvent>
@@ -212,7 +212,7 @@ public final class Factories {
   /**
    * @param listener             the factory giving the vessel's shared listener
    * @param fishingTripEndSharer the sharer to register the listener with
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory}
+   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.AgentLevelFactory}
    *         that registers the vessel's listener with the sharer and gives it;
    *         make it one of the vessel's components
    * @see SharedEventListenerFactory
@@ -221,7 +221,7 @@ public final class Factories {
     FishingTripEndEvent,
     L
   > sharedFishingTripEndListener(
-    final Factory<? super VesselComponentScope, ? extends L> listener,
+    final Factory<? super AgentScope<Vessel>, ? extends L> listener,
     final Factory<
       ? super SimulationScope<?>,
       ? extends EventSharer<FishingTripEndEvent>

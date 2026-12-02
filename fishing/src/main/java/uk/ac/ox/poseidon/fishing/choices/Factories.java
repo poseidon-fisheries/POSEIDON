@@ -37,7 +37,6 @@ import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
@@ -448,29 +447,29 @@ public final class Factories {
    * @param searchRadius the live radius in cells, read once per pick
    * @param maximumWidening the maximum additional radius in cells
    * @param searchCentre gives the centre once; absence means no exploration
-   * @return a component-level factory for nearby-cell exploration
+   * @return an agent-level factory for nearby-cell exploration
    * @see NearbyCellPicker
    */
   public static NearbyCellPickerFactory nearbyCellPicker(
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends GridPathFinder
     > pathFinder,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Cell,
       Boolean
     > cellEligibilityCriteria,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Integer
     > searchRadius,
     final int maximumWidening,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<Cell>
@@ -490,24 +489,24 @@ public final class Factories {
    * @param epsilon the live exploration probability, in [0, 1]
    * @param explorer the exploration picker
    * @param exploiter the exploitation picker
-   * @return a component-level factory for epsilon-greedy picking
+   * @return an agent-level factory for epsilon-greedy picking
    * @see EpsilonGreedyPicker
    */
   public static <O> EpsilonGreedyPickerFactory<O> epsilonGreedyPicker(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Double
     > epsilon,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<O>
     > explorer,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<O>
@@ -525,19 +524,19 @@ public final class Factories {
    * @param epsilon the exploration probability, in [0, 1]
    * @param explorer the exploration picker
    * @param exploiter the exploitation picker
-   * @return a component-level factory for epsilon-greedy picking
+   * @return an agent-level factory for epsilon-greedy picking
    * @see EpsilonGreedyPicker
    */
   public static <O> EpsilonGreedyPickerFactory<O> epsilonGreedyPicker(
     final double epsilon,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<O>
     > explorer,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<O>

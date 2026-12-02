@@ -28,15 +28,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 
 /**
- * A {@link VesselComponentScopeFactory} base for behavior-tree {@link Task}s
- * run against a {@link Vessel}: subclasses build the task in
- * {@link #newInstance}, and this base keeps it in the store of the component
- * whose tree it is part of, so each vessel's tree gets its own task
- * instances, and a rebuilt tree fresh ones.
+ * An {@link AgentLevelFactory} for behaviour-tree {@link Task}s. Each
+ * factory gives its vessel one task instance across all uses. Tasks from
+ * earlier behaviour selections remain in the vessel's components.
  *
  * @param <T> the concrete task type built
  */
@@ -45,4 +43,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public abstract class TaskFactory<T extends Task<Vessel>> extends VesselComponentScopeFactory<T> {}
+public abstract class TaskFactory<T extends Task<Vessel>> extends AgentLevelFactory<
+  Vessel,
+  T
+> {}

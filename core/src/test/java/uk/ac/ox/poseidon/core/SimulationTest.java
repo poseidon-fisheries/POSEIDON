@@ -72,7 +72,7 @@ class SimulationTest {
   }
 
   @Test
-  void finishEndsTheProductStore() {
+  void finishEndsTheFactoryComponents() {
     simulation.finish();
 
     assertThatThrownBy(simulation.getFactoryComponents()::end)

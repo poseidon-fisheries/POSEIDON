@@ -28,9 +28,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /**
  * A {@link DecoratorTaskFactory} for a gdx-ai {@link Invert}: runs its child
@@ -45,7 +45,7 @@ public class InvertTaskFactory extends DecoratorTaskFactory<Invert<Vessel>> {
 
   /** @param child factory for the child task whose outcome gets inverted */
   public InvertTaskFactory(
-    final Factory<? super VesselComponentScope, ? extends Task<Vessel>> child
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);
   }

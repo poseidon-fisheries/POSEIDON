@@ -29,10 +29,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /**
  * A {@link TaskFactory} counterpart of {@link VesselPredicateTask}, built
@@ -48,14 +48,14 @@ public class VesselPredicateTaskFactory
 {
 
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Boolean
   > predicate;
 
   @Override
-  protected VesselPredicateTask newInstance(final VesselComponentScope scope) {
+  protected VesselPredicateTask newInstance(final AgentScope<Vessel> scope) {
     return new VesselPredicateTask(resolve(predicate, scope).get());
   }
 }

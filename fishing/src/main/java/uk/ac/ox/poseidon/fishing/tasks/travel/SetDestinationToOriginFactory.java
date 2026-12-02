@@ -27,8 +27,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link TaskFactory} counterpart of {@link SetDestinationToOrigin},
@@ -44,9 +45,7 @@ public class SetDestinationToOriginFactory
 {
 
   @Override
-  protected SetDestinationToOrigin newInstance(
-    final VesselComponentScope scope
-  ) {
+  protected SetDestinationToOrigin newInstance(final AgentScope<Vessel> scope) {
     return new SetDestinationToOrigin();
   }
 }

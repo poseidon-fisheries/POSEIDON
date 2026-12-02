@@ -27,9 +27,10 @@ import static com.google.common.base.Preconditions.checkState;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link Hold} base that sorts uncategorised content via
@@ -89,7 +90,7 @@ public abstract class BiomassHold implements Hold {
    *                               empty, naming the vessel and the mass
    */
   static void refuseToEndWithCatch(
-    final VesselComponentScope scope,
+    final AgentScope<Vessel> scope,
     final Hold hold
   ) {
     scope.addTeardown(vessel ->

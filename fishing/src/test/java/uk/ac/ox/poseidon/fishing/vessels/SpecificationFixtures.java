@@ -29,6 +29,8 @@ import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import java.util.function.Function;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -50,13 +52,13 @@ public final class SpecificationFixtures {
 
   private SpecificationFixtures() {}
 
-  /** Builds the given component separately for each vessel component scope. */
-  public static <T> VesselComponentScopeFactory<T> vesselComponentFactory(
-    final Function<VesselComponentScope, T> build
+  /** Builds the given component once for each vessel. */
+  public static <T> AgentLevelFactory<Vessel, T> vesselComponentFactory(
+    final Function<AgentScope<Vessel>, T> build
   ) {
-    return new VesselComponentScopeFactory<>() {
+    return new AgentLevelFactory<>() {
       @Override
-      protected T newInstance(final VesselComponentScope scope) {
+      protected T newInstance(final AgentScope<Vessel> scope) {
         return build.apply(scope);
       }
     };

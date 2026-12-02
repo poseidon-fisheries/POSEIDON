@@ -34,6 +34,8 @@ import uk.ac.ox.poseidon.core.events.Listener;
  * agents, and taken back when the agent's store ends. Its build receives the
  * agent's {@link AgentScope}, contextualises reporters with the agent, and
  * registers for it.
+ * A component's history starts when it is built. Its registrations stay
+ * active for the rest of the agent's lifetime.
  * <p>
  * Declare this level only when the component needs one instance per agent: it
  * holds mutable state of its own, its build registers for the agent, or its

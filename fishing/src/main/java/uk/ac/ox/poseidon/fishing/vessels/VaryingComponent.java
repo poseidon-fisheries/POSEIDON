@@ -30,6 +30,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Singular;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -43,12 +44,10 @@ import uk.ac.ox.poseidon.core.Scope;
  * for the behaviour, the vessel is then absent; any other component gives an
  * absent vessel nothing, and fails to build for a present one.
  * <p>
- * A vessel, present or absent, builds the selected factory's component when it
- * is created and again whenever the attribute changes, even if the same
- * factory is selected.
- * Building this factory only builds a reader of the vessel's stored component.
- * Components are compared by identity, as the keys under which vessels store
- * them. Built via {@link Factories Factories.varyingBy(...)}.
+ * The vessel resolves the selected factory when it is created and when its
+ * attributes change. Each factory's component persists at its own level.
+ * Returning to an earlier entry selects the same component with its state.
+ * Built via {@link Factories Factories.varyingBy(...)}.
  *
  * @param <T> the type of the component
  */
@@ -66,7 +65,7 @@ public final class VaryingComponent<T>
   @NonNull
   private final ImmutableMap<
     String,
-    Factory<? super VesselComponentScope, ? extends T>
+    Factory<? super AgentScope<Vessel>, ? extends T>
   > factories;
 
   @Builder(toBuilder = true)
@@ -74,7 +73,7 @@ public final class VaryingComponent<T>
     @NonNull final String attribute,
     @NonNull @Singular final ImmutableMap<
       String,
-      Factory<? super VesselComponentScope, ? extends T>
+      Factory<? super AgentScope<Vessel>, ? extends T>
     > factories
   ) {
     this.attribute = attribute;
@@ -103,7 +102,7 @@ public final class VaryingComponent<T>
    * @throws IllegalStateException if the attribute is missing or is not a
    *                               string
    */
-  Optional<Factory<? super VesselComponentScope, ? extends T>> factoryFor(
+  Optional<Factory<? super AgentScope<Vessel>, ? extends T>> factoryFor(
     final Vessel vessel
   ) {
     final Object value = vessel.getAttributes().get(attribute);

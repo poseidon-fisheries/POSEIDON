@@ -38,14 +38,15 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 
 /**
- * A vessel keeps each of its components, with a store of its own; a component
- * the vessel was not created with is a wiring error, not an absence. A
- * component is also a reporter of the vessel it is read for.
+ * A vessel's listed components resolve in the vessel's scope. Each can be
+ * read as a reporter of the given vessel.
  */
 class VesselComponentTest {
 
@@ -71,7 +72,7 @@ class VesselComponentTest {
       components
     );
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), CREATION);
-    vessel.buildComponents();
+    vessel.selectComponents();
     return vessel;
   }
 
@@ -106,14 +107,14 @@ class VesselComponentTest {
   }
 
   @Test
-  void twoEqualComponentsAreTwoKeysAndGiveTwoComponents() {
+  void twoComponentsGivenTheSameFactoryShareItsInstance() {
     final NewObjectFactory factory = new NewObjectFactory();
     final VesselComponent<Object> first = vesselComponent(factory);
     final VesselComponent<Object> second = vesselComponent(factory);
     final Vessel vessel = vesselWith(first, second);
 
     assertThat(first).isNotEqualTo(second);
-    assertThat(first.of(vessel)).isNotSameAs(second.of(vessel));
+    assertThat(first.of(vessel)).isSameAs(second.of(vessel));
   }
 
   @Test
@@ -129,11 +130,11 @@ class VesselComponentTest {
   }
 
   private static final class NewObjectFactory
-    extends VesselComponentScopeFactory<Object>
+    extends AgentLevelFactory<Vessel, Object>
   {
 
     @Override
-    protected Object newInstance(final VesselComponentScope scope) {
+    protected Object newInstance(final AgentScope<Vessel> scope) {
       return new Object();
     }
   }

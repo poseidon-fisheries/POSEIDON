@@ -102,7 +102,7 @@ class VesselTest {
       vesselComponentFactory(scope -> behaviour)
     );
     final Vessel vessel = vesselWithAHomePort(behaviourComponent);
-    vessel.buildComponents();
+    vessel.selectComponents();
     return vessel;
   }
 
@@ -572,7 +572,7 @@ class VesselTest {
       behaviour(vesselComponentFactory(_ -> behaviour))
     );
     vessel.setStartingState(Optional.of("P1"), Map.of("gear", "PS"), START);
-    vessel.buildComponents();
+    vessel.selectComponents();
     final ExtendedFishingAction fishing = new ExtendedFishingAction(
       vessel,
       START,

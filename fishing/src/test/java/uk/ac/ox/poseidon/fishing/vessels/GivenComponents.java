@@ -26,12 +26,9 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import java.util.Optional;
-import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.Components;
 
 /**
- * Vessel components through which tests give mocked vessels what they hold
- * directly, and the scopes of components built outside a vessel's creation.
+ * Gives mocked vessels the components their tests read.
  */
 public final class GivenComponents {
 
@@ -51,29 +48,6 @@ public final class GivenComponents {
     );
     giveComponent(vessel, component, product);
     return component;
-  }
-
-  /**
-   * @param vesselScope the scope of the vessel the component belongs to
-   * @return the scope of a new component of that vessel, with a store of its
-   *         own
-   */
-  public static VesselComponentScope componentScopeOf(
-    final AgentScope<Vessel> vesselScope
-  ) {
-    return componentScopeOf(vesselScope, new Components());
-  }
-
-  /**
-   * @param vesselScope the scope of the vessel the component belongs to
-   * @param store       the store of the component
-   * @return the scope of a component of that vessel, with {@code store}
-   */
-  public static VesselComponentScope componentScopeOf(
-    final AgentScope<Vessel> vesselScope,
-    final Components store
-  ) {
-    return new VesselComponentScope(vesselScope, store);
   }
 
   /**

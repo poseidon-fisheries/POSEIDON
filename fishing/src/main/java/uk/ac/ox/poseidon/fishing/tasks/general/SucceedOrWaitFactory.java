@@ -32,10 +32,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /**
  * A {@link TaskFactory} for a {@link Selector} that tries
@@ -52,11 +52,11 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 public class SucceedOrWaitFactory extends TaskFactory<Selector<Vessel>> {
 
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends Task<Vessel>
   > mainTask;
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends Task<Vessel>
   > waitTask;
 
@@ -65,7 +65,7 @@ public class SucceedOrWaitFactory extends TaskFactory<Selector<Vessel>> {
    *         {@link AlwaysFail}-wrapped {@code waitTask} as its second
    */
   @Override
-  protected Selector<Vessel> newInstance(final VesselComponentScope scope) {
+  protected Selector<Vessel> newInstance(final AgentScope<Vessel> scope) {
     final Selector<Vessel> selector = new Selector<>();
     selector.addChild(resolve(mainTask, scope).get());
     selector.addChild(new AlwaysFail<>(resolve(waitTask, scope).get()));

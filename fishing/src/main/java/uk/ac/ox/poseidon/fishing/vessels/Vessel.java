@@ -30,6 +30,7 @@ import static lombok.AccessLevel.NONE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
+import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -37,7 +38,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.function.Consumer;
@@ -48,6 +48,7 @@ import org.joda.money.Money;
 import sim.portrayal.Oriented2D;
 import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Agent;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -83,11 +84,10 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * never inside the call that made the statement: so a vessel doesn't exit at
  * sea, and a change takes effect in port. A statement queued on a vessel with
  * no step pending schedules one, at once. Once the queue is applied, every
- * component whose choice reads an attribute that changed is rebuilt, once,
- * whether the vessel is present or absent; the others, and what the vessel's
- * own store holds, stay. An exit ends the
- * queue: the vessel leaves its fleet absent and with no component left,
- * and nothing after it in the queue applies, nor any rebuild. Its current
+ * varying component follows the vessel's new attributes, whether the vessel
+ * is present or absent. The first selection of a factory builds its component.
+ * Subsequent selections reuse it. An exit ends the queue and releases the
+ * vessel's components before it leaves the fleet. Its current
  * state (cell, heading, whereabouts, trips) is changed by the
  * behaviour itself, at once.
  * <p>
@@ -106,11 +106,9 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * stay at port began ({@link Docked}). A vessel's components last its life:
  * it builds them when it is created, present or absent, the behaviour too if
  * its attributes select one, and keeps them across absence until it exits.
- * Absence only stops the behaviour stepping: becoming absent drops nothing,
- * becoming present builds only what a change of attributes selects, and a
- * present vessel always has its behaviour. Each change announces itself, once, as a
- * {@link BecameAbsentEvent} or {@link BecamePresentEvent}, after the changes
- * of attributes are rebuilt. A vessel at sea cannot become absent, or exit.
+ * Absence stops the behaviour stepping. Each change in presence is announced
+ * once as a {@link BecameAbsentEvent} or {@link BecamePresentEvent} after
+ * component selection. A vessel at sea cannot become absent or exit.
  * <p>
  * A vessel has at most one step pending on the schedule. It holds no
  * schedule: its fleet gives it a {@link StepScheduler} that schedules its step
@@ -151,9 +149,9 @@ public class Vessel implements Oriented2D, Agent {
   private final @NonNull VesselSpecification specification;
 
   /**
-   * The tree this vessel runs over its behaviour component, renewed whenever
-   * that component is built, between runs of the tree; {@code null} while
-   * there is none, before the first build and once the behaviour is dropped.
+   * The tree over the vessel's selected behaviour task, renewed when that
+   * selection changes between runs. It is {@code null} when there is no
+   * selected behaviour.
    * It has this vessel as its object only during a step, so a task
    * reading its vessel between steps fails at once.
    */
@@ -250,18 +248,9 @@ public class Vessel implements Oriented2D, Agent {
   /** This vessel's running balance, which changes at once, from any call. */
   private final Account account = new Account();
 
-  /**
-   * The store this vessel keeps for each of its components; a component whose
-   * choice gives this vessel nothing, which only an absent vessel may have,
-   * has none.
-   */
+  /** The current instance of each component in this vessel's specification. */
   @Getter(NONE)
-  private final Map<VesselComponent<?>, Components> componentStores =
-    new LinkedHashMap<>();
-
-  /** What each of this vessel's components built for it, by component. */
-  @Getter(NONE)
-  private final Map<VesselComponent<?>, Object> components =
+  private final Map<VesselComponent<?>, Object> selectedComponents =
     new LinkedHashMap<>();
 
   // Current state variables
@@ -338,20 +327,9 @@ public class Vessel implements Oriented2D, Agent {
   }
 
   /**
-   * Applies the queued statements in order; an exit ends this vessel, and the
-   * statements after it are never applied. Once they are applied, the vessel
-   * reconciles its whereabouts ({@link #reconcileWhereabouts}), then, present
-   * or absent, gives anew what the changes of attributes choose
-   * ({@link #dropComponentsVaryingByChangedAttributes},
-   * {@link #buildComponents}): becoming absent drops nothing, and becoming
-   * present builds only what a change of attributes selects. Then it
-   * announces the one net change in its whereabouts, if there is one.
-   *
-   * @throws IllegalStateException if the vessel is at sea and its home port or
-   *                               behaviour no longer resolves once the
-   *                               statements are applied, if it exits at sea,
-   *                               or if it is present and a varying component
-   *                               does not list its attribute's value
+   * Applies the queued statements in order, reconciles the vessel's
+   * whereabouts and selections, and announces the net change in presence.
+   * An exit ends the queue and the vessel's components.
    */
   private void applyStatements(final LocalDateTime dateTime) {
     applyStatementsSince(attributes, whereabouts, dateTime);
@@ -365,8 +343,12 @@ public class Vessel implements Oriented2D, Agent {
     switch (statements.poll()) {
       case null -> {
         reconcileWhereabouts(dateTime);
-        dropComponentsVaryingByChangedAttributes(previousAttributes);
-        buildComponents();
+        if (
+          !previousAttributes.equals(attributes) ||
+          (previousWhereabouts instanceof Absent && isPresent())
+        ) {
+          selectComponents();
+        }
         announceWhereaboutsChange(previousWhereabouts, whereabouts, dateTime);
       }
       case final AttributeUpdate update -> {
@@ -513,13 +495,8 @@ public class Vessel implements Oriented2D, Agent {
   }
 
   /**
-   * Checks this vessel is not at sea; ends its component stores, in the reverse
-   * of the order its specification builds them, and drops the components,
-   * which are no longer its own, so that it has no behaviour; ends its own
-   * store; takes it off the vessel field and makes it absent;
-   * broadcasts a {@link BecameAbsentEvent} if it was docked when the statements
-   * began; and takes it out of its fleet, which announces the exit. Exiting
-   * while absent is valid, and announces nothing.
+   * Ends this vessel's components, removes it from the vessel field and
+   * announces any change in presence before it leaves its fleet.
    *
    * @param previousWhereabouts where this vessel was when the statements began
    * @param dateTime            when the vessel exits
@@ -530,79 +507,59 @@ public class Vessel implements Oriented2D, Agent {
     final LocalDateTime dateTime
   ) {
     checkState(!isAtSea(), "Vessel %s cannot exit at sea.", id);
-    dropComponents();
     factoryComponents.end();
+    selectedComponents.clear();
+    tree = null;
     placeAt(new Absent());
     announceWhereaboutsChange(previousWhereabouts, whereabouts, dateTime);
     fleetExit.run();
   }
 
   /**
-   * Builds, in the order this vessel's specification lists them (the behaviour
-   * first, then the others as listed), every component it has nothing built
-   * for and whose choice gives it a factory, whether the vessel is present or
-   * absent. A varying component that does not list the vessel's value gives
-   * an absent vessel nothing, and fails for a present one, which thus has
-   * every component its specification lists.
-   *
-   * @throws IllegalStateException if the vessel is present and a varying
-   *                               component does not list its attribute's
-   *                               value
+   * Selects the listed components in specification order, for both present and
+   * absent vessels. Each selected factory builds at most once for its owner.
+   * A change of behaviour selection renews the tree between runs.
    */
-  void buildComponents() {
+  void selectComponents() {
+    final AgentScope<Vessel> scope = specification.scopeOf(this);
+    final VesselComponent<? extends Task<Vessel>> behaviour =
+      specification.getBehaviour();
+    final Object previousBehaviour = selectedComponents.get(behaviour);
     specification
       .listedComponents()
-      .filter(component -> !components.containsKey(component))
-      .forEach(this::buildComponent);
+      .forEach(component -> selectComponent(component, scope));
+    final Task<Vessel> selectedBehaviour = findComponent(behaviour).orElse(
+      null
+    );
+    if (selectedBehaviour != previousBehaviour) {
+      tree =
+        selectedBehaviour == null
+          ? null
+          : new BehaviorTree<>(selectedBehaviour);
+    }
   }
 
-  /**
-   * Ends the stores of every component this vessel has and drops what they
-   * built, in the reverse of the order its specification builds them, so that
-   * it has no behaviour.
-   */
-  private void dropComponents() {
-    specification
-      .listedComponents()
-      .toList()
-      .reversed()
-      .forEach(this::dropComponent);
-  }
-
-  /**
-   * Builds what {@code component} gives this vessel, if anything, under a
-   * scope carrying a fresh store, which this vessel keeps for it. Renews the
-   * tree if that is the behaviour. Its behaviour must not be running, and it
-   * must have nothing built for {@code component}.
-   *
-   * @throws IllegalStateException if this vessel is present and
-   *                               {@code component} varies by an attribute
-   *                               whose value for this vessel it does not list
-   */
-  private <T> void buildComponent(final VesselComponent<T> component) {
+  private <T> void selectComponent(
+    final VesselComponent<T> component,
+    final AgentScope<Vessel> scope
+  ) {
     final var factory = factoryFor(component);
     if (factory.isPresent()) {
-      final Components store = new Components();
-      componentStores.put(component, store);
-      components.put(
-        component,
-        resolve(
-          factory.get(),
-          new VesselComponentScope(specification.scopeOf(this), store)
-        ).get()
-      );
-      if (component == specification.getBehaviour()) {
-        tree = new BehaviorTree<>(specification.getBehaviour().of(this));
+      selectedComponents.put(component, resolve(factory.get(), scope).get());
+    } else {
+      selectedComponents.remove(component);
+      if (isPresent()) {
+        final String attribute = (
+          (VaryingComponent<T>) component
+        ).getAttribute();
+        throw new IllegalStateException(
+          "Vessel %s has the value %s for %s, which the varying component does not list".formatted(
+            id,
+            attributes.get(attribute),
+            attribute
+          )
+        );
       }
-    } else if (isPresent()) {
-      final String attribute = ((VaryingComponent<T>) component).getAttribute();
-      throw new IllegalStateException(
-        "Vessel %s has the value %s for %s, which the varying component does not list".formatted(
-          id,
-          attributes.get(attribute),
-          attribute
-        )
-      );
     }
   }
 
@@ -612,50 +569,12 @@ public class Vessel implements Oriented2D, Agent {
    *         nothing if the attribute's value is not listed
    */
   private <T> Optional<
-    Factory<? super VesselComponentScope, ? extends T>
+    Factory<? super AgentScope<Vessel>, ? extends T>
   > factoryFor(final VesselComponent<T> component) {
     return switch (component) {
       case final FactoryComponent<T> single -> Optional.of(single.getFactory());
       case final VaryingComponent<T> chosen -> chosen.factoryFor(this);
     };
-  }
-
-  /**
-   * Drops every component that varies by an attribute whose value differs
-   * from {@code previousAttributes}, ending their stores in the reverse of the
-   * order its specification builds them, so that {@link #buildComponents}
-   * gives them anew, even if the same factory is picked.
-   */
-  private void dropComponentsVaryingByChangedAttributes(
-    final Map<String, Object> previousAttributes
-  ) {
-    specification
-      .listedComponents()
-      .filter(
-        component ->
-          component instanceof final VaryingComponent<?> chosen &&
-          !Objects.equals(
-            previousAttributes.get(chosen.getAttribute()),
-            attributes.get(chosen.getAttribute())
-          )
-      )
-      .toList()
-      .reversed()
-      .forEach(this::dropComponent);
-  }
-
-  /**
-   * Ends the store this vessel keeps for {@code component}, if it has one,
-   * and drops what the component built, and the tree if that is the
-   * behaviour.
-   */
-  private void dropComponent(final VesselComponent<?> component) {
-    final Components store = componentStores.remove(component);
-    if (store != null) store.end();
-    components.remove(component);
-    if (component == specification.getBehaviour()) {
-      tree = null;
-    }
   }
 
   /**
@@ -668,7 +587,7 @@ public class Vessel implements Oriented2D, Agent {
   // The vessel keeps under a component only what its factory built, a T
   @SuppressWarnings("unchecked")
   <T> Optional<T> findComponent(final VesselComponent<T> component) {
-    final T product = (T) components.get(component);
+    final T product = (T) selectedComponents.get(component);
     if (product == null) {
       checkState(
         specification

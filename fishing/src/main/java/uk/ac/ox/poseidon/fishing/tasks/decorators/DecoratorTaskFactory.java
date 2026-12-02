@@ -31,15 +31,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /**
  * A {@link TaskFactory} for a gdx-ai {@link Decorator}: builds the
  * decorator node via {@link #newTask()} and attaches a single child, resolved
- * against the current {@link VesselComponentScope}. See {@link AlwaysFailTaskFactory},
+ * against the current {@link AgentScope<Vessel>}. See {@link AlwaysFailTaskFactory},
  * {@link AlwaysSucceedTaskFactory}, {@link InvertTaskFactory},
  * {@link UntilFailTaskFactory} and {@link UntilSuccessTaskFactory} for the
  * concrete decorator types.
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 public abstract class DecoratorTaskFactory<T extends Decorator<Vessel>> extends TaskFactory<T> {
 
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends Task<Vessel>
   > child;
 
@@ -63,7 +63,7 @@ public abstract class DecoratorTaskFactory<T extends Decorator<Vessel>> extends 
    *         attached
    */
   @Override
-  protected T newInstance(final VesselComponentScope scope) {
+  protected T newInstance(final AgentScope<Vessel> scope) {
     final T task = newTask();
     task.addChild(resolve(child, scope).get());
     return task;

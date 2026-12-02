@@ -56,6 +56,7 @@ import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -156,7 +157,7 @@ class VesselWhereaboutsTest {
       specificationOf(behaviour, components)
     );
     vessel.setStartingState(homePortCode, attributes, schedule.now());
-    vessel.buildComponents();
+    vessel.selectComponents();
     vessel.scheduleFirstStep();
     return vessel;
   }
@@ -341,7 +342,7 @@ class VesselWhereaboutsTest {
   }
 
   private static Factory<
-    VesselComponentScope,
+    ? super AgentScope<Vessel>,
     SimpleListener<HasVessel>
   > recordingEventsIn(final List<HasVessel> events) {
     return vesselComponentFactory(scope -> {
@@ -357,9 +358,8 @@ class VesselWhereaboutsTest {
   @Test
   void anUpdateEqualToTheCurrentStateRebuildsNothing() {
     final List<Object> builtComponents = new ArrayList<>();
-    final Factory<VesselComponentScope, Object> build = vesselComponentFactory(
-      _ -> builtComponents.add(new Object())
-    );
+    final Factory<? super AgentScope<Vessel>, Object> build =
+      vesselComponentFactory(_ -> builtComponents.add(new Object()));
     final Vessel vessel = createVessel(
       Optional.of(HOME_PORT_CODE),
       Map.of("generation", "old"),
@@ -413,7 +413,7 @@ class VesselWhereaboutsTest {
   }
 
   @Test
-  void aComponentHearsItsVesselBecomePresent() {
+  void bothSelectionsHearTheVesselBecomePresent() {
     final List<HasVessel> oldEvents = new ArrayList<>();
     final List<HasVessel> newEvents = new ArrayList<>();
 
@@ -424,17 +424,16 @@ class VesselWhereaboutsTest {
       newEvents
     );
 
-    assertThat(oldEvents).isEmpty();
-    assertThat(newEvents).containsExactly(
-      new BecamePresentEvent(vessel, homePort, START)
-    );
+    final var event = new BecamePresentEvent(vessel, homePort, START);
+    assertThat(oldEvents).containsExactly(event);
+    assertThat(newEvents).containsExactly(event);
   }
 
   // The old generation has no reader: its entry is never read.
   @Test
   void aReaderChosenAfterAChangeOfAttributesDatesAStayFromCreation() {
     final Factory<
-      VesselComponentScope,
+      ? super AgentScope<Vessel>,
       Reporter<Vessel, Object, LocalDateTime>
     > neverRead = vesselComponentFactory(_ -> (_, _) -> {
       throw new AssertionError("The old generation was read");
@@ -466,7 +465,7 @@ class VesselWhereaboutsTest {
   }
 
   @Test
-  void aComponentChosenWhileBecomingAbsentHearsIt() {
+  void bothSelectionsHearTheVesselBecomeAbsent() {
     final List<HasVessel> oldEvents = new ArrayList<>();
     final List<HasVessel> newEvents = new ArrayList<>();
 
@@ -477,10 +476,9 @@ class VesselWhereaboutsTest {
       newEvents
     );
 
-    assertThat(oldEvents).isEmpty();
-    assertThat(newEvents).containsExactly(
-      new BecameAbsentEvent(vessel, homePort, START)
-    );
+    final var event = new BecameAbsentEvent(vessel, homePort, START);
+    assertThat(oldEvents).containsExactly(event);
+    assertThat(newEvents).containsExactly(event);
   }
 
   @Test
@@ -504,13 +502,13 @@ class VesselWhereaboutsTest {
 
   /** @return a behaviour listed for the gears PS and OTB only */
   private static VesselComponent<Task<Vessel>> behaviourForPsAndOtb() {
-    final Factory<VesselComponentScope, Task<Vessel>> hourTask =
+    final Factory<? super AgentScope<Vessel>, Task<Vessel>> hourTask =
       vesselComponentFactory(_ -> new HourTask());
     return varyingBy("gear", entry("PS", hourTask), entry("OTB", hourTask));
   }
 
   /** @return a component recording in {@code log} its builds and its ends */
-  private static Factory<VesselComponentScope, Object> recordingBuildsIn(
+  private static Factory<? super AgentScope<Vessel>, Object> recordingBuildsIn(
     final List<String> log
   ) {
     return vesselComponentFactory(scope -> {
@@ -542,7 +540,7 @@ class VesselWhereaboutsTest {
   }
 
   private static Factory<
-    VesselComponentScope,
+    ? super AgentScope<Vessel>,
     Task<Vessel>
   > behaviourRecordingBuildsIn(final List<String> log, final String gear) {
     return vesselComponentFactory(scope -> {
@@ -598,11 +596,7 @@ class VesselWhereaboutsTest {
 
     assertThat(vessel.getWhereabouts()).isEqualTo(new Absent());
     assertThat(vessel.isPresent()).isFalse();
-    assertThat(log).containsExactly(
-      "build behaviour PS",
-      "build",
-      "end behaviour PS"
-    );
+    assertThat(log).containsExactly("build behaviour PS", "build");
     assertThat(heard).containsExactly(
       new BecameAbsentEvent(vessel, homePort, START)
     );
@@ -651,8 +645,6 @@ class VesselWhereaboutsTest {
     assertThat(log).containsExactly(
       "build behaviour PS",
       "build",
-      "end",
-      "end behaviour PS",
       "build behaviour OTB",
       "build"
     );

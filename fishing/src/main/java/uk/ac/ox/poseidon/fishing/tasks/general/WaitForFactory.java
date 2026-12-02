@@ -30,10 +30,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /**
  * A {@link TaskFactory} counterpart of {@link WaitFor}, built via
@@ -47,14 +47,14 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 public class WaitForFactory extends TaskFactory<WaitFor> {
 
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Duration
   > duration;
 
   @Override
-  protected WaitFor newInstance(final VesselComponentScope scope) {
+  protected WaitFor newInstance(final AgentScope<Vessel> scope) {
     return new WaitFor(resolve(duration, scope).get());
   }
 }

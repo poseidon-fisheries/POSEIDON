@@ -47,6 +47,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.fishing.choices.Factories;
@@ -58,10 +60,9 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A change of the attributes a choice reads rebuilds, once, the component
- * chosen so, and nothing else; on register rows given inline.
+ * Component selection and teardown as register statements take effect.
  */
-class RebuildTest {
+class ComponentSelectionTest {
 
   private static final LocalDateTime START = LocalDateTime.of(2001, 1, 1, 0, 0);
   private static final String COLUMNS = """
@@ -73,28 +74,26 @@ class RebuildTest {
   private final List<String> events = new ArrayList<>();
   /** The memory each build of a behaviour found, in order. */
   private final List<Object> memoriesFound = new ArrayList<>();
-  /** The behaviours built, in order. */
-  private final List<Object> behavioursBuilt = new ArrayList<>();
-  /** A vessel-level product, which outlives the vessel's components. */
+  /** A memory shared by the vessel's behaviours. */
   private final MemoryFactory<Cell, Double> memory = Factories.numbersByCell();
   private Simulation simulation;
   private Fleet fleet;
 
   /**
    * Builds a behaviour that runs for {@code days} each time it starts,
-   * recording its build and the end of its store, and the memory it finds.
+   * recording its build, its teardown and the memory it finds.
    */
-  private VesselComponentScopeFactory<Task<Vessel>> behaviourBuilder(
+  private AgentLevelFactory<Vessel, Task<Vessel>> behaviourBuilder(
     final String label,
     final int days
   ) {
-    return new VesselComponentScopeFactory<>() {
+    return new AgentLevelFactory<>() {
       @Override
-      protected Task<Vessel> newInstance(final VesselComponentScope scope) {
+      protected Task<Vessel> newInstance(final AgentScope<Vessel> scope) {
         events.add("build behaviour " + label);
         scope.addTeardown(_ -> events.add("end behaviour " + label));
         memoriesFound.add(memory.get(scope).apply(vesselOf(scope), null));
-        final Task<Vessel> task = new VesselTask() {
+        return new VesselTask() {
           @Override
           public Status execute() {
             return getStatus() == Status.RUNNING
@@ -102,19 +101,17 @@ class RebuildTest {
               : runFor(ofDays(days));
           }
         };
-        behavioursBuilt.add(task);
-        return task;
       }
     };
   }
 
-  /** Builds a component recording its build and the end of its store. */
-  private VesselComponentScopeFactory<Object> componentBuilder(
+  /** Builds a component recording its build and teardown. */
+  private AgentLevelFactory<Vessel, Object> componentBuilder(
     final String label
   ) {
-    return new VesselComponentScopeFactory<>() {
+    return new AgentLevelFactory<>() {
       @Override
-      protected Object newInstance(final VesselComponentScope scope) {
+      protected Object newInstance(final AgentScope<Vessel> scope) {
         events.add("build " + label);
         scope.addTeardown(_ -> events.add("end " + label));
         return new Object();
@@ -200,7 +197,7 @@ class RebuildTest {
   }
 
   @Test
-  void rowsThatKeepTheChosenValuesRebuildNothing() {
+  void rowsThatKeepTheChosenValuesBuildNothingNew() {
     startSimulation(
       behaviourByGear(),
       gearByGear(),
@@ -223,7 +220,7 @@ class RebuildTest {
   }
 
   @Test
-  void aChangedValueRebuildsWhatItChoosesInOrderAndKeepsTheRest() {
+  void aChangedValueBuildsNewSelectionsAndKeepsTheRest() {
     startSimulation(
       behaviourByGear(),
       gearByGear(),
@@ -238,17 +235,16 @@ class RebuildTest {
       "build behaviour PS",
       "build gear PS",
       "build hold",
-      "end gear PS",
-      "end behaviour PS",
       "build behaviour OTB",
       "build gear OTB"
     );
   }
 
   @Test
-  void psThenOtbThenPsGivesAFreshBehaviourAndTheSameMemory() {
+  void psThenOtbThenPsReusesTheFirstBehaviourAndTheSameMemory() {
+    final var behaviour = behaviourByGear();
     startSimulation(
-      behaviourByGear(),
+      behaviour,
       gearByGear(),
       """
       V1,CEN,2000-01-01,,P1,PS,1
@@ -256,19 +252,19 @@ class RebuildTest {
       V1,MOD,2001-01-05,,P1,PS,1
       """
     );
+    stepUntil(START.plusDays(1));
+    final Vessel vessel = fleet.getVessel("V1").orElseThrow();
+    final Task<Vessel> purseSeineBehaviour = behaviour.of(vessel);
+    stepUntil(START.plusDays(3));
+    assertThat(behaviour.of(vessel)).isNotSameAs(purseSeineBehaviour);
+
     stepUntil(START.plusDays(6));
 
+    assertThat(behaviour.of(vessel)).isSameAs(purseSeineBehaviour);
     assertThat(events)
       .filteredOn(event -> event.startsWith("build behaviour"))
-      .containsExactly(
-        "build behaviour PS",
-        "build behaviour OTB",
-        "build behaviour PS"
-      );
-    assertThat(behavioursBuilt.getFirst()).isNotSameAs(
-      behavioursBuilt.getLast()
-    );
-    assertThat(memoriesFound).hasSize(3).containsOnly(memoriesFound.getFirst());
+      .containsExactly("build behaviour PS", "build behaviour OTB");
+    assertThat(memoriesFound).hasSize(2).containsOnly(memoriesFound.getFirst());
   }
 
   @Test
@@ -320,26 +316,37 @@ class RebuildTest {
   }
 
   @Test
-  void anExitEndsTheStoresInTheReverseOfTheSpecificationsOrder() {
+  void teardownRunsOnlyAtExitInReverseRegistrationOrder() {
     startSimulation(
       behaviour(behaviourBuilder("single", 1)),
       gearByGear(),
       """
       V1,CEN,2000-01-01,,P1,OTB,1
       V1,MOD,2001-01-02,,P1,PS,1
-      V1,RET,2001-01-04,,P1,PS,1
+      V1,MOD,2001-01-03,,outside,PS,1
+      V1,RET,2001-01-04,,outside,PS,1
       """
     );
-    stepUntil(START.plusDays(5));
+    stepUntil(START.plusDays(3));
+
+    assertThat(fleet.getVessel("V1").orElseThrow().isPresent()).isFalse();
+    assertThat(events).containsExactly(
+      "build behaviour single",
+      "build gear OTB",
+      "build hold",
+      "build gear PS"
+    );
+
+    stepUntil(START.plusDays(4));
 
     assertThat(events).containsExactly(
       "build behaviour single",
       "build gear OTB",
       "build hold",
-      "end gear OTB",
       "build gear PS",
-      "end hold",
       "end gear PS",
+      "end hold",
+      "end gear OTB",
       "end behaviour single"
     );
   }

@@ -113,7 +113,7 @@ public class VesselSpecification {
   ) {
     final Vessel vessel = fleet.createVessel(id, this);
     vessel.setStartingState(homePortCode, attributes, clock.now());
-    vessel.buildComponents();
+    vessel.selectComponents();
     vessel.scheduleFirstStep();
     return vessel;
   }

@@ -31,15 +31,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 
 /**
- * A {@link VesselComponentScopeFactory} counterpart of {@link EpsilonGreedyPicker},
+ * A {@link AgentLevelFactory} counterpart of {@link EpsilonGreedyPicker},
  * built via {@link Factories#epsilonGreedyPicker}.
  */
 @Getter
@@ -48,30 +48,31 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class EpsilonGreedyPickerFactory<O>
-  extends VesselComponentScopeFactory<Reporter<Vessel, Object, Optional<O>>>
-  implements ReporterFactory<VesselComponentScope, Vessel, Object, Optional<O>>
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Optional<O>>>
+  implements
+    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Optional<O>>
 {
 
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Double
   > epsilon;
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     ? extends Optional<O>
   > explorer;
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     ? extends Optional<O>
   > exploiter;
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends MersenneTwisterFast
   > rng;
 
@@ -81,7 +82,7 @@ public class EpsilonGreedyPickerFactory<O>
    */
   @Override
   protected Reporter<Vessel, Object, Optional<O>> newInstance(
-    final VesselComponentScope scope
+    final AgentScope<Vessel> scope
   ) {
     return new EpsilonGreedyPicker<>(
       resolve(epsilon, scope).get(),

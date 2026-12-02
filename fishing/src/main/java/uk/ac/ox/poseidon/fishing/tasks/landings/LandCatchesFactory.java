@@ -31,13 +31,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 /**
@@ -53,18 +53,18 @@ public class LandCatchesFactory extends TaskFactory<LandCatches> {
 
   private final VesselComponent<? extends Hold> hold;
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Duration
   > duration;
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends MarketGrid
   > marketGrid;
 
   @Override
-  protected LandCatches newInstance(final VesselComponentScope scope) {
+  protected LandCatches newInstance(final AgentScope<Vessel> scope) {
     return new LandCatches(
       hold,
       resolve(duration, scope).get(),

@@ -31,17 +31,17 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 
 /**
- * A {@link VesselComponentScopeFactory} counterpart of {@link NearbyCellPicker},
+ * A {@link AgentLevelFactory} counterpart of {@link NearbyCellPicker},
  * built via {@link Factories#nearbyCellPicker}.
  */
 @Getter
@@ -50,42 +50,47 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NearbyCellPickerFactory
-  extends VesselComponentScopeFactory<Reporter<Vessel, Object, Optional<Cell>>>
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Optional<Cell>>>
   implements
-    ReporterFactory<VesselComponentScope, Vessel, Object, Optional<Cell>>
+    ReporterFactory<
+      AgentScope<? extends Vessel>,
+      Vessel,
+      Object,
+      Optional<Cell>
+    >
 {
 
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends GridPathFinder
   > pathFinder;
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Cell,
     Boolean
   > cellEligibilityCriteria;
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Integer
   > searchRadius;
   private final int maximumWidening;
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     ? extends Optional<Cell>
   > searchCentre;
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
   protected Reporter<Vessel, Object, Optional<Cell>> newInstance(
-    final VesselComponentScope scope
+    final AgentScope<Vessel> scope
   ) {
     return new NearbyCellPicker(
       resolve(pathFinder, scope).get(),

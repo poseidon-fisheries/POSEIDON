@@ -58,7 +58,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
  */
 @ToString(callSuper = true, onlyExplicitlyIncluded = true)
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
-public class AgentScope<A> extends SimulationScope<A> {
+public final class AgentScope<A> extends SimulationScope<A> {
 
   // Typed as A for the teardowns and registries that take it; of() requires
   // it to be an Agent, which supplies the event manager, store and attributes.
@@ -72,18 +72,6 @@ public class AgentScope<A> extends SimulationScope<A> {
   ) {
     super(simulationScope, agent::get);
     this.agent = agent;
-  }
-
-  /**
-   * Copy constructor: a scope of exactly this class over the same simulation
-   * and agent as {@code scope}, which may be narrower.
-   *
-   * @param scope the scope whose simulation, context and agent this scope
-   *              shares
-   */
-  protected AgentScope(final AgentScope<A> scope) {
-    super(scope);
-    this.agent = scope.agent;
   }
 
   /**
@@ -111,7 +99,7 @@ public class AgentScope<A> extends SimulationScope<A> {
 
   /** @return the scoped agent's store */
   @Override
-  protected Components getFactoryComponents() {
+  Components getFactoryComponents() {
     return getAgent().getFactoryComponents();
   }
 
@@ -156,10 +144,5 @@ public class AgentScope<A> extends SimulationScope<A> {
     final T item
   ) {
     getFactoryComponents().addTeardown(registry.register(agent.get(), item));
-  }
-
-  @Override
-  protected Scope at(final Class<? extends Scope> level) {
-    return level == AgentScope.class ? new AgentScope<>(this) : super.at(level);
   }
 }

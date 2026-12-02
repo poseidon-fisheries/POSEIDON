@@ -31,6 +31,7 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.Fisheable;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
@@ -38,7 +39,6 @@ import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
@@ -58,22 +58,22 @@ public class FishingFactory extends TaskFactory<Fishing> {
   private final VesselComponent<? extends Hold> hold;
   private final VesselComponent<? extends FuelTank> fuelTank;
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Fisheable
   > fisheable;
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends CatchSorting
   > catchSorting;
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends DiscardMortality
   > discardMortality;
 
   @Override
-  protected Fishing newInstance(final VesselComponentScope scope) {
+  protected Fishing newInstance(final AgentScope<Vessel> scope) {
     return new Fishing(
       gear,
       hold,

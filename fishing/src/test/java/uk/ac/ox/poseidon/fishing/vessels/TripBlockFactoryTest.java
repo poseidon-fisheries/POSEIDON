@@ -26,7 +26,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.Task;
@@ -46,20 +45,18 @@ final class TripBlockFactoryTest {
   // Kept in fields: a scope holds its vessel weakly
   private final Simulation simulation = mock(Simulation.class);
   private final Vessel vessel = mock(Vessel.class);
-  private final VesselComponentScope scope = scope();
+  private final AgentScope<Vessel> scope = scope();
 
   @SuppressWarnings("unchecked")
   private final Task<Vessel> child = mock(Task.class);
 
-  private VesselComponentScope scope() {
+  private AgentScope<Vessel> scope() {
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getTemporalSchedule()).thenReturn(
       mock(TemporalSchedule.class)
     );
-    return componentScopeOf(
-      AgentScope.of(SimulationScope.of(simulation), vessel)
-    );
+    return AgentScope.of(SimulationScope.of(simulation), vessel);
   }
 
   @Test

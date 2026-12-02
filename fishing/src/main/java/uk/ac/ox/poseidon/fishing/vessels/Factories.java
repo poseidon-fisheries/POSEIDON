@@ -34,6 +34,8 @@ import java.util.Map;
 import java.util.Optional;
 import org.joda.money.Money;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
@@ -64,7 +66,7 @@ public final class Factories {
    */
   public static <R> OneValueFromFactory<R> oneValueFrom(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Void,
       ? super Void,
       ? extends R
@@ -216,7 +218,7 @@ public final class Factories {
    * @see FactoryComponent
    */
   public static <T> FactoryComponent<T> vesselComponent(
-    final Factory<? super VesselComponentScope, ? extends T> factory
+    final Factory<? super AgentScope<Vessel>, ? extends T> factory
   ) {
     return new FactoryComponent<>(factory);
   }
@@ -234,7 +236,7 @@ public final class Factories {
     final String attribute,
     final Map.Entry<
       String,
-      ? extends Factory<? super VesselComponentScope, ? extends T>
+      ? extends Factory<? super AgentScope<Vessel>, ? extends T>
     >... entries
   ) {
     return VaryingComponent.<T>builder()
@@ -242,7 +244,7 @@ public final class Factories {
       .factories(
         ImmutableMap.<
           String,
-          Factory<? super VesselComponentScope, ? extends T>
+          Factory<? super AgentScope<Vessel>, ? extends T>
         >builder()
           .putAll(Arrays.asList(entries))
           .buildOrThrow()
@@ -259,7 +261,7 @@ public final class Factories {
    * @see FactoryComponent
    */
   public static FactoryComponent<Task<Vessel>> behaviour(
-    final Factory<? super VesselComponentScope, ? extends Task<Vessel>> rootTask
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> rootTask
   ) {
     return new FactoryComponent<>(rootTask);
   }
@@ -279,13 +281,13 @@ public final class Factories {
   @SafeVarargs
   public static TripBlockFactory trip(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
@@ -314,19 +316,19 @@ public final class Factories {
   @SafeVarargs
   public static TripBlockFactory trip(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Void,
       ? super Trip,
       ? extends Money
     > tripCost,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
@@ -353,13 +355,13 @@ public final class Factories {
   @SafeVarargs
   public static FishingTripBlockFactory fishingTrip(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
@@ -388,19 +390,19 @@ public final class Factories {
   @SafeVarargs
   public static FishingTripBlockFactory fishingTrip(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Void,
       ? super Trip,
       ? extends Money
     > tripCost,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
@@ -413,13 +415,13 @@ public final class Factories {
 
   /**
    * @param listener the factory giving the vessel's listener
-   * @return a {@link VesselComponentScopeFactory} that registers the vessel's
+   * @return a {@link AgentLevelFactory} that registers the vessel's
    *         listener on the vessel's event manager and gives it; make it one
    *         of the vessel's components
    * @see VesselEventListenerFactory
    */
   public static <L extends Listener<?>> VesselEventListenerFactory<L> vesselEventListener(
-    final Factory<? super VesselComponentScope, ? extends L> listener
+    final Factory<? super AgentScope<Vessel>, ? extends L> listener
   ) {
     return new VesselEventListenerFactory<>(listener);
   }

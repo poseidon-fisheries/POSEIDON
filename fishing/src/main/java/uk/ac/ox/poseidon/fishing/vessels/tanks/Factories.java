@@ -27,8 +27,9 @@ import static uk.ac.ox.poseidon.core.quantities.Factories.volumeOf;
 
 import javax.measure.Quantity;
 import javax.measure.quantity.Volume;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /** Factories for a vessel's {@link FuelTank}. */
 public final class Factories {
@@ -38,16 +39,16 @@ public final class Factories {
   /**
    * @param capacity    the tank's total capacity
    * @param currentFuel the tank's starting fuel level
-   * @return a component-level factory for a {@link SimpleFuelTank}
+   * @return an agent-level factory for a {@link SimpleFuelTank}
    * @see SimpleFuelTank
    */
   public static SimpleFuelTankFactory tank(
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Volume>
     > capacity,
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Volume>
     > currentFuel
   ) {
@@ -56,13 +57,13 @@ public final class Factories {
 
   /**
    * @param capacity the tank's total capacity, also its starting fuel level
-   * @return a component-level factory for a full
+   * @return an agent-level factory for a full
    *         {@link SimpleFuelTank}
    * @see SimpleFuelTank
    */
   public static SimpleFuelTankFactory fullTank(
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Volume>
     > capacity
   ) {
@@ -71,13 +72,13 @@ public final class Factories {
 
   /**
    * @param capacity the tank's total capacity
-   * @return a component-level factory for an empty
+   * @return an agent-level factory for an empty
    *         {@link SimpleFuelTank}
    * @see SimpleFuelTank
    */
   public static SimpleFuelTankFactory emptyTank(
     final Factory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Volume>
     > capacity
   ) {

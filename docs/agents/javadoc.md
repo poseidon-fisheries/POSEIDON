@@ -34,10 +34,10 @@ level base classes' is a pointer, not prose:
   `A {@link GlobalLevelFactory} counterpart of {@link Component}, built via {@link Factories#method(Factory)}.`
   Name the level factory the class's ancestry is rooted in
   (`GlobalLevelFactory`, `SimulationLevelFactory`, `AgentLevelFactory`,
-  `DerivedLevelFactory` in `core`; `VesselComponentScopeFactory` in `fishing`),
-  walking past any intermediate template base that is not itself one
-  (`RelativeDateTimeFactory`, `AbstractQuantityFactory`). The "built via" half
-  is a real `{@link}`, not `{@code}`, and depends on what builds the component:
+  `DerivedLevelFactory` in `core`), walking past any intermediate template base
+  that is not itself one (`RelativeDateTimeFactory`, `AbstractQuantityFactory`).
+  The "built via" half is a real `{@link}`, not `{@code}`, and depends on what
+  builds the component:
   - **One method, however many overloads** (the common case, so check it first):
     link straight to it. Name one overload's erased parameters if it is
     overloaded (`{@link Factories#method(Factory)}`); Javadoc renders the label.

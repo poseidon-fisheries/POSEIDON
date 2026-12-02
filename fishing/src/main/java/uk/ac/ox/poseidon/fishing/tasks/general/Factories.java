@@ -27,10 +27,10 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import com.badlogic.gdx.ai.btree.Task;
 import java.time.Duration;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /**
  * Factories for general-purpose vessel behavior-tree leaves: checks, waits, and
@@ -49,7 +49,7 @@ public final class Factories {
    */
   public static VesselPredicateTaskFactory checkThat(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Boolean
@@ -69,13 +69,13 @@ public final class Factories {
    */
   public static <T> VesselPredicateTaskFactory checkThat(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       T
     > subject,
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super T,
       Boolean
@@ -93,7 +93,7 @@ public final class Factories {
    */
   public static WaitForFactory waitFor(
     final ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Duration
@@ -108,7 +108,7 @@ public final class Factories {
    *         {@code duration}
    */
   public static WaitForFactory waitFor(
-    final Factory<? super VesselComponentScope, ? extends Duration> duration
+    final Factory<? super AgentScope<Vessel>, ? extends Duration> duration
   ) {
     return waitFor(constant(duration));
   }
@@ -123,11 +123,8 @@ public final class Factories {
    * @see SucceedOrWaitFactory
    */
   public static SucceedOrWaitFactory succeedOrWait(
-    final Factory<
-      ? super VesselComponentScope,
-      ? extends Task<Vessel>
-    > mainTask,
-    final Factory<? super VesselComponentScope, ? extends Task<Vessel>> waitTask
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> mainTask,
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> waitTask
   ) {
     return new SucceedOrWaitFactory(mainTask, waitTask);
   }

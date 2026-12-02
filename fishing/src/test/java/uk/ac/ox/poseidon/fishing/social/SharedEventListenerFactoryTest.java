@@ -29,7 +29,6 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.fishingActionSharer;
 import static uk.ac.ox.poseidon.fishing.social.Factories.sharedFishingActionListener;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
 import com.google.common.collect.ImmutableSet;
 import java.util.ArrayList;
@@ -47,7 +46,6 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 class SharedEventListenerFactoryTest {
 
@@ -58,11 +56,7 @@ class SharedEventListenerFactoryTest {
   private final SimulationScope<Void> simulationScope = SimulationScope.of(
     simulation
   );
-  private final Components componentStoreB = new Components();
-  private final VesselComponentScope scopeB = componentScopeOf(
-    AgentScope.of(simulationScope, b),
-    componentStoreB
-  );
+  private final AgentScope<Vessel> scopeB = AgentScope.of(simulationScope, b);
   private final SocialNetworkFactory network = socialNetwork(globally(fleet));
   private final EventSharerFactory<FishingActionEvent> fishingActionSharer =
     fishingActionSharer(network);
@@ -139,10 +133,10 @@ class SharedEventListenerFactoryTest {
   }
 
   @Test
-  void theListenerHearsNothingOnceItsComponentEnds() {
+  void theListenerHearsNothingOnceTheVesselComponentsEnd() {
     final RecordingListener listenerOfB = factory.get(scopeB);
     network.get(simulationScope).addTie(a, b);
-    componentStoreB.end();
+    b.getFactoryComponents().end();
 
     fishingActionSharer.get(simulationScope).receive(fishingEventBy(a));
 

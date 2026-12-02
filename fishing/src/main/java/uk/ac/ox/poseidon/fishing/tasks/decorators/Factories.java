@@ -23,9 +23,9 @@
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
 import com.badlogic.gdx.ai.btree.Task;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /** Factories for behavior-tree decorator nodes wrapping a single child task. */
 public final class Factories {
@@ -39,7 +39,7 @@ public final class Factories {
    * @see UntilFailTaskFactory
    */
   public static UntilFailTaskFactory untilFail(
-    final Factory<? super VesselComponentScope, ? extends Task<Vessel>> child
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     return new UntilFailTaskFactory(child);
   }
@@ -51,7 +51,7 @@ public final class Factories {
    * @see UntilSuccessTaskFactory
    */
   public static UntilSuccessTaskFactory untilSuccess(
-    final Factory<? super VesselComponentScope, ? extends Task<Vessel>> child
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     return new UntilSuccessTaskFactory(child);
   }
@@ -63,7 +63,7 @@ public final class Factories {
    * @see InvertTaskFactory
    */
   public static InvertTaskFactory invert(
-    final Factory<? super VesselComponentScope, ? extends Task<Vessel>> child
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     return new InvertTaskFactory(child);
   }
@@ -75,7 +75,7 @@ public final class Factories {
    * @see AlwaysSucceedTaskFactory
    */
   public static AlwaysSucceedTaskFactory alwaysSucceed(
-    final Factory<? super VesselComponentScope, ? extends Task<Vessel>> child
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     return new AlwaysSucceedTaskFactory(child);
   }
@@ -87,7 +87,7 @@ public final class Factories {
    * @see AlwaysFailTaskFactory
    */
   public static AlwaysFailTaskFactory alwaysFail(
-    final Factory<? super VesselComponentScope, ? extends Task<Vessel>> child
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     return new AlwaysFailTaskFactory(child);
   }

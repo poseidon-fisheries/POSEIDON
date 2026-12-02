@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 /**
  * An {@link AgentLevelFactory} of a plain memory: a function always giving
  * the same entries. Each agent owns separate entries for each factory
- * object, shared by all its readers and recorders across component rebuilds.
+ * object, shared by all its readers and recorders throughout its lifetime.
  * It needs nothing of a vessel, so it builds for any agent.
  * Built via {@link Factories#numbersByCell()}.
  * @param <K> the entry key type

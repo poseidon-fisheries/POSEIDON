@@ -32,13 +32,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link VesselComponentScopeFactory} counterpart of
+ * A {@link AgentLevelFactory} counterpart of
  * {@link StandardBiomassHold}, which refuses to have its store ended while
  * it holds catch, built via {@link Factories#standardBiomassHold}.
  */
@@ -48,20 +49,20 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class StandardBiomassHoldFactory
-  extends VesselComponentScopeFactory<StandardBiomassHold>
+  extends AgentLevelFactory<Vessel, StandardBiomassHold>
 {
 
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends Quantity<Mass>
   > capacity;
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends CatchCategoriser
   > catchCategoriser;
 
   @Override
-  protected StandardBiomassHold newInstance(final VesselComponentScope scope) {
+  protected StandardBiomassHold newInstance(final AgentScope<Vessel> scope) {
     final StandardBiomassHold hold = new StandardBiomassHold(
       resolve(catchCategoriser, scope).get(),
       resolve(capacity, scope).get().to(KILOGRAM).getValue().doubleValue()

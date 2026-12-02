@@ -29,13 +29,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link VesselComponentScopeFactory} counterpart of
+ * A {@link AgentLevelFactory} counterpart of
  * {@link InfiniteBiomassHold}, which refuses to have its store ended while it holds
  * catch, built via {@link Factories#infiniteBiomassHold}.
  */
@@ -45,16 +46,16 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class InfiniteBiomassHoldFactory
-  extends VesselComponentScopeFactory<InfiniteBiomassHold>
+  extends AgentLevelFactory<Vessel, InfiniteBiomassHold>
 {
 
   private final Factory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? extends CatchCategoriser
   > catchCategoriser;
 
   @Override
-  protected InfiniteBiomassHold newInstance(final VesselComponentScope scope) {
+  protected InfiniteBiomassHold newInstance(final AgentScope<Vessel> scope) {
     final InfiniteBiomassHold hold = new InfiniteBiomassHold(
       resolve(catchCategoriser, scope).get()
     );

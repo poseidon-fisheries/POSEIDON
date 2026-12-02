@@ -29,6 +29,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.events.Listener;
 
@@ -48,14 +50,17 @@ import uk.ac.ox.poseidon.core.events.Listener;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class VesselEventListenerFactory<L extends Listener<?>> extends VesselComponentScopeFactory<L> {
+public class VesselEventListenerFactory<L extends Listener<?>> extends AgentLevelFactory<
+  Vessel,
+  L
+> {
 
-  private final Factory<? super VesselComponentScope, ? extends L> listener;
+  private final Factory<? super AgentScope<Vessel>, ? extends L> listener;
 
   @Override
-  protected L newInstance(final VesselComponentScope scope) {
+  protected L newInstance(final AgentScope<Vessel> scope) {
     final L listener = resolve(this.listener, scope).get();
-    scope.addListener(listener);
+    addListener(scope, listener);
     return listener;
   }
 }

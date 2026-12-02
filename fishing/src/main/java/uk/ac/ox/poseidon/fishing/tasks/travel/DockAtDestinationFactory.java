@@ -30,8 +30,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link TaskFactory} counterpart of {@link DockAtDestination}, built via
@@ -45,7 +46,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 public class DockAtDestinationFactory extends TaskFactory<DockAtDestination> {
 
   @Override
-  protected DockAtDestination newInstance(final VesselComponentScope scope) {
+  protected DockAtDestination newInstance(final AgentScope<Vessel> scope) {
     return new DockAtDestination(resolve(clock(), scope).get());
   }
 }

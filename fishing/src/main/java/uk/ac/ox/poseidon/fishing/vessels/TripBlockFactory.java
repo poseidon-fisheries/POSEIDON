@@ -39,6 +39,7 @@ import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -58,7 +59,7 @@ import uk.ac.ox.poseidon.geography.Destination;
 public class TripBlockFactory extends TaskFactory<TripBlock> {
 
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     ? extends Optional<? extends Destination>
@@ -68,7 +69,7 @@ public class TripBlockFactory extends TaskFactory<TripBlock> {
   @Singular
   private final ImmutableList<
     ? extends ReporterFactory<
-      ? super VesselComponentScope,
+      ? super AgentScope<Vessel>,
       ? super Void,
       ? super Trip,
       ? extends Money
@@ -77,11 +78,11 @@ public class TripBlockFactory extends TaskFactory<TripBlock> {
 
   @Singular
   private final ImmutableList<
-    ? extends Factory<? super VesselComponentScope, ? extends Task<Vessel>>
+    ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
   > children;
 
   @Override
-  protected TripBlock newInstance(final VesselComponentScope scope) {
+  protected TripBlock newInstance(final AgentScope<Vessel> scope) {
     return newTripBlock(
       resolve(initialDestination, scope).get(),
       resolve(clock(), scope).get(),

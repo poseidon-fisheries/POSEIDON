@@ -30,10 +30,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
@@ -50,16 +50,14 @@ public class ChooseNextDestinationFactory
 {
 
   private final ReporterFactory<
-    ? super VesselComponentScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Optional<Cell>
   > destination;
 
   @Override
-  protected ChooseNextDestination newInstance(
-    final VesselComponentScope scope
-  ) {
+  protected ChooseNextDestination newInstance(final AgentScope<Vessel> scope) {
     return new ChooseNextDestination(resolve(destination, scope).get());
   }
 }

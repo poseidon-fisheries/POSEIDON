@@ -34,9 +34,7 @@ import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.fishing.vessels.GivenComponents;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -51,8 +49,9 @@ class CurrentPortStayStartDateTimeFactoryTest {
   );
 
   private final Simulation simulation = mock(Simulation.class);
-  private final CurrentPortStayStartDateTimeFactory<VesselComponentScope> factory =
-    currentPortStayStartDateTime();
+  private final CurrentPortStayStartDateTimeFactory<
+    AgentScope<Vessel>
+  > factory = currentPortStayStartDateTime();
 
   {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
@@ -67,10 +66,8 @@ class CurrentPortStayStartDateTimeFactoryTest {
     return vessel;
   }
 
-  private VesselComponentScope componentScopeOf(final Vessel vessel) {
-    return GivenComponents.componentScopeOf(
-      AgentScope.of(SimulationScope.of(simulation), vessel)
-    );
+  private AgentScope<Vessel> scopeOf(final Vessel vessel) {
+    return AgentScope.of(SimulationScope.of(simulation), vessel);
   }
 
   // Stateless, the reader is global: one serves every vessel, each read
@@ -80,10 +77,10 @@ class CurrentPortStayStartDateTimeFactoryTest {
     final Vessel first = vesselDockedSince(STAY_START);
     final Vessel second = vesselDockedSince(STAY_START.plusDays(2));
     final Reporter<Vessel, Object, LocalDateTime> reader = factory.get(
-      componentScopeOf(first)
+      scopeOf(first)
     );
 
-    assertThat(factory.get(componentScopeOf(second))).isSameAs(reader);
+    assertThat(factory.get(scopeOf(second))).isSameAs(reader);
     assertThat(reader.apply(first, null)).isEqualTo(STAY_START);
     assertThat(reader.apply(second, null)).isEqualTo(STAY_START.plusDays(2));
   }

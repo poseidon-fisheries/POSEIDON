@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * An {@link AgentLevelFactory} counterpart of
  * {@link HasStartedFishingTripToday}, which it registers on the vessel's event
  * manager. Each vessel gets one, kept for the vessel's life, so the date of its
- * last fishing trip outlives a rebuild of the component that reads it, such as
+ * last fishing trip is retained across behaviour changes, such as
  * its behaviour after a change of gear. Built via
  * {@link Factories#hasStartedFishingTripToday()}.
  */

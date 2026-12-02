@@ -3,18 +3,14 @@
 How the framework turns a scenario into a running simulation. The rules for
 writing factories and scenarios are in `architecture.md`.
 
-## Product stores
+## Component ownership
 
-`ComponentFactory` (`core/.../ComponentFactory.java`) builds a factory's product
-once per owner and keeps it in a `Components` keyed by factory identity: the
-simulation's store for a simulation-level factory, the vessel's for a
-vessel-level one, and the factory's own store for a global one. Sharing is
-declared by two things only: the factory's scope, and referencing the same
-factory object from several places. Two distinct factory objects never share a
-product, however equal their values, so a copy made by derivation builds its
-own. A simulation's store ends when the simulation finishes, and refuses any
-later build. Ending a store first runs the teardowns of the registrations made
-for its products, the last made first.
+`ComponentFactory` builds once per owner and keeps the result in a `Components`
+keyed by factory identity. The owner is the simulation, the agent or the global
+factory according to the factory's level. The same factory object given to
+several inputs shares its component at that level. A copy made by derivation
+builds its own. Each owner has one stack of teardowns, run in reverse
+registration order when its components end.
 
 ## Levels and scopes
 
@@ -47,13 +43,10 @@ global `ReporterFactory` whose product reads the vessel's component), so it goes
 wherever a reporter of a vessel is expected: a picker takes the option values'
 component as the option values of the vessel it picks for.
 
-The vessel builds the components its vessel specification lists, each under a
-`VesselComponentScope` carrying a store of its own, so each has a lifetime of
-its own, and keeps what each built under it. Components are compared by
-identity, as the keys they are. What holds the working state of one component
-(tasks, the behaviour, holds, learners, listener wrappers) extends
-`VesselComponentScopeFactory`; what a vessel knows across components (memories,
-option values) is vessel-level.
+The vessel resolves the factories of its listed components in its
+`AgentScope<Vessel>`. The vessel's selection gives the instance that direct
+resolution of that same factory gives. Tasks, holds, fuel tanks and listener
+wrappers that need their own instance per vessel use `AgentLevelFactory`.
 
 A varying component
 (`varyingBy("main_fishing_gear", entry("PS", purseSeine), entry("OTB", bottomTrawl))`)
@@ -68,7 +61,8 @@ fail when the component is constructed. Missing attributes and values of another
 type fail when the vessel is given the component. With no listed values, there
 is no key type to check, but the attribute is still required. A varying
 component reads an attribute only, never another component, and a component
-property drawn by `oneValueFrom` is drawn when its component is built.
+property drawn by `oneValueFrom` is drawn on the sampling factory's first
+resolution for the vessel.
 
 Only the vessel builds what a component's factories build: building the
 component itself builds only its reader. Before a simulation starts, the
@@ -102,7 +96,7 @@ behaviour first if its attributes select one, then the others as listed; only
 then is its first step scheduled, at the current instant. The fleet announces no
 entry.
 
-## Statements, rebuilds and exits
+## Statements, selection and exits
 
 A source states things about an existing vessel through the fleet: an
 `AttributeUpdate` (values for the attributes it names; a missing value removes
@@ -118,29 +112,21 @@ every statement due at an instant is queued before any vessel steps then, and a
 vessel takes its first step at the instant it is created. A vessel's account
 changes at once, from any call.
 
-The vessel compares what a source states with its current state, since another
-source may already have applied it: once the queue is applied, a vessel, present
-or absent, rebuilds every component that varies by an attribute whose value
-actually changed, even if the same factory is picked: their stores end in the
-reverse of the build order, then they are built in that order, each under a
-fresh store; every other component, the vessel's own store (its memories) and
-its account stay. The behaviour is one of them: an absent vessel's attributes
-select it as a present one's do, and its tree is renewed there and then. A hold
-that still holds catch refuses to have its store ended, so a rebuild or an exit
-only ever drops an empty hold.
+When the queue changes the vessel's attributes, a present or absent vessel
+selects the factories for the new attributes. A newly selected factory builds if
+this is its first resolution for the owner. Returning to an earlier selection
+preserves its instance and state. The vessel renews its behaviour tree when it
+selects a different root task. Its account stays.
 
-Once the queue is applied, the vessel is present or absent as "Whereabouts"
-says. A vessel's components last its life: absence only stops its behaviour
-stepping, so becoming absent drops nothing and becoming present builds only what
-a change of attributes selects. Its listeners stay registered while it is
-absent, and the fishing event sharer delivers shared observations only to
-present recipients. An exit ends the queue: the vessel checks it is not at sea,
-ends its component stores in the reverse of the build order, then its own store;
-it leaves the vessel field and becomes absent, announcing `BecameAbsentEvent` if
-it was docked when the queue started; then it leaves the fleet, which announces
-the exit to its exit listeners (`addExitListener`) and keeps the id with its
-exit date, so that a later statement about it is an error and ids are never
-reused.
+Becoming absent stops the behaviour stepping. Components and listener
+registrations last until exit. The fishing event sharer delivers shared
+observations only to present recipients. At exit, the vessel checks that it is
+away from sea and ends its components, with teardowns in reverse registration
+order. A hold with catch refuses the exit. The vessel leaves the field and
+becomes absent, broadcasting `BecameAbsentEvent` if it was docked when the queue
+started. Then it leaves the fleet, which announces the exit to its exit
+listeners (`addExitListener`) and records the exit date against the id so later
+statements fail and the id cannot be reused.
 
 ## Whereabouts
 
@@ -169,12 +155,12 @@ resolves again becomes present, docked at its home port. A move between modelled
 home ports leaves the vessel where it is and announces nothing: whether and when
 it travels to its new home port is up to the scenario's behaviour. The vessel
 compares its whereabouts before and after its whole queue, announces at most one
-net change after the components are rebuilt, and checks the at-sea error on the
-net result. Both events carry the vessel, the date and the port, go on the
-vessel's own event manager (which forwards to the fleet's), and are distinct
-from docking events, so trip and effort listeners never read them as departures
-or arrivals. The date is the step's, which `StepScheduler` passes to the vessel;
-the vessel holds no clock. Both `DockingEvent` and `BecamePresentEvent` are a
+net change after component selection, and checks the at-sea error on the net
+result. Both events carry the vessel, the date and the port, go on the vessel's
+own event manager (which forwards to the fleet's), and are distinct from docking
+events, so trip and effort listeners never read them as departures or arrivals.
+The date is the step's, which `StepScheduler` passes to the vessel; the vessel
+holds no clock. Both `DockingEvent` and `BecamePresentEvent` are a
 `PortStayStartEvent`.
 
 A stay at port starts when the vessel docks, at the docking's date, when it

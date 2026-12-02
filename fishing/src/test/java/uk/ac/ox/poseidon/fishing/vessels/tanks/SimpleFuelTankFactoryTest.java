@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.vessels.tanks;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.tank;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +35,6 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.quantities.VolumeFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 class SimpleFuelTankFactoryTest {
 
@@ -81,9 +79,7 @@ class SimpleFuelTankFactoryTest {
     assertThat(secondTank.getCurrentFuelInLitres()).isEqualTo(100.0);
   }
 
-  private VesselComponentScope componentScope(final Vessel vessel) {
-    return componentScopeOf(
-      AgentScope.of(SimulationScope.of(simulation), vessel)
-    );
+  private AgentScope<Vessel> componentScope(final Vessel vessel) {
+    return AgentScope.of(SimulationScope.of(simulation), vessel);
   }
 }

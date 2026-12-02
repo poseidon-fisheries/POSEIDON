@@ -55,7 +55,7 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.IndexedBiomassCatchabilityGearFac
 import uk.ac.ox.poseidon.fishing.vessels.reporters.VesselPropertyFactory;
 
 // In this package, not the module's root, because the test builds a
-// VesselComponentScope, whose constructor is package-private on purpose.
+// AgentScope<Vessel>, whose constructor is package-private on purpose.
 final class FactoryProductsTest {
 
   private static final Set<Class<?>> EXCLUDED = Set.of(
@@ -107,10 +107,7 @@ final class FactoryProductsTest {
   Stream<DynamicTest> everyFactoryBuildsItsProduct() throws IOException {
     return FactoryProducts.everyFactoryBuildsItsProduct(
       "uk.ac.ox.poseidon.fishing",
-      new VesselComponentScope(
-        AgentScope.of(SimulationScope.of(simulation), vessel),
-        new Components()
-      ),
+      AgentScope.of(SimulationScope.of(simulation), vessel),
       clazz -> EXCLUDED.contains(clazz)
     );
   }

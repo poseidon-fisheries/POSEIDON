@@ -32,12 +32,15 @@ import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -46,11 +49,13 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
+import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.ComponentPropertyFactory;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
@@ -62,9 +67,9 @@ import uk.ac.ox.poseidon.io.ScenarioWriter;
  */
 class VaryingComponentTest {
 
-  private final Factory<VesselComponentScope, Object> ps =
+  private final Factory<? super AgentScope<Vessel>, Object> ps =
     vesselComponentFactory(_ -> "PS");
-  private final Factory<VesselComponentScope, Object> other =
+  private final Factory<? super AgentScope<Vessel>, Object> other =
     vesselComponentFactory(_ -> "other");
 
   /** A behaviour that runs for a day, so that a present vessel can step. */
@@ -72,7 +77,9 @@ class VaryingComponentTest {
 
     @Override
     public Status execute() {
-      return runFor(Duration.ofDays(1));
+      return getStatus() == Status.RUNNING
+        ? Status.SUCCEEDED
+        : runFor(Duration.ofDays(1));
     }
   }
 
@@ -234,9 +241,9 @@ class VaryingComponentTest {
 
   @Test
   void factoriesOfTwoGearClassesGiveAComponentOfAGear() {
-    final Factory<VesselComponentScope, SeineGear> seine =
+    final Factory<? super AgentScope<Vessel>, SeineGear> seine =
       vesselComponentFactory(_ -> new SeineGear());
-    final Factory<VesselComponentScope, TrawlGear> trawl =
+    final Factory<? super AgentScope<Vessel>, TrawlGear> trawl =
       vesselComponentFactory(_ -> new TrawlGear());
 
     final var gear = takesAGear(
@@ -244,6 +251,57 @@ class VaryingComponentTest {
     );
 
     assertThat(gear.getFactories()).hasSize(2);
+  }
+
+  @Test
+  void returningToTrawlKeepsTheGearAndItsState() {
+    final var trawl = vesselComponentFactory(_ -> new TrawlGear());
+    final var directTrawl = vesselComponent(trawl);
+    final VaryingComponent<TestGear> gear = varyingBy(
+      "gear",
+      entry("OTB", trawl),
+      entry("PS", vesselComponentFactory(_ -> new SeineGear()))
+    );
+    final var specification = vesselSpecification(
+      fleet(
+        globally(mock(VesselField.class)),
+        globally(portGridWithTheHomePort())
+      ),
+      behaviour(vesselComponentFactory(_ -> new WaitingADay())),
+      entry("directTrawl", directTrawl),
+      entry("gear", gear)
+    );
+    final var simulation = Scenario.builder()
+      .startingDateTime(dateTime(LocalDateTime.of(2001, 1, 1, 0, 0)))
+      .component("specification", specification)
+      .build()
+      .startNewSimulation();
+    try {
+      final Vessel vessel = simulation
+        .getComponent(VesselSpecification.class)
+        .create("V1", Optional.of(HOME_PORT_CODE), Map.of("gear", "OTB"));
+      final TestGear trawlGear = gear.of(vessel);
+      trawlGear.fish(mock(Fisheable.class));
+      simulation.schedule.step(simulation);
+
+      vessel.queue(
+        new AttributeUpdate(ImmutableMap.of("gear", "PS"), ImmutableSet.of())
+      );
+      simulation.schedule.step(simulation);
+      assertThat(gear.of(vessel)).isInstanceOf(SeineGear.class);
+
+      vessel.queue(
+        new AttributeUpdate(ImmutableMap.of("gear", "OTB"), ImmutableSet.of())
+      );
+      simulation.schedule.step(simulation);
+
+      assertThat(gear.of(vessel))
+        .isSameAs(trawlGear)
+        .isSameAs(directTrawl.of(vessel));
+      assertThat(gear.of(vessel).operations).isEqualTo(1);
+    } finally {
+      simulation.finish();
+    }
   }
 
   private static VaryingComponent<? extends Gear> takesAGear(
@@ -325,6 +383,8 @@ class VaryingComponentTest {
 
   private abstract static class TestGear implements Gear {
 
+    private int operations;
+
     @Override
     public Supplier<Duration> getDurationSupplier() {
       return () -> Duration.ZERO;
@@ -337,6 +397,7 @@ class VaryingComponentTest {
 
     @Override
     public Bucket fish(final Fisheable fisheable) {
+      operations++;
       return Bucket.empty();
     }
   }

@@ -30,9 +30,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 
 /**
  * A {@link BranchTaskFactory} for a gdx-ai {@link Sequence}: runs its children
@@ -51,7 +51,7 @@ public class SequenceTaskFactory extends BranchTaskFactory<Sequence<Vessel>> {
    */
   public SequenceTaskFactory(
     final List<
-      ? extends Factory<? super VesselComponentScope, ? extends Task<Vessel>>
+      ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
     > children
   ) {
     super(ImmutableList.copyOf(children));

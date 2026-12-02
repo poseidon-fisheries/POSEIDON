@@ -29,14 +29,11 @@ import uk.ac.ox.poseidon.core.Scope;
 /**
  * One of a vessel's components, such as its gear: what builds it, a single
  * factory ({@link FactoryComponent}) or the factory a vessel attribute
- * selects ({@link VaryingComponent}), and the key under which each vessel
- * keeps what was built, with a store of its own, so with a lifetime of its own. The
- * vessel builds it, when it is created and again when a change of attributes
- * selects a factory anew. Readers get a vessel's current component when
- * they use it, through {@link #of} or {@link #findIn}, or by taking this as a
- * reporter of the vessel: its product is a function from a vessel to that
- * vessel's component, and building it never builds the component. It is
- * compared by identity, as the key it is.
+ * selects ({@link VaryingComponent}). The vessel keeps its current selection
+ * under this key, compared by identity. Each selected factory gives the same
+ * instance as a direct resolution for that owner. Use {@link #of} or
+ * {@link #findIn} to read the current selection. As a reporter this component
+ * reads the given vessel's selection.
  *
  * @param <T> the type of the component
  */

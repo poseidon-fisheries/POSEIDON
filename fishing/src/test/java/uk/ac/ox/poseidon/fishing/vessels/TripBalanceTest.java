@@ -183,7 +183,7 @@ class TripBalanceTest {
       .when(vessel)
       .setTaskDuration(any());
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
-    vessel.buildComponents();
+    vessel.selectComponents();
     vessel.getAccount().add(Money.of(CurrencyUnit.EUR, 1000));
     final var market = biomassMarket(globally(port), "market", "EUR").get(
       scope
@@ -362,9 +362,7 @@ class TripBalanceTest {
       globalReporter((givenVessel, _) ->
         givenVessel.getCurrentTrip().getEventManager()
       )
-    ).get(
-      new VesselComponentScope(AgentScope.of(scope, vessel), new Components())
-    );
+    ).get(AgentScope.of(scope, vessel));
   }
 
   private static final class Stock implements Fisheable {

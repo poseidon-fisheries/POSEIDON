@@ -30,12 +30,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.vessels.HasVessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * Gives a vessel's listener for the events shared with it and registers it
@@ -55,16 +56,16 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScopeFactory;
 public class SharedEventListenerFactory<
   E extends HasVessel,
   L extends Listener<? super E>
-> extends VesselComponentScopeFactory<L> {
+> extends AgentLevelFactory<Vessel, L> {
 
-  private final Factory<? super VesselComponentScope, ? extends L> listener;
+  private final Factory<? super AgentScope<Vessel>, ? extends L> listener;
   private final Factory<
     ? super SimulationScope<?>,
     ? extends EventSharer<E>
   > eventSharer;
 
   @Override
-  protected L newInstance(final VesselComponentScope scope) {
+  protected L newInstance(final AgentScope<Vessel> scope) {
     checkNotNull(listener, "listener must not be null");
     checkNotNull(eventSharer, "eventSharer must not be null");
     final L listener = resolve(this.listener, scope).get();

@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +40,6 @@ import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class HasStartedFishingTripTodayFactoryTest {
@@ -66,10 +64,8 @@ class HasStartedFishingTripTodayFactoryTest {
     hasStartedFishingTripToday = factory.get(componentScope());
   }
 
-  private VesselComponentScope componentScope() {
-    return componentScopeOf(
-      AgentScope.of(SimulationScope.of(simulation), vessel)
-    );
+  private AgentScope<Vessel> componentScope() {
+    return AgentScope.of(SimulationScope.of(simulation), vessel);
   }
 
   @Test

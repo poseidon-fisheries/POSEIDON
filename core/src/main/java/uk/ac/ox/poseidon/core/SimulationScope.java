@@ -86,14 +86,6 @@ public class SimulationScope<X> extends Scope {
     this(scope.simulation, context);
   }
 
-  /**
-   * @param scope the scope whose simulation and context references this
-   *              scope shares
-   */
-  protected SimulationScope(final SimulationScope<X> scope) {
-    this(scope, scope.context);
-  }
-
   // Typed on the scope's own class, so that a narrower scope resolves an input
   // that accepts only scopes of its class.
   static <S extends SimulationScope<X>, X, T, R> Function<T, R> contextualised(
@@ -120,13 +112,8 @@ public class SimulationScope<X> extends Scope {
     return simulation.get();
   }
 
-  /**
-   * Protected, so that the narrower scopes that carry a store of their own
-   * override it; only the store routing reads it.
-   *
-   * @return the store of this scope's owner
-   */
-  protected Components getFactoryComponents() {
+  /** @return the components of this scope's owner */
+  Components getFactoryComponents() {
     return getSimulation().getFactoryComponents();
   }
 
