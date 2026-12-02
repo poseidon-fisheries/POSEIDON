@@ -410,8 +410,8 @@ components:
                     optionEligibilityCriteria: *id023
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
-                searchRadius: !!uk.ac.ox.poseidon.fishing.vessels.OneValueFromFactory
-                  delegate: !!uk.ac.ox.poseidon.core.providers.random.RandomIntFactory
+                searchRadius: !!uk.ac.ox.poseidon.core.providers.constant.FrozenFactory
+                  reporter: !!uk.ac.ox.poseidon.core.providers.random.RandomIntFactory
                     maximum: 10
                     minimum: 1
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {

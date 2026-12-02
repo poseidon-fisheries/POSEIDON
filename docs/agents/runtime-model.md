@@ -61,8 +61,8 @@ fail when the component is constructed. Missing attributes and values of another
 type fail when the vessel is given the component. With no listed values, there
 is no key type to check, but the attribute is still required. A varying
 component reads an attribute only, never another component, and a component
-property drawn by `oneValueFrom` is drawn on the sampling factory's first
-resolution for the vessel.
+property drawn by `frozen` is drawn on the sampling factory's first resolution
+for the vessel.
 
 Only the vessel builds what a component's factories build: building the
 component itself builds only its reader. Before a simulation starts, the

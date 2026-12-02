@@ -44,9 +44,9 @@ The model is built around a declarative configuration → runtime object pattern
     scope it was given;
   - **`newInstance` has side effects**, such as changing the objects its inputs
     give it (`InitialPricesFactory` sets the prices of the markets it is given;
-    `oneValueFrom` draws from the random number generator). The scope decides
-    how many times the side effect runs, so it shouldn't depend on what the
-    inputs happen to resolve at.
+    `frozen` draws from the random number generator). The scope decides how many
+    times the side effect runs, so it shouldn't depend on what the inputs happen
+    to resolve at.
 
   A derived factory takes the narrowest level of its inputs, global if it has
   none; which properties count as its inputs is in `DerivedLevelFactory`'s

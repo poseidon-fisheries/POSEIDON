@@ -55,25 +55,6 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param delegate factory for the reporter to ask once per vessel component,
-   *                 with no context
-   * @return a {@link ReporterFactory} for a constant of one result of the
-   *         delegate,
-   *         for each vessel component
-   * @see OneValueFromFactory
-   */
-  public static <R> OneValueFromFactory<R> oneValueFrom(
-    final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Void,
-      ? super Void,
-      ? extends R
-    > delegate
-  ) {
-    return new OneValueFromFactory<>(delegate);
-  }
-
-  /**
    * @param vesselField the field vessels move within
    * @param portGrid    the fleet's ports
    * @return a {@link SimulationLevelFactory} for a {@link Fleet}

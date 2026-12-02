@@ -25,7 +25,9 @@ package uk.ac.ox.poseidon.core.providers.constant;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for reporters that always give the same result.
@@ -56,5 +58,25 @@ public final class Factories {
     final Factory<? super S, ? extends R> value
   ) {
     return new ConstantFactory<>(value);
+  }
+
+  /**
+   * @param reporter the reporter to read once for each owner, at build
+   * @param <X>      the context the reporter is read with
+   * @param <R>      the type of the result
+   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for a
+   *         {@link Constant} of one answer of the reporter, for each owner it is
+   *         asked for
+   * @see FrozenFactory
+   */
+  public static <X, R> FrozenFactory<X, R> frozen(
+    final ReporterFactory<
+      ? super SimulationScope<X>,
+      ? super X,
+      ? super Void,
+      ? extends R
+    > reporter
+  ) {
+    return new FrozenFactory<>(reporter);
   }
 }
