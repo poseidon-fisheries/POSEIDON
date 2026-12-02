@@ -26,9 +26,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.randomPicker;
 
 import ec.util.MersenneTwisterFast;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
@@ -80,13 +83,39 @@ class GreedyPickerFactoryTest {
 
   @Test
   void givesOnePickerPerVessel() {
-    final GreedyPickerFactory<String> factory = greedyPicker(
+    final GreedyPickerFactory<Vessel, String> factory = greedyPicker(
       new OptionValuesFactory(),
       constant(true)
     );
 
     assertThat(factory.get(scopeA)).isNotNull().isSameAs(factory.get(scopeA));
     assertThat(factory.get(scopeA)).isNotSameAs(factory.get(scopeB));
-    assertThat(factory.get(scopeA).apply(vesselA, null)).contains("B");
+    assertThat(factory.get(scopeA).apply(null, null)).contains("B");
+  }
+
+  @Test
+  void eachVesselsGreedyPickerTestsEligibilityForThatVessel() {
+    final GreedyPickerFactory<Vessel, String> factory = greedyPicker(
+      new OptionValuesFactory(),
+      globalReporter(
+        (final Vessel vessel, final String option) ->
+          vessel == vesselA || !option.equals("B")
+      )
+    );
+
+    assertThat(factory.get(scopeA).apply(null, null)).contains("B");
+    assertThat(factory.get(scopeB).apply(null, null)).contains("A");
+  }
+
+  @Test
+  void eachVesselsRandomPickerReadsTheCandidatesOfThatVessel() {
+    final RandomPickerFactory<Vessel, String> factory = randomPicker(
+      globalReporter((final Vessel vessel, final Object argument) ->
+        vessel == vesselA ? List.of("A") : List.of("B")
+      )
+    );
+
+    assertThat(factory.get(scopeA).apply(null, null)).contains("A");
+    assertThat(factory.get(scopeB).apply(null, null)).contains("B");
   }
 }

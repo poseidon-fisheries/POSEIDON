@@ -36,45 +36,49 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * An {@link AgentLevelFactory} counterpart of {@link GreedyPicker}, built via
- * {@link Factories#greedyPicker(Factory, ReporterFactory)}.
+ * {@link Factories#greedyPicker(Factory, ReporterFactory)}. It resolves the
+ * option values of the agent it is built for and contextualises the
+ * eligibility for that agent.
+ *
+ * @param <A> the type of the agents it builds for
+ * @param <O> the option type
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class GreedyPickerFactory<O>
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Optional<O>>>
+public class GreedyPickerFactory<A, O>
+  extends AgentLevelFactory<A, Reporter<Object, Object, Optional<O>>>
   implements
-    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Optional<O>>
+    ReporterFactory<AgentScope<? extends A>, Object, Object, Optional<O>>
 {
 
   private final Factory<
-    ? super AgentScope<Vessel>,
+    ? super AgentScope<A>,
     ? extends OptionValues<O>
   > optionValues;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
-    ? super Vessel,
+    ? super AgentScope<A>,
+    ? super A,
     ? super O,
     Boolean
   > optionEligibilityCriteria;
   private final Factory<
-    ? super AgentScope<Vessel>,
+    ? super AgentScope<A>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
-  protected Reporter<Vessel, Object, Optional<O>> newInstance(
-    final AgentScope<Vessel> scope
+  protected Reporter<Object, Object, Optional<O>> newInstance(
+    final AgentScope<A> scope
   ) {
     return new GreedyPicker<>(
       resolve(optionValues, scope).get(),
-      resolve(optionEligibilityCriteria, scope).get(),
+      contextualised(scope, optionEligibilityCriteria),
       resolve(rng, scope).get()
     );
   }

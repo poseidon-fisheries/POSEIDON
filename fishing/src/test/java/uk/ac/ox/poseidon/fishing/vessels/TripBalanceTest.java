@@ -223,7 +223,7 @@ class TripBalanceTest {
       proportionallyLimitingBiomassToHold()
     ).get(GLOBAL_SCOPE);
     final var tripBlock = new FishingTripBlock(
-      (_, _) -> Optional.of(FISHING_CELL),
+      () -> Optional.of(FISHING_CELL),
       () -> now.get(),
       List.of(_ -> Money.of(CurrencyUnit.EUR, 8)),
       List.of(

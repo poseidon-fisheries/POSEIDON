@@ -36,53 +36,55 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link AgentLevelFactory} counterpart of {@link EpsilonGreedyPicker},
- * built via {@link Factories#epsilonGreedyPicker}.
+ * An {@link AgentLevelFactory} counterpart of {@link EpsilonGreedyPicker},
+ * built via {@link Factories#epsilonGreedyPicker}. Its picker passes its
+ * context to the epsilon and the pickers it holds.
+ *
+ * @param <A> the type of the agents it builds for
+ * @param <O> the option type
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class EpsilonGreedyPickerFactory<O>
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Optional<O>>>
-  implements
-    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Optional<O>>
+public class EpsilonGreedyPickerFactory<A, O>
+  extends AgentLevelFactory<A, Reporter<A, Object, Optional<O>>>
+  implements ReporterFactory<AgentScope<? extends A>, A, Object, Optional<O>>
 {
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
-    ? super Vessel,
+    ? super AgentScope<A>,
+    ? super A,
     ? super Void,
     Double
   > epsilon;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
-    ? super Vessel,
+    ? super AgentScope<A>,
+    ? super A,
     ? super Void,
     ? extends Optional<O>
   > explorer;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
-    ? super Vessel,
+    ? super AgentScope<A>,
+    ? super A,
     ? super Void,
     ? extends Optional<O>
   > exploiter;
   private final Factory<
-    ? super AgentScope<Vessel>,
+    ? super AgentScope<A>,
     ? extends MersenneTwisterFast
   > rng;
 
   /**
-   * @return an {@link EpsilonGreedyPicker} of destinations over the resolved
-   *         explorer and exploiter
+   * @return an {@link EpsilonGreedyPicker} over the resolved explorer and
+   *         exploiter
    */
   @Override
-  protected Reporter<Vessel, Object, Optional<O>> newInstance(
-    final AgentScope<Vessel> scope
+  protected Reporter<A, Object, Optional<O>> newInstance(
+    final AgentScope<A> scope
   ) {
     return new EpsilonGreedyPicker<>(
       resolve(epsilon, scope).get(),

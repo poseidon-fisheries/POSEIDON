@@ -93,7 +93,7 @@ class PickerContractsFactoryTest {
 
   @Test
   void epsilonAndFallbackFactoriesAcceptNonCellOptions() {
-    final EpsilonGreedyPickerFactory<Integer> factory =
+    final EpsilonGreedyPickerFactory<Vessel, Integer> factory =
       new EpsilonGreedyPickerFactory<>(
         constant(0.0),
         some(constant(9)),

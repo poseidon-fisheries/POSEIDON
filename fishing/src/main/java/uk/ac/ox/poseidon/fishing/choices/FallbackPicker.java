@@ -26,34 +26,35 @@ import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * Tries pickers in order and returns the first option given. Later pickers are
- * not invoked once an option is found. An empty list gives no option.
+ * not invoked once an option is found. An empty list gives no option. It passes
+ * its context to the pickers it holds.
+ *
+ * @param <A> the context it picks for
  * @param <O> the option type
  */
-public class FallbackPicker<O> implements
-  Reporter<Vessel, Object, Optional<O>> {
+public class FallbackPicker<A, O> implements Reporter<A, Object, Optional<O>> {
 
   private final ImmutableList<
-    Reporter<? super Vessel, ? super Void, ? extends Optional<O>>
+    Reporter<? super A, ? super Void, ? extends Optional<O>>
   > pickers;
 
   /** @param pickers the pickers to try in order */
   FallbackPicker(
     final List<
-      ? extends Reporter<? super Vessel, ? super Void, ? extends Optional<O>>
+      ? extends Reporter<? super A, ? super Void, ? extends Optional<O>>
     > pickers
   ) {
     this.pickers = ImmutableList.copyOf(pickers);
   }
 
   @Override
-  public Optional<O> apply(final Vessel vessel, final Object argument) {
+  public Optional<O> apply(final A context, final Object argument) {
     return pickers
       .stream()
-      .map(picker -> picker.apply(vessel, null))
+      .map(picker -> picker.apply(context, null))
       .flatMap(Optional::stream)
       .findFirst();
   }

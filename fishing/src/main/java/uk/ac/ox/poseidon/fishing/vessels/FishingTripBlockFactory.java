@@ -27,6 +27,7 @@ import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -35,7 +36,6 @@ import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.geography.Destination;
@@ -81,9 +81,7 @@ public class FishingTripBlockFactory extends TripBlockFactory {
 
   @Override
   FishingTripBlock newTripBlock(
-    final Reporter<
-      ? super Vessel,
-      ? super Void,
+    final Supplier<
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,

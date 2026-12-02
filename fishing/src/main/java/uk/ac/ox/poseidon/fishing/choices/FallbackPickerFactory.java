@@ -36,12 +36,12 @@ import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link FallbackPicker}, built
  * via {@link Factories#fallbackPicker(ReporterFactory...)}.
  * @param <S> the scope type
+ * @param <A> the context it picks for
  * @param <O> the option type
  */
 @Getter
@@ -49,23 +49,18 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FallbackPickerFactory<S extends Scope, O>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Object, Optional<O>>>
-  implements ReporterFactory<S, Vessel, Object, Optional<O>>
+public class FallbackPickerFactory<S extends Scope, A, O>
+  extends DerivedLevelFactory<S, Reporter<A, Object, Optional<O>>>
+  implements ReporterFactory<S, A, Object, Optional<O>>
 {
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<
-      ? super S,
-      ? super Vessel,
-      ? super Void,
-      ? extends Optional<O>
-    >
+    ReporterFactory<? super S, ? super A, ? super Void, ? extends Optional<O>>
   > pickers;
 
   @Override
-  protected FallbackPicker<O> newInstance(final S scope) {
+  protected FallbackPicker<A, O> newInstance(final S scope) {
     return new FallbackPicker<>(
       pickers
         .stream()

@@ -36,9 +36,9 @@ class FallbackPickerTest {
   private final Vessel vessel = mock(Vessel.class);
 
   @Test
-  void triesPickersOnceInOrderAndStopsAfterAnAnswer() {
+  void triesPickersOnceInOrderWithItsContextAndStopsAfterAnAnswer() {
     final List<Integer> called = new ArrayList<>();
-    final FallbackPicker<String> picker = new FallbackPicker<>(
+    final FallbackPicker<Vessel, String> picker = new FallbackPicker<>(
       List.of(
         (receiver, _) -> {
           assertThat(receiver).isSameAs(vessel);
@@ -61,10 +61,10 @@ class FallbackPickerTest {
   @Test
   void noAnswerOrNoPickersGivesNoOption() {
     assertThat(
-      new FallbackPicker<String>(List.of()).apply(vessel, null)
+      new FallbackPicker<Vessel, String>(List.of()).apply(vessel, null)
     ).isEmpty();
     assertThat(
-      new FallbackPicker<String>(
+      new FallbackPicker<Vessel, String>(
         List.of(
           (receiver, _) -> Optional.empty(),
           (receiver, _) -> Optional.empty()

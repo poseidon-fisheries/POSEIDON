@@ -32,9 +32,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Clock;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -57,9 +57,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  */
 public class TripBlock extends Sequence<Vessel> {
 
-  private final Reporter<
-    ? super Vessel,
-    ? super Void,
+  private final Supplier<
     ? extends Optional<? extends Destination>
   > initialDestination;
   private final Clock clock;
@@ -70,7 +68,8 @@ public class TripBlock extends Sequence<Vessel> {
 
   /**
    * @param initialDestination gives the trip's first destination for the
-   *                           vessel, or none if it should not leave
+   *                           vessel, contextualised for it, or none if it
+   *                           should not leave
    * @param clock              dates the trip's start and end
    * @param tripCosts          the costs of the finished trip, charged in
    *                           order; possibly none
@@ -78,9 +77,7 @@ public class TripBlock extends Sequence<Vessel> {
    * @throws IllegalArgumentException if {@code children} is empty
    */
   TripBlock(
-    final Reporter<
-      ? super Vessel,
-      ? super Void,
+    final Supplier<
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,
@@ -107,9 +104,7 @@ public class TripBlock extends Sequence<Vessel> {
   @Override
   public void run() {
     if (!tripOpen) {
-      initialDestination
-        .apply(getVessel(), null)
-        .ifPresentOrElse(this::openTrip, this::fail);
+      initialDestination.get().ifPresentOrElse(this::openTrip, this::fail);
     }
     if (tripOpen) {
       super.run();

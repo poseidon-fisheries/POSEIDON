@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import ec.util.MersenneTwisterFast;
 import java.util.List;
@@ -37,47 +38,50 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * An {@link AgentLevelFactory} counterpart of {@link RandomPicker}, built via
- * {@link Factories#randomPicker}.
+ * {@link Factories#randomPicker}. It contextualises the candidates and
+ * eligibility for the agent it is built for.
+ *
+ * @param <A> the type of the agents it builds for
+ * @param <O> the option type
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class RandomPickerFactory<O>
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Optional<O>>>
+public class RandomPickerFactory<A, O>
+  extends AgentLevelFactory<A, Reporter<Object, Object, Optional<O>>>
   implements
-    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Optional<O>>
+    ReporterFactory<AgentScope<? extends A>, Object, Object, Optional<O>>
 {
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
-    ? super Vessel,
+    ? super AgentScope<A>,
+    ? super A,
     ? super Void,
     ? extends List<? extends O>
   > candidates;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
-    ? super Vessel,
+    ? super AgentScope<A>,
+    ? super A,
     ? super O,
     Boolean
   > optionEligibilityCriteria;
   private final Factory<
-    ? super AgentScope<Vessel>,
+    ? super AgentScope<A>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
-  protected Reporter<Vessel, Object, Optional<O>> newInstance(
-    final AgentScope<Vessel> scope
+  protected Reporter<Object, Object, Optional<O>> newInstance(
+    final AgentScope<A> scope
   ) {
     return new RandomPicker<>(
-      resolve(candidates, scope).get(),
-      resolve(optionEligibilityCriteria, scope).get(),
+      toSupplier(contextualised(scope, candidates)),
+      contextualised(scope, optionEligibilityCriteria),
       resolve(rng, scope).get()
     );
   }

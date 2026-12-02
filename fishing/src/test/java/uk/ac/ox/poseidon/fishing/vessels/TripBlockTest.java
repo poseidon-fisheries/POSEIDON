@@ -50,7 +50,6 @@ import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.functions.Some;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
@@ -117,7 +116,7 @@ class TripBlockTest {
     final Task<Vessel>... children
   ) {
     return new TripBlock(
-      (_, _) -> initialDestination,
+      () -> initialDestination,
       () -> NOW,
       List.of(),
       List.of(children)
@@ -179,7 +178,7 @@ class TripBlockTest {
 
     treeOver(
       new FishingTripBlock(
-        (_, _) -> Optional.of(DESTINATION),
+        () -> Optional.of(DESTINATION),
         () -> NOW,
         List.of(),
         List.of(
@@ -197,7 +196,7 @@ class TripBlockTest {
   void chargesItsTripCostsInOrderAsItClosesTheTrip() {
     final ScriptedTask task = new ScriptedTask(SUCCEEDED);
     final TripBlock tripBlock = new TripBlock(
-      (_, _) -> Optional.of(DESTINATION),
+      () -> Optional.of(DESTINATION),
       () -> NOW,
       List.of(
         _ -> Money.of(CurrencyUnit.EUR, 5),
@@ -221,7 +220,7 @@ class TripBlockTest {
   void opensATripToADestinationThatAlwaysExists() {
     final Port otherPort = mock(Port.class);
     final TripBlock tripBlock = new TripBlock(
-      new Some<>((_, _) -> otherPort),
+      () -> Optional.of(otherPort),
       () -> NOW,
       List.of(),
       List.of(new ScriptedTask(RUNNING))
@@ -325,7 +324,7 @@ class TripBlockTest {
   void invokesItsDestinationPickerOnceAcrossRunningChildren() {
     final AtomicInteger picks = new AtomicInteger();
     final TripBlock block = new TripBlock(
-      (receiver, _) -> {
+      () -> {
         picks.incrementAndGet();
         return Optional.of(DESTINATION);
       },
@@ -348,7 +347,7 @@ class TripBlockTest {
   void invokesItsDestinationPickerOnceWhenThereIsNoAnswer() {
     final AtomicInteger picks = new AtomicInteger();
     final TripBlock block = new TripBlock(
-      (receiver, _) -> {
+      () -> {
         picks.incrementAndGet();
         return Optional.empty();
       },

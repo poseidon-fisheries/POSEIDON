@@ -31,54 +31,45 @@ import static lombok.AccessLevel.PACKAGE;
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 
 /**
- * Picks, for a vessel, a random accessible water cell in the neighbourhood of a
- * search centre, asked once on each pick. An absent centre gives no option.
- * Otherwise it grows the search radius until a cell satisfies the criteria
- * for the vessel. The radius grows by at most {@code maximumWidening} cells
+ * Picks, for its agent, a random accessible water cell in the neighbourhood of
+ * a search centre, asked once on each pick. An absent centre gives no option.
+ * Otherwise it grows the search radius until a cell satisfies the criteria. The radius grows by at most {@code maximumWidening} cells
  * beyond the initial one. Widening stops at the grid's larger dimension; a
  * supplied radius already beyond that is searched once. An unbounded search
- * would otherwise test every water cell when none qualifies.
+ * would otherwise test every water cell when none qualifies. Its eligibility,
+ * radius and search centre are contextualised for its agent at build, so it
+ * ignores its context.
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class NearbyCellPicker
-  implements Reporter<Vessel, Object, Optional<Cell>>
+  implements Reporter<Object, Object, Optional<Cell>>
 {
 
   private final GridPathFinder pathFinder;
-  private final Reporter<
-    ? super Vessel,
-    ? super Cell,
-    Boolean
-  > optionEligibilityCriteria;
-  private final Reporter<? super Vessel, ? super Void, Integer> searchRadius;
+  private final Function<? super Cell, Boolean> optionEligibilityCriteria;
+  private final Supplier<Integer> searchRadius;
   private final int maximumWidening;
-  private final Reporter<
-    ? super Vessel,
-    ? super Void,
-    ? extends Optional<Cell>
-  > searchCentre;
+  private final Supplier<? extends Optional<Cell>> searchCentre;
   private final MersenneTwisterFast rng;
 
   /**
-   * @param vessel the vessel to pick for
    * @return a uniformly random accessible water cell satisfying the option
    *         predicate, within the smallest searched neighbourhood that has any;
    *         an empty optional if none qualify within the largest neighbourhood
    *         searched
    */
   @Override
-  public Optional<Cell> apply(final Vessel vessel, final Object argument) {
-    return searchCentre
-      .apply(vessel, null)
-      .flatMap(centre -> pickAround(vessel, centre));
+  public Optional<Cell> apply(final Object context, final Object argument) {
+    return searchCentre.get().flatMap(this::pickAround);
   }
 
   /**
@@ -86,8 +77,8 @@ public class NearbyCellPicker
    *         predicate, within the smallest neighbourhood of {@code centre}
    *         that has any
    */
-  private Optional<Cell> pickAround(final Vessel vessel, final Cell centre) {
-    final int initialSearchRadius = searchRadius.apply(vessel, null);
+  private Optional<Cell> pickAround(final Cell centre) {
+    final int initialSearchRadius = searchRadius.get();
     checkArgument(
       initialSearchRadius >= 0,
       "searchRadius must not be negative."
@@ -105,12 +96,7 @@ public class NearbyCellPicker
       min(maximumWidening, max(0, gridExtent - initialSearchRadius));
     return IntStream.rangeClosed(initialSearchRadius, maximumSearchRadius)
       .mapToObj(searchRadius ->
-        pickWithin(
-          vessel,
-          centre,
-          searchRadius,
-          searchRadius == initialSearchRadius
-        )
+        pickWithin(centre, searchRadius, searchRadius == initialSearchRadius)
       )
       .flatMap(Optional::stream)
       .findFirst();
@@ -122,7 +108,6 @@ public class NearbyCellPicker
    *         {@code centre}, or closer if {@code isInitial}
    */
   private Optional<Cell> pickWithin(
-    final Vessel vessel,
     final Cell centre,
     final int searchRadius,
     final boolean isInitial
@@ -136,12 +121,7 @@ public class NearbyCellPicker
     final List<Cell> candidates = isInitial
       ? neighbours
       : ring(neighbours, centre, searchRadius);
-    return RandomPicker.pickFrom(
-      vessel,
-      candidates,
-      optionEligibilityCriteria,
-      rng
-    );
+    return RandomPicker.pickFrom(candidates, optionEligibilityCriteria, rng);
   }
 
   /**

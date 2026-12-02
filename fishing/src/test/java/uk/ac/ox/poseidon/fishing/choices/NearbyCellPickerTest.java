@@ -30,6 +30,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import com.google.common.collect.ImmutableList;
 import ec.util.MersenneTwisterFast;
@@ -47,6 +49,9 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.field.grid.SparseGrid2D;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
@@ -114,10 +119,10 @@ class NearbyCellPickerTest {
   ) {
     return new NearbyCellPicker(
       pathFinder,
-      (v, cell) -> optionPredicate.test(cell),
-      (v, _) -> neighbourhoodSize,
+      cell -> optionPredicate.test(cell),
+      () -> neighbourhoodSize,
       maximumWidening,
-      (v, _) -> Optional.ofNullable(searchCentre.get()),
+      () -> Optional.ofNullable(searchCentre.get()),
       rng
     );
   }
@@ -161,19 +166,20 @@ class NearbyCellPickerTest {
       portGrid,
       new CartesianDistanceCalculator(modelGrid, 1)
     );
+    final var isActiveWaterCell = new IsActiveWaterCell(bathymetricGrid);
     final var picker = new NearbyCellPicker(
       realPathFinder,
-      new IsActiveWaterCell(bathymetricGrid),
-      (ignored, _) -> 3,
+      cell -> isActiveWaterCell.apply(null, cell),
+      () -> 3,
       0,
-      (ignored, _) -> Optional.of(new Cell(0, 0)),
+      () -> Optional.of(new Cell(0, 0)),
       rng
     );
 
     assertThat(
       realPathFinder.getAccessibleWaterNeighbours(new Cell(0, 0), 3)
     ).containsExactlyInAnyOrder(new Cell(1, 0), new Cell(2, 0), new Cell(3, 0));
-    assertThat(picker.apply(vessel, null)).contains(new Cell(3, 0));
+    assertThat(picker.apply(null, null)).contains(new Cell(3, 0));
     assertThat(
       realPathFinder.getPath(new Cell(0, 0), new Cell(3, 0))
     ).hasValueSatisfying(path ->
@@ -193,7 +199,7 @@ class NearbyCellPickerTest {
 
     assertThat(
       picker(cell -> true)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isEqualTo(new Cell(5, 2));
     assertThat(searched).containsExactly(entry(CENTRE, 1));
@@ -212,54 +218,57 @@ class NearbyCellPickerTest {
       BEYOND_THE_GRID
     );
 
-    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo(
-      new Cell(5, 2)
-    );
-    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo(
-      new Cell(1, 2)
-    );
+    assertThat(picker.apply(null, null).orElse(null)).isEqualTo(new Cell(5, 2));
+    assertThat(picker.apply(null, null).orElse(null)).isEqualTo(new Cell(1, 2));
   }
 
   @Test
-  void picksForTheVesselGivenAroundItsSearchCentreWithItsPredicate() {
+  void eachVesselsPickerSearchesAroundItsCentreWithItsPredicateAndRadius() {
     final Vessel otherVessel = mock(Vessel.class);
     final Cell otherCell = new Cell(1, 1);
     when(otherVessel.getCell()).thenReturn(otherCell);
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
+    when(otherVessel.getFactoryComponents()).thenReturn(new Components());
     neighbourhood(VESSEL_CELL, 1, new Cell(1, 0), new Cell(0, 1));
     neighbourhood(otherCell, 1, new Cell(1, 2), new Cell(2, 1));
-    final NearbyCellPicker picker = new NearbyCellPicker(
-      pathFinder,
-      (pickedFor, cell) ->
-        pickedFor == vessel ? cell.getY() == 0 : cell.equals(new Cell(2, 1)),
-      (pickedFor, _) -> 1,
-      BEYOND_THE_GRID,
-      (pickedFor, _) -> Optional.of(pickedFor.getCell()),
-      rng
-    );
+    final NearbyCellPickerFactory<Vessel> factory =
+      new NearbyCellPickerFactory<>(
+        globally(pathFinder),
+        globalReporter((final Vessel pickedFor, final Cell cell) ->
+          pickedFor == vessel ? cell.getY() == 0 : cell.equals(new Cell(2, 1))
+        ),
+        globalReporter((final Vessel pickedFor, final Object argument) -> 1),
+        BEYOND_THE_GRID,
+        globalReporter((final Vessel pickedFor, final Object argument) ->
+          Optional.of(pickedFor.getCell())
+        ),
+        globally(rng)
+      );
+    final SimulationScope<?> simulationScope = mock(SimulationScope.class);
 
-    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo(
-      new Cell(1, 0)
-    );
-    assertThat(picker.apply(otherVessel, null).orElse(null)).isEqualTo(
-      new Cell(2, 1)
-    );
+    assertThat(
+      factory.get(AgentScope.of(simulationScope, vessel)).apply(null, null)
+    ).contains(new Cell(1, 0));
+    assertThat(
+      factory.get(AgentScope.of(simulationScope, otherVessel)).apply(null, null)
+    ).contains(new Cell(2, 1));
   }
 
   @Test
   void givesNoOptionWithoutACentre() {
     final NearbyCellPicker picker = new NearbyCellPicker(
       pathFinder,
-      (receiver, cell) -> {
+      cell -> {
         throw new AssertionError("tested eligibility");
       },
-      (receiver, _) -> {
+      () -> {
         throw new AssertionError("read radius");
       },
       2,
-      (receiver, _) -> Optional.empty(),
+      () -> Optional.empty(),
       rng
     );
-    assertThat(picker.apply(vessel, null)).isEmpty();
+    assertThat(picker.apply(null, null)).isEmpty();
     assertThat(searched).isEmpty();
   }
 
@@ -270,7 +279,7 @@ class NearbyCellPickerTest {
 
     assertThat(
       picker(cell -> true, 3, BEYOND_THE_GRID)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isEqualTo(new Cell(1, 2));
     assertThat(searched).containsExactly(entry(CENTRE, 3));
@@ -283,7 +292,7 @@ class NearbyCellPickerTest {
 
     assertThat(
       picker(cell -> true)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isEqualTo(new Cell(1, 2));
     assertThat(searched).containsExactly(
@@ -297,7 +306,7 @@ class NearbyCellPickerTest {
   void givesNoOptionWhenNoWaterIsAccessibleWithinTheWholeGrid() {
     assertThat(
       picker(cell -> true)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isNull();
     assertThat(searched).containsExactly(
@@ -324,7 +333,7 @@ class NearbyCellPickerTest {
     final NearbyCellPicker picker = picker(passing::equals);
 
     for (int i = 0; i < 100; i++) {
-      assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo(passing);
+      assertThat(picker.apply(null, null).orElse(null)).isEqualTo(passing);
     }
   }
 
@@ -333,7 +342,7 @@ class NearbyCellPickerTest {
     neighbourhood(CENTRE, 1, new Cell(3, 2), new Cell(5, 2), new Cell(3, 3));
     final List<Cell> tested = new ArrayList<>();
 
-    picker(cell -> tested.add(cell)).apply(vessel, null);
+    picker(cell -> tested.add(cell)).apply(null, null);
 
     assertThat(tested).hasSize(1);
   }
@@ -351,7 +360,7 @@ class NearbyCellPickerTest {
     final Map<Cell, Integer> counts = new HashMap<>();
     final int draws = 10_000;
     for (int i = 0; i < draws; i++) {
-      counts.merge(picker.apply(vessel, null).orElse(null), 1, Integer::sum);
+      counts.merge(picker.apply(null, null).orElse(null), 1, Integer::sum);
     }
 
     assertThat(counts).containsOnlyKeys(candidates);
@@ -370,7 +379,7 @@ class NearbyCellPickerTest {
     neighbourhood(CENTRE, 2, near, far);
     neighbourhood(CENTRE, 3, near, far, new Cell(1, 2));
 
-    assertThat(picker(far::equals).apply(vessel, null).orElse(null)).isEqualTo(
+    assertThat(picker(far::equals).apply(null, null).orElse(null)).isEqualTo(
       far
     );
     assertThat(searched).containsExactly(entry(CENTRE, 1), entry(CENTRE, 2));
@@ -384,7 +393,7 @@ class NearbyCellPickerTest {
     neighbourhood(CENTRE, 2, near, far);
     final List<Cell> tested = new ArrayList<>();
 
-    picker(cell -> tested.add(cell) && cell.equals(far)).apply(vessel, null);
+    picker(cell -> tested.add(cell) && cell.equals(far)).apply(null, null);
 
     assertThat(tested).containsExactly(near, far);
   }
@@ -399,7 +408,7 @@ class NearbyCellPickerTest {
     final NearbyCellPicker picker = picker(cell -> !cell.equals(near));
     final Set<Cell> picked = new HashSet<>();
     for (int i = 0; i < 100; i++) {
-      picked.add(picker.apply(vessel, null).orElse(null));
+      picked.add(picker.apply(null, null).orElse(null));
     }
 
     assertThat(picked).containsExactlyInAnyOrder(farWest, farNorth);
@@ -412,7 +421,7 @@ class NearbyCellPickerTest {
 
     assertThat(
       picker(cell -> false)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isNull();
     assertThat(searched).containsExactly(
@@ -431,7 +440,7 @@ class NearbyCellPickerTest {
 
     assertThat(
       picker(cell -> true, 1, 2)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isEqualTo(new Cell(1, 2));
   }
@@ -443,12 +452,12 @@ class NearbyCellPickerTest {
 
     assertThat(
       picker(cell -> true, 1, 2)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isEqualTo(new Cell(5, 2));
     assertThat(
       picker(cell -> false, 1, 2)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isNull();
     assertThat(searched).containsExactly(
@@ -465,7 +474,7 @@ class NearbyCellPickerTest {
 
     assertThat(
       picker(cell -> true, 1, 0)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isNull();
     assertThat(searched).containsExactly(entry(CENTRE, 1));
@@ -477,7 +486,7 @@ class NearbyCellPickerTest {
 
     assertThat(
       picker(cell -> true, 1, Integer.MAX_VALUE)
-        .apply(vessel, null)
+        .apply(null, null)
         .orElse(null)
     ).isEqualTo(new Cell(0, 0));
   }
@@ -489,21 +498,21 @@ class NearbyCellPickerTest {
     neighbourhood(CENTRE, 2, new Cell(2, 2));
     final NearbyCellPicker picker = new NearbyCellPicker(
       pathFinder,
-      (receiver, cell) -> true,
-      (receiver, _) -> radius.get(),
+      cell -> true,
+      () -> radius.get(),
       1,
-      (receiver, _) -> {
+      () -> {
         centres.incrementAndGet();
         return Optional.of(CENTRE);
       },
       rng
     );
-    assertThat(picker.apply(vessel, null)).contains(new Cell(2, 2));
+    assertThat(picker.apply(null, null)).contains(new Cell(2, 2));
     assertThat(centres).hasValue(1);
     assertThat(searched).containsExactly(entry(CENTRE, 1), entry(CENTRE, 2));
     searched.clear();
     radius.set(2);
-    assertThat(picker.apply(vessel, null)).contains(new Cell(2, 2));
+    assertThat(picker.apply(null, null)).contains(new Cell(2, 2));
     assertThat(centres).hasValue(2);
     assertThat(searched).containsExactly(entry(CENTRE, 2));
   }
@@ -512,7 +521,7 @@ class NearbyCellPickerTest {
   void aRadiusBeyondTheGridStillSearchesItsInitialNeighbourhood() {
     neighbourhood(CENTRE, 10, new Cell(0, 0));
     assertThat(
-      picker(cell -> true, 10, Integer.MAX_VALUE).apply(vessel, null)
+      picker(cell -> true, 10, Integer.MAX_VALUE).apply(null, null)
     ).contains(new Cell(0, 0));
     assertThat(searched).containsExactly(entry(CENTRE, 10));
   }
@@ -522,7 +531,7 @@ class NearbyCellPickerTest {
     final NearbyCellPicker picker = picker(_ -> true, -1, 0);
 
     assertThatIllegalArgumentException().isThrownBy(() ->
-      picker.apply(vessel, null)
+      picker.apply(null, null)
     );
   }
 
@@ -531,7 +540,7 @@ class NearbyCellPickerTest {
     final NearbyCellPicker picker = picker(_ -> true, 1, -1);
 
     assertThatIllegalArgumentException().isThrownBy(() ->
-      picker.apply(vessel, null)
+      picker.apply(null, null)
     );
   }
 
@@ -540,7 +549,7 @@ class NearbyCellPickerTest {
     final Cell cell = new Cell(3, 2);
     neighbourhood(CENTRE, 0, cell);
 
-    final Optional<Cell> picked = picker(_ -> true, 0, 0).apply(vessel, null);
+    final Optional<Cell> picked = picker(_ -> true, 0, 0).apply(null, null);
 
     assertThat(picked).contains(cell);
   }

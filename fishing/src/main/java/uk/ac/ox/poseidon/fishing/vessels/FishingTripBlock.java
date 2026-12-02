@@ -27,9 +27,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Clock;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -50,9 +50,7 @@ public final class FishingTripBlock extends TripBlock {
    * @throws IllegalArgumentException if {@code children} is empty
    */
   public FishingTripBlock(
-    final Reporter<
-      ? super Vessel,
-      ? super Void,
+    final Supplier<
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,

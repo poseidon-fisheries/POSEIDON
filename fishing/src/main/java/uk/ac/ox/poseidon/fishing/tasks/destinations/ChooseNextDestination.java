@@ -27,17 +27,16 @@ import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
  * Redirects the vessel's current trip to whatever destination
- * {@code destination} gives for the vessel; fails, leaving the trip's
+ * {@code destination}, contextualised for the vessel, gives; fails, leaving the trip's
  * destination unchanged, if it gives none. The mid-trip counterpart of a
  * {@link uk.ac.ox.poseidon.fishing.vessels.TripBlock}'s initial destination:
  * within a trip, a failure ends a loop of fishing operations.
@@ -45,11 +44,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @RequiredArgsConstructor
 public class ChooseNextDestination extends VesselTask {
 
-  private final @NonNull Reporter<
-    ? super Vessel,
-    ? super Void,
-    Optional<Cell>
-  > destination;
+  private final @NonNull Supplier<Optional<Cell>> destination;
 
   /**
    * @return {@link Status#SUCCEEDED} if a destination was found and the trip
@@ -65,7 +60,7 @@ public class ChooseNextDestination extends VesselTask {
       getVessel().getId()
     );
     return destination
-      .apply(getVessel(), null)
+      .get()
       .map(nextDestination -> {
         currentTrip.setDestination(nextDestination);
         return SUCCEEDED;

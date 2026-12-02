@@ -35,7 +35,6 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
@@ -289,19 +288,21 @@ public final class Factories {
   }
 
   /**
-   * @param optionValues the values to compare for a vessel
+   * @param optionValues the values to compare, the agent's own
    * @param optionEligibilityCriteria which options may be selected
-   * @return a vessel-level factory for a greedy picker
+   * @param <A> the type of the agents it builds for
+   * @param <O> the option type
+   * @return an agent-level factory for a greedy picker
    * @see GreedyPicker
    */
-  public static <O> GreedyPickerFactory<O> greedyPicker(
+  public static <A, O> GreedyPickerFactory<A, O> greedyPicker(
     final Factory<
-      ? super AgentScope<Vessel>,
+      ? super AgentScope<A>,
       ? extends OptionValues<O>
     > optionValues,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super O,
       Boolean
     > optionEligibilityCriteria
@@ -315,14 +316,13 @@ public final class Factories {
 
   /**
    * @param optionValues the values to compare without an eligibility filter
-   * @return a vessel-level factory for an unfiltered greedy picker
+   * @param <A> the type of the agents it builds for
+   * @param <O> the option type
+   * @return an agent-level factory for an unfiltered greedy picker
    * @see GreedyPicker
    */
-  public static <O> GreedyPickerFactory<O> greedyPicker(
-    final Factory<
-      ? super AgentScope<Vessel>,
-      ? extends OptionValues<O>
-    > optionValues
+  public static <A, O> GreedyPickerFactory<A, O> greedyPicker(
+    final Factory<? super AgentScope<A>, ? extends OptionValues<O>> optionValues
   ) {
     return greedyPicker(optionValues, constant(true));
   }
@@ -380,19 +380,21 @@ public final class Factories {
   /**
    * @param candidates the stable, distinct candidates, read once per pick
    * @param optionEligibilityCriteria which options may be selected
-   * @return a vessel-level factory for a random picker
+   * @param <A> the type of the agents it builds for
+   * @param <O> the option type
+   * @return an agent-level factory for a random picker
    * @see RandomPicker
    */
-  public static <O> RandomPickerFactory<O> randomPicker(
+  public static <A, O> RandomPickerFactory<A, O> randomPicker(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       ? extends List<? extends O>
     > candidates,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super O,
       Boolean
     > optionEligibilityCriteria
@@ -406,13 +408,15 @@ public final class Factories {
 
   /**
    * @param candidates the stable, distinct candidates, read once per pick
-   * @return a vessel-level factory for an unfiltered random picker
+   * @param <A> the type of the agents it builds for
+   * @param <O> the option type
+   * @return an agent-level factory for an unfiltered random picker
    * @see RandomPicker
    */
-  public static <O> RandomPickerFactory<O> randomPicker(
+  public static <A, O> RandomPickerFactory<A, O> randomPicker(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       ? extends List<? extends O>
     > candidates
@@ -426,35 +430,33 @@ public final class Factories {
    * @param searchRadius the live radius in cells, read once per pick
    * @param maximumWidening the maximum additional radius in cells
    * @param searchCentre gives the centre once; absence means no exploration
+   * @param <A> the type of the agents it builds for
    * @return an agent-level factory for nearby-cell exploration
    * @see NearbyCellPicker
    */
-  public static NearbyCellPickerFactory nearbyCellPicker(
-    final Factory<
-      ? super AgentScope<Vessel>,
-      ? extends GridPathFinder
-    > pathFinder,
+  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Cell,
       Boolean
     > cellEligibilityCriteria,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       Integer
     > searchRadius,
     final int maximumWidening,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       ? extends Optional<Cell>
     > searchCentre
   ) {
-    return new NearbyCellPickerFactory(
+    return new NearbyCellPickerFactory<>(
       pathFinder,
       cellEligibilityCriteria,
       searchRadius,
@@ -468,25 +470,27 @@ public final class Factories {
    * @param epsilon the live exploration probability, in [0, 1]
    * @param explorer the exploration picker
    * @param exploiter the exploitation picker
+   * @param <A> the type of the agents it builds for
+   * @param <O> the option type
    * @return an agent-level factory for epsilon-greedy picking
    * @see EpsilonGreedyPicker
    */
-  public static <O> EpsilonGreedyPickerFactory<O> epsilonGreedyPicker(
+  public static <A, O> EpsilonGreedyPickerFactory<A, O> epsilonGreedyPicker(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       Double
     > epsilon,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       ? extends Optional<O>
     > explorer,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       ? extends Optional<O>
     > exploiter
@@ -503,20 +507,22 @@ public final class Factories {
    * @param epsilon the exploration probability, in [0, 1]
    * @param explorer the exploration picker
    * @param exploiter the exploitation picker
+   * @param <A> the type of the agents it builds for
+   * @param <O> the option type
    * @return an agent-level factory for epsilon-greedy picking
    * @see EpsilonGreedyPicker
    */
-  public static <O> EpsilonGreedyPickerFactory<O> epsilonGreedyPicker(
+  public static <A, O> EpsilonGreedyPickerFactory<A, O> epsilonGreedyPicker(
     final double epsilon,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       ? extends Optional<O>
     > explorer,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       ? extends Optional<O>
     > exploiter
@@ -526,19 +532,26 @@ public final class Factories {
 
   /**
    * @param pickers the pickers to try in order
+   * @param <S> the scope type
+   * @param <A> the context it picks for
+   * @param <O> the option type
    * @return a derived factory for picking with explicit fallback
    * @see FallbackPicker
    */
   @SafeVarargs
   @SuppressWarnings("varargs")
-  public static <S extends Scope, O> FallbackPickerFactory<S, O> fallbackPicker(
+  public static <S extends Scope, A, O> FallbackPickerFactory<
+    S,
+    A,
+    O
+  > fallbackPicker(
     final ReporterFactory<
       ? super S,
-      ? super Vessel,
+      ? super A,
       ? super Void,
       ? extends Optional<O>
     >... pickers
   ) {
-    return new FallbackPickerFactory<S, O>(ImmutableList.copyOf(pickers));
+    return new FallbackPickerFactory<S, A, O>(ImmutableList.copyOf(pickers));
   }
 }

@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.destinations;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import java.util.Optional;
 import lombok.AllArgsConstructor;
@@ -58,6 +58,8 @@ public class ChooseNextDestinationFactory
 
   @Override
   protected ChooseNextDestination newInstance(final AgentScope<Vessel> scope) {
-    return new ChooseNextDestination(resolve(destination, scope).get());
+    return new ChooseNextDestination(
+      toSupplier(contextualised(scope, destination))
+    );
   }
 }

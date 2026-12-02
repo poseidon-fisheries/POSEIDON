@@ -27,56 +27,41 @@ import static uk.ac.ox.poseidon.core.MasonUtils.shuffledStream;
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * Picks uniformly among a vessel's eligible candidates, or gives no option.
+ * Picks uniformly among its agent's eligible candidates, or gives no option.
  * The candidate list is read once per pick, must have a stable order and must
  * contain distinct options. These requirements are documented, not checked.
+ * Its candidates and eligibility are contextualised for its agent at build, so
+ * it ignores its context.
  * @param <O> the option type
  */
 @RequiredArgsConstructor
-public class RandomPicker<O> implements Reporter<Vessel, Object, Optional<O>> {
+public class RandomPicker<O> implements Reporter<Object, Object, Optional<O>> {
 
-  private final @NonNull Reporter<
-    ? super Vessel,
-    ? super Void,
-    ? extends List<? extends O>
-  > candidates;
-  private final @NonNull Reporter<
-    ? super Vessel,
-    ? super O,
-    Boolean
-  > optionEligibilityCriteria;
+  private final @NonNull Supplier<? extends List<? extends O>> candidates;
+  private final @NonNull Function<? super O, Boolean> optionEligibilityCriteria;
   private final @NonNull MersenneTwisterFast rng;
 
   @Override
-  public Optional<O> apply(final Vessel vessel, final Object argument) {
-    return pickFrom(
-      vessel,
-      candidates.apply(vessel, null),
-      optionEligibilityCriteria,
-      rng
-    );
+  public Optional<O> apply(final Object context, final Object argument) {
+    return pickFrom(candidates.get(), optionEligibilityCriteria, rng);
   }
 
   /** Uniform eligible draw; eligibility is tested lazily in random order. */
   static <O> Optional<O> pickFrom(
-    final Vessel vessel,
     final List<? extends O> candidates,
-    final Reporter<
-      ? super Vessel,
-      ? super O,
-      Boolean
-    > optionEligibilityCriteria,
+    final Function<? super O, Boolean> optionEligibilityCriteria,
     final MersenneTwisterFast rng
   ) {
     return (
       shuffledStream(candidates, rng)
-        .filter(option -> optionEligibilityCriteria.apply(vessel, option))
+        .filter(optionEligibilityCriteria::apply)
         .findFirst()
         // Widens Optional<? extends O> to Optional<O>
         .map(option -> option)
