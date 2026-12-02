@@ -24,20 +24,32 @@ package uk.ac.ox.poseidon.fishing.catches.disposition;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.compositeCatchSorting;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.discardRates;
 
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 class IndexedDiscardRatesTest {
+
+  private final Simulation simulation = mock(Simulation.class);
+  private final Vessel firstVessel = mock(Vessel.class);
+  private final Vessel secondVessel = mock(Vessel.class);
 
   @Test
   void discardsPerSpeciesRatesFromRetained() {
@@ -60,29 +72,41 @@ class IndexedDiscardRatesTest {
   }
 
   @Test
-  void factoryAppliesFunctionPerSpecies() {
+  void compositeCatchSortingIndexesRatesPerSpeciesForEachVessel() {
     final Species adult = new Species("A", "adult", null);
     final Species juvenile = new Species("A", "juvenile", null);
-    final Set<Species> speciesSet = Set.of(adult, juvenile);
-
-    final IndexedDiscardRatesFactory<Scope> factory = discardRates(
-      globally(speciesSet),
-      globalReporter((Object context, Species species) ->
-        adult.equals(species) || juvenile.equals(species) ? 0.25 : 0.0
+    final var catchSorting = compositeCatchSorting(
+      discardRates(
+        globally(Set.of(adult, juvenile)),
+        globalReporter((Vessel vessel, Species species) ->
+          adult.equals(species)
+            ? (double) vessel.getAttributes().get("adult_rate")
+            : 0.0
+        )
       )
     );
+    when(firstVessel.getFactoryComponents()).thenReturn(new Components());
+    when(secondVessel.getFactoryComponents()).thenReturn(new Components());
+    when(firstVessel.getAttributes()).thenReturn(Map.of("adult_rate", 0.25));
+    when(secondVessel.getAttributes()).thenReturn(Map.of("adult_rate", 0.5));
+    final var scope = SimulationScope.of(simulation);
+    final var retained = Bucket.of(adult, 8.0).add(Bucket.of(juvenile, 4.0));
 
-    final IndexedDiscardRates process = resolve(
-      factory,
-      Scope.GLOBAL_SCOPE
+    final var firstSorting = resolve(
+      catchSorting,
+      AgentScope.of(scope, firstVessel)
     ).get();
-    final SpeciesIndex index = SpeciesIndex.of(speciesSet);
-    final Bucket retained = Bucket.of(new double[] { 8.0, 4.0 }, index);
+    final var secondSorting = resolve(
+      catchSorting,
+      AgentScope.of(scope, secondVessel)
+    ).get();
 
-    final Bucket keptCatch = process.keep(retained, 0.0);
-
-    assertThat(retained.subtract(keptCatch).getKg(adult)).isEqualTo(2.0);
-    assertThat(retained.subtract(keptCatch).getKg(juvenile)).isEqualTo(1.0);
+    assertThat(firstSorting.keep(retained, 0.0).getKg(adult)).isEqualTo(6.0);
+    assertThat(secondSorting.keep(retained, 0.0).getKg(adult)).isEqualTo(4.0);
+    assertThat(firstSorting.keep(retained, 0.0).getKg(juvenile)).isEqualTo(4.0);
+    assertThat(secondSorting.keep(retained, 0.0).getKg(juvenile)).isEqualTo(
+      4.0
+    );
   }
 
   @Test

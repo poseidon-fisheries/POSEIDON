@@ -47,8 +47,8 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TimeAtSeaCostFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, Trip, Money>>
-  implements ReporterFactory<S, Object, Trip, Money>
+  extends DerivedLevelFactory<S, Reporter<Vessel, Trip, Money>>
+  implements ReporterFactory<S, Vessel, Trip, Money>
 {
 
   private final ReporterFactory<
@@ -59,7 +59,7 @@ public class TimeAtSeaCostFactory<S extends Scope>
   > hourlyCosts;
 
   @Override
-  protected Reporter<Object, Trip, Money> newInstance(final S scope) {
+  protected Reporter<Vessel, Trip, Money> newInstance(final S scope) {
     return new TimeAtSeaCost(resolve(hourlyCosts, scope).get());
   }
 }

@@ -67,7 +67,7 @@ public class FishingTripBlockFactory extends TripBlockFactory {
     final ImmutableList<
       ? extends ReporterFactory<
         ? super AgentScope<Vessel>,
-        ? super Void,
+        ? super Vessel,
         ? super Trip,
         ? extends Money
       >

@@ -243,7 +243,7 @@ public final class Factories {
     > initialDestination,
     final ReporterFactory<
       ? super AgentScope<Vessel>,
-      ? super Void,
+      ? super Vessel,
       ? super Trip,
       ? extends Money
     > tripCost,
@@ -317,7 +317,7 @@ public final class Factories {
     > initialDestination,
     final ReporterFactory<
       ? super AgentScope<Vessel>,
-      ? super Void,
+      ? super Vessel,
       ? super Trip,
       ? extends Money
     > tripCost,

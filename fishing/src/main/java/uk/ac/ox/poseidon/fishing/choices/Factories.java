@@ -200,37 +200,40 @@ public final class Factories {
    * @param observation extracts the observation
    * @param memory      the memory to record into
    * @param updateRule  folds the observation into the entries
-   * @param <S>         the scope type
+   * @param <A>         the type of the receiving agent
    * @param <K>         the entry key type
    * @param <T>         the observation type
    * @param <M>         the remembered type
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a recorder
+   * @return a {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a recorder
    * @see EventRecorder
    */
-  public static <S extends Scope, K, T, M> EventRecorderFactory<
-    S,
+  public static <A, K, T, M> EventRecorderFactory<
+    A,
     FishingActionEvent,
     K,
     T,
     M
   > fishingActionRecorder(
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super AgentScope<A>,
+      ? super A,
       ? super FishingActionEvent,
       ? extends Optional<K>
     > key,
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super AgentScope<A>,
+      ? super A,
       ? super FishingActionEvent,
       ? extends T
     > observation,
     final Factory<
-      ? super S,
+      ? super AgentScope<A>,
       ? extends Memory<? super FishingActionEvent, K, M>
     > memory,
-    final Factory<? super S, ? extends UpdateRule<? super T, M>> updateRule
+    final Factory<
+      ? super AgentScope<A>,
+      ? extends UpdateRule<? super T, M>
+    > updateRule
   ) {
     return new EventRecorderFactory<>(
       FishingActionEvent.class.getName(),
@@ -246,37 +249,40 @@ public final class Factories {
    * @param observation extracts the observation
    * @param memory      the memory to record into
    * @param updateRule  folds the observation into the entries
-   * @param <S>         the scope type
+   * @param <A>         the type of the receiving agent
    * @param <K>         the entry key type
    * @param <T>         the observation type
    * @param <M>         the remembered type
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a recorder
+   * @return a {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a recorder
    * @see EventRecorder
    */
-  public static <S extends Scope, K, T, M> EventRecorderFactory<
-    S,
+  public static <A, K, T, M> EventRecorderFactory<
+    A,
     FishingTripEndEvent,
     K,
     T,
     M
   > fishingTripEndRecorder(
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super AgentScope<A>,
+      ? super A,
       ? super FishingTripEndEvent,
       ? extends Optional<K>
     > key,
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super AgentScope<A>,
+      ? super A,
       ? super FishingTripEndEvent,
       ? extends T
     > observation,
     final Factory<
-      ? super S,
+      ? super AgentScope<A>,
       ? extends Memory<? super FishingTripEndEvent, K, M>
     > memory,
-    final Factory<? super S, ? extends UpdateRule<? super T, M>> updateRule
+    final Factory<
+      ? super AgentScope<A>,
+      ? extends UpdateRule<? super T, M>
+    > updateRule
   ) {
     return new EventRecorderFactory<>(
       FishingTripEndEvent.class.getName(),

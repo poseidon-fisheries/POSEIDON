@@ -33,11 +33,11 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * The cost of a finished trip's time at sea: its
- * {@linkplain Trip#getTotalTimeAtSea() total time at sea} times its vessel's
- * hourly rate from {@code hourlyCosts}.
+ * {@linkplain Trip#getTotalTimeAtSea() total time at sea} times the hourly
+ * rate for the vessel whose behaviour is charging it.
  */
 @RequiredArgsConstructor
-public class TimeAtSeaCost implements Reporter<Object, Trip, Money> {
+public class TimeAtSeaCost implements Reporter<Vessel, Trip, Money> {
 
   @NonNull
   private final Reporter<
@@ -47,15 +47,14 @@ public class TimeAtSeaCost implements Reporter<Object, Trip, Money> {
   > hourlyCosts;
 
   /**
-   * @return {@code hourlyCosts}'s rate for {@code trip}'s vessel, times the
-   *         trip's hours at sea
+   * @return the rate for {@code vessel} times the trip's hours at sea
    * @throws IllegalStateException if the trip has not ended
    */
   @Override
-  public Money apply(final Object context, final Trip trip) {
+  public Money apply(final Vessel vessel, final Trip trip) {
     final Duration timeAtSea = trip.getTotalTimeAtSea();
     return hourlyCosts
-      .apply(trip.getVessel(), null)
+      .apply(vessel, null)
       .multipliedBy(timeAtSea.toSeconds() / 3600.0, RoundingMode.HALF_EVEN);
   }
 }

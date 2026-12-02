@@ -98,9 +98,9 @@ counting nesting levels. Scenario composition retains its nested-helper rule in
 
 A component's yes/no input is a `Function` or `Reporter` with a `Boolean`
 result, the shape the predicate combinators (`condition`, `allOf`, `anyOf`,
-`not`) build, as [architecture.md](architecture.md) says. Only a component built
-without a context converts its input to a plain `Predicate`, once, through
-`VoidContextConversions`.
+`not`) build. See
+[architecture.md](architecture.md#live-parameters-with-a-plain-value-overload)
+for contextualising it.
 
 ## `Factories` helper names
 

@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import java.util.Optional;
 import lombok.AllArgsConstructor;
@@ -31,16 +30,16 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.events.HasDateTime;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link EventRecorder}, built
+ * A {@link AgentLevelFactory} counterpart of {@link EventRecorder}, built
  * via {@link Factories Factories.fishingActionRecorder(...)/Factories.fishingTripEndRecorder(...)}.
- * @param <S> the scope type
+ * @param <A> the type of the receiving agent
  * @param <E> the event type
  * @param <K> the entry key type
  * @param <T> the observation type
@@ -52,35 +51,38 @@ import uk.ac.ox.poseidon.core.events.HasDateTime;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class EventRecorderFactory<
-  S extends Scope,
+  A,
   E extends HasDateTime,
   K,
   T,
   M
-> extends DerivedLevelFactory<S, EventRecorder<E, K, T, M>> {
+> extends AgentLevelFactory<A, EventRecorder<E, K, T, M>> {
 
   private final String eventClass;
   private final ReporterFactory<
-    ? super S,
-    ? super Void,
+    ? super AgentScope<A>,
+    ? super A,
     ? super E,
     ? extends Optional<K>
   > key;
   private final ReporterFactory<
-    ? super S,
-    ? super Void,
+    ? super AgentScope<A>,
+    ? super A,
     ? super E,
     ? extends T
   > observation;
-  private final Factory<? super S, ? extends Memory<? super E, K, M>> memory;
   private final Factory<
-    ? super S,
+    ? super AgentScope<A>,
+    ? extends Memory<? super E, K, M>
+  > memory;
+  private final Factory<
+    ? super AgentScope<A>,
     ? extends UpdateRule<? super T, M>
   > updateRule;
 
   @Override
   @SuppressWarnings("unchecked")
-  protected EventRecorder<E, K, T, M> newInstance(final S scope) {
+  protected EventRecorder<E, K, T, M> newInstance(final AgentScope<A> scope) {
     final Class<E> eventClass;
     try {
       eventClass = (Class<E>) Class.forName(this.eventClass).asSubclass(
@@ -94,8 +96,8 @@ public class EventRecorderFactory<
     }
     return new EventRecorder<>(
       eventClass,
-      toFunction(resolve(key, scope).get()),
-      toFunction(resolve(observation, scope).get()),
+      contextualised(scope, key),
+      contextualised(scope, observation),
       resolve(memory, scope).get(),
       resolve(updateRule, scope).get()
     );

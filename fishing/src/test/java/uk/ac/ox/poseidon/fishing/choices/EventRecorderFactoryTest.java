@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
 import static uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntriesTest.contents;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
@@ -86,7 +87,7 @@ class EventRecorderFactoryTest {
     Bucket
   > memory = catchesByCellPartitionedBy(stringAttribute("gear"));
   private final EventRecorderFactory<
-    AgentScope<Vessel>,
+    Vessel,
     FishingActionEvent,
     Cell,
     Bucket,
@@ -147,6 +148,29 @@ class EventRecorderFactoryTest {
     assertThat(
       contents(resolve(memory, otherScope).get().forCurrentPartition())
     ).isEmpty();
+  }
+
+  @Test
+  void readsTheKeyAndObservationForTheReceivingVessel() {
+    when(vessel.getHomePortCell()).thenReturn(Optional.of(CELL));
+    final var recorder = fishingActionRecorder(
+      globalReporter((Vessel vessel, FishingActionEvent event) ->
+        vessel.getHomePortCell()
+      ),
+      globalReporter((Vessel vessel, FishingActionEvent event) ->
+        Bucket.of(SPECIES, vessel.getHomePortCell().orElseThrow().getX())
+      ),
+      memory,
+      keepLastReceived()
+    );
+
+    resolve(recorder, scope).get().receive(event("PS", 10));
+
+    assertThat(
+      contents(resolve(memory, scope).get().forCurrentPartition())
+        .get(CELL)
+        .getKg(SPECIES)
+    ).isEqualTo(CELL.getX());
   }
 
   @Test

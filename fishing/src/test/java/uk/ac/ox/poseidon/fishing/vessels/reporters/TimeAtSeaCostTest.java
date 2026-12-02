@@ -36,16 +36,25 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 class TimeAtSeaCostTest {
 
   @Test
-  void appliesHourlyRateToHoursAtSea() {
+  void appliesTheContextVesselsRateToTheTripsHoursAtSea() {
     final CurrencyUnit eur = CurrencyUnit.of("EUR");
-    final Money hourlyCost = Money.of(eur, 10.0);
 
+    final Vessel vessel = mock(Vessel.class);
+    final Vessel tripVessel = mock(Vessel.class);
+    when(vessel.getId()).thenReturn("context vessel");
     final Trip trip = mock(Trip.class);
-    when(trip.getVessel()).thenReturn(mock(Vessel.class));
+    when(trip.getVessel()).thenReturn(tripVessel);
     when(trip.getTotalTimeAtSea()).thenReturn(Duration.ofHours(3));
 
-    final TimeAtSeaCost timeAtSeaCost = new TimeAtSeaCost((v, _) -> hourlyCost);
+    final TimeAtSeaCost timeAtSeaCost = new TimeAtSeaCost((contextVessel, _) ->
+      Money.of(
+        eur,
+        "context vessel".equals(contextVessel.getId()) ? 10.0 : 20.0
+      )
+    );
 
-    assertThat(timeAtSeaCost.apply(null, trip)).isEqualTo(Money.of(eur, 30.0));
+    assertThat(timeAtSeaCost.apply(vessel, trip)).isEqualTo(
+      Money.of(eur, 30.0)
+    );
   }
 }

@@ -147,7 +147,7 @@ class TripBalanceTest {
         hours(2),
         volumetricFlowRateOf(3, LITRE_PER_HOUR)
       ),
-      GLOBAL_SCOPE
+      scope
     ).get();
     final var hold = new StandardBiomassHold(
       bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),

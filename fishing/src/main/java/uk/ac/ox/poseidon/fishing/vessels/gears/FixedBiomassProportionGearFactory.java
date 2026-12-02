@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.vessels.gears;
 
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
 
@@ -37,13 +36,13 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import si.uom.quantity.VolumetricFlowRate;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.ContextLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of
+ * A {@link ContextLevelFactory} counterpart of
  * {@link FixedBiomassProportionGear}, built via
  * {@link Factories#fixedBiomassProportionGear}.
  */
@@ -52,30 +51,38 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FixedBiomassProportionGearFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
+public class FixedBiomassProportionGearFactory<X> extends ContextLevelFactory<
+  X,
   FixedBiomassProportionGear
 > {
 
-  private final Factory<? super S, ? extends Double> proportion;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<X>,
+    ? extends Double
+  > proportion;
+  private final Factory<
+    ? super SimulationScope<X>,
     ? extends Quantity<Mass>
   > minimumCatchThreshold;
   private final ReporterFactory<
-    ? super S,
-    ? super Void,
+    ? super SimulationScope<X>,
+    ? super X,
     ? super Void,
     Duration
   > duration;
-  private final Factory<? super S, ? extends Duration> expectedDuration;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<X>,
+    ? extends Duration
+  > expectedDuration;
+  private final Factory<
+    ? super SimulationScope<X>,
     ? extends Quantity<VolumetricFlowRate>
   > fuelConsumptionRate;
 
   @Override
-  protected FixedBiomassProportionGear newInstance(final S scope) {
+  protected FixedBiomassProportionGear newInstance(
+    final SimulationScope<X> scope
+  ) {
     final double fuelPerHour = resolve(fuelConsumptionRate, scope)
       .get()
       .to(LITRE_PER_HOUR)
@@ -88,7 +95,7 @@ public class FixedBiomassProportionGearFactory<S extends Scope> extends DerivedL
         .to(KILOGRAM)
         .getValue()
         .doubleValue(),
-      toSupplier(toFunction(resolve(duration, scope).get())),
+      toSupplier(contextualised(scope, duration)),
       resolve(expectedDuration, scope).get(),
       fuelPerHour
     );

@@ -25,6 +25,8 @@ package uk.ac.ox.poseidon.fishing.vessels.gears;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.data.Offset.offset;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
@@ -34,16 +36,36 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.time.Duration;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 class FixedBiomassProportionGearFactoryTest {
 
+  private final Simulation simulation = mock(Simulation.class);
+  private final Vessel vessel = mock(Vessel.class);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+
+  @BeforeEach
+  void setUp() {
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+  }
+
   @Test
-  void expectsTheDurationItIsGivenBesideAVaryingOne() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration =
-      globalReporter((context, _) -> Duration.ofHours(1));
+  void readsLiveSetDurationForTheVesselBesideItsExpectedDuration() {
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
+    when(vessel.getAttributes()).thenReturn(Map.of("set_hours", 1L));
+    final ReporterFactory<Scope, Vessel, Object, Duration> duration =
+      globalReporter((vessel, _) ->
+        Duration.ofHours((long) vessel.getAttributes().get("set_hours"))
+      );
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(2, KILOGRAM),
@@ -52,9 +74,12 @@ class FixedBiomassProportionGearFactoryTest {
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
 
-    final var gear = resolve(factory, Scope.GLOBAL_SCOPE).get();
+    final var gear = resolve(factory, AgentScope.of(scope, vessel)).get();
 
     assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(2));
+    assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(1));
+    when(vessel.getAttributes()).thenReturn(Map.of("set_hours", 3L));
+    assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
   }
 
   @Test
@@ -66,7 +91,7 @@ class FixedBiomassProportionGearFactoryTest {
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
 
-    final var gear = resolve(factory, Scope.GLOBAL_SCOPE).get();
+    final var gear = resolve(factory, scope).get();
 
     assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(3));
     assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
@@ -83,7 +108,7 @@ class FixedBiomassProportionGearFactoryTest {
       globally(Duration.ofHours(1)),
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
-    final var gear = resolve(factory, Scope.GLOBAL_SCOPE).get();
+    final var gear = resolve(factory, scope).get();
     assertThat(gear.getMinimumCatchThresholdInKg()).isCloseTo(
       2.0,
       offset(1e-9)
@@ -101,8 +126,8 @@ class FixedBiomassProportionGearFactoryTest {
       globally(Duration.ofHours(1)),
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
-    assertThatThrownBy(() ->
-      resolve(factory, Scope.GLOBAL_SCOPE).get()
-    ).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> resolve(factory, scope).get()).isInstanceOf(
+      IllegalArgumentException.class
+    );
   }
 }

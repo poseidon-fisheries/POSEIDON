@@ -33,7 +33,6 @@ import si.uom.quantity.VolumetricFlowRate;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
@@ -51,26 +50,32 @@ public final class Factories {
    * @param minimumCatchThreshold per-species catch below this is discarded down
    *                              to zero
    * @param duration              how long one fishing event takes, asked with
-   *                              no context
+   *                              the context of the build
    * @param expectedDuration      how long one fishing event is expected to
    *                              take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for a
    *         {@link FixedBiomassProportionGear}
    * @see FixedBiomassProportionGear
    */
-  public static <S extends Scope> FixedBiomassProportionGearFactory<S> fixedBiomassProportionGear(
-    final Factory<? super S, ? extends Double> proportion,
-    final Factory<? super S, ? extends Quantity<Mass>> minimumCatchThreshold,
+  public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
+    final Factory<? super SimulationScope<X>, ? extends Double> proportion,
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Quantity<Mass>
+    > minimumCatchThreshold,
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super SimulationScope<X>,
+      ? super X,
       ? super Void,
       Duration
     > duration,
-    final Factory<? super S, ? extends Duration> expectedDuration,
     final Factory<
-      ? super S,
+      ? super SimulationScope<X>,
+      ? extends Duration
+    > expectedDuration,
+    final Factory<
+      ? super SimulationScope<X>,
       ? extends Quantity<VolumetricFlowRate>
     > fuelConsumptionRate
   ) {
@@ -89,26 +94,32 @@ public final class Factories {
    * @param minimumCatchThreshold per-species catch below this is discarded down
    *                              to zero
    * @param duration              how long one fishing event takes, asked with
-   *                              no context
+   *                              the context of the build
    * @param expectedDuration      how long one fishing event is expected to
    *                              take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for a
    *         {@link FixedBiomassProportionGear}, with a fixed proportion
    * @see FixedBiomassProportionGear
    */
-  public static <S extends Scope> FixedBiomassProportionGearFactory<S> fixedBiomassProportionGear(
+  public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
     final double proportion,
-    final Factory<? super S, ? extends Quantity<Mass>> minimumCatchThreshold,
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Quantity<Mass>
+    > minimumCatchThreshold,
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super SimulationScope<X>,
+      ? super X,
       ? super Void,
       Duration
     > duration,
-    final Factory<? super S, ? extends Duration> expectedDuration,
     final Factory<
-      ? super S,
+      ? super SimulationScope<X>,
+      ? extends Duration
+    > expectedDuration,
+    final Factory<
+      ? super SimulationScope<X>,
       ? extends Quantity<VolumetricFlowRate>
     > fuelConsumptionRate
   ) {
@@ -181,12 +192,15 @@ public final class Factories {
    * @return the same as the overload taking a {@link ReporterFactory} duration,
    *         with a constant {@code duration} that is also the expected one
    */
-  public static <S extends Scope> FixedBiomassProportionGearFactory<S> fixedBiomassProportionGear(
-    final Factory<? super S, ? extends Double> proportion,
-    final Factory<? super S, ? extends Quantity<Mass>> minimumCatchThreshold,
-    final Factory<? super S, ? extends Duration> duration,
+  public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
+    final Factory<? super SimulationScope<X>, ? extends Double> proportion,
     final Factory<
-      ? super S,
+      ? super SimulationScope<X>,
+      ? extends Quantity<Mass>
+    > minimumCatchThreshold,
+    final Factory<? super SimulationScope<X>, ? extends Duration> duration,
+    final Factory<
+      ? super SimulationScope<X>,
       ? extends Quantity<VolumetricFlowRate>
     > fuelConsumptionRate
   ) {
@@ -210,12 +224,15 @@ public final class Factories {
    * @return the same as the overload taking a {@link ReporterFactory} duration,
    *         with a constant {@code duration} that is also the expected one
    */
-  public static <S extends Scope> FixedBiomassProportionGearFactory<S> fixedBiomassProportionGear(
+  public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
     final double proportion,
-    final Factory<? super S, ? extends Quantity<Mass>> minimumCatchThreshold,
-    final Factory<? super S, ? extends Duration> duration,
     final Factory<
-      ? super S,
+      ? super SimulationScope<X>,
+      ? extends Quantity<Mass>
+    > minimumCatchThreshold,
+    final Factory<? super SimulationScope<X>, ? extends Duration> duration,
+    final Factory<
+      ? super SimulationScope<X>,
       ? extends Quantity<VolumetricFlowRate>
     > fuelConsumptionRate
   ) {

@@ -8,10 +8,10 @@ is in `runtime-model.md`.
 The model is built around a declarative configuration → runtime object pattern:
 
 - `Factory<S extends Scope, P>` (`core/.../Factory.java`) is a source of a `P`
-  that a scope resolves; it has no methods. Most simulation components (species, regulations, vessels,
-  allocators, providers…) are expressed as a `Factory` implementation plus a
-  plain value/config class, so that scenarios can be built either
-  programmatically or deserialized from YAML.
+  that a scope resolves; it has no methods. Most simulation components (species,
+  regulations, vessels, allocators, providers…) are expressed as a `Factory`
+  implementation plus a plain value/config class, so that scenarios can be built
+  either programmatically or deserialized from YAML.
 - Scenario-building code composes static helpers only — nested calls all the way
   down. A helper takes all its arguments and returns a finished scenario part,
   which is a factory; scenario code calls nothing on a helper's result. Never
@@ -51,8 +51,9 @@ The model is built around a declarative configuration → runtime object pattern
     to resolve at.
 
   A derived factory takes the narrowest level of its inputs, global if it has
-  none; which properties count as its inputs is in `DerivedLevelFactory`'s
-  Javadoc. Type it `<S extends Scope>`, like `NetOptionValuesFactory`.
+  none. A context-level input keeps the asking scope through derived factories.
+  See `DerivedLevelFactory` for which properties count as inputs. Use `Scope` or
+  `<S extends Scope>` for the build scope.
 
 - `Scenario` is an immutable (Lombok `@Builder`) bag of named component
   `Factory` instances plus a starting date/time. A scenario that differs in some
@@ -216,16 +217,14 @@ condition, takes that other agent as its input and runs reporters for it with
 holds when the other vessel's home port is the vessel's. A reporter without
 `other(...)` runs for the agent the call is for.
 
-A component with no agent (a grid built cell by cell, a regulation judging an
-action, a gear fishing, a table's columns) has its factory take the reporter
-with `Void` as its context, so that a reporter reading a vessel is refused when
-the scenario is compiled. Its factory converts the reporter once, when it
-builds, into the plain function the component holds: `toFunction`
-(`VoidContextConversions`) gives a `Function` of the input, and `toSupplier`
-(`VoidInputFunctions`) turns a function that takes no input into a `Supplier`,
-so a component with neither an agent nor an input holds
-`toSupplier(toFunction(reporter))`. A component that holds a `Predicate` adapts
-the function with `function::apply`.
+A factory binds a reporter's context once during construction with
+`contextualised(scope, reporter)`. A simulation-level factory supplies a `Void`
+context. An agent-level factory supplies its agent and a context-level factory
+uses the asking scope's context. The result is a `Function` of the reporter's
+remaining input. For a reporter with no input,
+`toSupplier(contextualised(scope, reporter))` gives a `Supplier`. Adapt a
+contextualised Boolean function to a `Predicate` with `function::apply` when the
+product takes one.
 
 A yes/no is a reporter with a `Boolean` result. A fixed result is `constant(x)`
 wherever a reporter is expected: a filter (`constant(true)`), a per-input result

@@ -42,22 +42,24 @@ public final class Factories {
   /**
    * @param species      the species to index rates over
    * @param rateFunction the proportion of retained catch to discard, per
-   *                     species; evaluated once when built, so later input
-   *                     changes are not seen
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
+   *                     species for the context of the build; evaluated once
+   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for an
    *         {@link IndexedDiscardRates}
    * @see IndexedDiscardRates
    */
-  public static <S extends Scope> IndexedDiscardRatesFactory<S> discardRates(
-    final Factory<? super S, ? extends Collection<? extends Species>> species,
+  public static <X> IndexedDiscardRatesFactory<X> discardRates(
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Collection<? extends Species>
+    > species,
     final ReporterFactory<
-      ? super S,
-      ? super Void,
+      ? super SimulationScope<X>,
+      ? super X,
       ? super Species,
       Double
     > rateFunction
   ) {
-    return new IndexedDiscardRatesFactory<S>(species, rateFunction);
+    return new IndexedDiscardRatesFactory<>(species, rateFunction);
   }
 
   /**
@@ -66,8 +68,11 @@ public final class Factories {
    * @return the same as {@link #discardRates(Factory, ReporterFactory)}, with a
    *         constant {@code rate}
    */
-  public static <S extends Scope> IndexedDiscardRatesFactory<S> discardRates(
-    final Factory<? super S, ? extends Collection<? extends Species>> species,
+  public static <X> IndexedDiscardRatesFactory<X> discardRates(
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Collection<? extends Species>
+    > species,
     final double rate
   ) {
     return discardRates(species, constant(rate));

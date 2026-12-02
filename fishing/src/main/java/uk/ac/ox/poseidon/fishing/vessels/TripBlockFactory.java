@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
@@ -71,7 +70,7 @@ public class TripBlockFactory extends TaskFactory<TripBlock> {
   private final ImmutableList<
     ? extends ReporterFactory<
       ? super AgentScope<Vessel>,
-      ? super Void,
+      ? super Vessel,
       ? super Trip,
       ? extends Money
     >
@@ -90,7 +89,7 @@ public class TripBlockFactory extends TaskFactory<TripBlock> {
       tripCosts
         .stream()
         .<Function<? super Trip, ? extends Money>>map(tripCost ->
-          toFunction(resolve(tripCost, scope).get())
+          contextualised(scope, tripCost)
         )
         .collect(toImmutableList()),
       children
