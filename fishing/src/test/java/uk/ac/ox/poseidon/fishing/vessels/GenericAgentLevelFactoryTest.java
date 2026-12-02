@@ -30,8 +30,8 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
-import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -60,9 +60,9 @@ class GenericAgentLevelFactoryTest {
   );
 
   private static Vessel newVessel() {
-    final ProductStore store = new ProductStore();
+    final Components store = new Components();
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getProductStore()).thenReturn(store);
+    when(vessel.getFactoryComponents()).thenReturn(store);
     when(vessel.getEventManager()).thenReturn(new SimpleEventManager());
     return vessel;
   }

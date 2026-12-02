@@ -32,7 +32,7 @@ import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -48,8 +48,8 @@ class DefaultPathFinderFactoryTest {
 
   @BeforeEach
   void giveTheMocksStores() {
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
-    when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+    when(otherSimulation.getFactoryComponents()).thenReturn(new Components());
   }
 
   @Test

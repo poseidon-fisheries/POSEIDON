@@ -33,7 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -91,7 +91,7 @@ final class FactoryProductsTest {
 
   @BeforeEach
   void stubSimulation() {
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getEventManager()).thenReturn(mock(EventManager.class));
     final TemporalSchedule schedule = mock(TemporalSchedule.class);
     when(schedule.getStartingDateTime()).thenReturn(
@@ -100,7 +100,7 @@ final class FactoryProductsTest {
     when(schedule.now()).thenReturn(LocalDateTime.of(2026, 1, 1, 0, 0));
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(vessel.getEventManager()).thenReturn(mock(EventManager.class));
-    when(vessel.getProductStore()).thenReturn(new ProductStore());
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
   }
 
   @TestFactory
@@ -109,7 +109,7 @@ final class FactoryProductsTest {
       "uk.ac.ox.poseidon.fishing",
       new VesselComponentScope(
         AgentScope.of(SimulationScope.of(simulation), vessel),
-        new ProductStore()
+        new Components()
       ),
       clazz -> EXCLUDED.contains(clazz)
     );

@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 
 /**
  * A vessel's {@link AgentScope} narrowed to one of the vessel's components, for
@@ -41,7 +41,7 @@ public final class VesselComponentScope extends AgentScope<Vessel> {
 
   @ToString.Exclude
   @EqualsAndHashCode.Exclude
-  private final ProductStore store;
+  private final Components store;
 
   /**
    * @param vesselScope the scope of the vessel the component belongs to
@@ -49,7 +49,7 @@ public final class VesselComponentScope extends AgentScope<Vessel> {
    */
   VesselComponentScope(
     final AgentScope<Vessel> vesselScope,
-    final ProductStore store
+    final Components store
   ) {
     super(vesselScope);
     this.store = store;
@@ -57,7 +57,7 @@ public final class VesselComponentScope extends AgentScope<Vessel> {
 
   /** @return the store the vessel keeps for the component */
   @Override
-  protected ProductStore getProductStore() {
+  protected Components getFactoryComponents() {
     return store;
   }
 }

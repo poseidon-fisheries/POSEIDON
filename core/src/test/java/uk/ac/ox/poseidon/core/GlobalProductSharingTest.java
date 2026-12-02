@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static uk.ac.ox.poseidon.core.ProductStoreTest.isCollected;
+import static uk.ac.ox.poseidon.core.ComponentsTest.isCollected;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 

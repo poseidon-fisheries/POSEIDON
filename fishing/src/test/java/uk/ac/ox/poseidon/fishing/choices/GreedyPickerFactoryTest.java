@@ -31,8 +31,8 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
 import ec.util.MersenneTwisterFast;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
-import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -54,14 +54,14 @@ class GreedyPickerFactoryTest {
 
   private static Simulation simulation() {
     final Simulation simulation = mock(Simulation.class);
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     simulation.random = new MersenneTwisterFast(0);
     return simulation;
   }
 
   private static Vessel newVessel() {
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getProductStore()).thenReturn(new ProductStore());
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
     return vessel;
   }
 

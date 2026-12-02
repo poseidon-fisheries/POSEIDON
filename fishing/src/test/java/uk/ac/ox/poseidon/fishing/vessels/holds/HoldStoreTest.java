@@ -40,8 +40,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
@@ -53,7 +53,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
 class HoldStoreTest {
 
   private final Vessel vessel = mock(Vessel.class);
-  private final ProductStore store = new ProductStore();
+  private final Components store = new Components();
   private final VesselComponentScope scope = componentScopeOf(
     AgentScope.of(mock(SimulationScope.class), vessel),
     store

@@ -65,7 +65,7 @@ import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -123,7 +123,7 @@ class TripBalanceTest {
       : Bucket.empty();
     final Stock stock = new Stock(initialStock);
     final var events = new SimpleEventManager();
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getEventManager()).thenReturn(events);
     final TemporalSchedule schedule = mock(TemporalSchedule.class);
     when(schedule.now()).thenAnswer(_ -> now.get());
@@ -363,7 +363,7 @@ class TripBalanceTest {
         givenVessel.getCurrentTrip().getEventManager()
       )
     ).get(
-      new VesselComponentScope(AgentScope.of(scope, vessel), new ProductStore())
+      new VesselComponentScope(AgentScope.of(scope, vessel), new Components())
     );
   }
 

@@ -69,7 +69,7 @@ class AgentLevelFactoryTest {
     new AgentListenerFactory().get(scope);
     agent.getEventManager().broadcast("before");
     simulation.getEventManager().broadcast("elsewhere");
-    agent.getProductStore().end();
+    agent.getFactoryComponents().end();
     agent.getEventManager().broadcast("after");
 
     assertThat(heardEvents).containsExactly("before");
@@ -80,7 +80,7 @@ class AgentLevelFactoryTest {
     new SimulationListenerFactory().get(scope);
     simulation.getEventManager().broadcast("before");
     agent.getEventManager().broadcast("elsewhere");
-    agent.getProductStore().end();
+    agent.getFactoryComponents().end();
     simulation.getEventManager().broadcast("after");
 
     assertThat(heardEvents).containsExactly("before");
@@ -91,7 +91,7 @@ class AgentLevelFactoryTest {
   private static final class TestAgent implements Agent {
 
     private final EventManager eventManager = new SimpleEventManager();
-    private final ProductStore productStore = new ProductStore();
+    private final Components factoryComponents = new Components();
     private final Map<String, Object> attributes;
   }
 

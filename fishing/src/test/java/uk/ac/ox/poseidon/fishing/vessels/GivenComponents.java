@@ -27,7 +27,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComp
 
 import java.util.Optional;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 
 /**
  * Vessel components through which tests give mocked vessels what they hold
@@ -61,7 +61,7 @@ public final class GivenComponents {
   public static VesselComponentScope componentScopeOf(
     final AgentScope<Vessel> vesselScope
   ) {
-    return componentScopeOf(vesselScope, new ProductStore());
+    return componentScopeOf(vesselScope, new Components());
   }
 
   /**
@@ -71,7 +71,7 @@ public final class GivenComponents {
    */
   public static VesselComponentScope componentScopeOf(
     final AgentScope<Vessel> vesselScope,
-    final ProductStore store
+    final Components store
   ) {
     return new VesselComponentScope(vesselScope, store);
   }

@@ -41,7 +41,7 @@ import tech.tablesaw.api.DoubleColumn;
 import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.species.Species;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -64,7 +64,7 @@ class PriceUpdatesFromTableFactoryTest {
   @BeforeEach
   void setUp() {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(schedule.now()).thenReturn(LocalDateTime.of(2026, 1, 1, 0, 0));
   }
 

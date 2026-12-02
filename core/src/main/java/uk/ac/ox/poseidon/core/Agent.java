@@ -41,5 +41,5 @@ public interface Agent extends HasAttributes {
    * @return the store of what the factories building one component per agent
    *         built for this agent
    */
-  ProductStore getProductStore();
+  Components getFactoryComponents();
 }

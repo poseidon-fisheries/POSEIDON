@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentRegistry;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -52,8 +52,8 @@ class VesselComponentScopeTest {
     mock(SimulationScope.class),
     vessel
   );
-  private final ProductStore firstStore = new ProductStore();
-  private final ProductStore secondStore = new ProductStore();
+  private final Components firstStore = new Components();
+  private final Components secondStore = new Components();
   private final VesselComponentScope first = new VesselComponentScope(
     vesselScope,
     firstStore
@@ -74,9 +74,9 @@ class VesselComponentScopeTest {
 
   private static Vessel newVessel() {
     final SimpleEventManager eventManager = new SimpleEventManager();
-    final ProductStore store = new ProductStore();
+    final Components store = new Components();
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getProductStore()).thenReturn(store);
+    when(vessel.getFactoryComponents()).thenReturn(store);
     when(vessel.getEventManager()).thenReturn(eventManager);
     return vessel;
   }
@@ -122,7 +122,7 @@ class VesselComponentScopeTest {
 
     assertThat(registered).hasSize(1);
 
-    vessel.getProductStore().end();
+    vessel.getFactoryComponents().end();
 
     assertThat(registered).isEmpty();
   }

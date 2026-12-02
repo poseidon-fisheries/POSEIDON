@@ -44,8 +44,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -108,7 +108,7 @@ class FishingHoursTripLimitTest {
 
   @BeforeEach
   void setUp() {
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getCell()).thenReturn(PORT);
     when(vessel.getHomePortCell()).thenReturn(Optional.of(PORT));
   }

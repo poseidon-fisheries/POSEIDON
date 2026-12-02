@@ -40,13 +40,13 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
  * finished simulation, with the products in its store, goes once nothing
  * references it, even though its scenario lives on.
  */
-class ProductStoreTest {
+class ComponentsTest {
 
   private final ProductFactory factory = new ProductFactory();
 
   @Test
   void anEndedStoreRefusesEveryUse() {
-    final ProductStore store = new ProductStore();
+    final Components store = new Components();
     store.put(factory, new Product(null));
     store.end();
 
@@ -67,7 +67,7 @@ class ProductStoreTest {
 
   @Test
   void endingAStoreRunsItsTeardownsInReverseOrderBeforeDroppingItsProducts() {
-    final ProductStore store = new ProductStore();
+    final Components store = new Components();
     final List<String> run = new ArrayList<>();
     store.put(factory, new Product(null));
     store.addTeardown(() -> run.add("first"));

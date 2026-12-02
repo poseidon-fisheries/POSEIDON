@@ -126,8 +126,8 @@ public class SimulationScope<X> extends Scope {
    *
    * @return the store of this scope's owner
    */
-  protected ProductStore getProductStore() {
-    return getSimulation().getProductStore();
+  protected Components getFactoryComponents() {
+    return getSimulation().getFactoryComponents();
   }
 
   @Override

@@ -31,7 +31,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.tank;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.quantities.VolumeFactory;
@@ -46,9 +46,9 @@ class SimpleFuelTankFactoryTest {
 
   @BeforeEach
   void giveTheMocksStores() {
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
-    when(vessel.getProductStore()).thenReturn(new ProductStore());
-    when(otherVessel.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
+    when(otherVessel.getFactoryComponents()).thenReturn(new Components());
   }
 
   @Test

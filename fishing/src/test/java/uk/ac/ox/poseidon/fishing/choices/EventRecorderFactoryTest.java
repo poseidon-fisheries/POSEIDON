@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.HasAttributes;
-import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -100,12 +100,12 @@ class EventRecorderFactoryTest {
 
   @BeforeEach
   void setUp() {
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
   }
 
   private static Vessel newVessel() {
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getProductStore()).thenReturn(new ProductStore());
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getAttributes()).thenReturn(Map.of("gear", "PS"));
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     when(vessel.getEventManager()).thenReturn(new SimpleEventManager());

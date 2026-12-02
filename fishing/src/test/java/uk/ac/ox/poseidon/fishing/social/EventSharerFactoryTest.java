@@ -33,7 +33,7 @@ import com.google.common.collect.ImmutableSet;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -61,14 +61,14 @@ class EventSharerFactoryTest {
 
   private static Simulation simulation(final EventManager eventManager) {
     final Simulation simulation = mock(Simulation.class);
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getEventManager()).thenReturn(eventManager);
     return simulation;
   }
 
   private static Vessel vessel(final EventManager simulationEventManager) {
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getProductStore()).thenReturn(new ProductStore());
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.isPresent()).thenReturn(true);
     when(vessel.getEventManager()).thenReturn(
       new ForwardingEventManager(simulationEventManager)

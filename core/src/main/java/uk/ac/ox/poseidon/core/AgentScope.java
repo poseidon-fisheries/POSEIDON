@@ -111,8 +111,8 @@ public class AgentScope<A> extends SimulationScope<A> {
 
   /** @return the scoped agent's store */
   @Override
-  protected ProductStore getProductStore() {
-    return getAgent().getProductStore();
+  protected Components getFactoryComponents() {
+    return getAgent().getFactoryComponents();
   }
 
   /**
@@ -126,7 +126,9 @@ public class AgentScope<A> extends SimulationScope<A> {
   public void addListener(final Listener<?> listener) {
     final EventManager eventManager = getAgent().getEventManager();
     eventManager.addListener(listener);
-    getProductStore().addTeardown(() -> eventManager.removeListener(listener));
+    getFactoryComponents().addTeardown(() ->
+      eventManager.removeListener(listener)
+    );
   }
 
   /**
@@ -138,7 +140,7 @@ public class AgentScope<A> extends SimulationScope<A> {
    */
   public void addTeardown(final Consumer<? super A> teardown) {
     final A agent = this.agent.get();
-    getProductStore().addTeardown(() -> teardown.accept(agent));
+    getFactoryComponents().addTeardown(() -> teardown.accept(agent));
   }
 
   /**
@@ -153,7 +155,7 @@ public class AgentScope<A> extends SimulationScope<A> {
     final AgentRegistry<? super A, ? super T> registry,
     final T item
   ) {
-    getProductStore().addTeardown(registry.register(agent.get(), item));
+    getFactoryComponents().addTeardown(registry.register(agent.get(), item));
   }
 
   @Override

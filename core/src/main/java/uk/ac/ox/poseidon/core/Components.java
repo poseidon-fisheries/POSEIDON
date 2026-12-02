@@ -30,21 +30,18 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * The products built for one owner (a factory, for its global product; a
- * simulation; or something a simulation holds, such as a vessel or one of its
- * components), keyed by the identity of the factory that built them: two
- * factory objects never share a product here, however equal they are. A store
- * ends with its owner, and an ended store refuses every later use. Ending it
- * first runs the teardowns of the registrations made for its products, last
- * made first.
+ * The components built for one owner, keyed by the identity of the factory
+ * that built them. Two distinct factory objects have separate components even
+ * if the factories are equal. The owner's components end together. Teardowns
+ * run in reverse registration order, and subsequent access fails.
  *
  * <p>A store is used by one thread at a time: the simulation that owns it, or
  * that holds its owner, is built and stepped by one thread. A factory's own
  * store, which holds its product when it is global, is locked by that factory.
  */
-public final class ProductStore {
+public final class Components {
 
-  private final Map<Factory<?, ?>, Object> products = new IdentityHashMap<>();
+  private final Map<Factory<?, ?>, Object> components = new IdentityHashMap<>();
   private final Deque<Runnable> teardowns = new ArrayDeque<>();
   private boolean ended;
 
@@ -55,7 +52,7 @@ public final class ProductStore {
    */
   boolean contains(final Factory<?, ?> factory) {
     checkNotEnded();
-    return products.containsKey(factory);
+    return components.containsKey(factory);
   }
 
   /**
@@ -67,7 +64,7 @@ public final class ProductStore {
   @SuppressWarnings("unchecked")
   <P> P get(final Factory<?, P> factory) {
     checkNotEnded();
-    return (P) products.get(factory);
+    return (P) components.get(factory);
   }
 
   /**
@@ -77,7 +74,7 @@ public final class ProductStore {
    */
   <P> void put(final Factory<?, P> factory, final P product) {
     checkNotEnded();
-    products.put(factory, product);
+    components.put(factory, product);
   }
 
   /**
@@ -104,7 +101,7 @@ public final class ProductStore {
     while (!teardowns.isEmpty()) {
       teardowns.pop().run();
     }
-    products.clear();
+    components.clear();
     ended = true;
   }
 

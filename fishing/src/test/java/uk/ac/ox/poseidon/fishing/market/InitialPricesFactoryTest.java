@@ -39,7 +39,7 @@ import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.species.Species;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -60,7 +60,7 @@ class InitialPricesFactoryTest {
 
   @BeforeEach
   void setUp() {
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(schedule.now()).thenReturn(LocalDateTime.of(2026, 1, 1, 0, 0));
   }

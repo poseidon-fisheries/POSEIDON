@@ -75,7 +75,7 @@ class SimulationTest {
   void finishEndsTheProductStore() {
     simulation.finish();
 
-    assertThatThrownBy(simulation.getProductStore()::end)
+    assertThatThrownBy(simulation.getFactoryComponents()::end)
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("ended");
   }

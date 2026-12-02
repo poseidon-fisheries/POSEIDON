@@ -105,7 +105,7 @@ public abstract class AgentLevelFactory<
     final EventManager eventManager = scope.getSimulation().getEventManager();
     eventManager.addListener(listener);
     scope
-      .getProductStore()
+      .getFactoryComponents()
       .addTeardown(() -> eventManager.removeListener(listener));
   }
 

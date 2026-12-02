@@ -48,8 +48,8 @@ import org.joda.money.Money;
 import sim.portrayal.Oriented2D;
 import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Agent;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet.StepScheduler;
@@ -140,7 +140,7 @@ public class Vessel implements Oriented2D, Agent {
   private final @NonNull EventManager eventManager;
 
   /** The products of the factories built for this vessel. */
-  private final ProductStore productStore = new ProductStore();
+  private final Components factoryComponents = new Components();
 
   /**
    * What this vessel is made of: among others, the component that is the
@@ -256,7 +256,7 @@ public class Vessel implements Oriented2D, Agent {
    * has none.
    */
   @Getter(NONE)
-  private final Map<VesselComponent<?>, ProductStore> componentStores =
+  private final Map<VesselComponent<?>, Components> componentStores =
     new LinkedHashMap<>();
 
   /** What each of this vessel's components built for it, by component. */
@@ -531,7 +531,7 @@ public class Vessel implements Oriented2D, Agent {
   ) {
     checkState(!isAtSea(), "Vessel %s cannot exit at sea.", id);
     dropComponents();
-    productStore.end();
+    factoryComponents.end();
     placeAt(new Absent());
     announceWhereaboutsChange(previousWhereabouts, whereabouts, dateTime);
     fleetExit.run();
@@ -582,7 +582,7 @@ public class Vessel implements Oriented2D, Agent {
   private <T> void buildComponent(final VesselComponent<T> component) {
     final var factory = factoryFor(component);
     if (factory.isPresent()) {
-      final ProductStore store = new ProductStore();
+      final Components store = new Components();
       componentStores.put(component, store);
       components.put(
         component,
@@ -650,7 +650,7 @@ public class Vessel implements Oriented2D, Agent {
    * behaviour.
    */
   private void dropComponent(final VesselComponent<?> component) {
-    final ProductStore store = componentStores.remove(component);
+    final Components store = componentStores.remove(component);
     if (store != null) store.end();
     components.remove(component);
     if (component == specification.getBehaviour()) {

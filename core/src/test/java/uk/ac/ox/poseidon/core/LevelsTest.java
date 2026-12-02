@@ -207,15 +207,15 @@ class LevelsTest {
   @EqualsAndHashCode(callSuper = true)
   static final class TestContextScope extends SimulationScope<String> {
 
-    private final ProductStore productStore = new ProductStore();
+    private final Components factoryComponents = new Components();
 
     TestContextScope(final SimulationScope<?> scope, final String context) {
       super(scope, () -> context);
     }
 
     @Override
-    protected ProductStore getProductStore() {
-      return productStore;
+    protected Components getFactoryComponents() {
+      return factoryComponents;
     }
   }
 

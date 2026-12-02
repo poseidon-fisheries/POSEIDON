@@ -32,7 +32,7 @@ import static uk.ac.ox.poseidon.io.tables.Factories.*;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -45,8 +45,8 @@ class SteppableTableTest {
 
   @Test
   void samplesLiveValuesOncePerStepAndKeepsRowsSeparateBetweenSimulations() {
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
-    when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+    when(otherSimulation.getFactoryComponents()).thenReturn(new Components());
     final var readsOfName = new AtomicInteger();
     final var readsOfValue = new AtomicInteger();
     final ReporterFactory<Scope, Void, Object, String> name = globalReporter(

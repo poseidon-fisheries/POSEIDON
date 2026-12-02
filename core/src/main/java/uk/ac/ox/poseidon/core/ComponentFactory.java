@@ -33,7 +33,7 @@ import lombok.experimental.SuperBuilder;
  * A {@link Factory} that builds its product once per owner: the same factory
  * object, asked for its product with scopes of the same owner (a simulation, a
  * vessel), always returns the same {@code C} instance. Products are kept in
- * {@link ProductStore}s keyed by factory identity, so sharing is declared by
+ * {@link Components}s keyed by factory identity, so sharing is declared by
  * referencing one factory object from several places: two distinct factory
  * objects never share a product, however equal their values. A factory's
  * level says which owner it builds for: declared by a level base class
@@ -59,7 +59,7 @@ public abstract class ComponentFactory<
   // Transient, so that it is not a property: SnakeYAML doesn't write it,
   // equality ignores it, and, being final and initialised, it is not a
   // builder parameter, so a copy made through toBuilder() starts empty.
-  private final transient ProductStore globalStore = new ProductStore();
+  private final transient Components globalStore = new Components();
 
   /**
    * Returns the product held for {@code scope}'s owner at this factory's
@@ -95,7 +95,7 @@ public abstract class ComponentFactory<
       }
     } else {
       product = getFrom(
-        ((SimulationScope<?>) widened).getProductStore(),
+        ((SimulationScope<?>) widened).getFactoryComponents(),
         widened
       );
     }
@@ -111,7 +111,7 @@ public abstract class ComponentFactory<
 
   // Looked up, built and then stored, not filled in one call: the build asks
   // for its inputs, which may be stored in the same store.
-  private C getFrom(final ProductStore store, final Scope scope) {
+  private C getFrom(final Components store, final Scope scope) {
     if (!store.contains(this)) {
       store.put(this, newInstance(buildScope(scope)));
     }

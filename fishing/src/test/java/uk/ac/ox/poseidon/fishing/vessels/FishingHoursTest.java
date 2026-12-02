@@ -54,7 +54,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -156,7 +156,7 @@ class FishingHoursTest {
   @BeforeEach
   void setUp() {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     final Port port = mock(Port.class);
     when(port.getCode()).thenReturn("P1");
     when(portGrid.getObject("P1")).thenReturn(Optional.of(port));

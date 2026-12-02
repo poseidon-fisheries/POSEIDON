@@ -38,7 +38,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
@@ -58,7 +58,7 @@ class SharedEventListenerFactoryTest {
   private final SimulationScope<Void> simulationScope = SimulationScope.of(
     simulation
   );
-  private final ProductStore componentStoreB = new ProductStore();
+  private final Components componentStoreB = new Components();
   private final VesselComponentScope scopeB = componentScopeOf(
     AgentScope.of(simulationScope, b),
     componentStoreB
@@ -82,15 +82,15 @@ class SharedEventListenerFactoryTest {
 
   @BeforeEach
   void giveTheMocksStoresAndPresence() {
-    when(a.getProductStore()).thenReturn(new ProductStore());
-    when(b.getProductStore()).thenReturn(new ProductStore());
+    when(a.getFactoryComponents()).thenReturn(new Components());
+    when(b.getFactoryComponents()).thenReturn(new Components());
     when(a.isPresent()).thenReturn(true);
     when(b.isPresent()).thenReturn(true);
   }
 
   private static Simulation simulation() {
     final Simulation simulation = mock(Simulation.class);
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getEventManager()).thenReturn(new SimpleEventManager());
     return simulation;
   }

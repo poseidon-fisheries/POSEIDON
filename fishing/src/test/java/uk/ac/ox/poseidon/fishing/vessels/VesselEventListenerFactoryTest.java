@@ -31,7 +31,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -42,7 +42,7 @@ class VesselEventListenerFactoryTest {
   // Kept in fields: a scope holds its vessel weakly
   private final Vessel vesselA = newVessel();
   private final Vessel vesselB = newVessel();
-  private final ProductStore componentStoreA = new ProductStore();
+  private final Components componentStoreA = new Components();
   private final VesselComponentScope scopeA = new VesselComponentScope(
     scopeOf(vesselA),
     componentStoreA
@@ -57,9 +57,9 @@ class VesselEventListenerFactoryTest {
 
   private static Vessel newVessel() {
     final EventManager eventManager = new SimpleEventManager();
-    final ProductStore store = new ProductStore();
+    final Components store = new Components();
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getProductStore()).thenReturn(store);
+    when(vessel.getFactoryComponents()).thenReturn(store);
     when(vessel.getEventManager()).thenReturn(eventManager);
     return vessel;
   }

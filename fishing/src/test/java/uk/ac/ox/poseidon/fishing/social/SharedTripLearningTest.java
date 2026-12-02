@@ -46,7 +46,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ProductStore;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -95,12 +95,12 @@ class SharedTripLearningTest {
   private final VesselComponentScope scopeB;
 
   SharedTripLearningTest() {
-    when(a.getProductStore()).thenReturn(new ProductStore());
-    when(b.getProductStore()).thenReturn(new ProductStore());
+    when(a.getFactoryComponents()).thenReturn(new Components());
+    when(b.getFactoryComponents()).thenReturn(new Components());
     when(b.getEventManager()).thenReturn(new SimpleEventManager());
     scopeB = componentScopeOf(
       AgentScope.of(simulationScope, b),
-      new ProductStore()
+      new Components()
     );
     final var tripRecorder = fishingTripEndRecorder(
       destinationCell,
@@ -115,7 +115,7 @@ class SharedTripLearningTest {
 
   private static Simulation simulation() {
     final Simulation simulation = mock(Simulation.class);
-    when(simulation.getProductStore()).thenReturn(new ProductStore());
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getEventManager()).thenReturn(new SimpleEventManager());
     return simulation;
   }
