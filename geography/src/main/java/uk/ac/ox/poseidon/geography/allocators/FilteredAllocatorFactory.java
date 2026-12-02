@@ -29,14 +29,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.ContextLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link FilteredAllocator},
+ * A {@link ContextLevelFactory} counterpart of {@link FilteredAllocator},
  * built via {@link Factories#filteredAllocator(Factory, ReporterFactory)}.
  */
 @Getter
@@ -44,23 +44,24 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FilteredAllocatorFactory
-  extends SimulationLevelFactory<FilteredAllocator>
-{
+public class FilteredAllocatorFactory<X> extends ContextLevelFactory<
+  X,
+  FilteredAllocator
+> {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope<X>,
     ? extends Allocator
   > delegateAllocator;
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
-    ? super Void,
+    ? super SimulationScope<X>,
+    ? super X,
     ? super Cell,
     Boolean
   > cellPredicate;
 
   @Override
-  protected FilteredAllocator newInstance(final SimulationScope<Void> scope) {
+  protected FilteredAllocator newInstance(final SimulationScope<X> scope) {
     return new FilteredAllocator(
       resolve(delegateAllocator, scope).get(),
       contextualised(scope, cellPredicate)::apply

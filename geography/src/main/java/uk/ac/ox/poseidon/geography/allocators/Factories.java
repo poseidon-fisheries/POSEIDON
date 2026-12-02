@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.allocators;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
+import uk.ac.ox.poseidon.core.ContextLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -43,23 +44,23 @@ public final class Factories {
    *                          matching cells
    * @param cellPredicate     factory for the predicate deciding which cells are
    *                          allocated to
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link ContextLevelFactory} for a
    *         {@link FilteredAllocator}
    * @see FilteredAllocator
    */
-  public static FilteredAllocatorFactory filteredAllocator(
+  public static <X> FilteredAllocatorFactory<X> filteredAllocator(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope<X>,
       ? extends Allocator
     > delegateAllocator,
     final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
+      ? super SimulationScope<X>,
+      ? super X,
       ? super Cell,
       Boolean
     > cellPredicate
   ) {
-    return new FilteredAllocatorFactory(delegateAllocator, cellPredicate);
+    return new FilteredAllocatorFactory<>(delegateAllocator, cellPredicate);
   }
 
   /**
