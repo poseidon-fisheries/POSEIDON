@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.lang.Double.isNaN;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -74,7 +75,9 @@ abstract class AbstractNormalisedDoubleGridFromAllocatorFactory<
     final double[][] values,
     final double sum
   ) {
-    final double totalValue = this.totalValue.get(scope).doubleValue();
+    final double totalValue = resolve(this.totalValue, scope)
+      .get()
+      .doubleValue();
     checkArgument(totalValue > 0, "Total value must be positive");
     checkArgument(sum > 0, "Sum of values must be positive");
     final double scale = totalValue / sum;

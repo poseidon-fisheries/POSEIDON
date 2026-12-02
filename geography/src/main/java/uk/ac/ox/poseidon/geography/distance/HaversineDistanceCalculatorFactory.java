@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.distance;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -51,6 +53,6 @@ public class HaversineDistanceCalculatorFactory<S extends Scope> extends Derived
 
   @Override
   protected HaversineDistanceCalculator newInstance(final S scope) {
-    return new HaversineDistanceCalculator(modelGrid.get(scope));
+    return new HaversineDistanceCalculator(resolve(modelGrid, scope).get());
   }
 }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.paths;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -65,6 +67,8 @@ public class DefaultPathCacheFactory<S extends Scope> extends DerivedLevelFactor
 
   @Override
   protected PathCache<Cell> newInstance(final S scope) {
-    return new DefaultPathCache(bathymetricGrid.get(scope).getModelGrid());
+    return new DefaultPathCache(
+      resolve(bathymetricGrid, scope).get().getModelGrid()
+    );
   }
 }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.utils;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -54,7 +56,7 @@ public class ElevationTableFactory<S extends Scope> extends DerivedLevelFactory<
   @Override
   protected ElevationTable newInstance(final S scope) {
     return new ElevationTable(
-      table.get(scope),
+      resolve(table, scope).get(),
       longitudeColumnName,
       latitudeColumnName,
       elevationColumnName

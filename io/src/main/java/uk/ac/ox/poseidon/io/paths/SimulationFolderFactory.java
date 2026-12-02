@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.io.paths;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -57,9 +58,12 @@ public class SimulationFolderFactory
 
   @Override
   protected Path newInstance(final SimulationScope<Void> scope) {
-    final Path path = checkNotNull(parent, "Parent path factory is null")
-      .get(scope)
-      .resolve(runId.get(scope).toString());
+    final Path path = resolve(
+      checkNotNull(parent, "Parent path factory is null"),
+      scope
+    )
+      .get()
+      .resolve(resolve(runId, scope).get().toString());
     if (Files.notExists(path)) {
       try {
         Files.createDirectories(path);

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.io.sources;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -77,7 +78,7 @@ public class ZipEntryDataSourceFactory<S extends Scope> extends DerivedLevelFact
 
   @Override
   protected ZipEntryDataSource newInstance(final S scope) {
-    final Path zipPath = path.get(scope);
+    final Path zipPath = resolve(path, scope).get();
     try {
       final Charset charset = Charset.forName(encoding);
       final ZipFile zipFile = new ZipFile(zipPath.toFile(), charset);

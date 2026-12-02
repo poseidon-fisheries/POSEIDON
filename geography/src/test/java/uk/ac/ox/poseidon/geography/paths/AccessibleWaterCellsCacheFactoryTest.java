@@ -69,8 +69,9 @@ class AccessibleWaterCellsCacheFactoryTest {
   @Test
   void separatesCacheWhenGridsAreSimulationScoped() {
     final AccessibleWaterCellsCacheFactory<SimulationScope<?>> factory =
-      accessibleWaterCellsCache(new SimulationBathymetricGridFactory(), _ ->
-        mock(PortGrid.class)
+      accessibleWaterCellsCache(
+        new SimulationBathymetricGridFactory(),
+        globally(mock(PortGrid.class))
       );
 
     final AccessibleWaterCellsCache first = factory.get(

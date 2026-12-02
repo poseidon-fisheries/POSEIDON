@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.nio.file.Path;
 import java.util.function.Supplier;
 import lombok.AllArgsConstructor;
@@ -56,7 +58,7 @@ public class StaticNetCdfGridReaderFactory<S extends Scope> extends DerivedLevel
 
   @Override
   protected Supplier<StaticNetCdfGridReader> newInstance(final S scope) {
-    final Path resolvedPath = ncFilePath.get(scope);
+    final Path resolvedPath = resolve(ncFilePath, scope).get();
     return () ->
       new StaticNetCdfGridReader(
         resolvedPath,

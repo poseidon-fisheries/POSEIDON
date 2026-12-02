@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.distance;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.distance.Factories.cartesianDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.distance.Factories.equirectangularDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCalculator;
@@ -46,7 +47,7 @@ final class FactoriesTest {
   @Test
   void cartesianCalculatorScalesGridDistanceByTheCellSize() {
     final DistanceCalculator calculator = cartesianDistanceCalculator(
-      ignored -> grid,
+      globally(grid),
       7.5
     ).get(GLOBAL_SCOPE);
 
@@ -57,7 +58,7 @@ final class FactoriesTest {
   @Test
   void haversineCalculatorMeasuresOneDegreeOfLongitudeAtTheEquator() {
     final DistanceCalculator calculator = haversineDistanceCalculator(
-      ignored -> grid
+      globally(grid)
     ).get(GLOBAL_SCOPE);
 
     assertThat(calculator).isInstanceOf(HaversineDistanceCalculator.class);
@@ -67,7 +68,7 @@ final class FactoriesTest {
   @Test
   void equirectangularCalculatorMeasuresOneDegreeOfLongitudeAtTheEquator() {
     final DistanceCalculator calculator = equirectangularDistanceCalculator(
-      ignored -> grid
+      globally(grid)
     ).get(GLOBAL_SCOPE);
 
     assertThat(calculator).isInstanceOf(

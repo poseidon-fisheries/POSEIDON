@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.grids.suppliers;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -52,6 +54,6 @@ public class GridSumSupplierFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, Object, Double> newInstance(final S scope) {
-    return new GridSumSupplier(doubleGrid.get(scope));
+    return new GridSumSupplier(resolve(doubleGrid, scope).get());
   }
 }

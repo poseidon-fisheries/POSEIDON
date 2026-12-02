@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import ec.util.MersenneTwisterFast;
 import java.util.List;
@@ -279,7 +280,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
     final ModelGrid modelGrid
   ) {
     return new RoughCoastalBathymetricGridFactory(
-      ignored -> modelGrid,
+      globally(modelGrid),
       0,
       0,
       0.5,
@@ -287,7 +288,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       -8,
       4,
       0.25,
-      ignored -> rng
+      globally(rng)
     );
   }
 

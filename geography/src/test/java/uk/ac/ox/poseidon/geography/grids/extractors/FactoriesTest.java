@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
 
 import org.junit.jupiter.api.Test;
@@ -42,9 +43,7 @@ final class FactoriesTest {
     when(grid.getValue(cell)).thenReturn(6.5);
 
     assertThat(
-      gridReading(ignored -> grid)
-        .get(GLOBAL_SCOPE)
-        .apply(null, cell)
+      gridReading(globally(grid)).get(GLOBAL_SCOPE).apply(null, cell)
     ).isEqualTo(6.5);
   }
 }

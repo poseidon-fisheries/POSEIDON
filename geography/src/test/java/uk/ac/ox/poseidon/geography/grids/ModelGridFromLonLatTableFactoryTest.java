@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridFromLonLatTable;
 
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ final class ModelGridFromLonLatTableFactoryTest {
       new double[] { 1.5, 0, -1.5 }
     );
 
-    final var grid = modelGridFromLonLatTable(ignored -> table, 10, 0.25).get(
+    final var grid = modelGridFromLonLatTable(globally(table), 10, 0.25).get(
       GLOBAL_SCOPE
     );
 
@@ -60,7 +61,7 @@ final class ModelGridFromLonLatTableFactoryTest {
   void zeroPaddingPreservesTheCoordinatesExactBounds() {
     final var table = table(new double[] { 1, 5 }, new double[] { 10, 12 });
 
-    final var grid = modelGridFromLonLatTable(ignored -> table, 8, 0).get(
+    final var grid = modelGridFromLonLatTable(globally(table), 8, 0).get(
       GLOBAL_SCOPE
     );
 
@@ -80,7 +81,7 @@ final class ModelGridFromLonLatTableFactoryTest {
       new double[] { 0, heightInDegrees }
     );
 
-    final var grid = modelGridFromLonLatTable(ignored -> table, 4, 0).get(
+    final var grid = modelGridFromLonLatTable(globally(table), 4, 0).get(
       GLOBAL_SCOPE
     );
 
@@ -92,7 +93,7 @@ final class ModelGridFromLonLatTableFactoryTest {
   void aSingleCoordinateWithPaddingProducesACentredSquareGrid() {
     final var table = table(new double[] { 3 }, new double[] { 40 });
 
-    final var grid = modelGridFromLonLatTable(ignored -> table, 3, 0.5).get(
+    final var grid = modelGridFromLonLatTable(globally(table), 3, 0.5).get(
       GLOBAL_SCOPE
     );
 

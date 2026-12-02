@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static com.google.common.base.Preconditions.checkState;
 import static uk.ac.ox.poseidon.core.MasonUtils.shuffledStream;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import ec.util.MersenneTwisterFast;
 import java.util.List;
@@ -81,7 +82,10 @@ public class RandomCellsPortGridFactory
 
   @Override
   protected PortGrid newInstance(final SimulationScope<Void> scope) {
-    final BathymetricGrid bathymetricGrid = this.bathymetricGrid.get(scope);
+    final BathymetricGrid bathymetricGrid = resolve(
+      this.bathymetricGrid,
+      scope
+    ).get();
     final ModelGrid modelGrid = bathymetricGrid.getModelGrid();
     final List<Cell> suitableTiles = bathymetricGrid
       .getLandCells()
@@ -109,7 +113,7 @@ public class RandomCellsPortGridFactory
       sparseGrid2D
     );
     final Function<Cell, String> code = contextualised(scope, this.code);
-    shuffledStream(suitableTiles, rng.get(scope))
+    shuffledStream(suitableTiles, resolve(rng, scope).get())
       .limit(numberOfPorts)
       .forEach(cell -> {
         final String portCode = code.apply(cell);

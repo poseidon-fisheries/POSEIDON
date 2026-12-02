@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.paths;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -58,6 +60,9 @@ public class PathLengthCalculatorFactory
   protected PathLengthCalculator newInstance(
     final SimulationScope<Void> scope
   ) {
-    return new PathLengthCalculator(pathFinder.get(scope), distance.get(scope));
+    return new PathLengthCalculator(
+      resolve(pathFinder, scope).get(),
+      resolve(distance, scope).get()
+    );
   }
 }

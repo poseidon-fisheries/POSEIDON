@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -57,6 +59,6 @@ public class InGeometriesFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, Coordinate, Boolean> newInstance(final S scope) {
-    return new InGeometries(geometries.get(scope));
+    return new InGeometries(resolve(geometries, scope).get());
   }
 }

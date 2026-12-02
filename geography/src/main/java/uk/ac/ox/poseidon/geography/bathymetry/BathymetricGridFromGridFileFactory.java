@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.bathymetry;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import java.awt.geom.Point2D;
@@ -78,7 +80,7 @@ public class BathymetricGridFromGridFileFactory<S extends Scope> extends Bathyme
     final ModelGrid modelGrid,
     final S scope
   ) {
-    final File gridFile = path.get(scope).toFile();
+    final File gridFile = resolve(path, scope).get().toFile();
     final CoverageWrapper coverageWrapper = new CoverageWrapper(gridFile);
     final Multimap<Cell, Double> elevationValues = ArrayListMultimap.create();
     final MathTransform2D gridToCRS2D = coverageWrapper

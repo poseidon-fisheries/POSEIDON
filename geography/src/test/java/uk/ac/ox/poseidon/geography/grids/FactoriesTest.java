@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.doubleGridFromAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridWithActiveCells;
@@ -65,8 +66,8 @@ final class FactoriesTest {
   @Test
   void modelGridWithActiveCellsKeepsOnlyTheGivenCellsActive() {
     final ModelGrid grid = modelGridWithActiveCells(
-      ignored -> modelGrid,
-      ignored -> List.of(new Cell(0, 0), new Cell(1, 1))
+      globally(modelGrid),
+      globally(List.of(new Cell(0, 0), new Cell(1, 1)))
     ).get(GLOBAL_SCOPE);
 
     assertThat(grid.getActiveCells()).containsExactlyInAnyOrder(
@@ -78,7 +79,7 @@ final class FactoriesTest {
   @Test
   void doubleGridFromAllocatorTakesEachCellValueFromTheAllocator() {
     final DoubleGrid grid = doubleGridFromAllocator(
-      ignored -> modelGrid,
+      globally(modelGrid),
       supplierAllocator(2.5)
     ).get(simulationScope);
 
@@ -89,7 +90,7 @@ final class FactoriesTest {
   @Test
   void mutableDoubleGridFromAllocatorTakesEachCellValueFromTheAllocator() {
     final MutableDoubleGrid grid = mutableDoubleGridFromAllocator(
-      ignored -> modelGrid,
+      globally(modelGrid),
       supplierAllocator(2.5)
     ).get(simulationScope);
 
@@ -99,9 +100,9 @@ final class FactoriesTest {
   @Test
   void normalisedDoubleGridFromAllocatorSumsToTheTotalValue() {
     final DoubleGrid grid = normalisedDoubleGridFromAllocator(
-      ignored -> modelGrid,
+      globally(modelGrid),
       supplierAllocator(1.0),
-      ignored -> 8
+      globally(8)
     ).get(simulationScope);
 
     assertThat(grid.getSum()).isEqualTo(8.0);
@@ -111,9 +112,9 @@ final class FactoriesTest {
   @Test
   void normalisedMutableDoubleGridFromAllocatorSumsToTheTotalValue() {
     final MutableDoubleGrid grid = normalisedMutableDoubleGridFromAllocator(
-      ignored -> modelGrid,
+      globally(modelGrid),
       supplierAllocator(1.0),
-      ignored -> 8
+      globally(8)
     ).get(simulationScope);
 
     assertThat(grid.getSum()).isEqualTo(8.0);
@@ -122,7 +123,7 @@ final class FactoriesTest {
 
   @Test
   void timeIndexedNetCdfGridReaderKeepsEachArgumentInItsPlace() {
-    final Factory<Scope, Path> path = ignored -> Path.of("grid.nc");
+    final Factory<Scope, Path> path = globally(Path.of("grid.nc"));
 
     final var factory = timeIndexedNetCdfGridReader(path, "time", "lat", "lon");
 
@@ -134,7 +135,7 @@ final class FactoriesTest {
 
   @Test
   void staticNetCdfGridReaderKeepsEachArgumentInItsPlace() {
-    final Factory<Scope, Path> path = ignored -> Path.of("grid.nc");
+    final Factory<Scope, Path> path = globally(Path.of("grid.nc"));
 
     final var factory = staticNetCdfGridReader(path, "lat", "lon");
 
@@ -145,10 +146,10 @@ final class FactoriesTest {
 
   @Test
   void staticGridsFromNetCdfKeepsEachArgumentInItsPlace() {
-    final Factory<Scope, ModelGrid> grid = ignored -> modelGrid;
-    final Factory<Scope, Supplier<StaticNetCdfGridReader>> reader = ignored ->
-      () ->
-        null;
+    final Factory<Scope, ModelGrid> grid = globally(modelGrid);
+    final Factory<Scope, Supplier<StaticNetCdfGridReader>> reader = globally(
+      () -> null
+    );
 
     final var factory = staticGridsFromNetCdf(grid, reader);
 

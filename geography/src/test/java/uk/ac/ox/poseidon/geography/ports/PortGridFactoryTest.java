@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -68,9 +69,9 @@ final class PortGridFactoryTest {
       distanceCalculator.distanceInKm(coordinate, new Coordinate(2.5, 0.5))
     ).thenReturn(2.0);
     final var factory = new PortGridFactory<Scope>(
-      ignored -> List.of(Pair.of(port, coordinate)),
-      ignored -> bathymetricGrid,
-      ignored -> distanceCalculator
+      globally(List.of(Pair.of(port, coordinate))),
+      globally(bathymetricGrid),
+      globally(distanceCalculator)
     );
 
     final var portGrid = factory.get(GLOBAL_SCOPE);
@@ -192,14 +193,16 @@ final class PortGridFactoryTest {
     final var bathymetricGrid = grid(new double[][] { { -2 }, { 0 } });
     final var otherPort = new Port("Q", "Port Q");
     final var factory = new PortGridFactory<Scope>(
-      ignored ->
+      globally(
         List.of(
           Pair.of(port, new Coordinate(1.2, 0.5)),
           Pair.of(otherPort, new Coordinate(1.8, 0.5))
-        ),
-      ignored -> bathymetricGrid,
-      ignored ->
+        )
+      ),
+      globally(bathymetricGrid),
+      globally(
         new CartesianDistanceCalculator(bathymetricGrid.getModelGrid(), 1)
+      )
     );
 
     final var portGrid = factory.get(GLOBAL_SCOPE);
@@ -216,10 +219,11 @@ final class PortGridFactoryTest {
   void anEmptyPortListProducesAnEmptyGrid() {
     final var bathymetricGrid = grid(new double[][] { { -2 }, { 0 } });
     final var factory = new PortGridFactory<Scope>(
-      ignored -> List.of(),
-      ignored -> bathymetricGrid,
-      ignored ->
+      globally(List.of()),
+      globally(bathymetricGrid),
+      globally(
         new CartesianDistanceCalculator(bathymetricGrid.getModelGrid(), 1)
+      )
     );
 
     assertThat(factory.get(GLOBAL_SCOPE).getPorts()).isEmpty();
@@ -230,10 +234,11 @@ final class PortGridFactoryTest {
     final Coordinate coordinate
   ) {
     final var factory = new PortGridFactory<Scope>(
-      ignored -> List.of(Pair.of(port, coordinate)),
-      ignored -> bathymetricGrid,
-      ignored ->
+      globally(List.of(Pair.of(port, coordinate))),
+      globally(bathymetricGrid),
+      globally(
         new CartesianDistanceCalculator(bathymetricGrid.getModelGrid(), 1)
+      )
     );
     return factory.get(GLOBAL_SCOPE);
   }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.allocators;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -60,7 +62,7 @@ public class FilteredAllocatorFactory
   @Override
   protected FilteredAllocator newInstance(final SimulationScope<Void> scope) {
     return new FilteredAllocator(
-      delegateAllocator.get(scope),
+      resolve(delegateAllocator, scope).get(),
       contextualised(scope, cellPredicate)::apply
     );
   }

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.areas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.areas.Factories.sphericalCellAreaCalculator;
 
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,7 @@ final class FactoriesTest {
     final ModelGrid grid = ModelGrid.create(2, 3, new Envelope(10, 12, 40, 43));
 
     final CellAreaCalculator calculator = sphericalCellAreaCalculator(
-      ignored -> grid
+      globally(grid)
     ).get(GLOBAL_SCOPE);
 
     assertThat(calculator).isInstanceOf(SphericalCellAreaCalculator.class);

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import com.google.common.collect.ImmutableMap;
 import java.io.IOException;
@@ -63,9 +64,9 @@ class StaticGridsFromNetCdfFactoryTest {
 
     final StaticGridsFromNetCdfFactory<Scope> factory =
       new StaticGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
+        globally(modelGrid),
         new StaticNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "latitude",
           "longitude"
         )
@@ -94,9 +95,9 @@ class StaticGridsFromNetCdfFactoryTest {
 
     final StaticGridsFromNetCdfFactory<Scope> factory =
       new StaticGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
+        globally(modelGrid),
         new StaticNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "latitude",
           "longitude"
         )

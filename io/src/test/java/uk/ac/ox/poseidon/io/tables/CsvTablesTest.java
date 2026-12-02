@@ -28,6 +28,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
 import java.io.IOException;
@@ -58,10 +59,12 @@ class CsvTablesTest {
       "name,value\n\"Sète, port\",1.25\n\"A \"\"quoted\"\" name\",2.5\n";
     final Path file = directory.resolve("input.csv");
     Files.writeString(file, csv);
-    final Factory<Scope, DataSource> source = _ -> () -> new StringReader(csv);
+    final Factory<Scope, DataSource> source = globally(() ->
+      new StringReader(csv)
+    );
     final List<Factory<Scope, Table>> factories = List.of(
       tableFromCsvString(csv),
-      tableFromCsvFile(_ -> file),
+      tableFromCsvFile(globally(file)),
       tableFromCsv(source)
     );
 
@@ -83,7 +86,7 @@ class CsvTablesTest {
   @Test
   void closesTheResolvedReader() {
     final var reader = spy(new StringReader("name,value\nport,1.25\n"));
-    final Factory<Scope, DataSource> source = _ -> () -> reader;
+    final Factory<Scope, DataSource> source = globally(() -> reader);
 
     assertThat(tableFromCsv(source).get(GLOBAL_SCOPE).rowCount()).isEqualTo(1);
 
@@ -95,7 +98,7 @@ class CsvTablesTest {
     final var reader = spy(new StringReader("name,value\nport,1.25\n"));
     final IOException failure = new IOException("cannot close input");
     doThrow(failure).when(reader).close();
-    final Factory<Scope, DataSource> source = _ -> () -> reader;
+    final Factory<Scope, DataSource> source = globally(() -> reader);
 
     assertThatThrownBy(() -> tableFromCsv(source).get(GLOBAL_SCOPE))
       .isInstanceOf(RuntimeException.class)
@@ -113,8 +116,8 @@ class CsvTablesTest {
     final Table second = Table.create(StringColumn.create("name", "second"));
     final var currentTable = new AtomicReference<>(first);
     final var writer = csvTableWriter(
-      _ -> currentTable::get,
-      _ -> file,
+      globally(currentTable::get),
+      globally(file),
       append,
       clearAfterWriting
     ).get(GLOBAL_SCOPE);
@@ -143,10 +146,10 @@ class CsvTablesTest {
       DoubleColumn.create("value", 1.25, -2.5)
     );
 
-    csvTableWriter(_ -> () -> table, _ -> file, false, false)
+    csvTableWriter(globally(() -> table), globally(file), false, false)
       .get(GLOBAL_SCOPE)
       .step(null);
-    final Table restored = tableFromCsvFile(_ -> file).get(GLOBAL_SCOPE);
+    final Table restored = tableFromCsvFile(globally(file)).get(GLOBAL_SCOPE);
 
     assertThat(
       restored.stringColumn("name").asList()
@@ -161,8 +164,8 @@ class CsvTablesTest {
   void aFailedWriteReportsTheIoErrorAndKeepsTheRows() {
     final Table table = Table.create(StringColumn.create("name", "unsaved"));
     final var writer = csvTableWriter(
-      _ -> () -> table,
-      _ -> directory,
+      globally(() -> table),
+      globally(directory),
       false,
       true
     ).get(GLOBAL_SCOPE);

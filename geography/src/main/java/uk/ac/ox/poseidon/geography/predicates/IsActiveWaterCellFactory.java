@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -53,6 +55,6 @@ public class IsActiveWaterCellFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, Cell, Boolean> newInstance(final S scope) {
-    return new IsActiveWaterCell(bathymetricGrid.get(scope));
+    return new IsActiveWaterCell(resolve(bathymetricGrid, scope).get());
   }
 }

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.io.sources;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.nio.charset.Charset;
 import java.nio.file.Path;
@@ -66,7 +67,7 @@ public class FileDataSourceFactory<S extends Scope> extends DerivedLevelFactory<
   @Override
   protected FileDataSource newInstance(final S scope) {
     return new FileDataSource(
-      path.get(scope).toFile(),
+      resolve(path, scope).get().toFile(),
       Charset.forName(encoding)
     );
   }

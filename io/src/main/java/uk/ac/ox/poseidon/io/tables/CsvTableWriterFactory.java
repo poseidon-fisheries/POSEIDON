@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.io.tables;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.nio.file.Path;
 import java.util.function.Supplier;
 import lombok.AllArgsConstructor;
@@ -56,8 +58,8 @@ public class CsvTableWriterFactory<S extends Scope> extends DerivedLevelFactory<
   @Override
   protected CsvTableWriter newInstance(final S scope) {
     return new CsvTableWriter(
-      tableSupplier.get(scope),
-      path.get(scope),
+      resolve(tableSupplier, scope).get(),
+      resolve(path, scope).get(),
       append,
       clearAfterWriting
     );

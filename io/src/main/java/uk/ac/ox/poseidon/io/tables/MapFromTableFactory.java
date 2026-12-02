@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.io.tables;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableMap;
 import java.util.function.Function;
 import lombok.AllArgsConstructor;
@@ -69,9 +71,9 @@ public class MapFromTableFactory<
 
   @Override
   protected ImmutableMap<K, V> newInstance(final S scope) {
-    final var keyBuilder = this.keyBuilder.get(scope);
-    final var valueBuilder = this.valueBuilder.get(scope);
-    final var table = this.table.get(scope);
+    final var keyBuilder = resolve(this.keyBuilder, scope).get();
+    final var valueBuilder = resolve(this.valueBuilder, scope).get();
+    final var table = resolve(this.table, scope).get();
     final int rowCount = table.rowCount();
     final var builder = ImmutableMap.<K, V>builderWithExpectedSize(rowCount);
 

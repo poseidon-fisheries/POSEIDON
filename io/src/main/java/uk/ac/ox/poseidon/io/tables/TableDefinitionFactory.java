@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.io.tables;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -53,6 +55,6 @@ public class TableDefinitionFactory<S extends Scope> extends DerivedLevelFactory
 
   @Override
   protected TableDefinition newInstance(final S scope) {
-    return new TableDefinition(columnDefinitions.get(scope));
+    return new TableDefinition(resolve(columnDefinitions, scope).get());
   }
 }

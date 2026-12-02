@@ -24,6 +24,8 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromTable;
 import static uk.ac.ox.poseidon.geography.ports.Factories.randomCellsPortGrid;
@@ -35,7 +37,6 @@ import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.utils.Pair;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -53,7 +54,7 @@ final class FactoriesTest {
     );
 
     final List<Pair<Port, Coordinate>> ports = portsFromTable(
-      ignored -> table,
+      globally(table),
       "code",
       "name",
       "lon",
@@ -68,10 +69,11 @@ final class FactoriesTest {
 
   @Test
   void portGridKeepsEachArgumentInItsPlace() {
-    final Factory<Scope, List<Pair<Port, Coordinate>>> ports = ignored ->
-      List.of();
-    final Factory<Scope, BathymetricGrid> grid = ignored -> null;
-    final Factory<Scope, DistanceCalculator> calculator = ignored -> null;
+    final Factory<Scope, List<Pair<Port, Coordinate>>> ports = globally(
+      List.of()
+    );
+    final Factory<Scope, BathymetricGrid> grid = globally(null);
+    final Factory<Scope, DistanceCalculator> calculator = globally(null);
 
     final var factory = portGrid(ports, grid, calculator);
 
@@ -82,9 +84,9 @@ final class FactoriesTest {
 
   @Test
   void randomCellsPortGridKeepsEachArgumentInItsPlace() {
-    final Factory<SimulationScope<?>, BathymetricGrid> grid = ignored -> null;
+    final Factory<Scope, BathymetricGrid> grid = globally(null);
 
-    final var factory = randomCellsPortGrid(grid, ignored -> null, 4, 3);
+    final var factory = randomCellsPortGrid(grid, globalReporter(null), 4, 3);
 
     assertThat(factory.getBathymetricGrid()).isSameAs(grid);
     assertThat(factory.getNumberOfPorts()).isEqualTo(4);

@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.geography.grids;
 import static java.lang.Double.isNaN;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scope;
@@ -42,13 +43,14 @@ class NormalisedMutableDoubleGridFromAllocatorFactoryTest {
     );
     final NormalisedMutableDoubleGridFromAllocatorFactory<Scope> factory =
       new NormalisedMutableDoubleGridFromAllocatorFactory<>(
-        scope -> modelGrid,
-        scope ->
+        globally(modelGrid),
+        globally(
           new FilteredAllocator(
             cell -> 2.0,
             cell -> !(cell.getX() == 0 && cell.getY() == 1)
-          ),
-        scope -> 12.0
+          )
+        ),
+        globally(12.0)
       );
 
     final MutableDoubleGrid grid = factory.get(Scope.GLOBAL_SCOPE);

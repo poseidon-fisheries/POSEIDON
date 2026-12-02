@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.comparingDouble;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import java.util.Optional;
@@ -76,33 +77,39 @@ public class PortGridFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected ImmutablePortGrid newInstance(final S scope) {
-    final BathymetricGrid bathymetricGrid = this.bathymetricGrid.get(scope);
-    final DistanceCalculator distanceCalculator = this.distanceCalculator.get(
+    final BathymetricGrid bathymetricGrid = resolve(
+      this.bathymetricGrid,
       scope
-    );
+    ).get();
+    final DistanceCalculator distanceCalculator = resolve(
+      this.distanceCalculator,
+      scope
+    ).get();
     final ModelGrid modelGrid = bathymetricGrid.getModelGrid();
     final SparseGrid2D sparseGrid2D = new SparseGrid2D(
       modelGrid.getGridWidth(),
       modelGrid.getGridHeight()
     );
-    ports.get(scope).forEach(pair -> {
-      final Port port = pair.getFirst();
-      final Coordinate coordinate = pair.getSecond();
-      final Cell cell = coordinateToCell(
-        bathymetricGrid,
-        coordinate,
-        distanceCalculator
-      ).orElseThrow(() ->
-        new RuntimeException(
-          format(
-            "No suitable land cell found for port {0} near {1}",
-            port,
-            coordinate
+    resolve(ports, scope)
+      .get()
+      .forEach(pair -> {
+        final Port port = pair.getFirst();
+        final Coordinate coordinate = pair.getSecond();
+        final Cell cell = coordinateToCell(
+          bathymetricGrid,
+          coordinate,
+          distanceCalculator
+        ).orElseThrow(() ->
+          new RuntimeException(
+            format(
+              "No suitable land cell found for port {0} near {1}",
+              port,
+              coordinate
+            )
           )
-        )
-      );
-      sparseGrid2D.setObjectLocation(port, cell.getX(), cell.getY());
-    });
+        );
+        sparseGrid2D.setObjectLocation(port, cell.getX(), cell.getY());
+      });
     return new ImmutablePortGrid(sparseGrid2D, bathymetricGrid);
   }
 

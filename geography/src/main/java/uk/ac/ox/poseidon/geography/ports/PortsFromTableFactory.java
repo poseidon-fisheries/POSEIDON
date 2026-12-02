@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.ports;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -64,8 +66,8 @@ public class PortsFromTableFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected List<Pair<Port, Coordinate>> newInstance(final S scope) {
-    return table
-      .get(scope)
+    return resolve(table, scope)
+      .get()
       .stream()
       .map(row ->
         Pair.of(

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.AscFiles.rowsFromNorth;
 import static uk.ac.ox.poseidon.geography.grids.AscFiles.write;
 import static uk.ac.ox.poseidon.geography.grids.AscFiles.writeFixture;
@@ -58,8 +59,8 @@ class CellSetFromGridFileFactoryTest {
     final double includedValue
   ) {
     return cellSetFromGridFile(
-      scope -> file,
-      scope -> modelGrid,
+      globally(file),
+      globally(modelGrid),
       includedValue
     ).get(Scope.GLOBAL_SCOPE);
   }
@@ -105,7 +106,7 @@ class CellSetFromGridFileFactoryTest {
     // cell set from another with the same header. A cell from the set must be
     // where its value is.
     final Path file = writeFixture(tempDir, "fixture.asc");
-    final ModelGrid modelGrid = modelGridFromGridFile(scope -> file).get(
+    final ModelGrid modelGrid = modelGridFromGridFile(globally(file)).get(
       Scope.GLOBAL_SCOPE
     );
     final Cell cellWithTwo = cellsWith(file, modelGrid, 2).iterator().next();

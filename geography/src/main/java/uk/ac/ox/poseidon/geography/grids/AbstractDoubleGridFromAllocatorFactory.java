@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.lang.Double.isNaN;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.util.concurrent.AtomicDouble;
 import lombok.AllArgsConstructor;
@@ -65,8 +66,8 @@ abstract class AbstractDoubleGridFromAllocatorFactory<
    */
   @Override
   protected G newInstance(final S scope) {
-    final ModelGrid modelGrid = this.modelGrid.get(scope);
-    final Allocator allocator = this.allocator.get(scope);
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final Allocator allocator = resolve(this.allocator, scope).get();
     final double[][] values = modelGrid.makeDoubleArray();
     final AtomicDouble sum = new AtomicDouble(0);
     modelGrid.getAllCells().forEach(cell -> {

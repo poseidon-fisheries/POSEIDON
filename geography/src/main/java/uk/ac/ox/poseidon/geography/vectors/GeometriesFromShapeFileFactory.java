@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.vectors;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableList;
 import java.io.IOException;
 import java.net.URL;
@@ -65,7 +67,7 @@ public class GeometriesFromShapeFileFactory<S extends Scope> extends DerivedLeve
 
   @Override
   protected List<Geometry> newInstance(final S scope) {
-    final Path filePath = this.path.get(scope);
+    final Path filePath = resolve(this.path, scope).get();
     return readShapeFile(filePath);
   }
 

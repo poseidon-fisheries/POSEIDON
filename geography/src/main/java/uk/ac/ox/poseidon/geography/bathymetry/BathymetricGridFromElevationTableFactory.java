@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.bathymetry;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import java.util.Collection;
@@ -72,8 +74,8 @@ public class BathymetricGridFromElevationTableFactory<S extends Scope> extends B
     final S scope
   ) {
     final Multimap<Cell, Double> elevationValues = ArrayListMultimap.create();
-    elevationTable
-      .get(scope)
+    resolve(elevationTable, scope)
+      .get()
       .entryStream()
       .forEach(entry -> {
         final Cell cell = modelGrid.toCell(entry.getCoordinate());

@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.io.tables;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import com.google.common.collect.ImmutableList;
@@ -68,7 +69,7 @@ public class SteppableTableFactory
   @Override
   protected SteppableTable newInstance(final SimulationScope<Void> scope) {
     return new SteppableTable(
-      tableDefinition.get(scope),
+      resolve(tableDefinition, scope).get(),
       columns
         .stream()
         .map(column -> toSupplier(contextualised(scope, column)))

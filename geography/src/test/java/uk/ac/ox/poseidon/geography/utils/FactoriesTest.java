@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.utils.Factories.elevationTable;
 import static uk.ac.ox.poseidon.geography.utils.Factories.lonLatTable;
 
@@ -42,7 +43,7 @@ final class FactoriesTest {
 
   @Test
   void lonLatTableReadsCoordinatesFromTheNamedColumns() {
-    final LonLatTable lonLat = lonLatTable(ignored -> table, "x", "y").get(
+    final LonLatTable lonLat = lonLatTable(globally(table), "x", "y").get(
       GLOBAL_SCOPE
     );
 
@@ -55,7 +56,7 @@ final class FactoriesTest {
   @Test
   void elevationTableReadsCoordinatesAndElevationsFromTheNamedColumns() {
     final ElevationTable elevations = elevationTable(
-      ignored -> table,
+      globally(table),
       "x",
       "y",
       "z"

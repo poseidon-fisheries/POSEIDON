@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Collection;
@@ -83,10 +84,10 @@ public class PortsFromCellsFactory
   protected List<Pair<Port, Coordinate>> newInstance(
     final SimulationScope<Void> scope
   ) {
-    final ModelGrid modelGrid = this.modelGrid.get(scope);
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
     final Function<Cell, String> code = contextualised(scope, this.code);
-    final ImmutableMap<String, Cell> cellsByCode = cells
-      .get(scope)
+    final ImmutableMap<String, Cell> cellsByCode = resolve(cells, scope)
+      .get()
       .stream()
       .collect(
         toImmutableMap(

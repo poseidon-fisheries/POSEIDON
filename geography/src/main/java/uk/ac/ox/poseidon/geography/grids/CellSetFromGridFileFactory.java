@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static lombok.AccessLevel.PACKAGE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableSet;
 import java.io.File;
@@ -79,12 +80,12 @@ public class CellSetFromGridFileFactory<S extends Scope> extends DerivedLevelFac
    */
   @Override
   protected ImmutableSet<Cell> newInstance(final S scope) {
-    final File gridFile = path.get(scope).toFile();
+    final File gridFile = resolve(path, scope).get().toFile();
     if (!gridFile.isFile()) {
       throw new RuntimeException(gridFile + " does not point to a file.");
     }
     final CoverageWrapper coverageWrapper = new CoverageWrapper(gridFile);
-    checkSameCells(gridFile, coverageWrapper, modelGrid.get(scope));
+    checkSameCells(gridFile, coverageWrapper, resolve(modelGrid, scope).get());
     final ImmutableSet.Builder<Cell> builder = ImmutableSet.builder();
     coverageWrapper.processGrid((x, y, value) -> {
       if (value == includedValue) {

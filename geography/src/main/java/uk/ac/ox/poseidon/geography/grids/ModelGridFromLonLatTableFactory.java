@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -60,8 +62,8 @@ public class ModelGridFromLonLatTableFactory<S extends Scope> extends DerivedLev
 
   @Override
   protected ModelGrid newInstance(final S scope) {
-    final List<Coordinate> coordinates = lonLatTable
-      .get(scope)
+    final List<Coordinate> coordinates = resolve(lonLatTable, scope)
+      .get()
       .coordinateStream()
       .toList();
 

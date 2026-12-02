@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.geography.bathymetry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.aggregators.Factories.meanAggregator;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationTable;
 
 import org.junit.jupiter.api.Test;
@@ -88,8 +89,8 @@ final class BathymetricGridFromElevationTableFactoryTest {
       "elevation"
     );
     return bathymetricGridFromElevationTable(
-      ignored -> table,
-      ignored -> modelGrid,
+      globally(table),
+      globally(modelGrid),
       meanAggregator(),
       inverted
     ).get(GLOBAL_SCOPE);

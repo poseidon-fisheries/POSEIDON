@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.io.tables;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Map;
 import java.util.function.Supplier;
 import lombok.AllArgsConstructor;
@@ -54,8 +56,8 @@ public class TableFromMapFactory<
   @Override
   protected TableFromMap<K, V> newInstance(final S scope) {
     return new TableFromMap<>(
-      tableDefinition.get(scope),
-      mapSupplier.get(scope)
+      resolve(tableDefinition, scope).get(),
+      resolve(mapSupplier, scope).get()
     );
   }
 }

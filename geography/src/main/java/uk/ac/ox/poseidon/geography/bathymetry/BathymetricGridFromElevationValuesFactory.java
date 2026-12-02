@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.bathymetry;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
@@ -63,7 +64,10 @@ public class BathymetricGridFromElevationValuesFactory<S extends Scope> extends 
 
   @Override
   protected BathymetricGrid newInstance(final S scope) {
-    final ModelGrid modelGrid = checkNotNull(this.modelGrid).get(scope);
+    final ModelGrid modelGrid = resolve(
+      checkNotNull(this.modelGrid),
+      scope
+    ).get();
     final List<Double> elevationValues = checkNotNull(this.elevationValues);
     final int height = modelGrid.getGridHeight();
     final int width = modelGrid.getGridWidth();

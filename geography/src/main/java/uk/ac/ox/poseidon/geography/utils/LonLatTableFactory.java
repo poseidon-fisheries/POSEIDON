@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.utils;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -53,7 +55,7 @@ public class LonLatTableFactory<S extends Scope> extends DerivedLevelFactory<
   @Override
   protected LonLatTable newInstance(final S scope) {
     return new LonLatTable(
-      factory.get(scope),
+      resolve(factory, scope).get(),
       longitudeColumnName,
       latitudeColumnName
     );

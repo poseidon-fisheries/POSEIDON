@@ -24,12 +24,13 @@ package uk.ac.ox.poseidon.geography.bathymetry;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.roughCoastalBathymetricGrid;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.uniformBathymetricGrid;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -45,7 +46,7 @@ final class FactoriesTest {
   @Test
   void uniformBathymetricGridPutsEveryCellAtTheGivenDepth() {
     final BathymetricGrid grid = uniformBathymetricGrid(
-      ignored -> modelGrid,
+      globally(modelGrid),
       30
     ).get(GLOBAL_SCOPE);
 
@@ -55,7 +56,7 @@ final class FactoriesTest {
 
   @Test
   void roughCoastalBathymetricGridKeepsEachArgumentInItsPlace() {
-    final Factory<SimulationScope<?>, ModelGrid> grid = ignored -> modelGrid;
+    final Factory<Scope, ModelGrid> grid = globally(modelGrid);
 
     final var factory = roughCoastalBathymetricGrid(
       grid,

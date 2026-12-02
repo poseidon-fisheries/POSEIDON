@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.paths;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -78,15 +80,22 @@ public class DefaultPathFinderFactory
 
   @Override
   protected GridPathFinder newInstance(final SimulationScope<Void> scope) {
-    final BathymetricGrid bathymetricGrid = this.bathymetricGrid.get(scope);
-    final PortGrid portGrid = this.portGrid.get(scope);
+    final BathymetricGrid bathymetricGrid = resolve(
+      this.bathymetricGrid,
+      scope
+    ).get();
+    final PortGrid portGrid = resolve(this.portGrid, scope).get();
     return new CachingGridPathFinder(
       new FallbackGridPathfinder(
         new BresenhamPathFinder(bathymetricGrid, portGrid),
-        new AStarPathFinder(bathymetricGrid, portGrid, distance.get(scope))
+        new AStarPathFinder(
+          bathymetricGrid,
+          portGrid,
+          resolve(distance, scope).get()
+        )
       ),
-      pathCache.get(scope),
-      accessibleWaterCellsCache.get(scope)
+      resolve(pathCache, scope).get(),
+      resolve(accessibleWaterCellsCache, scope).get()
     );
   }
 }

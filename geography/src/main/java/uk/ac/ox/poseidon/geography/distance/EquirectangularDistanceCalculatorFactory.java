@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.distance;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -51,6 +53,8 @@ public class EquirectangularDistanceCalculatorFactory<S extends Scope> extends D
 
   @Override
   protected EquirectangularDistanceCalculator newInstance(final S scope) {
-    return new EquirectangularDistanceCalculator(modelGrid.get(scope));
+    return new EquirectangularDistanceCalculator(
+      resolve(modelGrid, scope).get()
+    );
   }
 }

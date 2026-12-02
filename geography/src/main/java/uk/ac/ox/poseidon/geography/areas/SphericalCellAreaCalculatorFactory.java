@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.areas;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -51,6 +53,6 @@ public class SphericalCellAreaCalculatorFactory<S extends Scope> extends Derived
 
   @Override
   protected SphericalCellAreaCalculator newInstance(final S scope) {
-    return new SphericalCellAreaCalculator(modelGrid.get(scope));
+    return new SphericalCellAreaCalculator(resolve(modelGrid, scope).get());
   }
 }

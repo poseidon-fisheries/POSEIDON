@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -52,6 +54,8 @@ public class ModelGridWithActiveCellsFactory<S extends Scope> extends DerivedLev
 
   @Override
   protected ModelGrid newInstance(final S scope) {
-    return modelGrid.get(scope).withActiveCells(activeCells.get(scope));
+    return resolve(modelGrid, scope)
+      .get()
+      .withActiveCells(resolve(activeCells, scope).get());
   }
 }

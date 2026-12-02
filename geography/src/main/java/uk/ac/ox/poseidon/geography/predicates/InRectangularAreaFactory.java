@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.*;
 import lombok.Getter;
 import lombok.ToString;
@@ -53,6 +55,6 @@ public class InRectangularAreaFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, Coordinate, Boolean> newInstance(final S scope) {
-    return new InRectangularArea(envelope.get(scope));
+    return new InRectangularArea(resolve(envelope, scope).get());
   }
 }

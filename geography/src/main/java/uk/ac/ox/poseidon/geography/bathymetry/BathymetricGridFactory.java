@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.bathymetry;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -67,8 +69,8 @@ public abstract class BathymetricGridFactory<S extends Scope> extends DerivedLev
 
   @Override
   protected BathymetricGrid newInstance(final S scope) {
-    final ModelGrid modelGrid = this.modelGrid.get(scope);
-    final Aggregator aggregator = this.aggregator.get(scope);
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final Aggregator aggregator = resolve(this.aggregator, scope).get();
     final Map<Cell, Collection<Double>> elevationValues = readElevationValues(
       modelGrid,
       scope

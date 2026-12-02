@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -49,7 +50,7 @@ class StaticNetCdfGridReaderFactoryTest {
   void resolvingTheFactoryDoesNoFileIO() {
     final StaticNetCdfGridReaderFactory<Scope> factory =
       new StaticNetCdfGridReaderFactory<>(
-        scope -> tempDir.resolve("does-not-exist.nc"),
+        globally(tempDir.resolve("does-not-exist.nc")),
         "latitude",
         "longitude"
       );
@@ -65,7 +66,7 @@ class StaticNetCdfGridReaderFactoryTest {
 
     final StaticNetCdfGridReaderFactory<Scope> factory =
       new StaticNetCdfGridReaderFactory<>(
-        scope -> fixture,
+        globally(fixture),
         "latitude",
         "longitude"
       );

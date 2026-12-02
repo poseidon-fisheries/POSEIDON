@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inDepthRange;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inGeometries;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inRectangularArea;
@@ -47,7 +48,7 @@ final class FactoriesTest {
 
   @Test
   void inDepthRangeAcceptsDepthsFromMinimumToMaximumInclusive() {
-    final var predicate = inDepthRange(ignored -> bathymetricGrid, 10, 50).get(
+    final var predicate = inDepthRange(globally(bathymetricGrid), 10, 50).get(
       GLOBAL_SCOPE
     );
 
@@ -58,7 +59,7 @@ final class FactoriesTest {
 
   @Test
   void inDepthRangeRejectsDepthsOutsideTheRangeAndLand() {
-    final var predicate = inDepthRange(ignored -> bathymetricGrid, 10, 50).get(
+    final var predicate = inDepthRange(globally(bathymetricGrid), 10, 50).get(
       GLOBAL_SCOPE
     );
 
@@ -71,7 +72,7 @@ final class FactoriesTest {
   @Test
   void isActiveWaterCellFollowsTheBathymetricGrid() {
     when(bathymetricGrid.isActiveWater(cell)).thenReturn(true);
-    final var predicate = isActiveWaterCell(ignored -> bathymetricGrid).get(
+    final var predicate = isActiveWaterCell(globally(bathymetricGrid)).get(
       GLOBAL_SCOPE
     );
 
@@ -81,8 +82,8 @@ final class FactoriesTest {
 
   @Test
   void inRectangularAreaTestsCoordinatesAgainstTheEnvelope() {
-    final var predicate = inRectangularArea(ignored ->
-      new Envelope(0, 2, 10, 12)
+    final var predicate = inRectangularArea(
+      globally(new Envelope(0, 2, 10, 12))
     ).get(GLOBAL_SCOPE);
 
     assertThat(predicate.apply(null, new Coordinate(1, 11))).isTrue();
@@ -92,10 +93,12 @@ final class FactoriesTest {
   @Test
   void inGeometriesTestsCoordinatesAgainstTheGeometries() {
     final var geometryFactory = new GeometryFactory();
-    final var predicate = inGeometries(ignored ->
-      List.of(
-        geometryFactory.toGeometry(
-          new org.locationtech.jts.geom.Envelope(0, 2, 0, 2)
+    final var predicate = inGeometries(
+      globally(
+        List.of(
+          geometryFactory.toGeometry(
+            new org.locationtech.jts.geom.Envelope(0, 2, 0, 2)
+          )
         )
       )
     ).get(GLOBAL_SCOPE);

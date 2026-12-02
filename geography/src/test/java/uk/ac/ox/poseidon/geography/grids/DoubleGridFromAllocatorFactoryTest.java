@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.geography.grids;
 import static java.lang.Double.isNaN;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scope;
@@ -42,12 +43,13 @@ class DoubleGridFromAllocatorFactoryTest {
     );
     final DoubleGridFromAllocatorFactory<Scope> factory =
       new DoubleGridFromAllocatorFactory<>(
-        scope -> modelGrid,
-        scope ->
+        globally(modelGrid),
+        globally(
           new FilteredAllocator(
             cell -> cell.getX() + cell.getY(),
             cell -> !(cell.getX() == 1 && cell.getY() == 0)
           )
+        )
       );
 
     final BaseDoubleGrid grid = factory.get(Scope.GLOBAL_SCOPE);
@@ -66,8 +68,8 @@ class DoubleGridFromAllocatorFactoryTest {
     );
     final DoubleGridFromAllocatorFactory<Scope> factory =
       new DoubleGridFromAllocatorFactory<>(
-        scope -> modelGrid,
-        scope -> cell -> cell.getX() == 1 ? -1.0 : 1.0
+        globally(modelGrid),
+        globally(cell -> cell.getX() == 1 ? -1.0 : 1.0)
       );
     assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE)).isInstanceOf(
       IllegalArgumentException.class

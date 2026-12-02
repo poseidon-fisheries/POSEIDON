@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.bathymetry;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.*;
 import lombok.Getter;
 import lombok.ToString;
@@ -54,6 +56,6 @@ public class UniformBathymetricGridFactory<S extends Scope> extends DerivedLevel
 
   @Override
   protected BathymetricGrid newInstance(final S scope) {
-    return new DefaultBathymetricGrid(modelGrid.get(scope), -depth);
+    return new DefaultBathymetricGrid(resolve(modelGrid, scope).get(), -depth);
   }
 }

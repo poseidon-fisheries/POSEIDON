@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import ec.util.MersenneTwisterFast;
@@ -161,11 +162,11 @@ final class RandomCellsPortGridFactoryTest {
     final int minimumAdjacentWaterTiles
   ) {
     return new RandomCellsPortGridFactory(
-      ignored -> bathymetricGrid,
+      globally(bathymetricGrid),
       globalReporter((context, cell) -> "P" + cell.getX() + "_" + cell.getY()),
       numberOfPorts,
       minimumAdjacentWaterTiles,
-      ignored -> rng
+      globally(rng)
     );
   }
 

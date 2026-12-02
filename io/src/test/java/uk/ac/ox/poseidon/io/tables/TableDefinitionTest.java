@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.io.tables;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.io.tables.Factories.columnDefinition;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableDefinition;
 
@@ -57,8 +58,8 @@ class TableDefinitionTest {
     final var value = columnDefinition("value", "DOUBLE");
     final var definitions = List.of(
       tableDefinition(name, value).get(GLOBAL_SCOPE),
-      tableDefinition(_ ->
-        List.of(name.get(GLOBAL_SCOPE), value.get(GLOBAL_SCOPE))
+      tableDefinition(
+        globally(List.of(name.get(GLOBAL_SCOPE), value.get(GLOBAL_SCOPE)))
       ).get(GLOBAL_SCOPE)
     );
 

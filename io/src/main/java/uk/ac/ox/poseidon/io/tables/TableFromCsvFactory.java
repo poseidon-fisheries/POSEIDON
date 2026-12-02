@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.io.tables;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.io.IOException;
 import java.io.Reader;
 import lombok.AllArgsConstructor;
@@ -61,7 +63,7 @@ public class TableFromCsvFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected Table newInstance(final S scope) {
-    try (final Reader reader = dataSource.get(scope).getReader()) {
+    try (final Reader reader = resolve(dataSource, scope).get().getReader()) {
       return Table.read().usingOptions(
         CsvReadOptions.builder(reader).sample(false)
       );

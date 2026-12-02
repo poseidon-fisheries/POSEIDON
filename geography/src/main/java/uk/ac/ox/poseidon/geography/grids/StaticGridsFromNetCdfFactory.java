@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static java.util.function.Function.identity;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.function.Supplier;
@@ -64,11 +65,14 @@ public class StaticGridsFromNetCdfFactory<S extends Scope> extends DerivedLevelF
 
   @Override
   protected ImmutableMap<String, DoubleGridWrapper> newInstance(final S scope) {
-    final ModelGrid modelGrid = this.modelGrid.get(scope);
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
 
     try (
-      final StaticNetCdfGridReader netCdfGridReader = staticNetCdfGridReader
-        .get(scope)
+      final StaticNetCdfGridReader netCdfGridReader = resolve(
+        staticNetCdfGridReader,
+        scope
+      )
+        .get()
         .get()
     ) {
       netCdfGridReader.checkAlignmentWith(modelGrid);

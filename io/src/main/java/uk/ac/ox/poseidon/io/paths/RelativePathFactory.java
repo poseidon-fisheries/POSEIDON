@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.io.paths;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.nio.file.Path;
 import lombok.AllArgsConstructor;
@@ -53,6 +54,6 @@ public class RelativePathFactory<S extends Scope>
 
   @Override
   protected Path newInstance(final S scope) {
-    return checkNotNull(parent).get(scope).resolve(path);
+    return resolve(checkNotNull(parent), scope).get().resolve(path);
   }
 }

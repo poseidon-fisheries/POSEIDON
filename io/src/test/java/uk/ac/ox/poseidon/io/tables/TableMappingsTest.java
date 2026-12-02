@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.io.tables;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.io.tables.Factories.*;
 
@@ -32,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.DoubleColumn;
 import tech.tablesaw.api.IntColumn;
@@ -48,12 +50,13 @@ class TableMappingsTest {
     entries.put("B", 2.5);
     entries.put("A", 1.25);
     final var currentEntries = new AtomicReference<>(entries);
+    final Supplier<Map<String, Double>> mapSupplier = currentEntries::get;
     final var supplier = tableFromMap(
       tableDefinition(
         columnDefinition("key", "STRING"),
         columnDefinition("value", "DOUBLE")
       ),
-      _ -> currentEntries::get
+      globally(mapSupplier)
     ).get(GLOBAL_SCOPE);
 
     final Table first = supplier.get();
@@ -108,7 +111,7 @@ class TableMappingsTest {
 
     assertThat(
       mapFromTable(
-        _ -> table,
+        globally(table),
         multiStringKeyFromRow("key"),
         doubleFromRow("value")
       ).get(GLOBAL_SCOPE)

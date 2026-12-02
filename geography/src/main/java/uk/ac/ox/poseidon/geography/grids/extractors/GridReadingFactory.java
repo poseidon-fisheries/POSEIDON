@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.grids.extractors;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -53,6 +55,6 @@ public class GridReadingFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, Cell, Double> newInstance(final S scope) {
-    return new GridReading(grid.get(scope));
+    return new GridReading(resolve(grid, scope).get());
   }
 }

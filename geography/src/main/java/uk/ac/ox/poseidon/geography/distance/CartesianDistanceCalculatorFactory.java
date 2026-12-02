@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.distance;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -52,6 +54,9 @@ public class CartesianDistanceCalculatorFactory<S extends Scope> extends Derived
 
   @Override
   protected CartesianDistanceCalculator newInstance(final S scope) {
-    return new CartesianDistanceCalculator(modelGrid.get(scope), cellSizeInKm);
+    return new CartesianDistanceCalculator(
+      resolve(modelGrid, scope).get(),
+      cellSizeInKm
+    );
   }
 }

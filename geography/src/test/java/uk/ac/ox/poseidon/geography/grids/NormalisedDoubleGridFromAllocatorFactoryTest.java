@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static java.lang.Double.isNaN;
 import static org.assertj.core.api.Assertions.*;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scope;
@@ -41,13 +42,14 @@ class NormalisedDoubleGridFromAllocatorFactoryTest {
     );
     final NormalisedDoubleGridFromAllocatorFactory<Scope> factory =
       new NormalisedDoubleGridFromAllocatorFactory<>(
-        scope -> modelGrid,
-        scope ->
+        globally(modelGrid),
+        globally(
           new FilteredAllocator(
             cell -> 1.0,
             cell -> !(cell.getX() == 0 && cell.getY() == 0)
-          ),
-        scope -> 12.0
+          )
+        ),
+        globally(12.0)
       );
 
     final BaseDoubleGrid grid = factory.get(Scope.GLOBAL_SCOPE);
@@ -76,9 +78,9 @@ class NormalisedDoubleGridFromAllocatorFactoryTest {
     );
     final NormalisedDoubleGridFromAllocatorFactory<Scope> factory =
       new NormalisedDoubleGridFromAllocatorFactory<>(
-        _ -> modelGrid,
-        _ -> cell -> cell.getX() == 1 ? -1.0 : 1.0,
-        _ -> 4.0
+        globally(modelGrid),
+        globally(cell -> cell.getX() == 1 ? -1.0 : 1.0),
+        globally(4.0)
       );
 
     assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE)).isInstanceOf(
@@ -95,9 +97,9 @@ class NormalisedDoubleGridFromAllocatorFactoryTest {
     );
     final NormalisedDoubleGridFromAllocatorFactory<Scope> factory =
       new NormalisedDoubleGridFromAllocatorFactory<>(
-        _ -> modelGrid,
-        _ -> cell -> 1.0,
-        _ -> 0.0
+        globally(modelGrid),
+        globally(cell -> 1.0),
+        globally(0.0)
       );
 
     assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
@@ -114,9 +116,9 @@ class NormalisedDoubleGridFromAllocatorFactoryTest {
     );
     final NormalisedDoubleGridFromAllocatorFactory<Scope> factory =
       new NormalisedDoubleGridFromAllocatorFactory<>(
-        _ -> modelGrid,
-        _ -> cell -> 0.0,
-        _ -> 4.0
+        globally(modelGrid),
+        globally(cell -> 0.0),
+        globally(4.0)
       );
 
     assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))

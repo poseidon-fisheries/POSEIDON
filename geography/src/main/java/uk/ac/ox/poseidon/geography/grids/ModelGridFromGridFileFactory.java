@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.io.File;
 import java.nio.file.Path;
 import lombok.AllArgsConstructor;
@@ -54,7 +56,7 @@ public class ModelGridFromGridFileFactory<S extends Scope> extends DerivedLevelF
 
   @Override
   protected ModelGrid newInstance(final S scope) {
-    final File gridFile = gridFilePath.get(scope).toFile();
+    final File gridFile = resolve(gridFilePath, scope).get().toFile();
     final CoverageWrapper coverageWrapper = new CoverageWrapper(gridFile);
     return ModelGrid.create(
       coverageWrapper.getGridWidth(),

@@ -27,6 +27,7 @@ import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import ec.util.MersenneTwisterFast;
 import lombok.*;
@@ -90,8 +91,8 @@ public class RoughCoastalBathymetricGridFactory
     checkState(minimumElevation < 0);
     checkState(maximumElevation > 0);
 
-    final ModelGrid modelGrid = this.modelGrid.get(scope);
-    final MersenneTwisterFast rng = this.rng.get(scope);
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final MersenneTwisterFast rng = resolve(this.rng, scope).get();
     final DoubleGrid2D doubleGrid2D = new DoubleGrid2D(
       modelGrid.getGridWidth(),
       modelGrid.getGridHeight()

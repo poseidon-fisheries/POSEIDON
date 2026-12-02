@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.io;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.nio.file.Path;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -52,6 +54,6 @@ public class DirectoryRemoverFactory<S extends Scope> extends DerivedLevelFactor
 
   @Override
   protected Steppable newInstance(final S scope) {
-    return new DirectoryRemover(target.get(scope), ignoreIfAbsent);
+    return new DirectoryRemover(resolve(target, scope).get(), ignoreIfAbsent);
   }
 }
