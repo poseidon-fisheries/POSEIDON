@@ -31,7 +31,6 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
-import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
@@ -78,7 +77,8 @@ class ComponentSelectionTest {
   /** The memory each build of a behaviour found, in order. */
   private final List<Object> memoriesFound = new ArrayList<>();
   /** A memory shared by the vessel's behaviours. */
-  private final MemoryFactory<Cell, Double> memory = Factories.numbersByCell();
+  private final MemoryFactory<Object, Object, Cell, Double> memory =
+    Factories.numbersByCell();
   private Simulation simulation;
   private Fleet fleet;
 
@@ -95,7 +95,7 @@ class ComponentSelectionTest {
       protected Task<Vessel> newInstance(final AgentScope<Vessel> scope) {
         events.add("build behaviour " + label);
         scope.addTeardown(_ -> events.add("end behaviour " + label));
-        memoriesFound.add(memory.get(scope).apply(vesselOf(scope), null));
+        memoriesFound.add(memory.get(scope));
         return new VesselTask() {
           @Override
           public Status execute() {

@@ -75,7 +75,7 @@ class PickerContractsFactoryTest {
     final Cell cell = new Cell(2, 3);
     memory
       .get(scope)
-      .apply(vessel, null)
+      .forPartitionOf(vessel)
       .record(
         cell,
         -4.0,

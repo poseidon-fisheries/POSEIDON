@@ -33,7 +33,6 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.events.HasDateTime;
@@ -73,14 +72,7 @@ public class EventRecorderFactory<
     ? super E,
     ? extends T
   > observation;
-  private final Factory<
-    ? super S,
-    ? extends Reporter<
-      ? super E,
-      ? super Void,
-      ? extends MutableMemoryEntries<K, M>
-    >
-  > memory;
+  private final Factory<? super S, ? extends Memory<? super E, K, M>> memory;
   private final Factory<
     ? super S,
     ? extends UpdateRule<? super T, M>

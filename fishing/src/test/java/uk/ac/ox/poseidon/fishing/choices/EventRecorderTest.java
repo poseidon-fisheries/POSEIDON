@@ -54,9 +54,12 @@ class EventRecorderTest {
       _ -> {
         throw new AssertionError("observation read");
       },
-      (_, _) -> {
-        throw new AssertionError("memory read");
-      },
+      new Memory<>(
+        (_, _) -> {
+          throw new AssertionError("memory read");
+        },
+        () -> null
+      ),
       (_, _, _) -> {
         throw new AssertionError("rule called");
       }
@@ -67,8 +70,10 @@ class EventRecorderTest {
   @Test
   void passesTheEventsTimeToTheRuleThroughAnActualEventManager() {
     final LocalDateTime time = LocalDateTime.of(2026, 1, 1, 12, 0);
-    final MutableMemoryEntries<String, Integer> memory =
-      new MutableMemoryEntries<>();
+    final Memory<Object, String, Integer> memory = new Memory<>(
+      (_, _) -> "all",
+      () -> "all"
+    );
     final List<LocalDateTime> times = new ArrayList<>();
     final var recorder = new EventRecorder<
       FishingTripEndEvent,
@@ -79,7 +84,7 @@ class EventRecorderTest {
       FishingTripEndEvent.class,
       _ -> Optional.of("A"),
       _ -> "fish",
-      (_, _) -> memory,
+      memory,
       (remembered, observation, observationTime) -> {
         times.add(observationTime);
         return remembered.orElse(0) + observation.length();
@@ -91,7 +96,9 @@ class EventRecorderTest {
     manager.broadcast(endEventAt(time));
 
     assertThat(times).containsExactly(time, time);
-    assertThat(contents(memory)).containsExactly(Map.entry("A", 8));
+    assertThat(contents(memory.forCurrentPartition())).containsExactly(
+      Map.entry("A", 8)
+    );
   }
 
   private static FishingTripEndEvent endEventAt(final LocalDateTime time) {

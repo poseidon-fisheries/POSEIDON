@@ -28,26 +28,21 @@ import it.unimi.dsi.fastutil.objects.ObjectDoubleBiConsumer;
 import java.util.function.ToDoubleFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * Reads remembered outcomes as option values, valuing each outcome for the
- * receiving vessel. Each visit selects the vessel's entries anew and reads
- * valuation circumstances once, even when the entries are empty, so a vessel
- * whose circumstances cannot be read fails on every visit. Options without
- * evidence are not visited.
+ * receiving vessel. Each visit reads the entries of the memory's current
+ * partition anew, and valuation circumstances once, even when the entries are
+ * empty, so a vessel whose circumstances cannot be read fails on every visit.
+ * Options without evidence are not visited.
  * @param <O> the option type
  * @param <M> the remembered outcome type
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class MemoryBasedOptionValues<O, M> implements OptionValues<O> {
 
-  private final @NonNull Reporter<
-    ? super Vessel,
-    ? super Void,
-    ? extends MemoryEntries<O, M>
-  > memorySelector;
+  private final @NonNull Memory<?, O, M> memory;
   private final @NonNull Valuation<? super M> valuation;
 
   @Override
@@ -55,11 +50,11 @@ public class MemoryBasedOptionValues<O, M> implements OptionValues<O> {
     final Vessel vessel,
     final ObjectDoubleBiConsumer<? super O> consumer
   ) {
-    final MemoryEntries<O, M> memory = memorySelector.apply(vessel, null);
+    final MemoryEntries<O, M> entries = memory.forCurrentPartition();
     final ToDoubleFunction<? super M> contextualisedValuation = valuation.by(
       vessel
     );
-    memory.forEachEntry((option, recollection) ->
+    entries.forEachEntry((option, recollection) ->
       consumer.accept(
         option,
         contextualisedValuation.applyAsDouble(recollection)

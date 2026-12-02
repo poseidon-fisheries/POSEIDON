@@ -43,7 +43,7 @@
       <property name="tokens"
                 value="VARIABLE_DEF, PARAMETER_DEF, PATTERN_VARIABLE_DEF, RECORD_COMPONENT_DEF, LAMBDA"/>
       <property name="format"
-                value="^(?!(given|keyed|shared|filtered|held|named|created|changed|built|current|previous|kept|remaining)$).+$"/>
+                value="^(?!(given|keyed|shared|filtered|held|named|created|changed|built|current|previous|kept|remaining|read|nullable)$).+$"/>
     </module>
     <!-- A mapping's argument is named for what it is, not as mapped. A bare t is
          left to the manual audit: it also names lambda parameters that are fine. -->

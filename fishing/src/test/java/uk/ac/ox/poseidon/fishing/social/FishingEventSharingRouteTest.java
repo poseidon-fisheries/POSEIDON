@@ -35,6 +35,7 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.catchesByCellPartition
 import static uk.ac.ox.poseidon.fishing.choices.Factories.exponentialMovingAverageOfBuckets;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fishingActionRecorder;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fishingCell;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.memoryBasedOptionValues;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.retainedCatch;
 import static uk.ac.ox.poseidon.fishing.social.Factories.cliqueDynamics;
 import static uk.ac.ox.poseidon.fishing.social.Factories.fishingActionSharer;
@@ -72,7 +73,8 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.catches.disposition.Disposition;
 import uk.ac.ox.poseidon.fishing.choices.MemoryEntries;
-import uk.ac.ox.poseidon.fishing.choices.PartitionedMemoryFactory;
+import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
+import uk.ac.ox.poseidon.fishing.choices.Valuation;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
@@ -119,9 +121,9 @@ class FishingEventSharingRouteTest {
   private final Engine engine = mock(Engine.class);
   private final Factory<? super AgentScope<Vessel>, Gear> gearComponent =
     vesselComponentFactory(_ -> gear);
-  private final PartitionedMemoryFactory<
+  private final MemoryFactory<
     HasAttributes,
-    String,
+    HasAttributes,
     Cell,
     Bucket
   > vesselMemory = catchesByCellPartitionedBy(stringAttribute("gear"));
@@ -241,7 +243,7 @@ class FishingEventSharingRouteTest {
   private void remember(final Vessel vessel, final double kg) {
     vesselMemory
       .get(scopeOf(vessel))
-      .apply(vessel, null)
+      .forPartitionOf(vessel)
       .record(
         cell,
         Bucket.of(species, kg),
@@ -253,7 +255,7 @@ class FishingEventSharingRouteTest {
 
   private Optional<Double> valueOfTheCellFor(final Vessel vessel) {
     return valueOfTheCell(
-      vesselMemory.get(scopeOf(vessel)).apply(vessel, null)
+      vesselMemory.get(scopeOf(vessel)).forCurrentPartition()
     );
   }
 
@@ -330,6 +332,35 @@ class FishingEventSharingRouteTest {
   }
 
   @Test
+  void aSharedTrawlCatchGoesIntoTheTrawlPartitionWhileThePurseSeinerPicksFromItsOwn() {
+    startSimulation(
+      """
+      cfr,name_of_vessel,place_of_registration,event,event_start_date,gear
+      A,Vessel A,P1,CEN,2001-01-01,OTB
+      B,Vessel B,P1,CEN,2001-01-01,PS
+      """,
+      true
+    );
+    final Vessel a = vessel("A");
+    final Vessel b = vessel("B");
+    final Trip trip = startFishingTrip(a, cell, now());
+    final Valuation<Bucket> kgOfTheSpecies = _ -> bucket ->
+      bucket.getKg(species);
+    final Map<Cell, Double> optionValuesOfB = new HashMap<>();
+    remember(b, 5);
+
+    fishingEvent(trip, 20);
+    memoryBasedOptionValues(vesselMemory, globally(kgOfTheSpecies))
+      .get(scopeOf(b))
+      .forEachEntry(b, optionValuesOfB::put);
+
+    final var memoryOfB = vesselMemory.get(scopeOf(b));
+    assertThat(valueOfTheCell(memoryOfB.forPartitionOf(a))).contains(20.0);
+    assertThat(valueOfTheCell(memoryOfB.forCurrentPartition())).contains(5.0);
+    assertThat(optionValuesOfB).containsExactly(Map.entry(cell, 5.0));
+  }
+
+  @Test
   void theNetworkAndItsDynamicsAreBuiltAtStartAndFormCliquesWithoutSharing() {
     startSimulation(VESSEL_REGISTER, false);
     final SocialNetwork socialNetwork = simulation.getComponent(
@@ -383,9 +414,7 @@ class FishingEventSharingRouteTest {
     );
     final Vessel a = vessel("A");
     final Vessel b = vessel("B");
-    final MemoryEntries<Cell, Bucket> valuesOfB = vesselMemory
-      .get(scopeOf(b))
-      .apply(b, null);
+    final var memoryOfB = vesselMemory.get(scopeOf(b));
     final Trip trip = startFishingTrip(a, cell, now());
     assertThat(socialNetwork.getRecipients(a)).containsExactly(b);
 
@@ -400,7 +429,7 @@ class FishingEventSharingRouteTest {
     socialNetwork.addTie(a, b);
     fishingEvent(trip, 20);
 
-    assertThat(valueOfTheCell(valuesOfB)).isEmpty();
+    assertThat(valueOfTheCell(memoryOfB.forCurrentPartition())).isEmpty();
   }
 
   @AfterEach

@@ -144,8 +144,7 @@ behavioural documentation belong on the product; the factory carries the
 construction and its pointer documentation. This applies to one-line extractors
 too. Returned lambdas and method references are appropriate for forwarding to
 behaviour already defined elsewhere, or for explicitly agreed plain-function
-products: for example, `MemoryFactory` returns a function that always gives the
-same memory entries.
+products.
 
 When designing a new factory, favor composition over a new bespoke
 implementation: check whether existing factories (in the same package or in

@@ -22,44 +22,53 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
+
+import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 
 /**
- * An {@link AgentLevelFactory} of a plain memory: a function always giving
- * the same entries. Each agent owns separate entries for each factory
- * object, shared by all its readers and recorders throughout its lifetime.
- * It needs nothing of a vessel, so it builds for any agent.
- * Built via {@link Factories#numbersByCell()}.
+ * An {@link AgentLevelFactory} counterpart of {@link Memory}, built via
+ * {@link Factories Factories.numbersByCell()/Factories.catchesByCellPartitionedBy(...)}.
+ *
+ * @param <A> the type of the agents it builds for
+ * @param <X> what both the agent and the observations it records offer the
+ *            partition rule
  * @param <K> the entry key type
  * @param <M> the remembered type
  */
 @Getter
 @ToString
-@NoArgsConstructor
+@AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MemoryFactory<K, M>
-  extends AgentLevelFactory<
-    Object,
-    Reporter<Object, Object, MutableMemoryEntries<K, M>>
-  >
-  implements
-    ReporterFactory<AgentScope<?>, Object, Object, MutableMemoryEntries<K, M>>
-{
+public class MemoryFactory<
+  A extends X,
+  X,
+  K,
+  M
+> extends AgentLevelFactory<A, Memory<X, K, M>> {
+
+  private final @NonNull ReporterFactory<
+    ? super AgentScope<A>,
+    ? super X,
+    ? super Void,
+    ?
+  > partitionRule;
 
   @Override
-  protected Reporter<Object, Object, MutableMemoryEntries<K, M>> newInstance(
-    final AgentScope<Object> scope
-  ) {
-    final MutableMemoryEntries<K, M> contents = new MutableMemoryEntries<>();
-    return (_, _) -> contents;
+  protected Memory<X, K, M> newInstance(final AgentScope<A> scope) {
+    return new Memory<>(
+      resolve(partitionRule, scope).get(),
+      toSupplier(contextualised(scope, partitionRule))
+    );
   }
 }

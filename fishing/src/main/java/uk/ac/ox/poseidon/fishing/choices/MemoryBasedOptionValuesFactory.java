@@ -31,9 +31,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link MemoryBasedOptionValues},
@@ -54,21 +52,14 @@ public class MemoryBasedOptionValuesFactory<
   M
 > extends DerivedLevelFactory<S, MemoryBasedOptionValues<O, M>> {
 
-  private final Factory<
-    ? super S,
-    ? extends Reporter<
-      ? super Vessel,
-      ? super Void,
-      ? extends MemoryEntries<O, M>
-    >
-  > memorySelector;
+  private final Factory<? super S, ? extends Memory<?, O, M>> memory;
   // Deliberate absence selects direct reading of remembered Double returns.
   private final Factory<? super S, ? extends Valuation<? super M>> valuation;
 
   @Override
   protected MemoryBasedOptionValues<O, M> newInstance(final S scope) {
     return new MemoryBasedOptionValues<>(
-      resolve(memorySelector, scope).get(),
+      resolve(memory, scope).get(),
       valuation == null
         ? vessel -> recollection ->
             Double.class.cast(recollection).doubleValue()

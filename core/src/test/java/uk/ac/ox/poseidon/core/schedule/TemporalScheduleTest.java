@@ -268,12 +268,12 @@ class TemporalScheduleTest {
       _ -> accumulated.clear(),
       Period.ofMonths(1)
     );
-    final List<Integer> read = new ArrayList<>();
+    final List<Integer> monthlySizes = new ArrayList<>();
     for (int month = 0; month < 4; month++) {
       schedule.stepFor(simState, Period.ofMonths(1));
-      read.add(accumulated.size());
+      monthlySizes.add(accumulated.size());
     }
-    assertThat(read).containsExactly(31, 28, 31, 30);
+    assertThat(monthlySizes).containsExactly(31, 28, 31, 30);
   }
 
   @Test

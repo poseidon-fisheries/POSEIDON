@@ -26,13 +26,12 @@ import static java.util.Objects.requireNonNull;
 
 import java.util.Optional;
 import java.util.function.Function;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.core.events.HasDateTime;
 
 /**
- * Records an event's observation under its extracted key, in the entries
- * selected from the event, with its rule and the event's own time. An absent
+ * Records an event's observation under its extracted key, in the memory's
+ * partition for the event, with its rule and the event's own time. An absent
  * key skips the event without extracting an observation or selecting memory.
  * Registration is the caller's responsibility and decides whose events it
  * hears; constructing a recorder does not register it.
@@ -50,22 +49,14 @@ public class EventRecorder<
 
   private final Function<? super E, ? extends Optional<K>> key;
   private final Function<? super E, ? extends T> observation;
-  private final Reporter<
-    ? super E,
-    ? super Void,
-    ? extends MutableMemoryEntries<K, M>
-  > memory;
+  private final Memory<? super E, K, M> memory;
   private final UpdateRule<? super T, M> updateRule;
 
   EventRecorder(
     final Class<E> eventClass,
     final Function<? super E, ? extends Optional<K>> key,
     final Function<? super E, ? extends T> observation,
-    final Reporter<
-      ? super E,
-      ? super Void,
-      ? extends MutableMemoryEntries<K, M>
-    > memory,
+    final Memory<? super E, K, M> memory,
     final UpdateRule<? super T, M> updateRule
   ) {
     super(eventClass);
@@ -81,7 +72,7 @@ public class EventRecorder<
       .apply(event)
       .ifPresent(key ->
         memory
-          .apply(event, null)
+          .forPartitionOf(event)
           .record(
             key,
             observation.apply(event),

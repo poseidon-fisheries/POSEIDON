@@ -35,7 +35,6 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
-import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.specificationOf;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -67,8 +66,6 @@ import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
-import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
-import uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntries;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
@@ -714,13 +711,7 @@ class VesselWhereaboutsTest {
 
   @Test
   void aVesselKeepsItsMemoryHoldAndTankAcrossAbsence() {
-    final MemoryFactory<Cell, Double> memory = numbersByCell();
-    final Factory<
-      ? super AgentScope<Vessel>,
-      MutableMemoryEntries<Cell, Double>
-    > memoryEntries = vesselComponentFactory(scope ->
-      memory.get(scope).apply(vesselOf(scope), null)
-    );
+    final var memory = numbersByCell();
     final Factory<? super AgentScope<Vessel>, Hold> hold =
       vesselComponentFactory(_ ->
         new StandardBiomassHold(
@@ -733,16 +724,13 @@ class VesselWhereaboutsTest {
     final Vessel vessel = createVessel(
       Optional.of(HOME_PORT_CODE),
       Map.of(),
-      memoryEntries,
+      memory,
       hold,
       tank
     );
-    readComponent(memoryEntries, vessel).record(
-      PORT_CELL,
-      1.0,
-      START,
-      (_, observation, _) -> observation
-    );
+    readComponent(memory, vessel)
+      .forPartitionOf(vessel)
+      .record(PORT_CELL, 1.0, START, (_, observation, _) -> observation);
     readComponent(hold, vessel).addContent(
       new CategorisedCatch(Map.of(CATEGORY, Bucket.of(SPECIES, 6.0)))
     );
@@ -756,7 +744,9 @@ class VesselWhereaboutsTest {
 
     assertThat(vessel.isPresent()).isTrue();
     final Map<Cell, Double> rememberedValues = new HashMap<>();
-    readComponent(memoryEntries, vessel).forEachEntry(rememberedValues::put);
+    readComponent(memory, vessel)
+      .forCurrentPartition()
+      .forEachEntry(rememberedValues::put);
     assertThat(rememberedValues).containsExactly(entry(PORT_CELL, 1.0));
     assertThat(
       readComponent(hold, vessel).getContent().getTotalBiomassInKg()

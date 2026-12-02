@@ -31,7 +31,6 @@ import java.util.Optional;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
@@ -42,7 +41,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 
 /**
- * Factories for a vessel's learned {@link OptionValues}, its {@link MemoryEntries} of
+ * Factories for a vessel's learned {@link OptionValues}, its {@link Memory} of
  * observations and the rules updating it, and its destination-choice
  * strategies.
  */
@@ -118,35 +117,37 @@ public final class Factories {
 
   /**
    * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
-   *         plain memory of numbers by cell
-   * @see MemoryFactory
+   *         {@link Memory} of numbers by cell, with one partition
+   * @see Memory
    */
-  public static MemoryFactory<Cell, Double> numbersByCell() {
-    return new MemoryFactory<>();
+  public static MemoryFactory<Object, Object, Cell, Double> numbersByCell() {
+    return new MemoryFactory<>(constant("all"));
   }
 
   /**
-   * @param partitionKey selects the partition from an event or vessel
-   * @param <T> the input type
-   * @param <P> the partition key type
-   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for
-   *         separate catch entries by cell for each partition
-   * @see PartitionedMemory
+   * @param partitionRule gives the partition of an observation, and of the
+   *                      agent when it reads
+   * @param <A>           the type of the agents it builds for
+   * @param <X>           what both the agent and its observations offer the
+   *                      rule
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link Memory} of catches by cell, partitioned by the rule
+   * @see Memory
    */
-  public static <T, P> PartitionedMemoryFactory<
-    T,
-    P,
+  public static <A extends X, X> MemoryFactory<
+    A,
+    X,
     Cell,
     Bucket
   > catchesByCellPartitionedBy(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super T,
+      ? super AgentScope<A>,
+      ? super X,
       ? super Void,
-      ? extends P
-    > partitionKey
+      ?
+    > partitionRule
   ) {
-    return new PartitionedMemoryFactory<>(partitionKey);
+    return new MemoryFactory<>(partitionRule);
   }
 
   /**
@@ -196,14 +197,14 @@ public final class Factories {
   }
 
   /**
-   * @param key extracts the key, or no key to skip an event
+   * @param key         extracts the key, or no key to skip an event
    * @param observation extracts the observation
-   * @param memory selects the entries from the event
-   * @param updateRule folds the observation into the entries
-   * @param <S> the scope type
-   * @param <K> the entry key type
-   * @param <T> the observation type
-   * @param <M> the remembered type
+   * @param memory      the memory to record into
+   * @param updateRule  folds the observation into the entries
+   * @param <S>         the scope type
+   * @param <K>         the entry key type
+   * @param <T>         the observation type
+   * @param <M>         the remembered type
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a recorder
    * @see EventRecorder
    */
@@ -228,11 +229,7 @@ public final class Factories {
     > observation,
     final Factory<
       ? super S,
-      ? extends Reporter<
-        ? super FishingActionEvent,
-        ? super Void,
-        ? extends MutableMemoryEntries<K, M>
-      >
+      ? extends Memory<? super FishingActionEvent, K, M>
     > memory,
     final Factory<? super S, ? extends UpdateRule<? super T, M>> updateRule
   ) {
@@ -246,14 +243,14 @@ public final class Factories {
   }
 
   /**
-   * @param key extracts the key, or no key to skip an event
+   * @param key         extracts the key, or no key to skip an event
    * @param observation extracts the observation
-   * @param memory selects the entries from the event
-   * @param updateRule folds the observation into the entries
-   * @param <S> the scope type
-   * @param <K> the entry key type
-   * @param <T> the observation type
-   * @param <M> the remembered type
+   * @param memory      the memory to record into
+   * @param updateRule  folds the observation into the entries
+   * @param <S>         the scope type
+   * @param <K>         the entry key type
+   * @param <T>         the observation type
+   * @param <M>         the remembered type
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a recorder
    * @see EventRecorder
    */
@@ -278,11 +275,7 @@ public final class Factories {
     > observation,
     final Factory<
       ? super S,
-      ? extends Reporter<
-        ? super FishingTripEndEvent,
-        ? super Void,
-        ? extends MutableMemoryEntries<K, M>
-      >
+      ? extends Memory<? super FishingTripEndEvent, K, M>
     > memory,
     final Factory<? super S, ? extends UpdateRule<? super T, M>> updateRule
   ) {
@@ -335,7 +328,7 @@ public final class Factories {
   }
 
   /**
-   * @param memorySelector selects the vessel's remembered outcomes
+   * @param memory    the vessel's remembered outcomes
    * @param valuation values an outcome in the receiver's circumstances
    * @return a derived factory for memory-based option values
    * @see MemoryBasedOptionValues
@@ -345,23 +338,16 @@ public final class Factories {
     O,
     M
   > memoryBasedOptionValues(
-    final Factory<
-      ? super S,
-      ? extends Reporter<
-        ? super Vessel,
-        ? super Void,
-        ? extends MemoryEntries<O, M>
-      >
-    > memorySelector,
+    final Factory<? super S, ? extends Memory<?, O, M>> memory,
     final Factory<? super S, ? extends Valuation<? super M>> valuation
   ) {
-    return new MemoryBasedOptionValuesFactory<>(memorySelector, valuation);
+    return new MemoryBasedOptionValuesFactory<>(memory, valuation);
   }
 
   /**
    * Reads remembered numbers that already express the preference and unit
    * being compared; no identity valuation is exposed to scenario code.
-   * @param memorySelector selects the vessel's remembered returns
+   * @param memory the vessel's remembered returns
    * @return a derived factory for direct reading of remembered worth
    * @see MemoryBasedOptionValues
    */
@@ -370,16 +356,9 @@ public final class Factories {
     O,
     Double
   > memoryBasedOptionValues(
-    final Factory<
-      ? super S,
-      ? extends Reporter<
-        ? super Vessel,
-        ? super Void,
-        ? extends MemoryEntries<O, Double>
-      >
-    > memorySelector
+    final Factory<? super S, ? extends Memory<?, O, Double>> memory
   ) {
-    return new MemoryBasedOptionValuesFactory<>(memorySelector, null);
+    return new MemoryBasedOptionValuesFactory<>(memory, null);
   }
 
   /**

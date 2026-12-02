@@ -25,33 +25,42 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.catchesByCellPartitionedBy;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
+import static uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntriesTest.contents;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
+import java.time.LocalDateTime;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
-import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.grids.Cell;
 
 class MemoryFactoriesTest {
 
+  private static final Cell CELL = new Cell(3, 4);
+  private static final LocalDateTime TIME = LocalDateTime.of(2026, 1, 1, 12, 0);
+
   private final Simulation simulation = simulation();
-  private final Vessel vesselA = newVessel();
+  private final Vessel vesselA = newVessel("PS");
   private final AgentScope<Vessel> scopeA = AgentScope.of(
     SimulationScope.of(simulation),
     vesselA
   );
-  private final Vessel vesselB = newVessel();
+  private final Vessel vesselB = newVessel("PS");
   private final AgentScope<Vessel> scopeB = AgentScope.of(
     SimulationScope.of(simulation),
     vesselB
   );
   private final Simulation otherSimulation = simulation();
-  private final Vessel vesselInOtherSimulation = newVessel();
+  private final Vessel vesselInOtherSimulation = newVessel("PS");
   private final AgentScope<Vessel> scopeInOtherSimulation = AgentScope.of(
     SimulationScope.of(otherSimulation),
     vesselInOtherSimulation
@@ -63,26 +72,22 @@ class MemoryFactoriesTest {
     return simulation;
   }
 
-  private static Vessel newVessel() {
+  private static Vessel newVessel(final String gear) {
     final Vessel vessel = mock(Vessel.class);
     when(vessel.getFactoryComponents()).thenReturn(new Components());
+    when(vessel.getAttributes()).thenReturn(Map.of("gear", gear));
     return vessel;
   }
 
-  private static final class FirstLetterFactory
-    extends GlobalLevelFactory<Reporter<String, Object, String>>
-    implements ReporterFactory<Scope, String, Object, String>
-  {
-
-    @Override
-    protected Reporter<String, Object, String> newInstance(final Scope scope) {
-      return (input, _) -> input.substring(0, 1);
-    }
+  private static HasAttributes observationWithGear(final String gear) {
+    final HasAttributes observation = mock(HasAttributes.class);
+    when(observation.getAttributes()).thenReturn(Map.of("gear", gear));
+    return observation;
   }
 
   @Test
   void memoryIsOnePerVessel() {
-    final MemoryFactory<String, Double> factory = new MemoryFactory<>();
+    final var factory = numbersByCell();
 
     assertThat(factory.get(scopeA)).isNotNull().isSameAs(factory.get(scopeA));
     assertThat(factory.get(scopeA)).isNotSameAs(factory.get(scopeB));
@@ -92,28 +97,44 @@ class MemoryFactoriesTest {
   }
 
   @Test
-  void partitionedMemoryIsOnePerVessel() {
-    final PartitionedMemoryFactory<String, String, String, Double> factory =
-      new PartitionedMemoryFactory<>(new FirstLetterFactory());
+  void plainMemoryHasOnePartition() {
+    final var memory = numbersByCell().get(scopeA);
 
-    assertThat(factory.get(scopeA)).isNotNull().isSameAs(factory.get(scopeA));
-    assertThat(factory.get(scopeA).apply("Trawl", null)).isNotSameAs(
-      factory.get(scopeB).apply("Trawl", null)
-    );
-    assertThat(factory.get(scopeA).apply("Trawl", null)).isNotSameAs(
-      factory.get(scopeInOtherSimulation).apply("Trawl", null)
+    memory
+      .forPartitionOf(observationWithGear("OTB"))
+      .record(CELL, 2.0, TIME, new KeepLastReceived<>());
+
+    assertThat(contents(memory.forCurrentPartition())).containsExactly(
+      Map.entry(CELL, 2.0)
     );
   }
 
   @Test
-  void separateMemoryFactoriesGiveSeparateMemories() {
-    final PartitionedMemoryFactory<String, String, String, Double> writer =
-      new PartitionedMemoryFactory<>(new FirstLetterFactory());
-    final PartitionedMemoryFactory<String, String, String, Double> reader =
-      new PartitionedMemoryFactory<>(new FirstLetterFactory());
+  void theRuleIsReadForTheMemorysOwnVessel() {
+    final var factory = catchesByCellPartitionedBy(stringAttribute("gear"));
+    final var memory = factory.get(scopeA);
+    final Bucket bucket = Bucket.of(new Species("A", null, "A"), 1);
+    memory
+      .forPartitionOf(observationWithGear("OTB"))
+      .record(CELL, bucket, TIME, new KeepLastReceived<>());
 
-    assertThat(writer.get(scopeA).apply("Trawl", null)).isNotSameAs(
-      reader.get(scopeA).apply("Trawl", null)
+    when(vesselB.getAttributes()).thenReturn(Map.of("gear", "OTB"));
+
+    assertThat(contents(memory.forCurrentPartition())).isEmpty();
+
+    when(vesselA.getAttributes()).thenReturn(Map.of("gear", "OTB"));
+
+    assertThat(contents(memory.forCurrentPartition())).containsExactly(
+      Map.entry(CELL, bucket)
     );
+    assertThat(contents(factory.get(scopeB).forCurrentPartition())).isEmpty();
+  }
+
+  @Test
+  void separateMemoryFactoriesGiveSeparateMemories() {
+    final var writer = catchesByCellPartitionedBy(stringAttribute("gear"));
+    final var reader = catchesByCellPartitionedBy(stringAttribute("gear"));
+
+    assertThat(writer.get(scopeA)).isNotSameAs(reader.get(scopeA));
   }
 }

@@ -29,6 +29,7 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fishingTripEndRecorder;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.keepLastReceived;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
 import static uk.ac.ox.poseidon.fishing.social.Factories.fishingTripEndSharer;
 import static uk.ac.ox.poseidon.fishing.social.Factories.sharedFishingTripEndListener;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
@@ -75,7 +76,8 @@ class SharedTripLearningTest {
   );
   private final EventSharerFactory<FishingTripEndEvent> tripSharer =
     fishingTripEndSharer(network);
-  private final MemoryFactory<Cell, Double> memory = new MemoryFactory<>();
+  private final MemoryFactory<Object, Object, Cell, Double> memory =
+    numbersByCell();
   private final ReporterFactory<
     Scope,
     Object,
@@ -137,7 +139,7 @@ class SharedTripLearningTest {
 
   private Map<Cell, Double> remembered() {
     final Map<Cell, Double> entries = new HashMap<>();
-    memory.get(scopeB).apply(null, null).forEachEntry(entries::put);
+    memory.get(scopeB).forCurrentPartition().forEachEntry(entries::put);
     return entries;
   }
 

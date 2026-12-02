@@ -203,8 +203,11 @@ components:
         eventClass: uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent
         key: !!uk.ac.ox.poseidon.fishing.choices.DestinationCellFactory {
           }
-        memory: &id022 !!uk.ac.ox.poseidon.fishing.choices.MemoryFactory {
-          }
+        memory: &id022 !!uk.ac.ox.poseidon.fishing.choices.MemoryFactory
+          partitionRule: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+            object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+              value: all
+            }
         observation: !!uk.ac.ox.poseidon.fishing.choices.ProfitPerHourFactory {
           }
         updateRule: !!uk.ac.ox.poseidon.fishing.choices.KeepLastReceivedFactory {
@@ -381,7 +384,7 @@ components:
                   subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
                     grid: *id004
                 optionValues: &id025 !!uk.ac.ox.poseidon.fishing.choices.MemoryBasedOptionValuesFactory
-                  memorySelector: *id022
+                  memory: *id022
                   valuation: null
                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                   }

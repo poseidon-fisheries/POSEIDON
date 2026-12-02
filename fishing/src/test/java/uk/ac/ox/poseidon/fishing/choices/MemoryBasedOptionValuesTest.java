@@ -37,31 +37,32 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 class MemoryBasedOptionValuesTest {
 
   private final Vessel vessel = mock(Vessel.class);
-  private final MutableMemoryEntries<String, Double> memory =
-    new MutableMemoryEntries<>();
+  private final AtomicInteger memoryReads = new AtomicInteger();
+  private final Memory<Object, String, Double> memory = new Memory<>(
+    (_, _) -> "all",
+    () -> {
+      memoryReads.incrementAndGet();
+      return "all";
+    }
+  );
   private final AtomicReference<Double> scale = new AtomicReference<>(2.0);
   private final AtomicInteger snapshots = new AtomicInteger();
-  private final AtomicInteger memoryReads = new AtomicInteger();
   private final MemoryBasedOptionValues<String, Double> values =
-    new MemoryBasedOptionValues<>(
-      (pickedFor, _) -> {
-        memoryReads.incrementAndGet();
-        return memory;
-      },
-      pickedFor -> {
-        snapshots.incrementAndGet();
-        final double multiplier = scale.get();
-        return outcome -> outcome * multiplier;
-      }
-    );
+    new MemoryBasedOptionValues<>(memory, pickedFor -> {
+      snapshots.incrementAndGet();
+      final double multiplier = scale.get();
+      return outcome -> outcome * multiplier;
+    });
 
   private void remember(final String option, final double value) {
-    memory.record(
-      option,
-      value,
-      LocalDateTime.of(2026, 1, 1, 0, 0),
-      new KeepLastReceived<>()
-    );
+    memory
+      .forPartitionOf(option)
+      .record(
+        option,
+        value,
+        LocalDateTime.of(2026, 1, 1, 0, 0),
+        new KeepLastReceived<>()
+      );
   }
 
   private Map<String, Double> visit() {
@@ -112,46 +113,43 @@ class MemoryBasedOptionValuesTest {
   @Test
   void emptyMemoryStillThrowsWhenCircumstancesCannotBeRead() {
     final MemoryBasedOptionValues<String, Double> unvaluable =
-      new MemoryBasedOptionValues<>(
-        (pickedFor, _) -> memory,
-        pickedFor -> {
-          throw new IllegalStateException("no home port");
-        }
-      );
+      new MemoryBasedOptionValues<>(memory, pickedFor -> {
+        throw new IllegalStateException("no home port");
+      });
     assertThatThrownBy(() ->
       unvaluable.forEachEntry(vessel, (option, value) -> {})
     ).isInstanceOf(IllegalStateException.class);
   }
 
   @Test
-  void selectsTheReceivingVesselsPartitionOnEachVisit() {
-    final Vessel otherVessel = mock(Vessel.class);
+  void readsTheMemorysCurrentPartitionOnEachVisit() {
     final AtomicReference<String> gear = new AtomicReference<>("trawl");
-    final PartitionedMemory<Vessel, String, String, Double> partitions =
-      new PartitionedMemory<>((pickedFor, _) ->
-        pickedFor == vessel ? gear.get() : "seine"
-      );
+    final Memory<String, String, Double> gearMemory = new Memory<>(
+      (observation, _) -> observation,
+      gear::get
+    );
     final LocalDateTime time = LocalDateTime.of(2026, 1, 1, 0, 0);
-    partitions
-      .apply(vessel, null)
+    gearMemory
+      .forPartitionOf("trawl")
       .record("A", 1.0, time, new KeepLastReceived<>());
-    partitions
-      .apply(otherVessel, null)
+    gearMemory
+      .forPartitionOf("seine")
       .record("B", 2.0, time, new KeepLastReceived<>());
     final MemoryBasedOptionValues<String, Double> partitionedValues =
       new MemoryBasedOptionValues<>(
-        partitions,
-        pickedFor -> outcome -> pickedFor == vessel ? outcome : outcome * 10
+        gearMemory,
+        pickedFor -> outcome -> outcome
       );
     final Map<String, Double> result = new LinkedHashMap<>();
+
     partitionedValues.forEachEntry(vessel, result::put);
+
     assertThat(result).containsExactly(Map.entry("A", 1.0));
-    result.clear();
-    partitionedValues.forEachEntry(otherVessel, result::put);
-    assertThat(result).containsExactly(Map.entry("B", 20.0));
+
     result.clear();
     gear.set("seine");
     partitionedValues.forEachEntry(vessel, result::put);
+
     assertThat(result).containsExactly(Map.entry("B", 2.0));
   }
 }
