@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -62,7 +64,7 @@ public final class PortGridPortrayalFactory
   ) {
     final SparseGridPortrayal2D sparseGridPortrayal2D =
       new SparseGridPortrayal2D();
-    final PortGrid grid = portGrid.get(scope);
+    final PortGrid grid = resolve(portGrid, scope).get();
     sparseGridPortrayal2D.setField(MutablePortGrid.copyOf(grid).getField());
     sparseGridPortrayal2D.setPortrayalForAll(
       SvgPortrayal.from(getClass().getResourceAsStream("/images/port.svg"))

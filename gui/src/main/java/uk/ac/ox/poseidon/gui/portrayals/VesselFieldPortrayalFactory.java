@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.gui.portrayals;
 
 import static java.awt.Color.LIGHT_GRAY;
 import static sim.portrayal.simple.OrientedPortrayal2D.SHAPE_COMPASS;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -67,7 +68,9 @@ public class VesselFieldPortrayalFactory
   ) {
     final ContinuousPortrayal2D continuousPortrayal2D =
       new ContinuousPortrayal2D();
-    continuousPortrayal2D.setField(vesselField.get(scope).getField());
+    continuousPortrayal2D.setField(
+      resolve(vesselField, scope).get().getField()
+    );
     continuousPortrayal2D.setPortrayalForAll(
       new OrientedPortrayal2D(
         new SimplePortrayal2D(),

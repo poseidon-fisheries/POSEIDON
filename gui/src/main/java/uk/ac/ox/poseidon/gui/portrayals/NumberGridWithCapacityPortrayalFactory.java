@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -79,10 +81,16 @@ public class NumberGridWithCapacityPortrayalFactory
    */
   @Override
   protected ColorMap newColorMap(final SimulationScope<Void> scope) {
-    return new PaletteColorMap(
+    return capacityColorMap(
       getPaletteName(),
-      0,
-      this.capacityGrid.get(scope).getMaximumValue()
+      resolve(capacityGrid, scope).get()
     );
+  }
+
+  static ColorMap capacityColorMap(
+    final String paletteName,
+    final DoubleGrid capacityGrid
+  ) {
+    return new PaletteColorMap(paletteName, 0, capacityGrid.getMaximumValue());
   }
 }

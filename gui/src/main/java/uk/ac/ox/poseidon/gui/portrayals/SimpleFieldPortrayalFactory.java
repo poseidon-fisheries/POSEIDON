@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -56,6 +58,6 @@ public class SimpleFieldPortrayalFactory<S extends Scope> extends DerivedLevelFa
    */
   @Override
   protected NamedPortrayal newInstance(final S scope) {
-    return new NamedPortrayal(name, portrayal.get(scope), visible);
+    return new NamedPortrayal(name, resolve(portrayal, scope).get(), visible);
   }
 }

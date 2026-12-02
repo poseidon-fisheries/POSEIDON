@@ -22,13 +22,17 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.gui.palettes.PaletteColorMap.LAJOLLA;
+import static uk.ac.ox.poseidon.gui.portrayals.NumberGridPortrayalFactory.numberGridPortrayal;
+import static uk.ac.ox.poseidon.gui.portrayals.NumberGridWithCapacityPortrayalFactory.capacityColorMap;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import sim.portrayal.grid.FastValueGridPortrayal2D;
 import uk.ac.ox.poseidon.biology.biomass.BiomassGrid;
 import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -66,21 +70,31 @@ public class SpeciesBiomassFieldPortrayalFactory
    */
   @Override
   protected NamedPortrayal newInstance(final SimulationScope<Void> scope) {
-    final Species species = biomassGrid.get(scope).getSpecies();
+    final BiomassGrid biomassGrid = resolve(this.biomassGrid, scope).get();
+    final Species species = biomassGrid.getSpecies();
     final String name =
       species.getName() +
       (species.getLifeStage() != null ? " " + species.getLifeStage() : "") +
       " biomass";
-    return new NamedPortrayal(
+    final CarryingCapacityGrid carryingCapacityGrid = resolve(
+      this.carryingCapacityGrid,
+      scope
+    ).get();
+    return biomassPortrayal(name, biomassGrid, carryingCapacityGrid, visible);
+  }
+
+  static NamedPortrayal biomassPortrayal(
+    final String name,
+    final BiomassGrid biomassGrid,
+    final CarryingCapacityGrid carryingCapacityGrid,
+    final boolean visible
+  ) {
+    final FastValueGridPortrayal2D portrayal = numberGridPortrayal(
       name,
-      new NumberGridWithCapacityPortrayalFactory(
-        LAJOLLA,
-        name,
-        false,
-        this.biomassGrid,
-        this.carryingCapacityGrid
-      ).get(scope),
-      visible
+      false,
+      biomassGrid
     );
+    portrayal.setMap(capacityColorMap(LAJOLLA, carryingCapacityGrid));
+    return new NamedPortrayal(name, portrayal, visible);
   }
 }

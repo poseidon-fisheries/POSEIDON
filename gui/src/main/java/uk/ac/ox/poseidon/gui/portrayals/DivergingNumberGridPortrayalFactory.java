@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.gui.portrayals;
 
 import static java.lang.Math.abs;
 import static java.lang.Math.max;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.DoubleSummaryStatistics;
 import lombok.EqualsAndHashCode;
@@ -71,7 +72,7 @@ public class DivergingNumberGridPortrayalFactory
    */
   @Override
   protected ColorMap newColorMap(final SimulationScope<Void> scope) {
-    final DoubleGrid grid = getGrid().get(scope);
+    final DoubleGrid grid = resolve(getGrid(), scope).get();
     final DoubleSummaryStatistics stats = grid
       .getModelGrid()
       .getAllCells()

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.text.DecimalFormat;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -72,7 +74,9 @@ public class CoordinatesPortrayalFactory
     decimalFormat.setMinimumFractionDigits(decimalPlaces);
     final ObjectGridPortrayal2D objectGridPortrayal2D =
       new ObjectGridPortrayal2D();
-    objectGridPortrayal2D.setField(modelGrid.get(scope).getCoordinatesGrid());
+    objectGridPortrayal2D.setField(
+      resolve(modelGrid, scope).get().getCoordinatesGrid()
+    );
     objectGridPortrayal2D.setPortrayalForAll(
       new SimplePortrayal2D() {
         @Override

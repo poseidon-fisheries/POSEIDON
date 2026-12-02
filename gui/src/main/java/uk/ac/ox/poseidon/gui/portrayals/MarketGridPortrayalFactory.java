@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -62,7 +64,9 @@ public final class MarketGridPortrayalFactory
   ) {
     final SparseGridPortrayal2D sparseGridPortrayal2D =
       new SparseGridPortrayal2D();
-    sparseGridPortrayal2D.setField(marketGrid.get(scope).copyOfField());
+    sparseGridPortrayal2D.setField(
+      resolve(marketGrid, scope).get().copyOfField()
+    );
     sparseGridPortrayal2D.setPortrayalForAll(new OvalPortrayal2D());
     return sparseGridPortrayal2D;
   }

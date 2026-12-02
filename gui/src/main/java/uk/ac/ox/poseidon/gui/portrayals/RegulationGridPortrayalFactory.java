@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.gui.portrayals;
 
 import static java.time.temporal.ChronoField.*;
 import static uk.ac.ox.poseidon.core.MasonUtils.bagToStream;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 import static uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory.UpdateFrequency.EVERY_DAY;
 
@@ -107,11 +108,11 @@ public class RegulationGridPortrayalFactory
   ) {
     return new Portrayal(
       gear,
-      clock().get(scope),
-      regulations.get(scope),
-      vesselField.get(scope),
-      fleet.get(scope),
-      bathymetric.get(scope),
+      resolve(clock(), scope).get(),
+      resolve(regulations, scope).get(),
+      resolve(vesselField, scope).get(),
+      resolve(fleet, scope).get(),
+      resolve(bathymetric, scope).get(),
       EVERY_DAY,
       displayWidth,
       displayHeight

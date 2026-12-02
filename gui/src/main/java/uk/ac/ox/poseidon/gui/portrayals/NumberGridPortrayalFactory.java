@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -74,6 +76,21 @@ public class NumberGridPortrayalFactory
   protected FastValueGridPortrayal2D newInstance(
     final SimulationScope<Void> scope
   ) {
+    final DoubleGrid doubleGrid = resolve(grid, scope).get();
+    final FastValueGridPortrayal2D portrayal = numberGridPortrayal(
+      valueName,
+      immutableField,
+      doubleGrid
+    );
+    portrayal.setMap(newColorMap(scope));
+    return portrayal;
+  }
+
+  static FastValueGridPortrayal2D numberGridPortrayal(
+    final String valueName,
+    final boolean immutableField,
+    final DoubleGrid grid
+  ) {
     final var portrayal = new FastValueGridPortrayal2D(
       valueName,
       immutableField
@@ -88,9 +105,7 @@ public class NumberGridPortrayalFactory
         }
       }
     );
-    final DoubleGrid doubleGrid = grid.get(scope);
-    portrayal.setField(toField(doubleGrid));
-    portrayal.setMap(newColorMap(scope));
+    portrayal.setField(toField(grid));
     return portrayal;
   }
 
@@ -102,7 +117,7 @@ public class NumberGridPortrayalFactory
     return new PaletteColorMap(
       paletteName,
       0,
-      grid.get(scope).getMaximumValue()
+      resolve(grid, scope).get().getMaximumValue()
     );
   }
 

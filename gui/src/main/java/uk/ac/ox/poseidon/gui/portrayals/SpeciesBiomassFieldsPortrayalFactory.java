@@ -23,7 +23,8 @@
 package uk.ac.ox.poseidon.gui.portrayals;
 
 import static com.google.common.base.Preconditions.checkState;
-import static uk.ac.ox.poseidon.gui.palettes.PaletteColorMap.LAJOLLA;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.gui.portrayals.SpeciesBiomassFieldPortrayalFactory.biomassPortrayal;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -74,12 +75,15 @@ public class SpeciesBiomassFieldsPortrayalFactory
   protected List<NamedPortrayal> newInstance(
     final SimulationScope<Void> scope
   ) {
-    final List<? extends BiomassGrid> biomassGrids = this.biomassGrids.get(
+    final List<? extends BiomassGrid> biomassGrids = resolve(
+      this.biomassGrids,
       scope
-    );
+    ).get();
 
-    final List<? extends CarryingCapacityGrid> carryingCapacityGrids =
-      this.carryingCapacityGrids.get(scope);
+    final List<? extends CarryingCapacityGrid> carryingCapacityGrids = resolve(
+      this.carryingCapacityGrids,
+      scope
+    ).get();
 
     final int n = Math.max(biomassGrids.size(), carryingCapacityGrids.size());
 
@@ -98,15 +102,10 @@ public class SpeciesBiomassFieldsPortrayalFactory
 
         final Species species = biomassGrid.getSpecies();
         final String name = species.toString() + " biomass";
-        return new NamedPortrayal(
+        return biomassPortrayal(
           name,
-          new NumberGridWithCapacityPortrayalFactory(
-            LAJOLLA,
-            name,
-            false,
-            _ -> biomassGrid,
-            _ -> carryingCapacityGrid
-          ).get(scope),
+          biomassGrid,
+          carryingCapacityGrid,
           visible
         );
       })
