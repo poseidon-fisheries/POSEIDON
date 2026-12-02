@@ -33,6 +33,7 @@ import java.util.Optional;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -55,7 +56,7 @@ final class TripBlockFactoryTest {
       mock(TemporalSchedule.class)
     );
     return componentScopeOf(
-      new VesselScope(SimulationScope.of(simulation), vessel)
+      AgentScope.of(SimulationScope.of(simulation), vessel)
     );
   }
 

@@ -65,6 +65,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -82,7 +83,6 @@ import uk.ac.ox.poseidon.fishing.vessels.FleetFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponent;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
@@ -243,8 +243,8 @@ class FishingEventSharingRouteTest {
     return fleet.getVessel(id).orElseThrow();
   }
 
-  private VesselScope scopeOf(final Vessel vessel) {
-    return new VesselScope(simulationScope, vessel);
+  private AgentScope<Vessel> scopeOf(final Vessel vessel) {
+    return AgentScope.of(simulationScope, vessel);
   }
 
   private void remember(final Vessel vessel, final double kg) {

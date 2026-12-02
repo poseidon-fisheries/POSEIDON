@@ -19,13 +19,13 @@ for its products, the last made first.
 ## Levels and scopes
 
 A factory's **level** says which owner its product belongs to: global (`Scope`),
-a simulation (`SimulationScope`) or a vessel (`VesselScope`). A level base class
-declares it (`GlobalLevelFactory`, `SimulationLevelFactory`,
-`VesselScopeFactory`); a `DerivedLevelFactory` derives it. `get` refuses a scope
-wider than the factory's level, and widens a narrower one by constructing a
-scope of exactly that level over the same owners, so a build receives nothing a
-narrower scope offers, and its registrations go to the store that holds its
-product.
+a simulation (`SimulationScope`) or an agent such as a vessel
+(`AgentScope<Vessel>`). A level base class declares it (`GlobalLevelFactory`,
+`SimulationLevelFactory`, `AgentLevelFactory`); a `DerivedLevelFactory` derives
+it. `get` refuses a scope wider than the factory's level, and widens a narrower
+one by constructing a scope of exactly that level over the same owners, so a
+build receives nothing a narrower scope offers, and its registrations go to the
+store that holds its product.
 
 ## Simulations
 
@@ -210,14 +210,16 @@ or a missing one, leaves the vessel absent.
 
 ## Registration
 
-A build registers through its scope, never directly. In a vessel scope,
-`addListener` registers on the vessel's event manager and
-`register(registry, item)` registers in a `VesselRegistry` (the fishing event
-sharer), which takes the vessel from the scope and returns its own teardown; the
-scope gives each teardown to the vessel's store. In a simulation scope,
-`addListener` registers on the simulation's event manager with no teardown: the
-simulation's store ends only at the finish, which takes nothing back. The global
-scope offers no way to register.
+A build registers through its scope, never directly. In an agent's scope,
+`addListener` registers on the agent's event manager and
+`register(registry, item)` registers in an `AgentRegistry` (the fishing event
+sharer), which takes the agent from the scope and returns its own teardown; the
+scope gives each teardown to its store. An `AgentLevelFactory` registers through
+its protected statics: `addListener`, on its agent's event manager, and
+`addSimulationListener`, on the simulation's, with the teardown in the agent's
+store. In a simulation scope, `addListener` registers on the simulation's event
+manager with no teardown: the simulation's store ends only at the finish, which
+takes nothing back. The global scope offers no way to register.
 
 ## Simulation services
 
@@ -228,8 +230,10 @@ only) and the run's id (`runId()`). A scope does not offer the simulation to a
 build: `SimulationScope`'s accessor is package-private, and the only readers,
 all in `core`, are the services' own factories, the store routing
 (`SimulationLevelFactory`, `PerSimulationFactory`), the scope's registration
-methods and the `SchedulingScope`. A service is simulation-level, so a derived
-factory that takes one is at least simulation-level.
+methods, `AgentLevelFactory`'s registration of an agent's listener on the
+simulation's event manager, and the `SchedulingScope`. A service is
+simulation-level, so a derived factory that takes one is at least
+simulation-level.
 
 ## Scheduling
 

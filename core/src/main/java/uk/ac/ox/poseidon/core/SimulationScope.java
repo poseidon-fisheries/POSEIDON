@@ -92,15 +92,16 @@ public class SimulationScope<X> extends Scope {
     this(scope, scope.context);
   }
 
-  final <T, R> Function<T, R> contextualised(
-    final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
-      ? super T,
-      ? extends R
-    > input
+  // Typed on the scope's own class, so that a narrower scope resolves an input
+  // that accepts only scopes of its class.
+  static <S extends SimulationScope<X>, X, T, R> Function<T, R> contextualised(
+    final S scope,
+    final ReporterFactory<? super S, ? super X, ? super T, ? extends R> input
   ) {
-    final var reporter = input.get(this);
+    final var reporter = input.get(scope);
+    // Read through the declaring class: a private field is no member of S.
+    final SimulationScope<X> declaredScope = scope;
+    final Supplier<? extends X> context = declaredScope.context;
     return argument -> reporter.apply(context.get(), argument);
   }
 

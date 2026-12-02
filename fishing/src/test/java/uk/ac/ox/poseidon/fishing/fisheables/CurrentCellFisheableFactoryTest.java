@@ -29,11 +29,11 @@ import static org.mockito.Mockito.when;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.FisheableGrid;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 final class CurrentCellFisheableFactoryTest {
@@ -42,10 +42,10 @@ final class CurrentCellFisheableFactoryTest {
   private static final Cell THERE = new Cell(5, 6);
 
   @Test
-  void isNotAVesselScopeFactory() {
+  void isNotAnAgentLevelFactory() {
     assertThat(
       new CurrentCellFisheableFactory<Scope>(_ -> mock(FisheableGrid.class))
-    ).isNotInstanceOf(VesselScopeFactory.class);
+    ).isNotInstanceOf(AgentLevelFactory.class);
   }
 
   @Test

@@ -29,15 +29,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
 /**
- * A {@link VesselScopeFactory} counterpart of {@link GreedyPicker}, built via
+ * An {@link AgentLevelFactory} counterpart of {@link GreedyPicker}, built via
  * {@link Factories#greedyPicker(Factory, ReporterFactory)}.
  */
 @Getter
@@ -46,25 +46,29 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class GreedyPickerFactory<O>
-  extends VesselScopeFactory<Reporter<Vessel, Object, Optional<O>>>
-  implements ReporterFactory<VesselScope, Vessel, Object, Optional<O>>
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Optional<O>>>
+  implements
+    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Optional<O>>
 {
 
   private final Factory<
-    ? super VesselScope,
+    ? super AgentScope<Vessel>,
     ? extends OptionValues<O>
   > optionValues;
   private final ReporterFactory<
-    ? super VesselScope,
+    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super O,
     Boolean
   > optionEligibilityCriteria;
-  private final Factory<? super VesselScope, ? extends MersenneTwisterFast> rng;
+  private final Factory<
+    ? super AgentScope<Vessel>,
+    ? extends MersenneTwisterFast
+  > rng;
 
   @Override
   protected Reporter<Vessel, Object, Optional<O>> newInstance(
-    final VesselScope scope
+    final AgentScope<Vessel> scope
   ) {
     return new GreedyPicker<>(
       optionValues.get(scope),

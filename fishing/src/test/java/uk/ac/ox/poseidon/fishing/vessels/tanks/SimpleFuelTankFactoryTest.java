@@ -30,13 +30,13 @@ import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.tank;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.quantities.VolumeFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 
 class SimpleFuelTankFactoryTest {
 
@@ -83,7 +83,7 @@ class SimpleFuelTankFactoryTest {
 
   private VesselComponentScope componentScope(final Vessel vessel) {
     return componentScopeOf(
-      new VesselScope(SimulationScope.of(simulation), vessel)
+      AgentScope.of(SimulationScope.of(simulation), vessel)
     );
   }
 }

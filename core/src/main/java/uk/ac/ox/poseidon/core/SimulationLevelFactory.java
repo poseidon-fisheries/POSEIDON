@@ -60,7 +60,7 @@ public abstract class SimulationLevelFactory<P> extends AbstractFactory<
       ? extends R
     > input
   ) {
-    return scope.contextualised(input);
+    return SimulationScope.contextualised(scope, input);
   }
 
   @Override

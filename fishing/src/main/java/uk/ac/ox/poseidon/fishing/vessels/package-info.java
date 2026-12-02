@@ -23,8 +23,9 @@
 /**
  * {@link uk.ac.ox.poseidon.fishing.vessels.Vessel}, the core fishing agent, and
  * {@link uk.ac.ox.poseidon.fishing.vessels.Fleet}, the set of vessels operating
- * out of a set of ports. {@link uk.ac.ox.poseidon.fishing.vessels.VesselScope}
- * narrows factory resolution to a single vessel. Vessels are created by the
+ * out of a set of ports. A vessel is an {@link uk.ac.ox.poseidon.core.Agent},
+ * whose {@link uk.ac.ox.poseidon.core.AgentScope} narrows factory resolution
+ * to that vessel. Vessels are created by the
  * {@link uk.ac.ox.poseidon.fishing.vessels.VesselSpecification}, what a vessel
  * of the scenario is made of, when a source asks: a scripted one
  * ({@link uk.ac.ox.poseidon.fishing.vessels.CreateVesselsAtPort}) or a

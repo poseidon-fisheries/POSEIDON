@@ -24,10 +24,11 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 
 /**
- * A {@link VesselScope} narrowed to one of the vessel's components, for
+ * A vessel's {@link AgentScope} narrowed to one of the vessel's components, for
  * factories building what belongs to that component: its tasks, its holds,
  * its learners. It carries the store the vessel keeps for the component, so
  * a product built under it, and the teardown of a registration made while
@@ -36,7 +37,7 @@ import uk.ac.ox.poseidon.core.ProductStore;
  */
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
-public final class VesselComponentScope extends VesselScope {
+public final class VesselComponentScope extends AgentScope<Vessel> {
 
   @ToString.Exclude
   @EqualsAndHashCode.Exclude
@@ -47,7 +48,7 @@ public final class VesselComponentScope extends VesselScope {
    * @param store       the store the vessel keeps for the component
    */
   VesselComponentScope(
-    final VesselScope vesselScope,
+    final AgentScope<Vessel> vesselScope,
     final ProductStore store
   ) {
     super(vesselScope);

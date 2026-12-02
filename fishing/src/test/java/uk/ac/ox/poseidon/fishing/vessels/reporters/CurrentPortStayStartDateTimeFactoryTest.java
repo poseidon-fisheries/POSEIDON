@@ -29,6 +29,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentPortS
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -36,7 +37,6 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.GivenComponents;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -69,7 +69,7 @@ class CurrentPortStayStartDateTimeFactoryTest {
 
   private VesselComponentScope componentScopeOf(final Vessel vessel) {
     return GivenComponents.componentScopeOf(
-      new VesselScope(SimulationScope.of(simulation), vessel)
+      AgentScope.of(SimulationScope.of(simulation), vessel)
     );
   }
 

@@ -28,6 +28,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf
 
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -45,10 +46,10 @@ class OneValueFromFactoryTest {
   // Kept in fields: a scope holds its vessel weakly
   private final Vessel vessel = mock(Vessel.class);
   private final VesselComponentScope scopeA = componentScopeOf(
-    new VesselScope(mock(SimulationScope.class), vessel)
+    AgentScope.of(mock(SimulationScope.class), vessel)
   );
   private final VesselComponentScope scopeB = componentScopeOf(
-    new VesselScope(mock(SimulationScope.class), vessel)
+    AgentScope.of(mock(SimulationScope.class), vessel)
   );
 
   @Test

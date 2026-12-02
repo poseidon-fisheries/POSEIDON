@@ -33,6 +33,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
+import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
@@ -692,9 +693,7 @@ class VesselWhereaboutsTest {
   void aVesselKeepsItsMemoryHoldAndTankAcrossAbsence() {
     final MemoryFactory<Cell, Double> memory = numbersByCell();
     final VesselComponent<MutableMemoryEntries<Cell, Double>> memoryEntries =
-      vesselComponent(scope ->
-        memory.get(scope).apply(scope.getVessel(), null)
-      );
+      vesselComponent(scope -> memory.get(scope).apply(vesselOf(scope), null));
     final VesselComponent<Hold> hold = vesselComponent(_ ->
       new StandardBiomassHold(
         bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),

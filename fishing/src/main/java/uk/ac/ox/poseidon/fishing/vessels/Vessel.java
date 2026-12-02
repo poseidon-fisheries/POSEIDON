@@ -46,8 +46,8 @@ import lombok.NonNull;
 import org.joda.money.Money;
 import sim.portrayal.Oriented2D;
 import sim.util.Double2D;
+import uk.ac.ox.poseidon.core.Agent;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
@@ -123,7 +123,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * and gives the vessel the dates it records, such as those of its trips.
  */
 @Getter
-public class Vessel implements Oriented2D, HasAttributes {
+public class Vessel implements Oriented2D, Agent {
 
   /** Puts this vessel's step on the schedule. */
   @Getter(NONE)

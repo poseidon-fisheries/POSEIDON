@@ -43,13 +43,13 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
@@ -58,7 +58,7 @@ class PickerContractsFactoryTest {
 
   private final Simulation simulation = mock(Simulation.class);
   private final Vessel vessel = mock(Vessel.class);
-  private final VesselScope scope = new VesselScope(
+  private final AgentScope<Vessel> scope = AgentScope.of(
     SimulationScope.of(simulation),
     vessel
   );

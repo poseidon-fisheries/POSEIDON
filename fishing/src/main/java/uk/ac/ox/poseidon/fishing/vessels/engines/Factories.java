@@ -25,8 +25,9 @@ package uk.ac.ox.poseidon.fishing.vessels.engines;
 import javax.measure.Quantity;
 import javax.measure.quantity.Speed;
 import javax.measure.quantity.Volume;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /** Factories for a vessel's {@link Engine}. */
 public final class Factories {
@@ -41,10 +42,13 @@ public final class Factories {
    *         inputs (the vessel level when they are all vessel-level)
    * @see SimpleEngine
    */
-  public static SimpleEngineFactory<VesselScope> simpleEngine(
-    final Factory<? super VesselScope, ? extends Quantity<Speed>> cruisingSpeed,
+  public static SimpleEngineFactory<AgentScope<Vessel>> simpleEngine(
     final Factory<
-      ? super VesselScope,
+      ? super AgentScope<Vessel>,
+      ? extends Quantity<Speed>
+    > cruisingSpeed,
+    final Factory<
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Volume>
     > fuelConsumedPerKm
   ) {

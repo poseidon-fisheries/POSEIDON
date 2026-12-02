@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 
 /**
@@ -57,7 +58,7 @@ public final class GivenComponents {
    *         own
    */
   public static VesselComponentScope componentScopeOf(
-    final VesselScope vesselScope
+    final AgentScope<Vessel> vesselScope
   ) {
     return componentScopeOf(vesselScope, new ProductStore());
   }
@@ -68,7 +69,7 @@ public final class GivenComponents {
    * @return the scope of a component of that vessel, with {@code store}
    */
   public static VesselComponentScope componentScopeOf(
-    final VesselScope vesselScope,
+    final AgentScope<Vessel> vesselScope,
     final ProductStore store
   ) {
     return new VesselComponentScope(vesselScope, store);

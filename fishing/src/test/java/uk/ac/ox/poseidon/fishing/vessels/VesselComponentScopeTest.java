@@ -30,6 +30,9 @@ import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.setDestinationToO
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentRegistry;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
@@ -45,7 +48,7 @@ class VesselComponentScopeTest {
 
   // Kept in fields: a scope holds its vessel weakly
   private final Vessel vessel = newVessel();
-  private final VesselScope vesselScope = new VesselScope(
+  private final AgentScope<Vessel> vesselScope = AgentScope.of(
     mock(SimulationScope.class),
     vessel
   );
@@ -61,7 +64,7 @@ class VesselComponentScopeTest {
   );
   /** What builds registered and teardowns have not removed. */
   private final List<CountingListener> registered = new ArrayList<>();
-  private final VesselRegistry<CountingListener> registry = (
+  private final AgentRegistry<Vessel, CountingListener> registry = (
     registeredVessel,
     listener
   ) -> {
@@ -100,7 +103,7 @@ class VesselComponentScopeTest {
 
     assertThat(factory.get(first))
       .isSameAs(factory.get(second))
-      .isEqualTo(VesselScope.class);
+      .isEqualTo(AgentScope.class);
   }
 
   @Test
@@ -161,11 +164,11 @@ class VesselComponentScopeTest {
 
   /** Registers its listener with the registry when built. */
   private final class RegisteringVesselListenerFactory
-    extends VesselScopeFactory<CountingListener>
+    extends AgentLevelFactory<Vessel, CountingListener>
   {
 
     @Override
-    protected CountingListener newInstance(final VesselScope scope) {
+    protected CountingListener newInstance(final AgentScope<Vessel> scope) {
       final CountingListener listener = new CountingListener();
       scope.register(registry, listener);
       return listener;
@@ -174,11 +177,11 @@ class VesselComponentScopeTest {
 
   /** Says the class of the scope its build received. */
   private static final class ScopeClassFactory
-    extends VesselScopeFactory<Class<?>>
+    extends AgentLevelFactory<Vessel, Class<?>>
   {
 
     @Override
-    protected Class<?> newInstance(final VesselScope scope) {
+    protected Class<?> newInstance(final AgentScope<Vessel> scope) {
       return scope.getClass();
     }
   }

@@ -35,6 +35,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -45,8 +47,6 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
 class SharedEventListenerFactoryTest {
 
@@ -59,7 +59,7 @@ class SharedEventListenerFactoryTest {
   );
   private final ProductStore componentStoreB = new ProductStore();
   private final VesselComponentScope scopeB = componentScopeOf(
-    new VesselScope(simulationScope, b),
+    AgentScope.of(simulationScope, b),
     componentStoreB
   );
   private final SocialNetworkFactory network = socialNetwork(_ -> fleet);
@@ -111,11 +111,11 @@ class SharedEventListenerFactoryTest {
   }
 
   private static final class RecordingListenerFactory
-    extends VesselScopeFactory<RecordingListener>
+    extends AgentLevelFactory<Vessel, RecordingListener>
   {
 
     @Override
-    protected RecordingListener newInstance(final VesselScope scope) {
+    protected RecordingListener newInstance(final AgentScope<Vessel> scope) {
       return new RecordingListener();
     }
   }

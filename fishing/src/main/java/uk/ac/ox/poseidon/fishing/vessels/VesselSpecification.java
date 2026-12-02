@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
@@ -88,8 +89,8 @@ public class VesselSpecification {
   /**
    * @return the scope of {@code vessel}, under which its components are built
    */
-  VesselScope scopeOf(final Vessel vessel) {
-    return new VesselScope(scope, vessel);
+  AgentScope<Vessel> scopeOf(final Vessel vessel) {
+    return AgentScope.of(scope, vessel);
   }
 
   /**

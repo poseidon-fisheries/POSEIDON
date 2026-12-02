@@ -30,6 +30,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -41,7 +42,6 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class HasStartedFishingTripTodayFactoryTest {
@@ -68,7 +68,7 @@ class HasStartedFishingTripTodayFactoryTest {
 
   private VesselComponentScope componentScope() {
     return componentScopeOf(
-      new VesselScope(SimulationScope.of(simulation), vessel)
+      AgentScope.of(SimulationScope.of(simulation), vessel)
     );
   }
 

@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -107,7 +108,7 @@ final class FactoryProductsTest {
     return FactoryProducts.everyFactoryBuildsItsProduct(
       "uk.ac.ox.poseidon.fishing",
       new VesselComponentScope(
-        new VesselScope(SimulationScope.of(simulation), vessel),
+        AgentScope.of(SimulationScope.of(simulation), vessel),
         new ProductStore()
       ),
       clazz -> EXCLUDED.contains(clazz)

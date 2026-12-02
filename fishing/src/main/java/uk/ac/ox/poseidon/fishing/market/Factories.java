@@ -28,13 +28,14 @@ import com.google.common.collect.ImmutableList;
 import java.util.List;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
@@ -80,16 +81,16 @@ public final class Factories {
    *                         factory as the vessel's hold, so that both sort the
    *                         catch the same way
    * @param marketGrid       the markets whose prices value the catch, by port
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory} for a
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link HomePortCatchValuation}
    * @see HomePortCatchValuation
    */
   public static HomePortCatchValuationFactory homePortCatchValuation(
     final Factory<
-      ? super VesselScope,
+      ? super AgentScope<Vessel>,
       ? extends CatchCategoriser
     > catchCategoriser,
-    final Factory<? super VesselScope, ? extends MarketGrid> marketGrid
+    final Factory<? super AgentScope<Vessel>, ? extends MarketGrid> marketGrid
   ) {
     return new HomePortCatchValuationFactory(catchCategoriser, marketGrid);
   }

@@ -24,7 +24,7 @@ Prettier leaves Javadoc as written, so lay it out by hand:
 
 The pattern itself is in `architecture.md`. Each part of the triplet is
 documented in one place, and every doc comment except the component's and the
-`*ScopeFactory` base classes' is a pointer, not prose:
+level base classes' is a pointer, not prose:
 
 - **The component class** (the class doing the work, e.g. `Constant`) carries
   the behaviour: what it does, its semantics, its edge cases. Put depth here,
@@ -33,11 +33,11 @@ documented in one place, and every doc comment except the component's and the
   behaviour:
   `A {@link GlobalLevelFactory} counterpart of {@link Component}, built via {@link Factories#method(Factory)}.`
   Name the level factory the class's ancestry is rooted in
-  (`GlobalLevelFactory`, `SimulationLevelFactory`, `DerivedLevelFactory` in
-  `core`; `VesselScopeFactory` in `fishing`), walking past any intermediate
-  template base that is not itself one (`RelativeDateTimeFactory`,
-  `AbstractQuantityFactory`). The "built via" half is a real `{@link}`, not
-  `{@code}`, and depends on what builds the component:
+  (`GlobalLevelFactory`, `SimulationLevelFactory`, `AgentLevelFactory`,
+  `DerivedLevelFactory` in `core`; `VesselComponentScopeFactory` in `fishing`),
+  walking past any intermediate template base that is not itself one
+  (`RelativeDateTimeFactory`, `AbstractQuantityFactory`). The "built via" half
+  is a real `{@link}`, not `{@code}`, and depends on what builds the component:
   - **One method, however many overloads** (the common case, so check it first):
     link straight to it. Name one overload's erased parameters if it is
     overloaded (`{@link Factories#method(Factory)}`); Javadoc renders the label.
@@ -50,10 +50,10 @@ documented in one place, and every doc comment except the component's and the
   `constant(Factory)` both return the same `ConstantFactory`, so it gets a
   class-level link.
 
-- **Scope semantics** are explained once, on each `*ScopeFactory` base class,
-  never restated on a leaf factory: the `{@link GlobalLevelFactory}` in the
-  pointer is enough, with no separate "Scope:" line. The helper's `@return`
-  links the same way:
+- **Scope semantics** are explained once, on each level base class, never
+  restated on a leaf factory: the `{@link GlobalLevelFactory}` in the pointer is
+  enough, with no separate "Scope:" line. The helper's `@return` links the same
+  way:
   `@return a {@link GlobalLevelFactory} for a {@link Component} that always returns {@code true}`.
 - **The static `Factories` helper method** is what scenario code calls and
   autocomplete surfaces. Document `@param` and `@return`, plus `@see Component`

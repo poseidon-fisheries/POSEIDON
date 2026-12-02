@@ -27,15 +27,16 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
 /**
- * A {@link VesselScopeFactory} of a plain memory: a function always giving
- * the same entries. Each vessel owns separate entries for each factory
+ * An {@link AgentLevelFactory} of a plain memory: a function always giving
+ * the same entries. Each agent owns separate entries for each factory
  * object, shared by all its readers and recorders across component rebuilds.
+ * It needs nothing of a vessel, so it builds for any agent.
  * Built via {@link Factories#numbersByCell()}.
  * @param <K> the entry key type
  * @param <M> the remembered type
@@ -46,16 +47,17 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MemoryFactory<K, M>
-  extends VesselScopeFactory<
+  extends AgentLevelFactory<
+    Object,
     Reporter<Object, Object, MutableMemoryEntries<K, M>>
   >
   implements
-    ReporterFactory<VesselScope, Object, Object, MutableMemoryEntries<K, M>>
+    ReporterFactory<AgentScope<?>, Object, Object, MutableMemoryEntries<K, M>>
 {
 
   @Override
   protected Reporter<Object, Object, MutableMemoryEntries<K, M>> newInstance(
-    final VesselScope scope
+    final AgentScope<Object> scope
   ) {
     final MutableMemoryEntries<K, M> contents = new MutableMemoryEntries<>();
     return (_, _) -> contents;

@@ -27,11 +27,11 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.util.HashMap;
 import java.util.Map;
+import uk.ac.ox.poseidon.core.AgentRegistry;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.vessels.HasVessel;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselRegistry;
 
 /**
  * Shares each event it hears, intact and at once, with the vessels that the
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselRegistry;
  */
 public class EventSharer<E extends HasVessel>
   extends AbstractListener<E>
-  implements VesselRegistry<Listener<? super E>>
+  implements AgentRegistry<Vessel, Listener<? super E>>
 {
 
   private final SocialNetwork network;

@@ -30,24 +30,24 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
 
 import ec.util.MersenneTwisterFast;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 
 class GreedyPickerFactoryTest {
 
   private final Simulation simulation = simulation();
   private final Vessel vesselA = newVessel();
-  private final VesselScope scopeA = new VesselScope(
+  private final AgentScope<Vessel> scopeA = AgentScope.of(
     SimulationScope.of(simulation),
     vesselA
   );
   private final Vessel vesselB = newVessel();
-  private final VesselScope scopeB = new VesselScope(
+  private final AgentScope<Vessel> scopeB = AgentScope.of(
     SimulationScope.of(simulation),
     vesselB
   );

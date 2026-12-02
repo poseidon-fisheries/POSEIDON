@@ -130,7 +130,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory} for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for
    *         a {@link HasStartedFishingTripToday}, one per vessel, registered
    *         on the vessel's event manager as it is built; share one between
    *         the components that read it, so that a component built later

@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselComponent;
 
@@ -76,7 +77,7 @@ class VesselSpecificationTest {
     fleet,
     schedule,
     behaviour(scope -> {
-      events.add("behaviour " + scope.getVessel().getId());
+      events.add("behaviour " + vesselOf(scope).getId());
       return new RecordingTask();
     }),
     ImmutableMap.of(
@@ -106,7 +107,7 @@ class VesselSpecificationTest {
 
   private VesselComponent<Object> recordedComponent(final String name) {
     return vesselComponent(scope -> {
-      events.add(name + " " + scope.getVessel().getId());
+      events.add(name + " " + vesselOf(scope).getId());
       return new Object();
     });
   }
@@ -160,7 +161,7 @@ class VesselSpecificationTest {
       fleet,
       schedule,
       behaviour(scope -> {
-        final Vessel vessel = scope.getVessel();
+        final Vessel vessel = vesselOf(scope);
         assertThat(vessel.getAttributes()).containsEntry("gear", "PS");
         assertThat(vessel.getHomePort()).containsSame(port);
         assertThat(vessel.getAccount()).isNotNull();

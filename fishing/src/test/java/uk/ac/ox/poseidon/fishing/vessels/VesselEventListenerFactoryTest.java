@@ -29,6 +29,8 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentScopeOf;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.AbstractListener;
@@ -62,8 +64,8 @@ class VesselEventListenerFactoryTest {
     return vessel;
   }
 
-  private static VesselScope scopeOf(final Vessel vessel) {
-    return new VesselScope(mock(SimulationScope.class), vessel);
+  private static AgentScope<Vessel> scopeOf(final Vessel vessel) {
+    return AgentScope.of(mock(SimulationScope.class), vessel);
   }
 
   private static class CountingListener extends AbstractListener<String> {
@@ -81,11 +83,11 @@ class VesselEventListenerFactoryTest {
   }
 
   private static final class CountingListenerFactory
-    extends VesselScopeFactory<CountingListener>
+    extends AgentLevelFactory<Vessel, CountingListener>
   {
 
     @Override
-    protected CountingListener newInstance(final VesselScope scope) {
+    protected CountingListener newInstance(final AgentScope<Vessel> scope) {
       return new CountingListener();
     }
   }

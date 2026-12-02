@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
@@ -35,7 +36,6 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -46,9 +46,9 @@ final class CellWasFishedThisTripFactoryTest {
   private static final Cell FISHED_CELL = new Cell(1, 1);
 
   @Test
-  void isNotAVesselScopeFactory() {
+  void isNotAnAgentLevelFactory() {
     assertThat(new CellWasFishedThisTripFactory()).isNotInstanceOf(
-      VesselScopeFactory.class
+      AgentLevelFactory.class
     );
   }
 

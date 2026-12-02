@@ -40,6 +40,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Scenario;
@@ -53,7 +54,6 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingOutcome;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -71,11 +71,11 @@ class EventRecorderFactoryTest {
   private final Simulation simulation = mock(Simulation.class);
   private final Vessel vessel = newVessel();
   private final Vessel otherVessel = newVessel();
-  private final VesselScope scope = new VesselScope(
+  private final AgentScope<Vessel> scope = AgentScope.of(
     SimulationScope.of(simulation),
     vessel
   );
-  private final VesselScope otherScope = new VesselScope(
+  private final AgentScope<Vessel> otherScope = AgentScope.of(
     SimulationScope.of(simulation),
     otherVessel
   );
@@ -86,7 +86,7 @@ class EventRecorderFactoryTest {
     Bucket
   > memory = catchesByCellPartitionedBy(stringAttribute("gear"));
   private final EventRecorderFactory<
-    VesselScope,
+    AgentScope<Vessel>,
     FishingActionEvent,
     Cell,
     Bucket,

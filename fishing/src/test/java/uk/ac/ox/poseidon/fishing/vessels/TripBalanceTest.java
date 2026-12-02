@@ -61,6 +61,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -345,10 +346,7 @@ class TripBalanceTest {
       _ -> (givenVessel, _) -> givenVessel.getCurrentTrip().getDestination(),
       _ -> (givenVessel, _) -> givenVessel.getCurrentTrip().getEventManager()
     ).get(
-      new VesselComponentScope(
-        new VesselScope(scope, vessel),
-        new ProductStore()
-      )
+      new VesselComponentScope(AgentScope.of(scope, vessel), new ProductStore())
     );
   }
 

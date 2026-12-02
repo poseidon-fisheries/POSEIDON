@@ -48,11 +48,12 @@ import lombok.experimental.SuperBuilder;
  * inputs are the factories its bean properties hold that are typed in its own
  * scope variable ({@code Factory<? super S, ...>}, or a collection or map of
  * them); a child typed with a concrete scope class ({@code Factory<? super
- * VesselScope, ...>}) is held, not an input: the build cannot pass its own
- * scope to it, so it can only build it later, under a scope it makes, and its
- * level does not count. A property typed as a factory whose scope argument is
- * neither, such as a raw {@code Factory} or {@code Factory<?, ?>}, is refused,
- * since its type cannot tell an input from a held child.
+ * AgentScope<Vessel>, ...>}) is held, not an input: the build cannot pass its
+ * own scope to it, so it can only build it later, under a scope it makes, and
+ * its level does not count. A property typed as a factory whose scope
+ * argument is neither, such as a raw {@code Factory} or
+ * {@code Factory<?, ?>}, is refused, since its type cannot tell an input from
+ * a held child.
  * <p>
  * A derived factory's bound is {@link Scope}: a class that needs a minimum
  * level, because its product holds mutable state of its own, its build
@@ -311,7 +312,8 @@ public abstract class DerivedLevelFactory<
       (scope instanceof final Class<?> scopeClass &&
         Scope.class.isAssignableFrom(scopeClass)) ||
       (scope instanceof final ParameterizedType parameterized &&
-        parameterized.getRawType() == SimulationScope.class)
+        parameterized.getRawType() instanceof final Class<?> rawScopeClass &&
+        Scope.class.isAssignableFrom(rawScopeClass))
     ) {
       kind = Kind.HELD;
     } else {

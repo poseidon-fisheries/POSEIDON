@@ -38,6 +38,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -46,7 +47,6 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 
 /** A hold that still holds catch refuses to have its store ended. */
 class HoldStoreTest {
@@ -54,7 +54,7 @@ class HoldStoreTest {
   private final Vessel vessel = mock(Vessel.class);
   private final ProductStore store = new ProductStore();
   private final VesselComponentScope scope = componentScopeOf(
-    new VesselScope(mock(SimulationScope.class), vessel),
+    AgentScope.of(mock(SimulationScope.class), vessel),
     store
   );
 

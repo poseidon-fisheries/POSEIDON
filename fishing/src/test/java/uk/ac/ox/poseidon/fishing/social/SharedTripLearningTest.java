@@ -43,6 +43,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ProductStore;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -54,7 +55,6 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
@@ -96,7 +96,7 @@ class SharedTripLearningTest {
     when(b.getProductStore()).thenReturn(new ProductStore());
     when(b.getEventManager()).thenReturn(new SimpleEventManager());
     scopeB = componentScopeOf(
-      new VesselScope(simulationScope, b),
+      AgentScope.of(simulationScope, b),
       new ProductStore()
     );
     final var tripRecorder = fishingTripEndRecorder(

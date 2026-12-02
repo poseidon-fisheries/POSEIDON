@@ -22,20 +22,27 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import uk.ac.ox.poseidon.core.ContextLevelFactory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.SimulationScope;
+
 /**
- * A structure that holds something for each vessel registered in it, such as
- * a listener or a component. A build registers in it through
- * {@link VesselScope#register}, never directly, so that what it registers is
- * taken back when the vessel's store ends.
- *
- * @param <T> the type of what is registered
+ * Gives a test build the vessel its scope is for, which no scope hands out,
+ * by contextualising a reporter of its context.
  */
-@FunctionalInterface
-public interface VesselRegistry<T> {
+final class ContextVesselFactory extends ContextLevelFactory<Vessel, Vessel> {
+
   /**
-   * @param vessel the vessel to register {@code item} for
-   * @param item   what to register for {@code vessel}
-   * @return the teardown that takes {@code item} back out
+   * @param scope a vessel's scope, or a narrower one
+   * @return the vessel {@code scope} is for
    */
-  Runnable register(Vessel vessel, T item);
+  static Vessel vesselOf(final SimulationScope<Vessel> scope) {
+    return new ContextVesselFactory().get(scope);
+  }
+
+  @Override
+  protected Vessel newInstance(final SimulationScope<Vessel> scope) {
+    final Reporter<Vessel, Object, Vessel> context = (vessel, _) -> vessel;
+    return contextualised(scope, _ -> context).apply(null);
+  }
 }

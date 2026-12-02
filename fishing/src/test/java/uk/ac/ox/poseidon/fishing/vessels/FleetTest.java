@@ -43,6 +43,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentRegistry;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -71,13 +74,14 @@ class FleetTest {
   /** What happened, in order. */
   private final List<String> events = new ArrayList<>();
   /** Registers each item with a teardown that records its end. */
-  private final VesselRegistry<String> endRecorder = (vessel, item) -> () ->
-    events.add("end " + item);
+  private final AgentRegistry<Vessel, String> endRecorder = (vessel, item) ->
+    () ->
+      events.add("end " + item);
   /** Built into the vessel's own store by the first build that reaches it. */
-  private final VesselScopeFactory<Object> vesselMemory =
-    new VesselScopeFactory<>() {
+  private final AgentLevelFactory<Vessel, Object> vesselMemory =
+    new AgentLevelFactory<>() {
       @Override
-      protected Object newInstance(final VesselScope scope) {
+      protected Object newInstance(final AgentScope<Vessel> scope) {
         scope.register(endRecorder, "vessel store");
         return new Object();
       }

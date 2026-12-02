@@ -29,13 +29,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link VesselScopeFactory} counterpart of {@link HomePortCatchValuation},
+ * An {@link AgentLevelFactory} counterpart of {@link HomePortCatchValuation},
  * built via {@link Factories#homePortCatchValuation}.
  */
 @Getter
@@ -44,17 +45,20 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class HomePortCatchValuationFactory
-  extends VesselScopeFactory<HomePortCatchValuation>
+  extends AgentLevelFactory<Vessel, HomePortCatchValuation>
 {
 
   private final Factory<
-    ? super VesselScope,
+    ? super AgentScope<Vessel>,
     ? extends CatchCategoriser
   > catchCategoriser;
-  private final Factory<? super VesselScope, ? extends MarketGrid> marketGrid;
+  private final Factory<
+    ? super AgentScope<Vessel>,
+    ? extends MarketGrid
+  > marketGrid;
 
   @Override
-  protected HomePortCatchValuation newInstance(final VesselScope scope) {
+  protected HomePortCatchValuation newInstance(final AgentScope<Vessel> scope) {
     return new HomePortCatchValuation(
       catchCategoriser.get(scope),
       clock().get(scope),

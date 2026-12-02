@@ -29,6 +29,7 @@ import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -37,7 +38,6 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselComponentScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
@@ -118,7 +118,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory} for a
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         plain memory of numbers by cell
    * @see MemoryFactory
    */
@@ -130,7 +130,7 @@ public final class Factories {
    * @param partitionKey selects the partition from an event or vessel
    * @param <T> the input type
    * @param <P> the partition key type
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory} for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for
    *         separate catch entries by cell for each partition
    * @see PartitionedMemory
    */
@@ -141,7 +141,7 @@ public final class Factories {
     Bucket
   > catchesByCellPartitionedBy(
     final ReporterFactory<
-      ? super VesselScope,
+      ? super AgentScope<Vessel>,
       ? super T,
       ? super Void,
       ? extends P
@@ -303,9 +303,12 @@ public final class Factories {
    * @see GreedyPicker
    */
   public static <O> GreedyPickerFactory<O> greedyPicker(
-    final Factory<? super VesselScope, ? extends OptionValues<O>> optionValues,
+    final Factory<
+      ? super AgentScope<Vessel>,
+      ? extends OptionValues<O>
+    > optionValues,
     final ReporterFactory<
-      ? super VesselScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super O,
       Boolean
@@ -324,7 +327,10 @@ public final class Factories {
    * @see GreedyPicker
    */
   public static <O> GreedyPickerFactory<O> greedyPicker(
-    final Factory<? super VesselScope, ? extends OptionValues<O>> optionValues
+    final Factory<
+      ? super AgentScope<Vessel>,
+      ? extends OptionValues<O>
+    > optionValues
   ) {
     return greedyPicker(optionValues, constant(true));
   }
@@ -401,13 +407,13 @@ public final class Factories {
    */
   public static <O> RandomPickerFactory<O> randomPicker(
     final ReporterFactory<
-      ? super VesselScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends List<? extends O>
     > candidates,
     final ReporterFactory<
-      ? super VesselScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super O,
       Boolean
@@ -427,7 +433,7 @@ public final class Factories {
    */
   public static <O> RandomPickerFactory<O> randomPicker(
     final ReporterFactory<
-      ? super VesselScope,
+      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends List<? extends O>

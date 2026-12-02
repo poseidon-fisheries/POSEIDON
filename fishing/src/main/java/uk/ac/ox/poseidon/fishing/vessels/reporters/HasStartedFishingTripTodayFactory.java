@@ -29,14 +29,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 
 /**
- * A {@link VesselScopeFactory} counterpart of
+ * An {@link AgentLevelFactory} counterpart of
  * {@link HasStartedFishingTripToday}, which it registers on the vessel's event
  * manager. Each vessel gets one, kept for the vessel's life, so the date of its
  * last fishing trip outlives a rebuild of the component that reads it, such as
@@ -49,17 +49,18 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class HasStartedFishingTripTodayFactory
-  extends VesselScopeFactory<Reporter<Vessel, Object, Boolean>>
-  implements ReporterFactory<VesselScope, Vessel, Object, Boolean>
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Boolean>>
+  implements
+    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Boolean>
 {
 
   @Override
   protected Reporter<Vessel, Object, Boolean> newInstance(
-    final VesselScope scope
+    final AgentScope<Vessel> scope
   ) {
     final HasStartedFishingTripToday hasStartedFishingTripToday =
       new HasStartedFishingTripToday(clock().get(scope));
-    scope.addListener(hasStartedFishingTripToday);
+    addListener(scope, hasStartedFishingTripToday);
     return hasStartedFishingTripToday;
   }
 }

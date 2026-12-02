@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
+import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.behaviour;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.varyingBy;
@@ -91,7 +92,7 @@ class RebuildTest {
       protected Task<Vessel> newInstance(final VesselComponentScope scope) {
         events.add("build behaviour " + label);
         scope.addTeardown(_ -> events.add("end behaviour " + label));
-        memoriesFound.add(memory.get(scope).apply(scope.getVessel(), null));
+        memoriesFound.add(memory.get(scope).apply(vesselOf(scope), null));
         final Task<Vessel> task = new VesselTask() {
           @Override
           public Status execute() {

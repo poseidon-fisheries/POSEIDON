@@ -54,7 +54,7 @@ public abstract class ContextLevelFactory<
       ? extends R
     > input
   ) {
-    return scope.contextualised(input);
+    return SimulationScope.contextualised(scope, input);
   }
 
   @Override

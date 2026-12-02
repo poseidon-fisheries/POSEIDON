@@ -27,12 +27,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScope;
-import uk.ac.ox.poseidon.fishing.vessels.VesselScopeFactory;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link VesselScopeFactory} counterpart of {@link PartitionedMemory},
+ * An {@link AgentLevelFactory} counterpart of {@link PartitionedMemory},
  * built via {@link Factories#catchesByCellPartitionedBy(ReporterFactory)}.
  * @param <T> the input type
  * @param <P> the partition key type
@@ -49,17 +50,19 @@ public class PartitionedMemoryFactory<
   P,
   K,
   M
-> extends VesselScopeFactory<PartitionedMemory<T, P, K, M>> {
+> extends AgentLevelFactory<Vessel, PartitionedMemory<T, P, K, M>> {
 
   private final ReporterFactory<
-    ? super VesselScope,
+    ? super AgentScope<Vessel>,
     ? super T,
     ? super Void,
     ? extends P
   > partitionKey;
 
   @Override
-  protected PartitionedMemory<T, P, K, M> newInstance(final VesselScope scope) {
+  protected PartitionedMemory<T, P, K, M> newInstance(
+    final AgentScope<Vessel> scope
+  ) {
     return new PartitionedMemory<>(partitionKey.get(scope));
   }
 }
