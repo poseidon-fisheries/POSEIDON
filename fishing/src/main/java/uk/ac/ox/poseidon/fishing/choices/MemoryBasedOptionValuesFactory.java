@@ -61,8 +61,7 @@ public class MemoryBasedOptionValuesFactory<
     return new MemoryBasedOptionValues<>(
       resolve(memory, scope).get(),
       valuation == null
-        ? vessel -> recollection ->
-            Double.class.cast(recollection).doubleValue()
+        ? () -> recollection -> Double.class.cast(recollection).doubleValue()
         : resolve(valuation, scope).get()
     );
   }

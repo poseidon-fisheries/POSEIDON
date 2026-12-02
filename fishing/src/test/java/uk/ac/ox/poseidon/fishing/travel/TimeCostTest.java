@@ -25,6 +25,9 @@ package uk.ac.ox.poseidon.fishing.travel;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.fishing.travel.Factories.timeCost;
 
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
@@ -32,6 +35,9 @@ import java.util.function.ToDoubleFunction;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
@@ -39,32 +45,30 @@ class TimeCostTest {
 
   private static final CurrencyUnit EUR = CurrencyUnit.of("EUR");
 
-  private final Vessel vessel = mock(Vessel.class);
   private final Cell ninetyMinutesAway = new Cell(90, 0);
   private final AtomicReference<Money> hourlyCost = new AtomicReference<>(
     Money.of(EUR, 10)
   );
+  private final AtomicReference<Integer> minutesPerCell = new AtomicReference<>(
+    1
+  );
   private final TimeCost<Cell> timeCost = new TimeCost<>(
-    (travellingVessel, cell) ->
-      travellingVessel == vessel
-        ? Duration.ofMinutes(cell.getX())
-        : Duration.ofMinutes(cell.getX() * 2L),
-    (costedVessel, _) ->
-      costedVessel == vessel ? hourlyCost.get() : Money.of(EUR, 100)
+    cell -> Duration.ofMinutes((long) cell.getX() * minutesPerCell.get()),
+    hourlyCost::get
+  );
+
+  // Kept in fields: a scope holds its vessel weakly
+  private final Vessel vessel = mock(Vessel.class);
+  private final Vessel otherVessel = mock(Vessel.class);
+  private final SimulationScope<?> simulationScope = mock(
+    SimulationScope.class
   );
 
   @Test
   void chargesTheHourlyCostForEachHourOfTravelTime() {
     assertThat(
-      timeCost.forVessel(vessel).applyAsDouble(ninetyMinutesAway)
+      timeCost.forCurrentCircumstances().applyAsDouble(ninetyMinutesAway)
     ).isEqualTo(15.0);
-  }
-
-  @Test
-  void chargesTheHourlyCostAndTravelTimeOfTheVesselGiven() {
-    assertThat(
-      timeCost.forVessel(mock(Vessel.class)).applyAsDouble(ninetyMinutesAway)
-    ).isEqualTo(300.0);
   }
 
   @Test
@@ -72,18 +76,18 @@ class TimeCostTest {
     hourlyCost.set(Money.of(EUR, 10));
 
     assertThat(
-      timeCost.forVessel(vessel).applyAsDouble(new Cell(1, 0))
+      timeCost.forCurrentCircumstances().applyAsDouble(new Cell(1, 0))
     ).isEqualTo(0.17);
   }
 
   @Test
-  void readsTheVesselsHourlyCostEachTimeTheVesselIsGiven() {
+  void readsTheHourlyCostAtEachComparison() {
     final double costBefore = timeCost
-      .forVessel(vessel)
+      .forCurrentCircumstances()
       .applyAsDouble(ninetyMinutesAway);
     hourlyCost.set(Money.of(EUR, 20));
     final double costAfter = timeCost
-      .forVessel(vessel)
+      .forCurrentCircumstances()
       .applyAsDouble(ninetyMinutesAway);
 
     assertThat(costBefore).isEqualTo(15.0);
@@ -91,19 +95,59 @@ class TimeCostTest {
   }
 
   @Test
-  void keepsTheHourlyCostReadForEveryCellCostedThen() {
-    final ToDoubleFunction<Cell> costOfCell = timeCost.forVessel(vessel);
+  void keepsTheHourlyCostReadForEveryCellCostedInTheComparison() {
+    final ToDoubleFunction<Cell> cellCosts = timeCost.forCurrentCircumstances();
     hourlyCost.set(Money.of(EUR, 20));
 
-    assertThat(costOfCell.applyAsDouble(ninetyMinutesAway)).isEqualTo(15.0);
+    assertThat(cellCosts.applyAsDouble(ninetyMinutesAway)).isEqualTo(15.0);
+  }
+
+  @Test
+  void readsTheTravelTimeOfEachCellAsItIsCosted() {
+    final ToDoubleFunction<Cell> cellCosts = timeCost.forCurrentCircumstances();
+    minutesPerCell.set(2);
+
+    assertThat(cellCosts.applyAsDouble(ninetyMinutesAway)).isEqualTo(30.0);
   }
 
   @Test
   void throwsWithoutAnHourlyCost() {
     hourlyCost.set(null);
 
-    assertThatThrownBy(() -> timeCost.forVessel(vessel)).isInstanceOf(
+    assertThatThrownBy(timeCost::forCurrentCircumstances).isInstanceOf(
       NullPointerException.class
     );
+  }
+
+  @Test
+  void eachVesselsCostReadsItsOwnTravelTimeAndHourlyCost() {
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
+    when(otherVessel.getFactoryComponents()).thenReturn(new Components());
+    final TimeCostFactory<Vessel, Cell> factory = timeCost(
+      globalReporter((final Vessel travellingVessel, final Cell cell) ->
+        travellingVessel == vessel
+          ? Duration.ofMinutes(cell.getX())
+          : Duration.ofMinutes(cell.getX() * 2L)
+      ),
+      globalReporter((final Vessel costedVessel, final Object argument) ->
+        costedVessel == vessel ? Money.of(EUR, 10) : Money.of(EUR, 100)
+      )
+    );
+
+    final TimeCost<Cell> costOfVessel = factory.get(
+      AgentScope.of(simulationScope, vessel)
+    );
+    final TimeCost<Cell> costOfOtherVessel = factory.get(
+      AgentScope.of(simulationScope, otherVessel)
+    );
+
+    assertThat(
+      costOfVessel.forCurrentCircumstances().applyAsDouble(ninetyMinutesAway)
+    ).isEqualTo(15.0);
+    assertThat(
+      costOfOtherVessel
+        .forCurrentCircumstances()
+        .applyAsDouble(ninetyMinutesAway)
+    ).isEqualTo(300.0);
   }
 }

@@ -51,6 +51,7 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.fishing.vessels.reporters.HomePort;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class HomePortCatchValuationTest {
@@ -85,7 +86,9 @@ class HomePortCatchValuationTest {
   void valuesTheCatchAtHomePortPrices() {
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     assertThat(
-      valuation.by(vessel).applyAsDouble(Bucket.of(pricedSpecies, 10.0))
+      valuation
+        .forCurrentCircumstances()
+        .applyAsDouble(Bucket.of(pricedSpecies, 10.0))
     ).isEqualTo(20.0);
   }
 
@@ -98,7 +101,9 @@ class HomePortCatchValuationTest {
     valuation = valuationOver(market, otherMarket);
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     assertThat(
-      valuation.by(vessel).applyAsDouble(Bucket.of(pricedSpecies, 10.0))
+      valuation
+        .forCurrentCircumstances()
+        .applyAsDouble(Bucket.of(pricedSpecies, 10.0))
     ).isEqualTo(20.0);
   }
 
@@ -113,13 +118,17 @@ class HomePortCatchValuationTest {
         Biomass.ofKg(30.0)
       )
     );
-    assertThat(valuation.by(vessel).applyAsDouble(bucket)).isEqualTo(20.0);
+    assertThat(
+      valuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(20.0);
   }
 
   @Test
   void noPricesAtAllGiveZero() {
     assertThat(
-      valuation.by(vessel).applyAsDouble(Bucket.of(pricedSpecies, 10.0))
+      valuation
+        .forCurrentCircumstances()
+        .applyAsDouble(Bucket.of(pricedSpecies, 10.0))
     ).isEqualTo(0.0);
   }
 
@@ -128,11 +137,15 @@ class HomePortCatchValuationTest {
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     final Bucket bucket = Bucket.of(pricedSpecies, 10.0);
     now = now.plusHours(1);
-    assertThat(valuation.by(vessel).applyAsDouble(bucket)).isEqualTo(20.0);
+    assertThat(
+      valuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(20.0);
     now = now.plusHours(1);
     market.setPrice(category, pricedSpecies, eurosPerKg(3.0), now);
     now = now.plusHours(1);
-    assertThat(valuation.by(vessel).applyAsDouble(bucket)).isEqualTo(30.0);
+    assertThat(
+      valuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(30.0);
   }
 
   @Test
@@ -144,9 +157,13 @@ class HomePortCatchValuationTest {
       now.minusHours(1)
     );
     final Bucket bucket = Bucket.of(pricedSpecies, 10.0);
-    assertThat(valuation.by(vessel).applyAsDouble(bucket)).isEqualTo(20.0);
+    assertThat(
+      valuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(20.0);
     market.setPrice(category, pricedSpecies, eurosPerKg(3.0), now);
-    assertThat(valuation.by(vessel).applyAsDouble(bucket)).isEqualTo(30.0);
+    assertThat(
+      valuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(30.0);
   }
 
   @Test
@@ -164,13 +181,17 @@ class HomePortCatchValuationTest {
     otherMarket.setPrice(category, pricedSpecies, eurosPerKg(3.0), now);
     final Bucket bucket = Bucket.of(pricedSpecies, 10.0);
     now = now.plusHours(1);
-    assertThat(valuation.by(vessel).applyAsDouble(bucket)).isEqualTo(20.0);
+    assertThat(
+      valuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(20.0);
     when(vessel.getHomePort()).thenReturn(Optional.of(otherPort));
-    assertThat(valuation.by(vessel).applyAsDouble(bucket)).isEqualTo(30.0);
+    assertThat(
+      valuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(30.0);
   }
 
   @Test
-  void valuesTheCatchForTheVesselGiven() {
+  void eachVesselsValuationValuesAtItsOwnHomePort() {
     final Port otherPort = mock(Port.class);
     final BiomassMarket otherMarket = new BiomassMarket(
       otherPort,
@@ -184,17 +205,28 @@ class HomePortCatchValuationTest {
     valuation = valuationOver(market, otherMarket);
     final Vessel otherVessel = mock(Vessel.class);
     when(otherVessel.getHomePort()).thenReturn(Optional.of(otherPort));
+    final HomePortCatchValuation otherValuation = valuationOver(
+      otherVessel,
+      market,
+      otherMarket
+    );
     final Bucket bucket = Bucket.of(pricedSpecies, 10.0);
     now = now.plusHours(1);
-    assertThat(valuation.by(vessel).applyAsDouble(bucket)).isEqualTo(20.0);
-    assertThat(valuation.by(otherVessel).applyAsDouble(bucket)).isEqualTo(30.0);
+    assertThat(
+      valuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(20.0);
+    assertThat(
+      otherValuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(30.0);
   }
 
   @Test
   void throwsWithoutAHomePort() {
     when(vessel.getHomePort()).thenReturn(Optional.empty());
     assertThatThrownBy(() ->
-      valuation.by(vessel).applyAsDouble(Bucket.of(pricedSpecies, 10.0))
+      valuation
+        .forCurrentCircumstances()
+        .applyAsDouble(Bucket.of(pricedSpecies, 10.0))
     )
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("has no modelled home port");
@@ -207,16 +239,16 @@ class HomePortCatchValuationTest {
       .mapToObj(_ -> Bucket.of(pricedSpecies, 1.0))
       .toList();
     now = now.plusHours(1);
-    final ToDoubleFunction<Bucket> first = valuation.by(vessel);
+    final ToDoubleFunction<Bucket> first = valuation.forCurrentCircumstances();
     buckets.subList(0, 10_000).forEach(first::applyAsDouble);
     catchesCategorised.set(0);
 
-    valuation.by(vessel).applyAsDouble(buckets.getFirst());
+    valuation.forCurrentCircumstances().applyAsDouble(buckets.getFirst());
     assertThat(catchesCategorised).hasValue(0);
 
     first.applyAsDouble(buckets.getLast());
     catchesCategorised.set(0);
-    valuation.by(vessel).applyAsDouble(buckets.getFirst());
+    valuation.forCurrentCircumstances().applyAsDouble(buckets.getFirst());
     assertThat(catchesCategorised).hasValue(1);
   }
 
@@ -224,7 +256,9 @@ class HomePortCatchValuationTest {
   void throwsWithoutAMarketForTheHomePort() {
     valuation = valuationOver(market(mock(Port.class)));
     assertThatThrownBy(() ->
-      valuation.by(vessel).applyAsDouble(Bucket.of(pricedSpecies, 10.0))
+      valuation
+        .forCurrentCircumstances()
+        .applyAsDouble(Bucket.of(pricedSpecies, 10.0))
     ).isInstanceOf(IllegalStateException.class);
   }
 
@@ -239,7 +273,9 @@ class HomePortCatchValuationTest {
     );
     valuation = valuationOver(market, otherMarket);
     assertThatThrownBy(() ->
-      valuation.by(vessel).applyAsDouble(Bucket.of(pricedSpecies, 10.0))
+      valuation
+        .forCurrentCircumstances()
+        .applyAsDouble(Bucket.of(pricedSpecies, 10.0))
     ).isInstanceOf(IllegalStateException.class);
   }
 
@@ -248,8 +284,8 @@ class HomePortCatchValuationTest {
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     final Bucket bucket = Bucket.of(pricedSpecies, 10.0);
     now = now.plusHours(1);
-    valuation.by(vessel).applyAsDouble(bucket);
-    valuation.by(vessel).applyAsDouble(bucket);
+    valuation.forCurrentCircumstances().applyAsDouble(bucket);
+    valuation.forCurrentCircumstances().applyAsDouble(bucket);
 
     assertThat(catchesCategorised).hasValue(1);
   }
@@ -259,20 +295,29 @@ class HomePortCatchValuationTest {
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     final Bucket bucket = Bucket.of(pricedSpecies, 10.0);
     now = now.plusHours(1);
-    final ToDoubleFunction<Bucket> forOnePick = valuation.by(vessel);
+    final ToDoubleFunction<Bucket> forOnePick =
+      valuation.forCurrentCircumstances();
     forOnePick.applyAsDouble(bucket);
     for (int i = 0; i < 10_000; i++) {
       forOnePick.applyAsDouble(Bucket.of(pricedSpecies, 1.0));
     }
     catchesCategorised.set(0);
 
-    valuation.by(vessel).applyAsDouble(bucket);
+    valuation.forCurrentCircumstances().applyAsDouble(bucket);
 
     assertThat(catchesCategorised).hasValue(1);
   }
 
   private HomePortCatchValuation valuationOver(final Market... markets) {
+    return valuationOver(vessel, markets);
+  }
+
+  private HomePortCatchValuation valuationOver(
+    final Vessel sellingVessel,
+    final Market... markets
+  ) {
     return new HomePortCatchValuation(
+      () -> new HomePort().apply(sellingVessel, null),
       catchCategoriser,
       () -> now,
       marketGrid(markets)

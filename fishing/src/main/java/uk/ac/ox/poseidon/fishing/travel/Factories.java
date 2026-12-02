@@ -30,7 +30,6 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
@@ -78,20 +77,22 @@ public final class Factories {
   /**
    * @param travelTime how long a vessel would travel to take an option
    * @param hourlyCost gives the vessel's cost per hour at sea
-   * @return a {@link uk.ac.ox.poseidon.fishing.choices.Cost} factory for a
+   * @param <A>        the type of the agents it builds for
+   * @param <T>        the type of option costed
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link TimeCost}
    * @see TimeCost
    */
-  public static <S extends Scope, T> TimeCostFactory<S, T> timeCost(
+  public static <A, T> TimeCostFactory<A, T> timeCost(
     final ReporterFactory<
-      ? super S,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super T,
       ? extends Duration
     > travelTime,
     final ReporterFactory<
-      ? super S,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super Void,
       ? extends Money
     > hourlyCost
@@ -102,17 +103,19 @@ public final class Factories {
   /**
    * @param travelTime how long a vessel would travel to take an option
    * @param hourlyCost the cost of an hour, the same for every vessel
+   * @param <A>        the type of the agents it builds for
+   * @param <T>        the type of option costed
    * @return the same as {@link #timeCost(ReporterFactory, ReporterFactory)}, over a
    *         constant {@code hourlyCost}
    */
-  public static <S extends Scope, T> TimeCostFactory<S, T> timeCost(
+  public static <A, T> TimeCostFactory<A, T> timeCost(
     final ReporterFactory<
-      ? super S,
-      ? super Vessel,
+      ? super AgentScope<A>,
+      ? super A,
       ? super T,
       ? extends Duration
     > travelTime,
-    final Factory<? super S, ? extends Money> hourlyCost
+    final Factory<? super AgentScope<A>, ? extends Money> hourlyCost
   ) {
     return timeCost(travelTime, constant(hourlyCost));
   }

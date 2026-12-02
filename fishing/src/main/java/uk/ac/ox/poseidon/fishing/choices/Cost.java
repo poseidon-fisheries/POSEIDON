@@ -23,21 +23,22 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import java.util.function.ToDoubleFunction;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * The cost of taking an option, with higher costs less desirable. Costs and
- * option values must use the same unit before subtraction.
+ * option values must use the same unit before subtraction. It is a component
+ * of the agent that would incur it, which its build binds.
  * @param <T> the type of option costed
  */
 @FunctionalInterface
 public interface Cost<T> {
   /**
-   * Reads the vessel's circumstances for one option-value visit. The returned
-   * function serves that visit only and must not be retained. Model state must
-   * not change during the visit, and costing must not change model state.
-   * @param vessel the vessel that would incur the cost
+   * Begins one comparison in the owner's current circumstances. The returned
+   * function serves that comparison only and must not be retained. The model
+   * state it reads must stay stable until the comparison finishes, and costing
+   * must not change model state; the next comparison reads the then-current
+   * state.
    * @return the cost of each option in those circumstances
    */
-  ToDoubleFunction<T> forVessel(Vessel vessel);
+  ToDoubleFunction<T> forCurrentCircumstances();
 }

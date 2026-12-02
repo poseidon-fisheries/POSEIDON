@@ -84,7 +84,7 @@ class PickerContractsFactoryTest {
       );
     final var values = memoryBasedOptionValues(memory);
     final Map<Cell, Double> visited = new LinkedHashMap<>();
-    values.get(scope).forEachEntry(vessel, visited::put);
+    values.get(scope).forEachEntry(visited::put);
     assertThat(visited).containsExactly(Map.entry(cell, -4.0));
     assertThat(greedyPicker(values).get(scope).apply(vessel, null)).contains(
       cell

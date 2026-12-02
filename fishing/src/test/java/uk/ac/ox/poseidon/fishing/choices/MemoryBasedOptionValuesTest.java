@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.choices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -32,11 +31,9 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 class MemoryBasedOptionValuesTest {
 
-  private final Vessel vessel = mock(Vessel.class);
   private final AtomicInteger memoryReads = new AtomicInteger();
   private final Memory<Object, String, Double> memory = new Memory<>(
     (_, _) -> "all",
@@ -48,7 +45,7 @@ class MemoryBasedOptionValuesTest {
   private final AtomicReference<Double> scale = new AtomicReference<>(2.0);
   private final AtomicInteger snapshots = new AtomicInteger();
   private final MemoryBasedOptionValues<String, Double> values =
-    new MemoryBasedOptionValues<>(memory, pickedFor -> {
+    new MemoryBasedOptionValues<>(memory, () -> {
       snapshots.incrementAndGet();
       final double multiplier = scale.get();
       return outcome -> outcome * multiplier;
@@ -67,7 +64,7 @@ class MemoryBasedOptionValuesTest {
 
   private Map<String, Double> visit() {
     final Map<String, Double> result = new LinkedHashMap<>();
-    values.forEachEntry(vessel, result::put);
+    values.forEachEntry(result::put);
     return result;
   }
 
@@ -94,7 +91,7 @@ class MemoryBasedOptionValuesTest {
     remember("A", 3);
     remember("B", 4);
     final Map<String, Double> result = new LinkedHashMap<>();
-    values.forEachEntry(vessel, (option, value) -> {
+    values.forEachEntry((option, value) -> {
       result.put(option, value);
       scale.set(100.0);
     });
@@ -113,11 +110,11 @@ class MemoryBasedOptionValuesTest {
   @Test
   void emptyMemoryStillThrowsWhenCircumstancesCannotBeRead() {
     final MemoryBasedOptionValues<String, Double> unvaluable =
-      new MemoryBasedOptionValues<>(memory, pickedFor -> {
+      new MemoryBasedOptionValues<>(memory, () -> {
         throw new IllegalStateException("no home port");
       });
     assertThatThrownBy(() ->
-      unvaluable.forEachEntry(vessel, (option, value) -> {})
+      unvaluable.forEachEntry((option, value) -> {})
     ).isInstanceOf(IllegalStateException.class);
   }
 
@@ -136,19 +133,16 @@ class MemoryBasedOptionValuesTest {
       .forPartitionOf("seine")
       .record("B", 2.0, time, new KeepLastReceived<>());
     final MemoryBasedOptionValues<String, Double> partitionedValues =
-      new MemoryBasedOptionValues<>(
-        gearMemory,
-        pickedFor -> outcome -> outcome
-      );
+      new MemoryBasedOptionValues<>(gearMemory, () -> outcome -> outcome);
     final Map<String, Double> result = new LinkedHashMap<>();
 
-    partitionedValues.forEachEntry(vessel, result::put);
+    partitionedValues.forEachEntry(result::put);
 
     assertThat(result).containsExactly(Map.entry("A", 1.0));
 
     result.clear();
     gear.set("seine");
-    partitionedValues.forEachEntry(vessel, result::put);
+    partitionedValues.forEachEntry(result::put);
 
     assertThat(result).containsExactly(Map.entry("B", 2.0));
   }

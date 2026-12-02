@@ -23,13 +23,13 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import it.unimi.dsi.fastutil.objects.ObjectDoubleBiConsumer;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * Visits the options a vessel can value, each at most once, without filtering
- * eligibility. Values are doubles; absence means an option is not visited.
- * A visit reads the vessel's circumstances once and retains no snapshot beyond
- * the visit. Implementations must preserve a stable option order and allocate
+ * Visits the options its owner can value, each at most once, without
+ * filtering eligibility. Values are doubles; absence means an option is not
+ * visited. Option values are a component of the agent whose circumstances they
+ * read, which their build binds. A visit reads those circumstances once, when
+ * it begins, and retains no snapshot beyond the visit. Implementations must preserve a stable option order and allocate
  * nothing per option. Finding the best eligible option belongs to a picker.
  *
  * @param <O> the option type
@@ -37,8 +37,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @FunctionalInterface
 public interface OptionValues<O> {
   /**
-   * @param vessel the vessel whose circumstances determine the values
    * @param consumer receives each option and its value during this visit
    */
-  void forEachEntry(Vessel vessel, ObjectDoubleBiConsumer<? super O> consumer);
+  void forEachEntry(ObjectDoubleBiConsumer<? super O> consumer);
 }

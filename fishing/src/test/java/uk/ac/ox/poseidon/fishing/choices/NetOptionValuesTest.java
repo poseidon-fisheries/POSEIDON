@@ -23,18 +23,14 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 class NetOptionValuesTest {
-
-  private final Vessel vessel = mock(Vessel.class);
 
   @Test
   void visitsOnceAndSubtractsCostOnceOnlyForOptionsWithEvidence() {
@@ -42,13 +38,11 @@ class NetOptionValuesTest {
     final AtomicInteger snapshots = new AtomicInteger();
     final AtomicInteger costs = new AtomicInteger();
     final AtomicReference<Double> rate = new AtomicReference<>(2.0);
-    final OptionValues<String> evidence = (receiver, consumer) -> {
-      assertThat(receiver).isSameAs(vessel);
+    final OptionValues<String> evidence = consumer -> {
       visits.incrementAndGet();
       consumer.accept("known", 10);
     };
-    final Cost<String> cost = receiver -> {
-      assertThat(receiver).isSameAs(vessel);
+    final Cost<String> cost = () -> {
       snapshots.incrementAndGet();
       final double value = rate.get();
       return option -> {
@@ -61,10 +55,10 @@ class NetOptionValuesTest {
       cost
     );
     final Map<String, Double> result = new LinkedHashMap<>();
-    values.forEachEntry(vessel, result::put);
+    values.forEachEntry(result::put);
     assertThat(result).containsExactly(Map.entry("known", 8.0));
     rate.set(4.0);
-    values.forEachEntry(vessel, result::put);
+    values.forEachEntry(result::put);
     assertThat(result).containsExactly(Map.entry("known", 6.0));
     assertThat(visits).hasValue(2);
     assertThat(snapshots).hasValue(2);
@@ -74,12 +68,12 @@ class NetOptionValuesTest {
   @Test
   void aKnownCostDoesNotCreateAnOptionWithoutEvidence() {
     final NetOptionValues<String> values = new NetOptionValues<>(
-      (receiver, consumer) -> {},
-      receiver -> option -> {
+      consumer -> {},
+      () -> option -> {
         throw new AssertionError("costed an absent option");
       }
     );
-    values.forEachEntry(vessel, (option, value) -> {
+    values.forEachEntry((option, value) -> {
       throw new AssertionError("invented an option");
     });
   }

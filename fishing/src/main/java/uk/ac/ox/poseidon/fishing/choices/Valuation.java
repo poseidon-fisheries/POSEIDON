@@ -23,25 +23,25 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import java.util.function.ToDoubleFunction;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * Converts a thing into worth in a vessel's circumstances, with higher values
+ * Converts a thing into worth in its owner's circumstances, with higher values
  * preferred. It values only the thing supplied, independently of the option
- * for which an outcome was remembered. A cost has its own contract.
+ * for which an outcome was remembered. A cost has its own contract. It is a
+ * component of the agent whose circumstances it reads, which its build binds.
  *
  * @param <T> the type of thing valued
  */
 @FunctionalInterface
 public interface Valuation<T> {
   /**
-   * Reads the vessel's circumstances once for one option-value visit.
-   * The returned function is a snapshot, must not be retained beyond that
-   * visit, and must not change model state. The model state it reads must not
-   * change during the visit. Its answers do not depend on valuation order.
+   * Begins one comparison in the owner's current circumstances. The returned
+   * function serves that comparison only, must not be retained beyond it, and
+   * must not change model state. The model state it reads must stay stable
+   * until the comparison finishes; the next comparison reads the then-current
+   * state. Its answers do not depend on valuation order.
    *
-   * @param vessel the vessel doing the valuing
    * @return the worth of each thing in these circumstances
    */
-  ToDoubleFunction<T> by(Vessel vessel);
+  ToDoubleFunction<T> forCurrentCircumstances();
 }

@@ -64,7 +64,7 @@ public class GreedyPicker<O> implements Reporter<Vessel, Object, Optional<O>> {
     // Tracked during the single visit, which runs for every option on each
     // pick, so the common case needs no further pass
     final double[] bestValue = { Double.NEGATIVE_INFINITY };
-    optionValues.forEachEntry(vessel, (option, value) -> {
+    optionValues.forEachEntry((option, value) -> {
       checkState(!Double.isNaN(value), "Value of option %s is NaN.", option);
       entries.add(option);
       values.add(value);

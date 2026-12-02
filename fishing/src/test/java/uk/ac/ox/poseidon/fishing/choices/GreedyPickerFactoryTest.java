@@ -71,7 +71,7 @@ class GreedyPickerFactoryTest {
 
     @Override
     protected OptionValues<String> newInstance(final Scope scope) {
-      return (vessel, consumer) -> {
+      return consumer -> {
         consumer.accept("A", 1.0);
         consumer.accept("B", 3.0);
       };

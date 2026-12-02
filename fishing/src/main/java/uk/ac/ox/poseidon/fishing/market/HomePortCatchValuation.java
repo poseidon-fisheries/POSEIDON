@@ -27,20 +27,22 @@ import static lombok.AccessLevel.PACKAGE;
 import java.time.LocalDateTime;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.choices.Valuation;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
- * Values a catch at the prices of the market at a vessel's home port, as it
+ * Values a catch at the prices of the market at its vessel's home port, as it
  * would sell there now: the catch is sorted by the vessel's own
  * {@link CatchCategoriser} and priced by {@link Market#quote}, in the market's
- * currency. Species without a price count as zero. A change of home port or of
- * prices shows at the next option-value visit.
+ * currency. Species without a price count as zero. The home port is read, and
+ * so the market selected, when a comparison begins; a change of home port or
+ * of prices shows at the next comparison.
  * <p>
  * Values are remembered per catch, and forgotten when the home port's market
  * changes or its prices change ({@link Market#getLastPriceChangeDateTime}).
@@ -57,6 +59,8 @@ public class HomePortCatchValuation implements Valuation<Bucket> {
   // take it past the limit until the next.
   private static final int MAXIMUM_NUMBER_OF_VALUES = 10_000;
 
+  // The vessel's home port, read when a comparison begins.
+  private final Supplier<? extends Port> homePort;
   private final CatchCategoriser catchCategoriser;
   private final Clock clock;
   private final MarketGrid marketGrid;
@@ -67,24 +71,15 @@ public class HomePortCatchValuation implements Valuation<Bucket> {
   private LocalDateTime valuedSince;
 
   /**
-   * @param vessel the vessel that would sell the catches
-   * @return what a catch would sell for at {@code vessel}'s home port now, for
-   *         one visit only; model state must not change during that visit
+   * @return what a catch would sell for at the vessel's home port now, for one
+   *         comparison only; model state must not change during it
    * @throws IllegalStateException if the vessel has no modelled home port, or
    *                               its home port does not have exactly one
    *                               market
    */
   @Override
-  public ToDoubleFunction<Bucket> by(final Vessel vessel) {
-    final Market market = marketGrid.getMarket(
-      vessel
-        .getHomePort()
-        .orElseThrow(() ->
-          new IllegalStateException(
-            "Vessel %s has no modelled home port.".formatted(vessel.getId())
-          )
-        )
-    );
+  public ToDoubleFunction<Bucket> forCurrentCircumstances() {
+    final Market market = marketGrid.getMarket(homePort.get());
     final boolean valuesHold =
       market == valuedMarket &&
       !pricesChangedSince(market, valuedSince) &&

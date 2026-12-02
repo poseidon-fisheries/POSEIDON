@@ -344,7 +344,7 @@ class FishingEventSharingRouteTest {
     final Vessel a = vessel("A");
     final Vessel b = vessel("B");
     final Trip trip = startFishingTrip(a, cell, now());
-    final Valuation<Bucket> kgOfTheSpecies = _ -> bucket ->
+    final Valuation<Bucket> kgOfTheSpecies = () -> bucket ->
       bucket.getKg(species);
     final Map<Cell, Double> optionValuesOfB = new HashMap<>();
     remember(b, 5);
@@ -352,7 +352,7 @@ class FishingEventSharingRouteTest {
     fishingEvent(trip, 20);
     memoryBasedOptionValues(vesselMemory, globally(kgOfTheSpecies))
       .get(scopeOf(b))
-      .forEachEntry(b, optionValuesOfB::put);
+      .forEachEntry(optionValuesOfB::put);
 
     final var memoryOfB = vesselMemory.get(scopeOf(b));
     assertThat(valueOfTheCell(memoryOfB.forPartitionOf(a))).contains(20.0);

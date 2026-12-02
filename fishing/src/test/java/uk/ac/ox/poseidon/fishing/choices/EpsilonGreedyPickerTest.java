@@ -108,7 +108,7 @@ class EpsilonGreedyPickerTest {
   @Test
   void exploringDoesNotVisitOptionValues() {
     final GreedyPicker<String> exploiter = new GreedyPicker<>(
-      (receiver, consumer) -> {
+      consumer -> {
         throw new AssertionError("visited values while exploring");
       },
       (receiver, option) -> true,

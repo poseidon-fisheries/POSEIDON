@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.travel;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import java.time.Duration;
 import lombok.AllArgsConstructor;
@@ -31,43 +31,43 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link TimeCost}, built via
- * {@link Factories#timeCost(ReporterFactory, ReporterFactory)}.
+ * An {@link AgentLevelFactory} counterpart of {@link TimeCost}, built via
+ * {@link Factories#timeCost(ReporterFactory, ReporterFactory)}. Its cost reads
+ * the travel time and hourly cost of the agent it is built for.
+ *
+ * @param <A> the type of the agents it builds for
+ * @param <T> the type of option costed
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TimeCostFactory<
-  S extends Scope,
-  T
-> extends DerivedLevelFactory<S, TimeCost<T>> {
+public class TimeCostFactory<A, T> extends AgentLevelFactory<A, TimeCost<T>> {
 
   private final ReporterFactory<
-    ? super S,
-    ? super Vessel,
+    ? super AgentScope<A>,
+    ? super A,
     ? super T,
     ? extends Duration
   > travelTime;
   private final ReporterFactory<
-    ? super S,
-    ? super Vessel,
+    ? super AgentScope<A>,
+    ? super A,
     ? super Void,
     ? extends Money
   > hourlyCost;
 
   @Override
-  protected TimeCost<T> newInstance(final S scope) {
+  protected TimeCost<T> newInstance(final AgentScope<A> scope) {
     return new TimeCost<>(
-      resolve(travelTime, scope).get(),
-      resolve(hourlyCost, scope).get()
+      contextualised(scope, travelTime),
+      toSupplier(contextualised(scope, hourlyCost))
     );
   }
 }

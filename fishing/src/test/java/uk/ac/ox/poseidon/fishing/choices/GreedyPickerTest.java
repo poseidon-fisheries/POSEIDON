@@ -48,7 +48,7 @@ class GreedyPickerTest {
     final Predicate<? super String> optionPredicate
   ) {
     return new GreedyPicker<>(
-      (receiver, consumer) ->
+      consumer ->
         values.forEach((option, value) ->
           consumer.accept(option, value.doubleValue())
         ),
@@ -58,16 +58,11 @@ class GreedyPickerTest {
   }
 
   @Test
-  void picksAmongTheOptionValuesOfTheVesselGivenWithItsPredicate() {
+  void picksWithThePredicateOfTheVesselGiven() {
     final Vessel otherVessel = mock(Vessel.class);
-    final OptionValues<String> values = (receiver, consumer) -> {
-      if (receiver == vessel) {
-        consumer.accept("A", 1.0);
-        consumer.accept("B", 3.0);
-      } else {
-        consumer.accept("C", 2.0);
-        consumer.accept("D", 1.0);
-      }
+    final OptionValues<String> values = consumer -> {
+      consumer.accept("C", 2.0);
+      consumer.accept("D", 1.0);
     };
     final GreedyPicker<String> picker = new GreedyPicker<>(
       values,
@@ -75,7 +70,7 @@ class GreedyPickerTest {
       rng
     );
 
-    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo("B");
+    assertThat(picker.apply(vessel, null).orElse(null)).isEqualTo("C");
     assertThat(picker.apply(otherVessel, null).orElse(null)).isEqualTo("D");
   }
 
@@ -229,7 +224,7 @@ class GreedyPickerTest {
     final java.util.concurrent.atomic.AtomicInteger visits =
       new java.util.concurrent.atomic.AtomicInteger();
     final GreedyPicker<String> picker = new GreedyPicker<>(
-      (receiver, consumer) -> {
+      consumer -> {
         visits.incrementAndGet();
         consumer.accept("best", 10);
         consumer.accept("eligible", 5);

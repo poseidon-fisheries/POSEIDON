@@ -25,60 +25,49 @@ package uk.ac.ox.poseidon.fishing.travel;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.Duration;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.choices.Cost;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * The cost of the time a vessel would spend travelling to take an option: its
- * hourly cost times the hours of the option's travel time. The hourly cost is
- * read when the vessel is given, and serves every option costed for it then,
- * for one view of its option values. The cost is computed in floating point
- * and rounded half-even to the currency's minor unit, which is much faster than
- * exact decimal arithmetic. The returned function must not be retained; model
- * state must not change during its visit.
+ * The cost of the time its vessel would spend travelling to take an option:
+ * the vessel's hourly cost times the hours of the option's travel time. The
+ * hourly cost is read when a comparison begins, and serves every option costed
+ * in it; the travel time is read for each option. The cost is computed in
+ * floating point and rounded half-even to the currency's minor unit, which is
+ * much faster than exact decimal arithmetic. The returned function must not be
+ * retained; model state must not change during its comparison.
  *
  * @param <T> the type of option costed
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class TimeCost<T> implements Cost<T> {
 
-  private final @NonNull Reporter<
-    ? super Vessel,
-    ? super T,
-    ? extends Duration
-  > travelTime;
-  private final @NonNull Reporter<
-    ? super Vessel,
-    ? super Void,
-    ? extends Money
-  > hourlyCost;
+  private final @NonNull Function<? super T, ? extends Duration> travelTime;
+  private final @NonNull Supplier<? extends Money> hourlyCost;
 
   /**
-   * @param vessel the vessel that would travel
    * @return the vessel's current hourly cost times the hours it would travel to
    *         take an option, rounded half-even to the currency's minor unit
    * @throws NullPointerException if {@code hourlyCost} gives no cost for the
    *                              vessel
    */
   @Override
-  public ToDoubleFunction<T> forVessel(final Vessel vessel) {
+  public ToDoubleFunction<T> forCurrentCircumstances() {
     final Money costPerHour = checkNotNull(
-      hourlyCost.apply(vessel, null),
-      "Unable to extract hourly cost for Vessel %s.",
-      vessel
+      hourlyCost.get(),
+      "The vessel has no hourly cost."
     );
     final CurrencyUnit currencyUnit = costPerHour.getCurrencyUnit();
     final long minorUnitsPerHour = costPerHour.getAmountMinorLong();
     return option -> {
-      final double hours =
-        travelTime.apply(vessel, option).toSeconds() / 3600.0;
+      final double hours = travelTime.apply(option).toSeconds() / 3600.0;
       return Money.ofMinor(
         currencyUnit,
         (long) Math.rint(minorUnitsPerHour * hours)

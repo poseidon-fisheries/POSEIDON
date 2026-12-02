@@ -28,10 +28,10 @@ import it.unimi.dsi.fastutil.objects.ObjectDoubleBiConsumer;
 import java.util.function.ToDoubleFunction;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * Subtracts a vessel's cost once from each option the wrapped values visit.
+ * Subtracts its owner's cost once from each option the wrapped values visit.
+ * Each visit begins one costing before visiting the wrapped values.
  * A known cost never supplies evidence for an otherwise absent option.
  * @param <O> the option type
  */
@@ -42,18 +42,11 @@ public class NetOptionValues<O> implements OptionValues<O> {
   private final @NonNull Cost<? super O> cost;
 
   @Override
-  public void forEachEntry(
-    final Vessel vessel,
-    final ObjectDoubleBiConsumer<? super O> consumer
-  ) {
-    final ToDoubleFunction<? super O> contextualisedValuation = cost.forVessel(
-      vessel
-    );
-    optionValues.forEachEntry(vessel, (option, value) ->
-      consumer.accept(
-        option,
-        value - contextualisedValuation.applyAsDouble(option)
-      )
+  public void forEachEntry(final ObjectDoubleBiConsumer<? super O> consumer) {
+    final ToDoubleFunction<? super O> optionCosts =
+      cost.forCurrentCircumstances();
+    optionValues.forEachEntry((option, value) ->
+      consumer.accept(option, value - optionCosts.applyAsDouble(option))
     );
   }
 }
