@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import uk.ac.ox.poseidon.core.ContextLevelFactory;
@@ -39,7 +40,7 @@ final class ContextVesselFactory extends ContextLevelFactory<Vessel, Vessel> {
    * @return the vessel {@code scope} is for
    */
   static Vessel vesselOf(final SimulationScope<Vessel> scope) {
-    return new ContextVesselFactory().get(scope);
+    return resolve(new ContextVesselFactory(), scope).get();
   }
 
   @Override

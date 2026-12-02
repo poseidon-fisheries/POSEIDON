@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.google.common.collect.ImmutableList;
@@ -93,7 +94,7 @@ class FleetTest {
     schedule,
     vesselComponentFactory(scope -> {
       scope.register(endRecorder, "behaviour");
-      vesselMemory.get(scope);
+      resolve(vesselMemory, scope).get();
       return new RecordingTask();
     }),
     ImmutableList.of(componentEndingWith("gear"), componentEndingWith("hold"))

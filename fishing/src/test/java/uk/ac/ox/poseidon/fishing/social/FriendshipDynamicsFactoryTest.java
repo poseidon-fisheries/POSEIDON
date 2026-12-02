@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.friendshipDynamics;
@@ -102,28 +103,35 @@ class FriendshipDynamicsFactoryTest {
       otherSimulation
     );
 
-    assertThat(factory.get(scope)).isNotNull().isSameAs(factory.get(scope));
-    assertThat(factory.get(scope)).isNotSameAs(factory.get(otherScope));
+    assertThat(resolve(factory, scope).get())
+      .isNotNull()
+      .isSameAs(resolve(factory, scope).get());
+    assertThat(resolve(factory, scope).get()).isNotSameAs(
+      resolve(factory, otherScope).get()
+    );
   }
 
   @Test
   void aTripStartBroadcastOnAVesselsEventManagerRecruitsItsFriendsThroughForwarding() {
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
-    factory.get(scope);
+    resolve(factory, scope).get();
 
     startTrip(a);
 
-    assertThat(network.get(scope).getSources(a)).containsExactly(b);
-    assertThat(network.get(scope).getRecipients(a)).isEmpty();
+    assertThat(resolve(network, scope).get().getSources(a)).containsExactly(b);
+    assertThat(resolve(network, scope).get().getRecipients(a)).isEmpty();
   }
 
   @Test
   void aTargetGivenAsAValueOfTheVesselIsUsed() {
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
-    friendshipDynamics(network, constant(0), constant(true)).get(scope);
+    resolve(
+      friendshipDynamics(network, constant(0), constant(true)),
+      scope
+    ).get();
 
     startTrip(a);
 
-    assertThat(network.get(scope).getSources(a)).isEmpty();
+    assertThat(resolve(network, scope).get().getSources(a)).isEmpty();
   }
 }

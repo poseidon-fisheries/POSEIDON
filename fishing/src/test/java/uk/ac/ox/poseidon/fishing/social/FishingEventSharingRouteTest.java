@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
@@ -241,8 +242,8 @@ class FishingEventSharingRouteTest {
   }
 
   private void remember(final Vessel vessel, final double kg) {
-    vesselMemory
-      .get(scopeOf(vessel))
+    resolve(vesselMemory, scopeOf(vessel))
+      .get()
       .forPartitionOf(vessel)
       .record(
         cell,
@@ -255,7 +256,7 @@ class FishingEventSharingRouteTest {
 
   private Optional<Double> valueOfTheCellFor(final Vessel vessel) {
     return valueOfTheCell(
-      vesselMemory.get(scopeOf(vessel)).forCurrentPartition()
+      resolve(vesselMemory, scopeOf(vessel)).get().forCurrentPartition()
     );
   }
 
@@ -350,11 +351,14 @@ class FishingEventSharingRouteTest {
     remember(b, 5);
 
     fishingEvent(trip, 20);
-    memoryBasedOptionValues(vesselMemory, globally(kgOfTheSpecies))
-      .get(scopeOf(b))
+    resolve(
+      memoryBasedOptionValues(vesselMemory, globally(kgOfTheSpecies)),
+      scopeOf(b)
+    )
+      .get()
       .forEachEntry(optionValuesOfB::put);
 
-    final var memoryOfB = vesselMemory.get(scopeOf(b));
+    final var memoryOfB = resolve(vesselMemory, scopeOf(b)).get();
     assertThat(valueOfTheCell(memoryOfB.forPartitionOf(a))).contains(20.0);
     assertThat(valueOfTheCell(memoryOfB.forCurrentPartition())).contains(5.0);
     assertThat(optionValuesOfB).containsExactly(Map.entry(cell, 5.0));
@@ -414,7 +418,7 @@ class FishingEventSharingRouteTest {
     );
     final Vessel a = vessel("A");
     final Vessel b = vessel("B");
-    final var memoryOfB = vesselMemory.get(scopeOf(b));
+    final var memoryOfB = resolve(vesselMemory, scopeOf(b)).get();
     final Trip trip = startFishingTrip(a, cell, now());
     assertThat(socialNetwork.getRecipients(a)).containsExactly(b);
 

@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.quantity.Quantities.getQuantity;
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
@@ -81,7 +82,7 @@ class HoldStoreTest {
     final Factory<? super AgentScope<Vessel>, ? extends Hold> holdFactory
   ) {
     when(vessel.toString()).thenReturn("V1");
-    final Hold hold = holdFactory.get(scope);
+    final Hold hold = resolve(holdFactory, scope).get();
     hold.addContent(
       new CategorisedCatch(
         Map.of(
@@ -102,7 +103,7 @@ class HoldStoreTest {
   void anEmptyHoldEnds(
     final Factory<? super AgentScope<Vessel>, ? extends Hold> holdFactory
   ) {
-    holdFactory.get(scope);
+    resolve(holdFactory, scope).get();
 
     assertThatCode(store::end).doesNotThrowAnyException();
   }

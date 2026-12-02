@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
@@ -71,16 +72,24 @@ class GenericAgentLevelFactoryTest {
   void buildsOnceForEachVessel() {
     final ContextFunctionFactory factory = new ContextFunctionFactory();
 
-    assertThat(factory.get(firstScope)).isSameAs(factory.get(firstScope));
-    assertThat(factory.get(firstScope)).isNotSameAs(factory.get(secondScope));
+    assertThat(resolve(factory, firstScope).get()).isSameAs(
+      resolve(factory, firstScope).get()
+    );
+    assertThat(resolve(factory, firstScope).get()).isNotSameAs(
+      resolve(factory, secondScope).get()
+    );
   }
 
   @Test
   void contextualisesWithTheVesselItBuildsFor() {
     final ContextFunctionFactory factory = new ContextFunctionFactory();
 
-    assertThat(factory.get(firstScope).apply(null)).isSameAs(firstVessel);
-    assertThat(factory.get(secondScope).apply(null)).isSameAs(secondVessel);
+    assertThat(resolve(factory, firstScope).get().apply(null)).isSameAs(
+      firstVessel
+    );
+    assertThat(resolve(factory, secondScope).get().apply(null)).isSameAs(
+      secondVessel
+    );
   }
 
   /** Gives a function answering the context it was contextualised with. */

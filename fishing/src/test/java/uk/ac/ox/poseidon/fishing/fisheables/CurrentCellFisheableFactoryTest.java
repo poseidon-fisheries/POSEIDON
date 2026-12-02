@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.fisheables;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.Test;
@@ -60,8 +61,10 @@ final class CurrentCellFisheableFactoryTest {
     when(grid.getFisheableCell(THERE)).thenReturn(fisheableThere);
     final Factory<Scope, FisheableGrid> gridFactory = globally(grid);
 
-    final Reporter<Vessel, Object, Fisheable> reporter =
-      new CurrentCellFisheableFactory<>(gridFactory).get(Scope.GLOBAL_SCOPE);
+    final Reporter<Vessel, Object, Fisheable> reporter = resolve(
+      new CurrentCellFisheableFactory<>(gridFactory),
+      Scope.GLOBAL_SCOPE
+    ).get();
 
     assertThat(reporter.apply(vesselAt(HERE), null)).isSameAs(fisheableHere);
     assertThat(reporter.apply(vesselAt(THERE), null)).isSameAs(fisheableThere);

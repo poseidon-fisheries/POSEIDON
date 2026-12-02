@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselProperty;
 
 import org.junit.jupiter.api.Test;
@@ -55,7 +56,9 @@ class VesselPropertyFactoryTest {
     when(vessel.getId()).thenReturn("V1");
 
     assertThat(
-      vesselProperty("id").get(Scope.GLOBAL_SCOPE).apply(vessel, null)
+      resolve(vesselProperty("id"), Scope.GLOBAL_SCOPE)
+        .get()
+        .apply(vessel, null)
     ).isEqualTo("V1");
   }
 }

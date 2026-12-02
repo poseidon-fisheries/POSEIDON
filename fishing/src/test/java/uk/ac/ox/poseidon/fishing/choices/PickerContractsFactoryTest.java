@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.some;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
@@ -73,8 +74,8 @@ class PickerContractsFactoryTest {
   void directMemoryReadingFeedsAnUnfilteredGreedyPicker() {
     final var memory = numbersByCell();
     final Cell cell = new Cell(2, 3);
-    memory
-      .get(scope)
+    resolve(memory, scope)
+      .get()
       .forPartitionOf(vessel)
       .record(
         cell,
@@ -84,11 +85,11 @@ class PickerContractsFactoryTest {
       );
     final var values = memoryBasedOptionValues(memory);
     final Map<Cell, Double> visited = new LinkedHashMap<>();
-    values.get(scope).forEachEntry(visited::put);
+    resolve(values, scope).get().forEachEntry(visited::put);
     assertThat(visited).containsExactly(Map.entry(cell, -4.0));
-    assertThat(greedyPicker(values).get(scope).apply(vessel, null)).contains(
-      cell
-    );
+    assertThat(
+      resolve(greedyPicker(values), scope).get().apply(vessel, null)
+    ).contains(cell);
   }
 
   @Test
@@ -100,10 +101,10 @@ class PickerContractsFactoryTest {
         fallbackPicker(some(constant(7))),
         globally(new MersenneTwisterFast(42))
       );
-    assertThat(factory.get(scope).apply(vessel, null)).contains(7);
+    assertThat(resolve(factory, scope).get().apply(vessel, null)).contains(7);
     assertThat(
-      randomPicker(constant(List.of(7)))
-        .get(scope)
+      resolve(randomPicker(constant(List.of(7))), scope)
+        .get()
         .apply(vessel, null)
     ).contains(7);
   }

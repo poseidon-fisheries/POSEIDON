@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
@@ -70,12 +71,15 @@ final class FuelStationFactoriesTest {
     when(portGrid.getPorts()).thenReturn(Stream.of(portA, portB));
     final Money price = Money.of(CurrencyUnit.EUR, 1.5);
 
-    final List<FuelStation> fuelStations = new OneFuelStationPerPortFactory(
-      globally(portGrid),
-      globalReporter((_, _) -> price),
-      20.0,
-      globally(eventManager)
-    ).get(scope);
+    final List<FuelStation> fuelStations = resolve(
+      new OneFuelStationPerPortFactory(
+        globally(portGrid),
+        globalReporter((_, _) -> price),
+        20.0,
+        globally(eventManager)
+      ),
+      scope
+    ).get();
 
     assertThat(fuelStations)
       .extracting(FuelStation::getPort, FuelStation::getCode)
@@ -97,10 +101,13 @@ final class FuelStationFactoriesTest {
     final FuelStation stationB = mock(FuelStation.class);
     when(stationB.getPort()).thenReturn(portB);
 
-    final FuelStationGrid grid = new FuelStationGridFactory<SimulationScope<?>>(
-      globally(portGrid),
-      globally(List.of(stationA, stationB))
-    ).get(scope);
+    final FuelStationGrid grid = resolve(
+      new FuelStationGridFactory<SimulationScope<?>>(
+        globally(portGrid),
+        globally(List.of(stationA, stationB))
+      ),
+      scope
+    ).get();
 
     assertThat(grid.getCell(stationA)).isEqualTo(new Cell(1, 2));
     assertThat(grid.getCell(stationB)).isEqualTo(new Cell(3, 4));

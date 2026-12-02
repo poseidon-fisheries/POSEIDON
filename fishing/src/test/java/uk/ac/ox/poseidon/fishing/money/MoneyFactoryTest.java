@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.money;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
@@ -43,10 +44,10 @@ final class MoneyFactoryTest {
       .currencyCode("USD")
       .build();
 
-    assertThat(down.get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(down, GLOBAL_SCOPE).get()).isEqualTo(
       Money.of(CurrencyUnit.USD, 12.34)
     );
-    assertThat(up.get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(up, GLOBAL_SCOPE).get()).isEqualTo(
       Money.of(CurrencyUnit.USD, 12.36)
     );
   }
@@ -55,7 +56,7 @@ final class MoneyFactoryTest {
   void refusesAMissingCurrency() {
     final MoneyFactory factory = MoneyFactory.builder().amount(1).build();
 
-    assertThatThrownBy(() -> factory.get(GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, GLOBAL_SCOPE).get())
       .isInstanceOf(NullPointerException.class)
       .hasMessageContaining("currencyCode");
   }

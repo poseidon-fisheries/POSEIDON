@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDateTime;
@@ -71,11 +72,14 @@ final class MarketFactoriesTest {
   void createsOneBiomassMarketPerPortInTheGivenCurrency() {
     when(portGrid.getPorts()).thenReturn(Stream.of(portA, portB));
 
-    final List<BiomassMarket> markets = new OneBiomassMarketPerPortFactory(
-      globally(portGrid),
-      "EUR",
-      globally(eventManager)
-    ).get(scope);
+    final List<BiomassMarket> markets = resolve(
+      new OneBiomassMarketPerPortFactory(
+        globally(portGrid),
+        "EUR",
+        globally(eventManager)
+      ),
+      scope
+    ).get();
 
     assertThat(markets)
       .extracting(BiomassMarket::getPort, BiomassMarket::getCode)
@@ -88,11 +92,14 @@ final class MarketFactoriesTest {
   @Test
   void numbersEachMarketsSalesUnderItsPortsCodeWithItsOwnCounter() {
     when(portGrid.getPorts()).thenReturn(Stream.of(portA, portB));
-    final List<BiomassMarket> markets = new OneBiomassMarketPerPortFactory(
-      globally(portGrid),
-      "EUR",
-      globally(eventManager)
-    ).get(scope);
+    final List<BiomassMarket> markets = resolve(
+      new OneBiomassMarketPerPortFactory(
+        globally(portGrid),
+        "EUR",
+        globally(eventManager)
+      ),
+      scope
+    ).get();
     final BiomassMarket marketA = markets.get(0);
     final BiomassMarket marketB = markets.get(1);
 
@@ -122,10 +129,13 @@ final class MarketFactoriesTest {
     final Market marketA = MarketGridTest.market(portA);
     final Market marketB = MarketGridTest.market(portB);
 
-    final MarketGrid grid = new MarketGridFactory<SimulationScope<?>>(
-      globally(portGrid),
-      globally(List.of(marketA, marketB))
-    ).get(scope);
+    final MarketGrid grid = resolve(
+      new MarketGridFactory<SimulationScope<?>>(
+        globally(portGrid),
+        globally(List.of(marketA, marketB))
+      ),
+      scope
+    ).get();
 
     assertThat(grid.getCell(marketA)).isEqualTo(new Cell(1, 2));
     assertThat(grid.getCell(marketB)).isEqualTo(new Cell(3, 4));

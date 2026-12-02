@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
@@ -69,7 +70,7 @@ final class TripBlockFactoryTest {
       ImmutableList.of(vesselComponentFactory(_ -> child))
     );
 
-    final TripBlock tripBlock = factory.get(scope);
+    final TripBlock tripBlock = resolve(factory, scope).get();
 
     assertThat(tripBlock).isNotNull().isNotInstanceOf(FishingTripBlock.class);
     assertThat(tripBlock.getChildCount()).isEqualTo(1);
@@ -84,7 +85,7 @@ final class TripBlockFactoryTest {
       ImmutableList.of(vesselComponentFactory(_ -> child))
     );
 
-    final TripBlock tripBlock = factory.get(scope);
+    final TripBlock tripBlock = resolve(factory, scope).get();
 
     assertThat(tripBlock).isInstanceOf(FishingTripBlock.class);
     assertThat(tripBlock.getChildCount()).isEqualTo(1);

@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
 
 import org.junit.jupiter.api.Test;
@@ -91,15 +92,15 @@ class VesselEventListenerFactoryTest {
 
   @Test
   void registersTheListenerOnTheVesselsEventManager() {
-    factory.get(scopeA);
+    resolve(factory, scopeA).get();
     broadcastOn(vesselA);
 
-    assertThat(listener.get(scopeA).count).isEqualTo(1);
+    assertThat(resolve(listener, scopeA).get().count).isEqualTo(1);
   }
 
   @Test
   void removesTheListenerWhenTheVesselComponentsEnd() {
-    final CountingListener vesselListener = factory.get(scopeA);
+    final CountingListener vesselListener = resolve(factory, scopeA).get();
     vesselA.getFactoryComponents().end();
     broadcastOn(vesselA);
 
@@ -108,25 +109,27 @@ class VesselEventListenerFactoryTest {
 
   @Test
   void registersTheListenerOnlyOnceForAVessel() {
-    factory.get(scopeA);
-    factory.get(scopeA);
+    resolve(factory, scopeA).get();
+    resolve(factory, scopeA).get();
     broadcastOn(vesselA);
 
-    assertThat(listener.get(scopeA).count).isEqualTo(1);
+    assertThat(resolve(listener, scopeA).get().count).isEqualTo(1);
   }
 
   @Test
   void registersEachVesselsListenerOnItsOwnEventManager() {
-    factory.get(scopeA);
-    factory.get(scopeB);
+    resolve(factory, scopeA).get();
+    resolve(factory, scopeB).get();
     broadcastOn(vesselB);
 
-    assertThat(listener.get(scopeA).count).isZero();
-    assertThat(listener.get(scopeB).count).isEqualTo(1);
+    assertThat(resolve(listener, scopeA).get().count).isZero();
+    assertThat(resolve(listener, scopeB).get().count).isEqualTo(1);
   }
 
   @Test
   void givesTheListenerTheListenersFactoryGivesForTheVessel() {
-    assertThat(factory.get(scopeA)).isNotNull().isSameAs(listener.get(scopeA));
+    assertThat(resolve(factory, scopeA).get())
+      .isNotNull()
+      .isSameAs(resolve(listener, scopeA).get());
   }
 }

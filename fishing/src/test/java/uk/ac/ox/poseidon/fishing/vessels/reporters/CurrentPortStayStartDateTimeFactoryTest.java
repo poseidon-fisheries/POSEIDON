@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentPortStayStartDateTime;
 
 import java.time.LocalDateTime;
@@ -76,11 +77,12 @@ class CurrentPortStayStartDateTimeFactoryTest {
   void oneReaderServesEveryVesselWithItsOwnStay() {
     final Vessel first = vesselDockedSince(STAY_START);
     final Vessel second = vesselDockedSince(STAY_START.plusDays(2));
-    final Reporter<Vessel, Object, LocalDateTime> reader = factory.get(
+    final Reporter<Vessel, Object, LocalDateTime> reader = resolve(
+      factory,
       scopeOf(first)
-    );
+    ).get();
 
-    assertThat(factory.get(scopeOf(second))).isSameAs(reader);
+    assertThat(resolve(factory, scopeOf(second)).get()).isSameAs(reader);
     assertThat(reader.apply(first, null)).isEqualTo(STAY_START);
     assertThat(reader.apply(second, null)).isEqualTo(STAY_START.plusDays(2));
   }

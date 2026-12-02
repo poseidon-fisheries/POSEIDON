@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.timeCost;
 
@@ -134,12 +135,14 @@ class TimeCostTest {
       )
     );
 
-    final TimeCost<Cell> costOfVessel = factory.get(
+    final TimeCost<Cell> costOfVessel = resolve(
+      factory,
       AgentScope.of(simulationScope, vessel)
-    );
-    final TimeCost<Cell> costOfOtherVessel = factory.get(
+    ).get();
+    final TimeCost<Cell> costOfOtherVessel = resolve(
+      factory,
       AgentScope.of(simulationScope, otherVessel)
-    );
+    ).get();
 
     assertThat(
       costOfVessel.forCurrentCircumstances().applyAsDouble(ninetyMinutesAway)

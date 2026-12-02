@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.other;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
@@ -57,18 +58,22 @@ class OtherTest {
     final Vessel otherVessel = vessel(elsewhere, false);
 
     assertThat(
-      other(vesselIsPresent())
-        .get(Scope.GLOBAL_SCOPE)
+      resolve(other(vesselIsPresent()), Scope.GLOBAL_SCOPE)
+        .get()
         .apply(vessel, otherVessel)
     ).isFalse();
   }
 
   @Test
   void relatesTheOtherVesselToTheVesselTheCallIsFor() {
-    final Reporter<? super Vessel, ? super Vessel, Boolean> friendship = allOf(
-      other(vesselIsPresent()),
-      condition(other(homePort()), equal(homePort()))
-    ).get(Scope.GLOBAL_SCOPE);
+    final Reporter<? super Vessel, ? super Vessel, Boolean> friendship =
+      resolve(
+        allOf(
+          other(vesselIsPresent()),
+          condition(other(homePort()), equal(homePort()))
+        ),
+        Scope.GLOBAL_SCOPE
+      ).get();
     final Vessel vessel = vessel(home, false);
 
     assertThat(friendship.apply(vessel, vessel(home, true))).isTrue();

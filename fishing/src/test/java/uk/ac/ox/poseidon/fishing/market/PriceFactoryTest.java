@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
@@ -35,12 +36,14 @@ final class PriceFactoryTest {
 
   @Test
   void buildsAPriceInTheCurrencyPerMassUnit() {
-    final Price price = PriceFactory.builder()
-      .amount(2.5)
-      .currencyCode("EUR")
-      .massUnit("t")
-      .build()
-      .get(GLOBAL_SCOPE);
+    final Price price = resolve(
+      PriceFactory.builder()
+        .amount(2.5)
+        .currencyCode("EUR")
+        .massUnit("t")
+        .build(),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(price.getAmount()).isEqualTo(Money.of(CurrencyUnit.EUR, 2.5));
     assertThat(price.valueForKgDouble(3)).isCloseTo(0.0075, within(1e-12));
@@ -55,10 +58,10 @@ final class PriceFactoryTest {
       .currencyCode("EUR")
       .build();
 
-    assertThatThrownBy(() -> noCurrency.get(GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(noCurrency, GLOBAL_SCOPE).get())
       .isInstanceOf(NullPointerException.class)
       .hasMessageContaining("currencyCode");
-    assertThatThrownBy(() -> noUnit.get(GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(noUnit, GLOBAL_SCOPE).get())
       .isInstanceOf(NullPointerException.class)
       .hasMessageContaining("massUnit");
   }

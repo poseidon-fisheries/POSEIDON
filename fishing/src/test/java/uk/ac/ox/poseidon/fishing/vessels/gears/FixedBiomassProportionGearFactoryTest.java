@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.data.Offset.offset;
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.quantities.Factories.volumetricFlowRateOf;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
@@ -51,7 +52,7 @@ class FixedBiomassProportionGearFactoryTest {
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
 
-    final var gear = factory.get(Scope.GLOBAL_SCOPE);
+    final var gear = resolve(factory, Scope.GLOBAL_SCOPE).get();
 
     assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(2));
   }
@@ -65,7 +66,7 @@ class FixedBiomassProportionGearFactoryTest {
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
 
-    final var gear = factory.get(Scope.GLOBAL_SCOPE);
+    final var gear = resolve(factory, Scope.GLOBAL_SCOPE).get();
 
     assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(3));
     assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
@@ -82,7 +83,7 @@ class FixedBiomassProportionGearFactoryTest {
       globally(Duration.ofHours(1)),
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
-    final var gear = factory.get(Scope.GLOBAL_SCOPE);
+    final var gear = resolve(factory, Scope.GLOBAL_SCOPE).get();
     assertThat(gear.getMinimumCatchThresholdInKg()).isCloseTo(
       2.0,
       offset(1e-9)
@@ -100,8 +101,8 @@ class FixedBiomassProportionGearFactoryTest {
       globally(Duration.ofHours(1)),
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE)).isInstanceOf(
-      IllegalArgumentException.class
-    );
+    assertThatThrownBy(() ->
+      resolve(factory, Scope.GLOBAL_SCOPE).get()
+    ).isInstanceOf(IllegalArgumentException.class);
   }
 }

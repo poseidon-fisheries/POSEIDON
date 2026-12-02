@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.tasks.fishing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishingEventProperty;
 
 import org.junit.jupiter.api.Test;
@@ -40,8 +41,8 @@ class FishingEventPropertyFactoryTest {
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
     when(action.getGear()).thenReturn(gear);
     assertThat(
-      fishingEventProperty("action.gear")
-        .get(Scope.GLOBAL_SCOPE)
+      resolve(fishingEventProperty("action.gear"), Scope.GLOBAL_SCOPE)
+        .get()
         .apply(null, new FishingActionEvent(action, null))
     ).isSameAs(gear);
   }

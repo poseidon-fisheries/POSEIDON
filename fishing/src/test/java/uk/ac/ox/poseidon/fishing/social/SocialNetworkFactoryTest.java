@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
@@ -72,19 +73,29 @@ class SocialNetworkFactoryTest {
       otherSimulation
     );
 
-    assertThat(factory.get(scope)).isNotNull().isSameAs(factory.get(scope));
-    assertThat(factory.get(scope)).isNotSameAs(factory.get(otherScope));
+    assertThat(resolve(factory, scope).get())
+      .isNotNull()
+      .isSameAs(resolve(factory, scope).get());
+    assertThat(resolve(factory, scope).get()).isNotSameAs(
+      resolve(factory, otherScope).get()
+    );
   }
 
   @Test
   void vesselsAddedToTheFleetLaterAreCandidates() {
-    final SocialNetwork network = factory.get(SimulationScope.of(simulation));
+    final SocialNetwork network = resolve(
+      factory,
+      SimulationScope.of(simulation)
+    ).get();
 
-    final Vessel vessel = vesselSpecification(
-      globally(fleet),
-      vesselComponentFactory(scope -> new Success<>())
+    final Vessel vessel = resolve(
+      vesselSpecification(
+        globally(fleet),
+        vesselComponentFactory(scope -> new Success<>())
+      ),
+      SimulationScope.of(simulation)
     )
-      .get(SimulationScope.of(simulation))
+      .get()
       .create("A", Optional.empty(), Map.of());
 
     assertThat(network.getCandidates()).containsExactly(vessel);

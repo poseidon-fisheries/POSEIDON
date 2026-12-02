@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.fishing.catches.disposition;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.discardRates;
@@ -71,7 +72,10 @@ class IndexedDiscardRatesTest {
       )
     );
 
-    final IndexedDiscardRates process = factory.get(Scope.GLOBAL_SCOPE);
+    final IndexedDiscardRates process = resolve(
+      factory,
+      Scope.GLOBAL_SCOPE
+    ).get();
     final SpeciesIndex index = SpeciesIndex.of(speciesSet);
     final Bucket retained = Bucket.of(new double[] { 8.0, 4.0 }, index);
 

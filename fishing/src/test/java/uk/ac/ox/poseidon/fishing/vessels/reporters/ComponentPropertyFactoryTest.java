@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
@@ -48,8 +49,8 @@ class ComponentPropertyFactoryTest {
     component.giveTo(otherVessel, otherHold);
 
     final var factory = componentProperty(component, "availableCapacityInKg");
-    final var property = factory.get(scopeOf(vessel));
-    final var otherProperty = factory.get(scopeOf(otherVessel));
+    final var property = resolve(factory, scopeOf(vessel)).get();
+    final var otherProperty = resolve(factory, scopeOf(otherVessel)).get();
 
     assertThat(property.apply(vessel, null)).isEqualTo(1.0);
     assertThat(otherProperty.apply(otherVessel, null)).isEqualTo(2.0);
@@ -65,8 +66,8 @@ class ComponentPropertyFactoryTest {
     component.giveTo(otherVessel, new InfiniteBiomassHold(null));
 
     final var factory = componentProperty(component, "availableCapacityInKg");
-    final var property = factory.get(scopeOf(vessel));
-    final var otherProperty = factory.get(scopeOf(otherVessel));
+    final var property = resolve(factory, scopeOf(vessel)).get();
+    final var otherProperty = resolve(factory, scopeOf(otherVessel)).get();
 
     assertThat(property.apply(vessel, null)).isEqualTo(1.0);
     assertThat(otherProperty.apply(otherVessel, null)).isEqualTo(

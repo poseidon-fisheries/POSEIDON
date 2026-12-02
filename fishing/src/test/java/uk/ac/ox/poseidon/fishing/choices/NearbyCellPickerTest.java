@@ -30,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
@@ -247,10 +248,14 @@ class NearbyCellPickerTest {
     final SimulationScope<?> simulationScope = mock(SimulationScope.class);
 
     assertThat(
-      factory.get(AgentScope.of(simulationScope, vessel)).apply(null, null)
+      resolve(factory, AgentScope.of(simulationScope, vessel))
+        .get()
+        .apply(null, null)
     ).contains(new Cell(1, 0));
     assertThat(
-      factory.get(AgentScope.of(simulationScope, otherVessel)).apply(null, null)
+      resolve(factory, AgentScope.of(simulationScope, otherVessel))
+        .get()
+        .apply(null, null)
     ).contains(new Cell(2, 1));
   }
 

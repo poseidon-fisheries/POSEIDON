@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.trips;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -54,8 +55,10 @@ final class CellWasFishedThisTripFactoryTest {
 
   @Test
   void buildsOutsideAnyVesselsScopeAndReadsTheVesselGiven() {
-    final Reporter<Vessel, Cell, Boolean> reporter =
-      new CellWasFishedThisTripFactory().get(Scope.GLOBAL_SCOPE);
+    final Reporter<Vessel, Cell, Boolean> reporter = resolve(
+      new CellWasFishedThisTripFactory(),
+      Scope.GLOBAL_SCOPE
+    ).get();
     final ModelGrid modelGrid = mock(ModelGrid.class);
     when(modelGrid.toCell(COORDINATE)).thenReturn(FISHED_CELL);
 

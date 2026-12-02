@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.market;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDateTime;
@@ -66,12 +67,15 @@ final class BiomassMarketFactoryTest {
 
   @Test
   void usesTheGivenMarketCode() {
-    final BiomassMarket market = new BiomassMarketFactory(
-      globally(port),
-      "MARKET",
-      "EUR",
-      globally(eventManager)
-    ).get(scope);
+    final BiomassMarket market = resolve(
+      new BiomassMarketFactory(
+        globally(port),
+        "MARKET",
+        "EUR",
+        globally(eventManager)
+      ),
+      scope
+    ).get();
 
     assertThat(market.getCode()).isEqualTo("MARKET");
     assertThat(market.getPort()).isSameAs(port);
@@ -80,12 +84,15 @@ final class BiomassMarketFactoryTest {
 
   @Test
   void defaultsTheMarketCodeToThePortsCode() {
-    final BiomassMarket market = new BiomassMarketFactory(
-      globally(port),
-      null,
-      "EUR",
-      globally(eventManager)
-    ).get(scope);
+    final BiomassMarket market = resolve(
+      new BiomassMarketFactory(
+        globally(port),
+        null,
+        "EUR",
+        globally(eventManager)
+      ),
+      scope
+    ).get();
 
     assertThat(market.getCode()).isEqualTo("PORT");
     assertThat(saleId(market)).isEqualTo("PORT0");
@@ -93,12 +100,15 @@ final class BiomassMarketFactoryTest {
 
   @Test
   void numbersTheMarketsSalesUnderItsCode() {
-    final BiomassMarket market = new BiomassMarketFactory(
-      globally(port),
-      "MARKET",
-      "EUR",
-      globally(eventManager)
-    ).get(scope);
+    final BiomassMarket market = resolve(
+      new BiomassMarketFactory(
+        globally(port),
+        "MARKET",
+        "EUR",
+        globally(eventManager)
+      ),
+      scope
+    ).get();
 
     assertThat(List.of(saleId(market), saleId(market))).containsExactly(
       "MARKET0",

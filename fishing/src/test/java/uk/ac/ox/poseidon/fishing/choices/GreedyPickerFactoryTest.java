@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
@@ -88,9 +89,13 @@ class GreedyPickerFactoryTest {
       constant(true)
     );
 
-    assertThat(factory.get(scopeA)).isNotNull().isSameAs(factory.get(scopeA));
-    assertThat(factory.get(scopeA)).isNotSameAs(factory.get(scopeB));
-    assertThat(factory.get(scopeA).apply(null, null)).contains("B");
+    assertThat(resolve(factory, scopeA).get())
+      .isNotNull()
+      .isSameAs(resolve(factory, scopeA).get());
+    assertThat(resolve(factory, scopeA).get()).isNotSameAs(
+      resolve(factory, scopeB).get()
+    );
+    assertThat(resolve(factory, scopeA).get().apply(null, null)).contains("B");
   }
 
   @Test
@@ -103,8 +108,8 @@ class GreedyPickerFactoryTest {
       )
     );
 
-    assertThat(factory.get(scopeA).apply(null, null)).contains("B");
-    assertThat(factory.get(scopeB).apply(null, null)).contains("A");
+    assertThat(resolve(factory, scopeA).get().apply(null, null)).contains("B");
+    assertThat(resolve(factory, scopeB).get().apply(null, null)).contains("A");
   }
 
   @Test
@@ -115,7 +120,7 @@ class GreedyPickerFactoryTest {
       )
     );
 
-    assertThat(factory.get(scopeA).apply(null, null)).contains("A");
-    assertThat(factory.get(scopeB).apply(null, null)).contains("B");
+    assertThat(resolve(factory, scopeA).get().apply(null, null)).contains("A");
+    assertThat(resolve(factory, scopeB).get().apply(null, null)).contains("B");
   }
 }

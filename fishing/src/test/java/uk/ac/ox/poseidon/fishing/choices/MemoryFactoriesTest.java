@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.catchesByCellPartitionedBy;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
 import static uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntriesTest.contents;
@@ -89,16 +90,20 @@ class MemoryFactoriesTest {
   void memoryIsOnePerVessel() {
     final var factory = numbersByCell();
 
-    assertThat(factory.get(scopeA)).isNotNull().isSameAs(factory.get(scopeA));
-    assertThat(factory.get(scopeA)).isNotSameAs(factory.get(scopeB));
-    assertThat(factory.get(scopeA)).isNotSameAs(
-      factory.get(scopeInOtherSimulation)
+    assertThat(resolve(factory, scopeA).get())
+      .isNotNull()
+      .isSameAs(resolve(factory, scopeA).get());
+    assertThat(resolve(factory, scopeA).get()).isNotSameAs(
+      resolve(factory, scopeB).get()
+    );
+    assertThat(resolve(factory, scopeA).get()).isNotSameAs(
+      resolve(factory, scopeInOtherSimulation).get()
     );
   }
 
   @Test
   void plainMemoryHasOnePartition() {
-    final var memory = numbersByCell().get(scopeA);
+    final var memory = resolve(numbersByCell(), scopeA).get();
 
     memory
       .forPartitionOf(observationWithGear("OTB"))
@@ -112,7 +117,7 @@ class MemoryFactoriesTest {
   @Test
   void theRuleIsReadForTheMemorysOwnVessel() {
     final var factory = catchesByCellPartitionedBy(stringAttribute("gear"));
-    final var memory = factory.get(scopeA);
+    final var memory = resolve(factory, scopeA).get();
     final Bucket bucket = Bucket.of(new Species("A", null, "A"), 1);
     memory
       .forPartitionOf(observationWithGear("OTB"))
@@ -127,7 +132,9 @@ class MemoryFactoriesTest {
     assertThat(contents(memory.forCurrentPartition())).containsExactly(
       Map.entry(CELL, bucket)
     );
-    assertThat(contents(factory.get(scopeB).forCurrentPartition())).isEmpty();
+    assertThat(
+      contents(resolve(factory, scopeB).get().forCurrentPartition())
+    ).isEmpty();
   }
 
   @Test
@@ -135,6 +142,8 @@ class MemoryFactoriesTest {
     final var writer = catchesByCellPartitionedBy(stringAttribute("gear"));
     final var reader = catchesByCellPartitionedBy(stringAttribute("gear"));
 
-    assertThat(writer.get(scopeA)).isNotSameAs(reader.get(scopeA));
+    assertThat(resolve(writer, scopeA).get()).isNotSameAs(
+      resolve(reader, scopeA).get()
+    );
   }
 }

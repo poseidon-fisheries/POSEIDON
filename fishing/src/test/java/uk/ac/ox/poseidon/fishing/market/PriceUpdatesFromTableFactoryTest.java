@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDate;
@@ -116,7 +117,7 @@ class PriceUpdatesFromTableFactoryTest {
       List.of(new Species("HKE", "adult", "Hake"))
     );
 
-    assertThatThrownBy(() -> factory.get(scope()))
+    assertThatThrownBy(() -> resolve(factory, scope()).get())
       .isInstanceOf(RuntimeException.class)
       .hasMessage("Species XYZ not found.");
   }
@@ -129,7 +130,7 @@ class PriceUpdatesFromTableFactoryTest {
       List.of(new Species("HKE", null, "Hake"))
     );
 
-    assertThatThrownBy(() -> factory.get(scope()))
+    assertThatThrownBy(() -> resolve(factory, scope()).get())
       .isInstanceOf(RuntimeException.class)
       .hasMessage("Market M2 not found in market grid.");
   }
@@ -145,7 +146,7 @@ class PriceUpdatesFromTableFactoryTest {
       List.of(new Species("HKE", null, "Hake"))
     );
 
-    assertThatThrownBy(() -> factory.get(scope()))
+    assertThatThrownBy(() -> resolve(factory, scope()).get())
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessage("Market M1 trades in EUR, not USD.");
   }
@@ -209,7 +210,7 @@ class PriceUpdatesFromTableFactoryTest {
       List.of(new Species("HKE", null, "Hake"))
     );
 
-    assertThat(factory.get(scope()))
+    assertThat(resolve(factory, scope()).get())
       .extracting(Entry::getKey)
       .containsExactly(LocalDate.of(2026, 1, 1).atStartOfDay());
   }
@@ -217,7 +218,9 @@ class PriceUpdatesFromTableFactoryTest {
   private void applyAll(
     final PriceUpdatesFromTableFactory<SimulationScope<?>> factory
   ) {
-    factory.get(scope()).forEach(update -> update.getValue().step(simulation));
+    resolve(factory, scope())
+      .get()
+      .forEach(update -> update.getValue().step(simulation));
   }
 
   private SimulationScope<?> scope() {

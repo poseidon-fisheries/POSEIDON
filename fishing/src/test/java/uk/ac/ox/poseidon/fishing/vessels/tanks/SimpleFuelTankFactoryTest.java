@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.tanks;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.tank;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -56,7 +57,7 @@ class SimpleFuelTankFactoryTest {
       new VolumeFactory(0.1255, "m3")
     );
 
-    final FuelTank tank = factory.get(componentScope(vessel));
+    final FuelTank tank = resolve(factory, componentScope(vessel)).get();
 
     assertThat(tank).isInstanceOf(SimpleFuelTank.class);
     assertThat(tank.getCapacityInLitres()).isEqualTo(2000.0);
@@ -70,8 +71,11 @@ class SimpleFuelTankFactoryTest {
       new VolumeFactory(100.0, "l")
     );
 
-    final FuelTank firstTank = factory.get(componentScope(vessel));
-    final FuelTank secondTank = factory.get(componentScope(otherVessel));
+    final FuelTank firstTank = resolve(factory, componentScope(vessel)).get();
+    final FuelTank secondTank = resolve(
+      factory,
+      componentScope(otherVessel)
+    ).get();
 
     firstTank.consumeFuel(10.0);
 

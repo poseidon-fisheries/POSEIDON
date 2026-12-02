@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.trips;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.combinedDuration;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dateTimeAfter;
@@ -121,16 +122,19 @@ class FishingHoursTripLimitTest {
   /** Travel out, wait from the arrival for the hours, set, travel home. */
   private Duration tripDurationWithFishingHours() {
     final var travelTimeToCell = travelTimeToCell(engine, pathLengths);
-    return combinedDuration(
-      travelTimeToCell,
-      durationUntilTimeWindowOpens(
-        dateTimeAfter(now(), travelTimeToCell),
-        dailyTimeWindow(time(20, 0, 0), time(6, 0, 0))
+    return resolve(
+      combinedDuration(
+        travelTimeToCell,
+        durationUntilTimeWindowOpens(
+          dateTimeAfter(now(), travelTimeToCell),
+          dailyTimeWindow(time(20, 0, 0), time(6, 0, 0))
+        ),
+        constant(duration(0, 1, 0, 0)),
+        travelTimeHomeFromCell(engine, pathLengths)
       ),
-      constant(duration(0, 1, 0, 0)),
-      travelTimeHomeFromCell(engine, pathLengths)
+      AgentScope.of(scope, vessel)
     )
-      .get(AgentScope.of(scope, vessel))
+      .get()
       .apply(vessel, CANDIDATE);
   }
 
@@ -155,12 +159,15 @@ class FishingHoursTripLimitTest {
     clockAt(5);
 
     assertThat(
-      combinedDuration(
-        travelTimeToCell(engine, pathLengths),
-        constant(duration(0, 1, 0, 0)),
-        travelTimeHomeFromCell(engine, pathLengths)
+      resolve(
+        combinedDuration(
+          travelTimeToCell(engine, pathLengths),
+          constant(duration(0, 1, 0, 0)),
+          travelTimeHomeFromCell(engine, pathLengths)
+        ),
+        AgentScope.of(scope, vessel)
       )
-        .get(AgentScope.of(scope, vessel))
+        .get()
         .apply(vessel, CANDIDATE)
     ).isEqualTo(Duration.ofHours(5));
   }

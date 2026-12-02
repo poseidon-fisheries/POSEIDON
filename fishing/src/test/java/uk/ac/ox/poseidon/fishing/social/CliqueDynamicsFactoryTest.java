@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.social.Factories.cliqueDynamics;
@@ -99,19 +100,27 @@ class CliqueDynamicsFactoryTest {
       otherSimulation
     );
 
-    assertThat(factory.get(scope)).isNotNull().isSameAs(factory.get(scope));
-    assertThat(factory.get(scope)).isNotSameAs(factory.get(otherScope));
+    assertThat(resolve(factory, scope).get())
+      .isNotNull()
+      .isSameAs(resolve(factory, scope).get());
+    assertThat(resolve(factory, scope).get()).isNotSameAs(
+      resolve(factory, otherScope).get()
+    );
   }
 
   @Test
   void aTripStartBroadcastOnAVesselsEventManagerFormsACliqueThroughForwarding() {
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
-    factory.get(scope);
+    resolve(factory, scope).get();
     a.getEventManager().broadcast(
       new FishingTripStartEvent(a, mock(Port.class), LocalDateTime.MIN)
     );
 
-    assertThat(network.get(scope).getRecipients(a)).containsExactly(b);
-    assertThat(network.get(scope).getRecipients(b)).containsExactly(a);
+    assertThat(resolve(network, scope).get().getRecipients(a)).containsExactly(
+      b
+    );
+    assertThat(resolve(network, scope).get().getRecipients(b)).containsExactly(
+      a
+    );
   }
 }

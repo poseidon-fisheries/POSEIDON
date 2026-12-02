@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselHoldIsFull;
@@ -84,7 +85,9 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(1.0)).thenReturn(true);
 
     assertThat(
-      vesselHoldIsFull(holdComponent).get(scopeOf(vessel)).apply(vessel, null)
+      resolve(vesselHoldIsFull(holdComponent), scopeOf(vessel))
+        .get()
+        .apply(vessel, null)
     ).isTrue();
   }
 }

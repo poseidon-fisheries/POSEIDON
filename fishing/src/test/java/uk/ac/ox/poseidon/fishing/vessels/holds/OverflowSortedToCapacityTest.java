@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels.holds;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.proportionallyLimitingBiomassToHold;
 
 import java.util.Map;
@@ -43,8 +44,10 @@ class OverflowSortedToCapacityTest {
 
   private static final CatchCategory CATEGORY = new CatchCategory("C");
 
-  private final CatchSorting limiter =
-    proportionallyLimitingBiomassToHold().get(Scope.GLOBAL_SCOPE);
+  private final CatchSorting limiter = resolve(
+    proportionallyLimitingBiomassToHold(),
+    Scope.GLOBAL_SCOPE
+  ).get();
 
   private final StandardBiomassHold hold = new StandardBiomassHold(
     bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),

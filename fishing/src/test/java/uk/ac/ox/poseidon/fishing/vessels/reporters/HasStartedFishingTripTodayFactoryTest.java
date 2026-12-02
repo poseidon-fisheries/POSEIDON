@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,7 +62,7 @@ class HasStartedFishingTripTodayFactoryTest {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getEventManager()).thenReturn(vesselEventManager);
-    hasStartedFishingTripToday = factory.get(componentScope());
+    hasStartedFishingTripToday = resolve(factory, componentScope()).get();
   }
 
   private AgentScope<Vessel> componentScope() {
@@ -83,7 +84,9 @@ class HasStartedFishingTripTodayFactoryTest {
       new FishingTripStartEvent(vessel, mock(Port.class), NOW.withHour(7))
     );
 
-    assertThat(factory.get(componentScope()).apply(vessel, null)).isTrue();
+    assertThat(
+      resolve(factory, componentScope()).get().apply(vessel, null)
+    ).isTrue();
   }
 
   @Test

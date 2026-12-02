@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fishingTripEndRecorder;
@@ -105,9 +106,12 @@ class SharedTripLearningTest {
       memory,
       keepLastReceived()
     );
-    vesselEventListener(tripRecorder).get(scopeB);
-    sharedFishingTripEndListener(tripRecorder, tripSharer).get(scopeB);
-    network.get(simulationScope).addTie(a, b);
+    resolve(vesselEventListener(tripRecorder), scopeB).get();
+    resolve(
+      sharedFishingTripEndListener(tripRecorder, tripSharer),
+      scopeB
+    ).get();
+    resolve(network, simulationScope).get().addTie(a, b);
   }
 
   private static Simulation simulation() {
@@ -139,12 +143,15 @@ class SharedTripLearningTest {
 
   private Map<Cell, Double> remembered() {
     final Map<Cell, Double> entries = new HashMap<>();
-    memory.get(scopeB).forCurrentPartition().forEachEntry(entries::put);
+    resolve(memory, scopeB)
+      .get()
+      .forCurrentPartition()
+      .forEachEntry(entries::put);
     return entries;
   }
 
   private void friendReports(final FishingTripEndEvent event) {
-    tripSharer.get(simulationScope).receive(event);
+    resolve(tripSharer, simulationScope).get().receive(event);
   }
 
   @BeforeEach
@@ -172,11 +179,11 @@ class SharedTripLearningTest {
     final LocalDateTime noon = LocalDateTime.of(2026, 1, 1, 12, 0);
     friendReports(tripEnd(a, 7, noon));
 
-    network.get(simulationScope).removeTie(a, b);
+    resolve(network, simulationScope).get().removeTie(a, b);
     assertThat(remembered()).containsEntry(cell, 7.0);
 
     friendReports(tripEnd(a, 9, noon.plusHours(1)));
-    network.get(simulationScope).addTie(a, b);
+    resolve(network, simulationScope).get().addTie(a, b);
     assertThat(remembered()).containsEntry(cell, 7.0);
   }
 }

@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.fishingActionSharer;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
@@ -90,15 +91,19 @@ class EventSharerFactoryTest {
       otherSimulation
     );
 
-    assertThat(factory.get(scope)).isNotNull().isSameAs(factory.get(scope));
-    assertThat(factory.get(scope)).isNotSameAs(factory.get(otherScope));
+    assertThat(resolve(factory, scope).get())
+      .isNotNull()
+      .isSameAs(resolve(factory, scope).get());
+    assertThat(resolve(factory, scope).get()).isNotSameAs(
+      resolve(factory, otherScope).get()
+    );
   }
 
   @Test
   void aFishingEventBroadcastOnAVesselsEventManagerReachesItsRecipientThroughForwarding() {
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
     final List<FishingActionEvent> heardByB = new ArrayList<>();
-    factory.get(scope).register(
+    resolve(factory, scope).get().register(
       b,
       new Listener<FishingActionEvent>() {
         @Override
@@ -112,7 +117,7 @@ class EventSharerFactoryTest {
         }
       }
     );
-    network.get(scope).addTie(a, b);
+    resolve(network, scope).get().addTie(a, b);
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
     when(action.getAgent()).thenReturn(a);
     final FishingActionEvent fishingEventByA = new FishingActionEvent(

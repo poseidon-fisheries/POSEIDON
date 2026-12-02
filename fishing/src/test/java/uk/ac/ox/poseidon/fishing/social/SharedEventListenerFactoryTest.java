@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.social;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.fishingActionSharer;
 import static uk.ac.ox.poseidon.fishing.social.Factories.sharedFishingActionListener;
@@ -123,39 +124,49 @@ class SharedEventListenerFactoryTest {
 
   @Test
   void aFishingEventByOneOfTheVesselsSourcesReachesItsListener() {
-    factory.get(scopeB);
-    network.get(simulationScope).addTie(a, b);
+    resolve(factory, scopeB).get();
+    resolve(network, simulationScope).get().addTie(a, b);
     final FishingActionEvent fishingEventByA = fishingEventBy(a);
 
-    fishingActionSharer.get(simulationScope).receive(fishingEventByA);
+    resolve(fishingActionSharer, simulationScope)
+      .get()
+      .receive(fishingEventByA);
 
-    assertThat(listener.get(scopeB).heard).containsExactly(fishingEventByA);
+    assertThat(resolve(listener, scopeB).get().heard).containsExactly(
+      fishingEventByA
+    );
   }
 
   @Test
   void theListenerHearsNothingOnceTheVesselComponentsEnd() {
-    final RecordingListener listenerOfB = factory.get(scopeB);
-    network.get(simulationScope).addTie(a, b);
+    final RecordingListener listenerOfB = resolve(factory, scopeB).get();
+    resolve(network, simulationScope).get().addTie(a, b);
     b.getFactoryComponents().end();
 
-    fishingActionSharer.get(simulationScope).receive(fishingEventBy(a));
+    resolve(fishingActionSharer, simulationScope)
+      .get()
+      .receive(fishingEventBy(a));
 
     assertThat(listenerOfB.heard).isEmpty();
   }
 
   @Test
   void givesTheListenerTheListenersFactoryGivesForTheVessel() {
-    assertThat(factory.get(scopeB)).isNotNull().isSameAs(listener.get(scopeB));
+    assertThat(resolve(factory, scopeB).get())
+      .isNotNull()
+      .isSameAs(resolve(listener, scopeB).get());
   }
 
   @Test
   void buildingItTwiceForAVesselRegistersOnce() {
-    factory.get(scopeB);
-    factory.get(scopeB);
-    network.get(simulationScope).addTie(a, b);
+    resolve(factory, scopeB).get();
+    resolve(factory, scopeB).get();
+    resolve(network, simulationScope).get().addTie(a, b);
 
-    fishingActionSharer.get(simulationScope).receive(fishingEventBy(a));
+    resolve(fishingActionSharer, simulationScope)
+      .get()
+      .receive(fishingEventBy(a));
 
-    assertThat(listener.get(scopeB).heard).hasSize(1);
+    assertThat(resolve(listener, scopeB).get().heard).hasSize(1);
   }
 }

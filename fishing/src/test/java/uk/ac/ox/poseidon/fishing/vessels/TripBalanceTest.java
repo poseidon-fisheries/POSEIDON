@@ -32,6 +32,7 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.quantities.Factories.volumetricFlowRateOf;
 import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
@@ -130,7 +131,7 @@ class TripBalanceTest {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     final var scope = SimulationScope.of(simulation);
     final ModelGrid grid = ModelGrid.create(2, 1, new Envelope(10, 12, 40, 41));
-    final var field = vesselField(globally(grid)).get(scope);
+    final var field = resolve(vesselField(globally(grid)), scope).get();
     final Port port = mock(Port.class);
     final PortGrid ports = mock(PortGrid.class);
     when(ports.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
@@ -139,12 +140,15 @@ class TripBalanceTest {
     final Engine engine = mock(Engine.class);
     when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
     when(engine.getLitresOfFuelConsumedPerKm()).thenReturn(2.0);
-    final Gear gear = fixedBiomassProportionGear(
-      0.5,
-      massOf(0.001, KILOGRAM),
-      hours(2),
-      volumetricFlowRateOf(3, LITRE_PER_HOUR)
-    ).get(GLOBAL_SCOPE);
+    final Gear gear = resolve(
+      fixedBiomassProportionGear(
+        0.5,
+        massOf(0.001, KILOGRAM),
+        hours(2),
+        volumetricFlowRateOf(3, LITRE_PER_HOUR)
+      ),
+      GLOBAL_SCOPE
+    ).get();
     final var hold = new StandardBiomassHold(
       bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
       40
@@ -177,9 +181,10 @@ class TripBalanceTest {
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     vessel.initialiseComponents();
     vessel.getAccount().add(Money.of(CurrencyUnit.EUR, 1000));
-    final var market = biomassMarket(globally(port), "market", "EUR").get(
+    final var market = resolve(
+      biomassMarket(globally(port), "market", "EUR"),
       scope
-    );
+    ).get();
     market.setPrice(
       CATEGORY,
       TARGET,
@@ -218,10 +223,13 @@ class TripBalanceTest {
           started.add((FishingTrip) event.getVessel().getCurrentTrip())
         )
       );
-    final var disposition = compositeCatchSorting(
-      selectedSpeciesRetention(globally(List.of(TARGET))),
-      proportionallyLimitingBiomassToHold()
-    ).get(GLOBAL_SCOPE);
+    final var disposition = resolve(
+      compositeCatchSorting(
+        selectedSpeciesRetention(globally(List.of(TARGET))),
+        proportionallyLimitingBiomassToHold()
+      ),
+      GLOBAL_SCOPE
+    ).get();
     final var tripBlock = new FishingTripBlock(
       () -> Optional.of(FISHING_CELL),
       () -> now.get(),
@@ -234,7 +242,7 @@ class TripBalanceTest {
           () -> tank,
           (_, _) -> stock,
           disposition,
-          uniformDiscardMortality(0.5).get(GLOBAL_SCOPE),
+          resolve(uniformDiscardMortality(0.5), GLOBAL_SCOPE).get(),
           () -> now.get()
         ),
         new SetDestinationToOrigin(),
@@ -343,18 +351,21 @@ class TripBalanceTest {
     final DistanceCalculator distance = mock(DistanceCalculator.class);
     when(distance.distanceInKm(PORT_CELL, FISHING_CELL)).thenReturn(10.0);
     when(distance.distanceInKm(FISHING_CELL, PORT_CELL)).thenReturn(10.0);
-    return new TravelAlongPathFactory(
-      engine,
-      tank,
-      vesselComponentFactory(_ -> pathFinder),
-      vesselComponentFactory(_ -> distance),
-      globalReporter((givenVessel, _) ->
-        givenVessel.getCurrentTrip().getDestination()
+    return resolve(
+      new TravelAlongPathFactory(
+        engine,
+        tank,
+        vesselComponentFactory(_ -> pathFinder),
+        vesselComponentFactory(_ -> distance),
+        globalReporter((givenVessel, _) ->
+          givenVessel.getCurrentTrip().getDestination()
+        ),
+        globalReporter((givenVessel, _) ->
+          givenVessel.getCurrentTrip().getEventManager()
+        )
       ),
-      globalReporter((givenVessel, _) ->
-        givenVessel.getCurrentTrip().getEventManager()
-      )
-    ).get(AgentScope.of(scope, vessel));
+      AgentScope.of(scope, vessel)
+    ).get();
   }
 
   private static final class Stock implements Fisheable {

@@ -95,7 +95,7 @@ class ComponentSelectionTest {
       protected Task<Vessel> newInstance(final AgentScope<Vessel> scope) {
         events.add("build behaviour " + label);
         scope.addTeardown(_ -> events.add("end behaviour " + label));
-        memoriesFound.add(memory.get(scope));
+        memoriesFound.add(resolve(memory, scope).get());
         return new VesselTask() {
           @Override
           public Status execute() {
