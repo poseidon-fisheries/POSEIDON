@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
@@ -74,7 +75,7 @@ final class PortGridFactoryTest {
       globally(distanceCalculator)
     );
 
-    final var portGrid = factory.get(GLOBAL_SCOPE);
+    final var portGrid = resolve(factory, GLOBAL_SCOPE).get();
 
     assertThat(portGrid.getCell(port)).isEqualTo(new Cell(2, 0));
   }
@@ -205,7 +206,7 @@ final class PortGridFactoryTest {
       )
     );
 
-    final var portGrid = factory.get(GLOBAL_SCOPE);
+    final var portGrid = resolve(factory, GLOBAL_SCOPE).get();
 
     assertThat(portGrid.getObjectsAt(new Cell(1, 0))).containsExactlyInAnyOrder(
       port,
@@ -226,7 +227,7 @@ final class PortGridFactoryTest {
       )
     );
 
-    assertThat(factory.get(GLOBAL_SCOPE).getPorts()).isEmpty();
+    assertThat(resolve(factory, GLOBAL_SCOPE).get().getPorts()).isEmpty();
   }
 
   private ImmutablePortGrid create(
@@ -240,7 +241,7 @@ final class PortGridFactoryTest {
         new CartesianDistanceCalculator(bathymetricGrid.getModelGrid(), 1)
       )
     );
-    return factory.get(GLOBAL_SCOPE);
+    return resolve(factory, GLOBAL_SCOPE).get();
   }
 
   private static BathymetricGrid grid(final double[][] elevations) {

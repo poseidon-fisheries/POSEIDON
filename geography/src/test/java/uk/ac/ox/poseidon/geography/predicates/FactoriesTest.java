@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inDepthRange;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inGeometries;
@@ -48,9 +49,10 @@ final class FactoriesTest {
 
   @Test
   void inDepthRangeAcceptsDepthsFromMinimumToMaximumInclusive() {
-    final var predicate = inDepthRange(globally(bathymetricGrid), 10, 50).get(
+    final var predicate = resolve(
+      inDepthRange(globally(bathymetricGrid), 10, 50),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(valueAt(predicate, -10)).isTrue();
     assertThat(valueAt(predicate, -30)).isTrue();
@@ -59,9 +61,10 @@ final class FactoriesTest {
 
   @Test
   void inDepthRangeRejectsDepthsOutsideTheRangeAndLand() {
-    final var predicate = inDepthRange(globally(bathymetricGrid), 10, 50).get(
+    final var predicate = resolve(
+      inDepthRange(globally(bathymetricGrid), 10, 50),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(valueAt(predicate, -9)).isFalse();
     assertThat(valueAt(predicate, -51)).isFalse();
@@ -72,9 +75,10 @@ final class FactoriesTest {
   @Test
   void isActiveWaterCellFollowsTheBathymetricGrid() {
     when(bathymetricGrid.isActiveWater(cell)).thenReturn(true);
-    final var predicate = isActiveWaterCell(globally(bathymetricGrid)).get(
+    final var predicate = resolve(
+      isActiveWaterCell(globally(bathymetricGrid)),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(predicate.apply(null, cell)).isTrue();
     assertThat(predicate.apply(null, new Cell(0, 0))).isFalse();
@@ -82,9 +86,10 @@ final class FactoriesTest {
 
   @Test
   void inRectangularAreaTestsCoordinatesAgainstTheEnvelope() {
-    final var predicate = inRectangularArea(
-      globally(new Envelope(0, 2, 10, 12))
-    ).get(GLOBAL_SCOPE);
+    final var predicate = resolve(
+      inRectangularArea(globally(new Envelope(0, 2, 10, 12))),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(predicate.apply(null, new Coordinate(1, 11))).isTrue();
     assertThat(predicate.apply(null, new Coordinate(3, 11))).isFalse();
@@ -93,15 +98,18 @@ final class FactoriesTest {
   @Test
   void inGeometriesTestsCoordinatesAgainstTheGeometries() {
     final var geometryFactory = new GeometryFactory();
-    final var predicate = inGeometries(
-      globally(
-        List.of(
-          geometryFactory.toGeometry(
-            new org.locationtech.jts.geom.Envelope(0, 2, 0, 2)
+    final var predicate = resolve(
+      inGeometries(
+        globally(
+          List.of(
+            geometryFactory.toGeometry(
+              new org.locationtech.jts.geom.Envelope(0, 2, 0, 2)
+            )
           )
         )
-      )
-    ).get(GLOBAL_SCOPE);
+      ),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(predicate.apply(null, new Coordinate(1, 1))).isTrue();
     assertThat(predicate.apply(null, new Coordinate(5, 1))).isFalse();

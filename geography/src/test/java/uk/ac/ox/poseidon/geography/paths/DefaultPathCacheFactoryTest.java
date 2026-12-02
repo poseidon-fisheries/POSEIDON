@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.geography.paths;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathCache;
 
@@ -60,10 +61,14 @@ class DefaultPathCacheFactoryTest {
       globally(mock(DistanceCalculator.class))
     );
 
-    final PathCache<Cell> first = factory.get(SimulationScope.of(simulation));
-    final PathCache<Cell> second = factory.get(
+    final PathCache<Cell> first = resolve(
+      factory,
+      SimulationScope.of(simulation)
+    ).get();
+    final PathCache<Cell> second = resolve(
+      factory,
       SimulationScope.of(otherSimulation)
-    );
+    ).get();
 
     assertThat(first).isSameAs(second);
   }
@@ -76,10 +81,14 @@ class DefaultPathCacheFactoryTest {
       globally(mock(DistanceCalculator.class))
     );
 
-    final PathCache<Cell> first = factory.get(SimulationScope.of(simulation));
-    final PathCache<Cell> second = factory.get(
+    final PathCache<Cell> first = resolve(
+      factory,
+      SimulationScope.of(simulation)
+    ).get();
+    final PathCache<Cell> second = resolve(
+      factory,
       SimulationScope.of(otherSimulation)
-    );
+    ).get();
 
     assertThat(first).isNotSameAs(second);
   }

@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.geography.predicates;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
@@ -87,7 +88,7 @@ final class InGeometriesTest {
   void theFactoryBuildsAPredicateOverItsGeometries() {
     final var factory = new InGeometriesFactory<Scope>(globally(List.of(west)));
 
-    final var predicate = factory.get(GLOBAL_SCOPE);
+    final var predicate = resolve(factory, GLOBAL_SCOPE).get();
 
     assertThat(predicate.apply(null, new Coordinate(1, 1))).isTrue();
     assertThat(predicate.apply(null, new Coordinate(5, 1))).isFalse();

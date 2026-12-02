@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static java.lang.Double.isNaN;
 import static org.assertj.core.api.Assertions.*;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.Test;
@@ -52,7 +53,7 @@ class NormalisedDoubleGridFromAllocatorFactoryTest {
         globally(12.0)
       );
 
-    final BaseDoubleGrid grid = factory.get(Scope.GLOBAL_SCOPE);
+    final BaseDoubleGrid grid = resolve(factory, Scope.GLOBAL_SCOPE).get();
     double sum = 0;
     int nanCount = 0;
     for (final Cell cell : modelGrid.getAllCells().toList()) {
@@ -83,9 +84,9 @@ class NormalisedDoubleGridFromAllocatorFactoryTest {
         globally(4.0)
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE)).isInstanceOf(
-      IllegalArgumentException.class
-    );
+    assertThatThrownBy(() ->
+      resolve(factory, Scope.GLOBAL_SCOPE).get()
+    ).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
@@ -102,7 +103,7 @@ class NormalisedDoubleGridFromAllocatorFactoryTest {
         globally(0.0)
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("Total value");
   }
@@ -121,7 +122,7 @@ class NormalisedDoubleGridFromAllocatorFactoryTest {
         globally(4.0)
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("Sum of values");
   }

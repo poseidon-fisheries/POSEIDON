@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import com.google.common.collect.ImmutableMap;
@@ -72,9 +73,10 @@ class StaticGridsFromNetCdfFactoryTest {
         )
       );
 
-    final ImmutableMap<String, DoubleGridWrapper> result = factory.get(
+    final ImmutableMap<String, DoubleGridWrapper> result = resolve(
+      factory,
       Scope.GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(result).isInstanceOf(ImmutableMap.class);
     assertThat(result.keySet()).containsExactlyInAnyOrder("mpa_4", "mpa_5");
@@ -103,7 +105,7 @@ class StaticGridsFromNetCdfFactoryTest {
         )
       );
 
-    assertThatThrownBy(() -> factory.get(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("does not align");
   }

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
@@ -60,11 +61,14 @@ class PortsFromCellsFactoryTest {
 
   @Test
   void givesOnePortPerCellInOrderAtTheCellsCentre() {
-    final List<Pair<Port, Coordinate>> ports = portsFromCells(
-      globally(List.of(new Cell(2, 1), new Cell(0, 0))),
-      modelGrid,
-      cellCode
-    ).get(simulationScope);
+    final List<Pair<Port, Coordinate>> ports = resolve(
+      portsFromCells(
+        globally(List.of(new Cell(2, 1), new Cell(0, 0))),
+        modelGrid,
+        cellCode
+      ),
+      simulationScope
+    ).get();
 
     assertThat(ports).containsExactly(
       Pair.of(new Port("2_1", "Port 2_1"), new Coordinate(2.5, 1.5)),
@@ -83,7 +87,7 @@ class PortsFromCellsFactoryTest {
       noCode
     );
 
-    assertThatThrownBy(() -> ports.get(simulationScope))
+    assertThatThrownBy(() -> resolve(ports, simulationScope).get())
       .isInstanceOf(NullPointerException.class)
       .hasMessage("No port code for Cell(x=2, y=1).");
   }
@@ -96,7 +100,7 @@ class PortsFromCellsFactoryTest {
       constant("P")
     );
 
-    assertThatThrownBy(() -> ports.get(simulationScope))
+    assertThatThrownBy(() -> resolve(ports, simulationScope).get())
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("P=Cell(x=2, y=1)")
       .hasMessageContaining("P=Cell(x=0, y=0)");

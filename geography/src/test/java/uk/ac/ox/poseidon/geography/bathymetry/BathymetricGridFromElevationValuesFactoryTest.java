@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.bathymetry;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationValues;
 
 import java.util.List;
@@ -52,21 +53,22 @@ class BathymetricGridFromElevationValuesFactoryTest {
       )
       .forEach(elevationValues ->
         assertThatThrownBy(() ->
-          factory(elevationValues).get(Scope.GLOBAL_SCOPE)
+          resolve(factory(elevationValues), Scope.GLOBAL_SCOPE).get()
         ).isInstanceOf(IllegalArgumentException.class)
       );
   }
 
   @Test
   void correctNumberOfElevationValuesSucceeds() {
-    factory(List.of(0.0, 0.0, 0.0, 0.0)).get(Scope.GLOBAL_SCOPE);
+    resolve(factory(List.of(0.0, 0.0, 0.0, 0.0)), Scope.GLOBAL_SCOPE).get();
   }
 
   @Test
   void valuesAreMappedIntuitively() {
-    final BathymetricGrid bathymetricGrid = factory(
-      List.of(0.0, 1.0, 2.0, 3.0)
-    ).get(Scope.GLOBAL_SCOPE);
+    final BathymetricGrid bathymetricGrid = resolve(
+      factory(List.of(0.0, 1.0, 2.0, 3.0)),
+      Scope.GLOBAL_SCOPE
+    ).get();
     assertThat(bathymetricGrid.getElevation(new Cell(0, 0))).isEqualTo(0.0);
     assertThat(bathymetricGrid.getElevation(new Cell(1, 0))).isEqualTo(1.0);
     assertThat(bathymetricGrid.getElevation(new Cell(0, 1))).isEqualTo(2.0);
@@ -76,10 +78,13 @@ class BathymetricGridFromElevationValuesFactoryTest {
   @Test
   void valuesAreMappedOnANonSquareGrid() {
     // Three cells wide and two high
-    final BathymetricGrid bathymetricGrid = bathymetricGridFromElevationValues(
-      new ModelGridFactory(1, -1, 2, -1, 1),
-      List.<Double>of(0.0, 1.0, 2.0, 3.0, 4.0, 5.0)
-    ).get(Scope.GLOBAL_SCOPE);
+    final BathymetricGrid bathymetricGrid = resolve(
+      bathymetricGridFromElevationValues(
+        new ModelGridFactory(1, -1, 2, -1, 1),
+        List.<Double>of(0.0, 1.0, 2.0, 3.0, 4.0, 5.0)
+      ),
+      Scope.GLOBAL_SCOPE
+    ).get();
     assertThat(bathymetricGrid.getElevation(new Cell(0, 0))).isEqualTo(0.0);
     assertThat(bathymetricGrid.getElevation(new Cell(2, 0))).isEqualTo(2.0);
     assertThat(bathymetricGrid.getElevation(new Cell(0, 1))).isEqualTo(3.0);

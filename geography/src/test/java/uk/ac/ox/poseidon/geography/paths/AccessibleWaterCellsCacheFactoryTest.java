@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.geography.paths;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.paths.Factories.accessibleWaterCellsCache;
 
@@ -56,12 +57,14 @@ class AccessibleWaterCellsCacheFactoryTest {
         globally(mock(PortGrid.class))
       );
 
-    final AccessibleWaterCellsCache first = factory.get(
+    final AccessibleWaterCellsCache first = resolve(
+      factory,
       SimulationScope.of(simulation)
-    );
-    final AccessibleWaterCellsCache second = factory.get(
+    ).get();
+    final AccessibleWaterCellsCache second = resolve(
+      factory,
       SimulationScope.of(otherSimulation)
-    );
+    ).get();
 
     assertThat(first).isSameAs(second);
   }
@@ -74,12 +77,14 @@ class AccessibleWaterCellsCacheFactoryTest {
         globally(mock(PortGrid.class))
       );
 
-    final AccessibleWaterCellsCache first = factory.get(
+    final AccessibleWaterCellsCache first = resolve(
+      factory,
       SimulationScope.of(simulation)
-    );
-    final AccessibleWaterCellsCache second = factory.get(
+    ).get();
+    final AccessibleWaterCellsCache second = resolve(
+      factory,
       SimulationScope.of(otherSimulation)
-    );
+    ).get();
 
     assertThat(first).isNotSameAs(second);
   }

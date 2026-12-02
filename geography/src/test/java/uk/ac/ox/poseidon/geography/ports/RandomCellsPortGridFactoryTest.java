@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
@@ -57,7 +58,7 @@ final class RandomCellsPortGridFactoryTest {
   void exactlyEnoughSuitableLandCellsCanAllReceivePorts() {
     final var bathymetricGrid = alternatingLandAndWater();
 
-    final var portGrid = factory(bathymetricGrid, 3, 1).get(scope);
+    final var portGrid = resolve(factory(bathymetricGrid, 3, 1), scope).get();
 
     assertThat(
       portGrid.getPorts().map(portGrid::getCell)
@@ -73,7 +74,10 @@ final class RandomCellsPortGridFactoryTest {
 
   @Test
   void theWaterNeighbourMinimumIncludesEqualityAndExcludesLowerCounts() {
-    final var portGrid = factory(alternatingLandAndWater(), 1, 2).get(scope);
+    final var portGrid = resolve(
+      factory(alternatingLandAndWater(), 1, 2),
+      scope
+    ).get();
 
     assertThat(portGrid.getPorts().map(portGrid::getCell)).containsExactly(
       new Cell(2, 0)
@@ -86,7 +90,7 @@ final class RandomCellsPortGridFactoryTest {
       new double[][] { { -1, -1, -1 }, { -1, 0, -1 }, { -1, -1, -1 } }
     );
 
-    final var portGrid = factory(bathymetricGrid, 1, 8).get(scope);
+    final var portGrid = resolve(factory(bathymetricGrid, 1, 8), scope).get();
 
     assertThat(portGrid.getPorts().map(portGrid::getCell)).containsExactly(
       new Cell(1, 1)
@@ -105,7 +109,7 @@ final class RandomCellsPortGridFactoryTest {
       new double[][] { { -1 }, { 0 }, { -1 } }
     );
 
-    final var portGrid = factory(bathymetricGrid, 1, 2).get(scope);
+    final var portGrid = resolve(factory(bathymetricGrid, 1, 2), scope).get();
 
     assertThat(portGrid.getPorts().map(portGrid::getCell)).containsExactly(
       new Cell(1, 0)
@@ -115,7 +119,7 @@ final class RandomCellsPortGridFactoryTest {
   @Test
   void tooFewSuitableCellsFailsBeforePlacingAnyPorts() {
     assertThatThrownBy(() ->
-      factory(alternatingLandAndWater(), 4, 1).get(scope)
+      resolve(factory(alternatingLandAndWater(), 4, 1), scope).get()
     )
       .isExactlyInstanceOf(IllegalStateException.class)
       .hasMessage("Only 3 suitable land tiles for 4 ports.");
@@ -127,7 +131,9 @@ final class RandomCellsPortGridFactoryTest {
       new double[][] { { -1 }, { -1 } }
     );
 
-    assertThatThrownBy(() -> factory(bathymetricGrid, 1, 1).get(scope))
+    assertThatThrownBy(() ->
+      resolve(factory(bathymetricGrid, 1, 1), scope).get()
+    )
       .isExactlyInstanceOf(IllegalStateException.class)
       .hasMessage("Only 0 suitable land tiles for 1 ports.");
   }
@@ -138,7 +144,11 @@ final class RandomCellsPortGridFactoryTest {
       new double[][] { { -1 }, { -1 } }
     );
 
-    assertThat(factory(bathymetricGrid, 0, 1).get(scope).getPorts()).isEmpty();
+    assertThat(
+      resolve(factory(bathymetricGrid, 0, 1), scope)
+        .get()
+        .getPorts()
+    ).isEmpty();
   }
 
   @Test
@@ -146,7 +156,10 @@ final class RandomCellsPortGridFactoryTest {
     when(rng.nextInt(3)).thenReturn(2);
     when(rng.nextInt(2)).thenReturn(0);
 
-    final var portGrid = factory(alternatingLandAndWater(), 2, 1).get(scope);
+    final var portGrid = resolve(
+      factory(alternatingLandAndWater(), 2, 1),
+      scope
+    ).get();
 
     assertThat(
       portGrid.getPorts().map(portGrid::getCell)

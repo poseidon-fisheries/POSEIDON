@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.AscFiles.writeFixture;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridFromGridFile;
@@ -45,7 +46,10 @@ class ModelGridFromGridFileFactoryTest {
   @BeforeEach
   void setUp() {
     final Path file = writeFixture(tempDir, "fixture.asc");
-    modelGrid = modelGridFromGridFile(globally(file)).get(Scope.GLOBAL_SCOPE);
+    modelGrid = resolve(
+      modelGridFromGridFile(globally(file)),
+      Scope.GLOBAL_SCOPE
+    ).get();
   }
 
   @Test

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.utils.Factories.elevationTable;
 import static uk.ac.ox.poseidon.geography.utils.Factories.lonLatTable;
@@ -43,9 +44,10 @@ final class FactoriesTest {
 
   @Test
   void lonLatTableReadsCoordinatesFromTheNamedColumns() {
-    final LonLatTable lonLat = lonLatTable(globally(table), "x", "y").get(
+    final LonLatTable lonLat = resolve(
+      lonLatTable(globally(table), "x", "y"),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(lonLat.coordinateStream()).containsExactly(
       new Coordinate(1, 10),
@@ -55,12 +57,10 @@ final class FactoriesTest {
 
   @Test
   void elevationTableReadsCoordinatesAndElevationsFromTheNamedColumns() {
-    final ElevationTable elevations = elevationTable(
-      globally(table),
-      "x",
-      "y",
-      "z"
-    ).get(GLOBAL_SCOPE);
+    final ElevationTable elevations = resolve(
+      elevationTable(globally(table), "x", "y", "z"),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(elevations.entryStream()).containsExactly(
       new ElevationTable.Entry(new Coordinate(1, 10), -5),

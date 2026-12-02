@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.AscFiles.rowsFromNorth;
 import static uk.ac.ox.poseidon.geography.grids.AscFiles.write;
@@ -58,11 +59,10 @@ class CellSetFromGridFileFactoryTest {
     final ModelGrid modelGrid,
     final double includedValue
   ) {
-    return cellSetFromGridFile(
-      globally(file),
-      globally(modelGrid),
-      includedValue
-    ).get(Scope.GLOBAL_SCOPE);
+    return resolve(
+      cellSetFromGridFile(globally(file), globally(modelGrid), includedValue),
+      Scope.GLOBAL_SCOPE
+    ).get();
   }
 
   private static Set<Cell> cellsWith(
@@ -106,9 +106,10 @@ class CellSetFromGridFileFactoryTest {
     // cell set from another with the same header. A cell from the set must be
     // where its value is.
     final Path file = writeFixture(tempDir, "fixture.asc");
-    final ModelGrid modelGrid = modelGridFromGridFile(globally(file)).get(
+    final ModelGrid modelGrid = resolve(
+      modelGridFromGridFile(globally(file)),
       Scope.GLOBAL_SCOPE
-    );
+    ).get();
     final Cell cellWithTwo = cellsWith(file, modelGrid, 2).iterator().next();
     assertThat(modelGrid.toCoordinate(cellWithTwo)).isEqualTo(
       new Coordinate(11.5, 41.5)

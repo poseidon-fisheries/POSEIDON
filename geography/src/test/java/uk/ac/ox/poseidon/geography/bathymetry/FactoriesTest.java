@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.bathymetry;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.roughCoastalBathymetricGrid;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.uniformBathymetricGrid;
@@ -45,10 +46,10 @@ final class FactoriesTest {
 
   @Test
   void uniformBathymetricGridPutsEveryCellAtTheGivenDepth() {
-    final BathymetricGrid grid = uniformBathymetricGrid(
-      globally(modelGrid),
-      30
-    ).get(GLOBAL_SCOPE);
+    final BathymetricGrid grid = resolve(
+      uniformBathymetricGrid(globally(modelGrid), 30),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(grid.getDepth(new Cell(1, 0))).isEqualTo(30.0);
     assertThat(grid.getWaterCells()).hasSize(4);

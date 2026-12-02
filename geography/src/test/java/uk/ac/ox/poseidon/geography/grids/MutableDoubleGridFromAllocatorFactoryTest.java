@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static java.lang.Double.isNaN;
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import org.junit.jupiter.api.Test;
@@ -51,7 +52,7 @@ class MutableDoubleGridFromAllocatorFactoryTest {
         )
       );
 
-    final MutableDoubleGrid grid = factory.get(Scope.GLOBAL_SCOPE);
+    final MutableDoubleGrid grid = resolve(factory, Scope.GLOBAL_SCOPE).get();
 
     assertThat(isNaN(grid.getValue(new Cell(1, 0)))).isTrue();
     assertThat(grid.getValue(new Cell(0, 0))).isEqualTo(0.0);

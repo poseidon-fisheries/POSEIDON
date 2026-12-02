@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.geography.bathymetry;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromGridFile;
 import static uk.ac.ox.poseidon.geography.grids.AscFiles.rowsFromNorth;
@@ -51,17 +52,23 @@ class BathymetricGridFromGridFileFactoryTest {
     final boolean inverted
   ) {
     final Path file = writeFixture(tempDir, "fixture.asc");
-    return bathymetricGridFromGridFile(
-      globally(file),
-      globally(modelGrid),
-      globally(aggregator),
-      inverted
-    ).get(Scope.GLOBAL_SCOPE);
+    return resolve(
+      bathymetricGridFromGridFile(
+        globally(file),
+        globally(modelGrid),
+        globally(aggregator),
+        inverted
+      ),
+      Scope.GLOBAL_SCOPE
+    ).get();
   }
 
   private ModelGrid modelGridFromTheFixture() {
     final Path file = writeFixture(tempDir, "model_grid.asc");
-    return modelGridFromGridFile(globally(file)).get(Scope.GLOBAL_SCOPE);
+    return resolve(
+      modelGridFromGridFile(globally(file)),
+      Scope.GLOBAL_SCOPE
+    ).get();
   }
 
   private static double[][] elevations(

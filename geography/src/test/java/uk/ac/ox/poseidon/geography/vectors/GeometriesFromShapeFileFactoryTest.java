@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.geography.vectors;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.vectors.Factories.geometriesFromShapeFile;
 
@@ -54,9 +55,10 @@ final class GeometriesFromShapeFileFactoryTest {
   void readsEveryFeatureGeometryOfTheShapeFile() throws Exception {
     final Path shapeFile = writeShapeFile(box(0, 0, 2, 2), box(10, 0, 12, 4));
 
-    final var geometries = geometriesFromShapeFile(globally(shapeFile)).get(
+    final var geometries = resolve(
+      geometriesFromShapeFile(globally(shapeFile)),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(geometries)
       .hasSize(2)
@@ -74,7 +76,7 @@ final class GeometriesFromShapeFileFactoryTest {
     final Path shapeFile = writeShapeFile();
 
     assertThat(
-      geometriesFromShapeFile(globally(shapeFile)).get(GLOBAL_SCOPE)
+      resolve(geometriesFromShapeFile(globally(shapeFile)), GLOBAL_SCOPE).get()
     ).isEmpty();
   }
 
@@ -83,7 +85,7 @@ final class GeometriesFromShapeFileFactoryTest {
     final Path missing = directory.resolve("missing.shp");
 
     assertThatThrownBy(() ->
-      geometriesFromShapeFile(globally(missing)).get(GLOBAL_SCOPE)
+      resolve(geometriesFromShapeFile(globally(missing)), GLOBAL_SCOPE).get()
     ).isInstanceOf(RuntimeException.class);
   }
 

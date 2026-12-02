@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
@@ -53,13 +54,10 @@ final class FactoriesTest {
       DoubleColumn.create("lat", 10, 20)
     );
 
-    final List<Pair<Port, Coordinate>> ports = portsFromTable(
-      globally(table),
-      "code",
-      "name",
-      "lon",
-      "lat"
-    ).get(GLOBAL_SCOPE);
+    final List<Pair<Port, Coordinate>> ports = resolve(
+      portsFromTable(globally(table), "code", "name", "lon", "lat"),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(ports).containsExactly(
       Pair.of(new Port("A", "Alpha"), new Coordinate(1, 10)),

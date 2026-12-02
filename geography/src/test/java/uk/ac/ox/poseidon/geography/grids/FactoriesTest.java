@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.doubleGridFromAllocator;
@@ -65,10 +66,13 @@ final class FactoriesTest {
 
   @Test
   void modelGridWithActiveCellsKeepsOnlyTheGivenCellsActive() {
-    final ModelGrid grid = modelGridWithActiveCells(
-      globally(modelGrid),
-      globally(List.of(new Cell(0, 0), new Cell(1, 1)))
-    ).get(GLOBAL_SCOPE);
+    final ModelGrid grid = resolve(
+      modelGridWithActiveCells(
+        globally(modelGrid),
+        globally(List.of(new Cell(0, 0), new Cell(1, 1)))
+      ),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(grid.getActiveCells()).containsExactlyInAnyOrder(
       new Cell(0, 0),
@@ -78,10 +82,10 @@ final class FactoriesTest {
 
   @Test
   void doubleGridFromAllocatorTakesEachCellValueFromTheAllocator() {
-    final DoubleGrid grid = doubleGridFromAllocator(
-      globally(modelGrid),
-      supplierAllocator(2.5)
-    ).get(simulationScope);
+    final DoubleGrid grid = resolve(
+      doubleGridFromAllocator(globally(modelGrid), supplierAllocator(2.5)),
+      simulationScope
+    ).get();
 
     assertThat(grid.getSum()).isEqualTo(10.0);
     assertThat(grid.getValue(new Cell(1, 0))).isEqualTo(2.5);
@@ -89,21 +93,27 @@ final class FactoriesTest {
 
   @Test
   void mutableDoubleGridFromAllocatorTakesEachCellValueFromTheAllocator() {
-    final MutableDoubleGrid grid = mutableDoubleGridFromAllocator(
-      globally(modelGrid),
-      supplierAllocator(2.5)
-    ).get(simulationScope);
+    final MutableDoubleGrid grid = resolve(
+      mutableDoubleGridFromAllocator(
+        globally(modelGrid),
+        supplierAllocator(2.5)
+      ),
+      simulationScope
+    ).get();
 
     assertThat(grid.getSum()).isEqualTo(10.0);
   }
 
   @Test
   void normalisedDoubleGridFromAllocatorSumsToTheTotalValue() {
-    final DoubleGrid grid = normalisedDoubleGridFromAllocator(
-      globally(modelGrid),
-      supplierAllocator(1.0),
-      globally(8)
-    ).get(simulationScope);
+    final DoubleGrid grid = resolve(
+      normalisedDoubleGridFromAllocator(
+        globally(modelGrid),
+        supplierAllocator(1.0),
+        globally(8)
+      ),
+      simulationScope
+    ).get();
 
     assertThat(grid.getSum()).isEqualTo(8.0);
     assertThat(grid.getValue(new Cell(0, 1))).isEqualTo(2.0);
@@ -111,11 +121,14 @@ final class FactoriesTest {
 
   @Test
   void normalisedMutableDoubleGridFromAllocatorSumsToTheTotalValue() {
-    final MutableDoubleGrid grid = normalisedMutableDoubleGridFromAllocator(
-      globally(modelGrid),
-      supplierAllocator(1.0),
-      globally(8)
-    ).get(simulationScope);
+    final MutableDoubleGrid grid = resolve(
+      normalisedMutableDoubleGridFromAllocator(
+        globally(modelGrid),
+        supplierAllocator(1.0),
+        globally(8)
+      ),
+      simulationScope
+    ).get();
 
     assertThat(grid.getSum()).isEqualTo(8.0);
     assertThat(grid.getValue(new Cell(0, 1))).isEqualTo(2.0);

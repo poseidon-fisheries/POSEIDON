@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.geography.paths;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathLengthCalculator;
 
@@ -54,11 +55,11 @@ class PathLengthCalculatorFactoryTest {
   void buildsOnePerSimulationEvenFromGlobalInputs() {
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
 
-    final PathLengthCalculator first = factory.get(scope);
+    final PathLengthCalculator first = resolve(factory, scope).get();
 
-    assertThat(factory.get(scope)).isSameAs(first);
-    assertThat(factory.get(SimulationScope.of(otherSimulation))).isNotSameAs(
-      first
-    );
+    assertThat(resolve(factory, scope).get()).isSameAs(first);
+    assertThat(
+      resolve(factory, SimulationScope.of(otherSimulation)).get()
+    ).isNotSameAs(first);
   }
 }

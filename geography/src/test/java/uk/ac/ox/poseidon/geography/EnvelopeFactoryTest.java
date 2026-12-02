@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.geography;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scope;
@@ -45,7 +46,7 @@ class EnvelopeFactoryTest {
     final EnvelopeFactory factory = new EnvelopeFactory(minX, maxX, minY, maxY);
 
     // Call the method under test
-    final Envelope envelope = factory.get(Scope.GLOBAL_SCOPE);
+    final Envelope envelope = resolve(factory, Scope.GLOBAL_SCOPE).get();
 
     // Verify results
     assertThat(envelope).isNotNull();
@@ -65,7 +66,7 @@ class EnvelopeFactoryTest {
     final EnvelopeFactory factory = new EnvelopeFactory(minX, maxX, minY, maxY);
 
     // Call the method under test
-    final Envelope envelope = factory.get(Scope.GLOBAL_SCOPE);
+    final Envelope envelope = resolve(factory, Scope.GLOBAL_SCOPE).get();
 
     // Verify results
     assertThat(envelope).isNotNull();
@@ -81,7 +82,7 @@ class EnvelopeFactoryTest {
     final EnvelopeFactory factory = EnvelopeFactory.builder().build();
 
     // Call the method under test
-    final Envelope envelope = factory.get(Scope.GLOBAL_SCOPE);
+    final Envelope envelope = resolve(factory, Scope.GLOBAL_SCOPE).get();
 
     // Verify results
     assertThat(envelope).isNotNull();

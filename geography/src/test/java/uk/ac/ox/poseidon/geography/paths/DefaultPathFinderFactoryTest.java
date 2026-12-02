@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 
@@ -60,10 +61,14 @@ class DefaultPathFinderFactoryTest {
       globally(mock(DistanceCalculator.class))
     );
 
-    final GridPathFinder first = factory.get(SimulationScope.of(simulation));
-    final GridPathFinder second = factory.get(
+    final GridPathFinder first = resolve(
+      factory,
+      SimulationScope.of(simulation)
+    ).get();
+    final GridPathFinder second = resolve(
+      factory,
       SimulationScope.of(otherSimulation)
-    );
+    ).get();
 
     assertThat(first).isNotSameAs(second);
   }
@@ -77,8 +82,8 @@ class DefaultPathFinderFactoryTest {
     );
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
 
-    final GridPathFinder first = factory.get(scope);
-    final GridPathFinder second = factory.get(scope);
+    final GridPathFinder first = resolve(factory, scope).get();
+    final GridPathFinder second = resolve(factory, scope).get();
 
     assertThat(first).isSameAs(second);
   }
@@ -95,11 +100,11 @@ class DefaultPathFinderFactoryTest {
     );
     final Cell cell = new Cell(1, 1);
 
-    factory
-      .get(SimulationScope.of(simulation))
+    resolve(factory, SimulationScope.of(simulation))
+      .get()
       .getAccessibleWaterNeighbours(cell, 1);
-    factory
-      .get(SimulationScope.of(otherSimulation))
+    resolve(factory, SimulationScope.of(otherSimulation))
+      .get()
       .getAccessibleWaterNeighbours(cell, 1);
 
     verify(modelGrid, times(1)).getNeighbours(cell, 1);

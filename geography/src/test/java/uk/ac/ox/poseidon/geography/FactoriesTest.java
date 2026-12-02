@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.Factories.envelope;
 
@@ -33,14 +34,14 @@ final class FactoriesTest {
 
   @Test
   void coordinateBuildsTheGivenLongitudeAndLatitude() {
-    assertThat(coordinate(3.5, -40.25).get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(coordinate(3.5, -40.25), GLOBAL_SCOPE).get()).isEqualTo(
       new Coordinate(3.5, -40.25)
     );
   }
 
   @Test
   void envelopeBuildsTheGivenBounds() {
-    assertThat(envelope(1, 5, 10, 12).get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(envelope(1, 5, 10, 12), GLOBAL_SCOPE).get()).isEqualTo(
       new Envelope(1, 5, 10, 12)
     );
   }

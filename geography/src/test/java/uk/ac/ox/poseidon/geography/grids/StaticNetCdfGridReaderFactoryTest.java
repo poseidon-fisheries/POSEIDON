@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.io.IOException;
@@ -56,7 +57,7 @@ class StaticNetCdfGridReaderFactoryTest {
       );
 
     assertThatCode(() ->
-      factory.get(Scope.GLOBAL_SCOPE)
+      resolve(factory, Scope.GLOBAL_SCOPE).get()
     ).doesNotThrowAnyException();
   }
 
@@ -70,9 +71,10 @@ class StaticNetCdfGridReaderFactoryTest {
         "latitude",
         "longitude"
       );
-    final Supplier<StaticNetCdfGridReader> supplier = factory.get(
+    final Supplier<StaticNetCdfGridReader> supplier = resolve(
+      factory,
       Scope.GLOBAL_SCOPE
-    );
+    ).get();
 
     try (
       final StaticNetCdfGridReader first = supplier.get();

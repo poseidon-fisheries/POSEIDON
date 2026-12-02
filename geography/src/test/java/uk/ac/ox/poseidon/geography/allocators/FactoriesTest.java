@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.geography.allocators;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
@@ -50,7 +51,10 @@ final class FactoriesTest {
 
   @Test
   void supplierAllocatorFromAConstantGivesThatValueEverywhere() {
-    final Allocator allocator = supplierAllocator(2.5).get(simulationScope);
+    final Allocator allocator = resolve(
+      supplierAllocator(2.5),
+      simulationScope
+    ).get();
 
     assertThat(allocator.applyAsDouble(cell)).isEqualTo(2.5);
     assertThat(allocator.applyAsDouble(new Cell(0, 0))).isEqualTo(2.5);
@@ -58,9 +62,10 @@ final class FactoriesTest {
 
   @Test
   void supplierAllocatorFromAReporterFactoryGivesThatValueEverywhere() {
-    final Allocator allocator = supplierAllocator(constant(4.0)).get(
+    final Allocator allocator = resolve(
+      supplierAllocator(constant(4.0)),
       simulationScope
-    );
+    ).get();
 
     assertThat(allocator.applyAsDouble(cell)).isEqualTo(4.0);
   }
@@ -69,10 +74,10 @@ final class FactoriesTest {
   void filteredAllocatorGivesNaNWhereThePredicateFails() {
     final Reporter<Void, Cell, Boolean> predicate = (ignored, c) ->
       c.getX() == 1;
-    final Allocator allocator = filteredAllocator(
-      supplierAllocator(3.0),
-      globalReporter(predicate)
-    ).get(simulationScope);
+    final Allocator allocator = resolve(
+      filteredAllocator(supplierAllocator(3.0), globalReporter(predicate)),
+      simulationScope
+    ).get();
 
     assertThat(allocator.applyAsDouble(cell)).isEqualTo(3.0);
     assertThat(allocator.applyAsDouble(new Cell(0, 2))).isNaN();

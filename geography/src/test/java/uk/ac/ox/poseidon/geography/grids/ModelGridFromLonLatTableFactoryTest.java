@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridFromLonLatTable;
 
@@ -45,9 +46,10 @@ final class ModelGridFromLonLatTableFactoryTest {
       new double[] { 1.5, 0, -1.5 }
     );
 
-    final var grid = modelGridFromLonLatTable(globally(table), 10, 0.25).get(
+    final var grid = resolve(
+      modelGridFromLonLatTable(globally(table), 10, 0.25),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(grid.getEnvelope()).isEqualTo(new Envelope(1, 6, -1.75, 1.75));
     assertThat(grid.getGridWidth()).isEqualTo(10);
@@ -61,9 +63,10 @@ final class ModelGridFromLonLatTableFactoryTest {
   void zeroPaddingPreservesTheCoordinatesExactBounds() {
     final var table = table(new double[] { 1, 5 }, new double[] { 10, 12 });
 
-    final var grid = modelGridFromLonLatTable(globally(table), 8, 0).get(
+    final var grid = resolve(
+      modelGridFromLonLatTable(globally(table), 8, 0),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(grid.getEnvelope()).isEqualTo(new Envelope(1, 5, 10, 12));
     assertThat(grid.getGridWidth()).isEqualTo(8);
@@ -81,9 +84,10 @@ final class ModelGridFromLonLatTableFactoryTest {
       new double[] { 0, heightInDegrees }
     );
 
-    final var grid = modelGridFromLonLatTable(globally(table), 4, 0).get(
+    final var grid = resolve(
+      modelGridFromLonLatTable(globally(table), 4, 0),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(grid.getGridWidth()).isEqualTo(4);
     assertThat(grid.getGridHeight()).isEqualTo(expectedHeight);
@@ -93,9 +97,10 @@ final class ModelGridFromLonLatTableFactoryTest {
   void aSingleCoordinateWithPaddingProducesACentredSquareGrid() {
     final var table = table(new double[] { 3 }, new double[] { 40 });
 
-    final var grid = modelGridFromLonLatTable(globally(table), 3, 0.5).get(
+    final var grid = resolve(
+      modelGridFromLonLatTable(globally(table), 3, 0.5),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(grid.getEnvelope()).isEqualTo(
       new Envelope(2.5, 3.5, 39.5, 40.5)

@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.suppliers.Factories.gridSum;
 
@@ -41,7 +42,9 @@ final class FactoriesTest {
     when(grid.getSum()).thenReturn(12.5);
 
     assertThat(
-      gridSum(globally(grid)).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(gridSum(globally(grid)), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(12.5);
   }
 }

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.distance;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.distance.Factories.cartesianDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.distance.Factories.equirectangularDistanceCalculator;
@@ -46,10 +47,10 @@ final class FactoriesTest {
 
   @Test
   void cartesianCalculatorScalesGridDistanceByTheCellSize() {
-    final DistanceCalculator calculator = cartesianDistanceCalculator(
-      globally(grid),
-      7.5
-    ).get(GLOBAL_SCOPE);
+    final DistanceCalculator calculator = resolve(
+      cartesianDistanceCalculator(globally(grid), 7.5),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(calculator).isInstanceOf(CartesianDistanceCalculator.class);
     assertThat(calculator.distanceInKm(start, end)).isEqualTo(7.5);
@@ -57,9 +58,10 @@ final class FactoriesTest {
 
   @Test
   void haversineCalculatorMeasuresOneDegreeOfLongitudeAtTheEquator() {
-    final DistanceCalculator calculator = haversineDistanceCalculator(
-      globally(grid)
-    ).get(GLOBAL_SCOPE);
+    final DistanceCalculator calculator = resolve(
+      haversineDistanceCalculator(globally(grid)),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(calculator).isInstanceOf(HaversineDistanceCalculator.class);
     assertThat(calculator.distanceInKm(start, end)).isGreaterThan(100);
@@ -67,9 +69,10 @@ final class FactoriesTest {
 
   @Test
   void equirectangularCalculatorMeasuresOneDegreeOfLongitudeAtTheEquator() {
-    final DistanceCalculator calculator = equirectangularDistanceCalculator(
-      globally(grid)
-    ).get(GLOBAL_SCOPE);
+    final DistanceCalculator calculator = resolve(
+      equirectangularDistanceCalculator(globally(grid)),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(calculator).isInstanceOf(
       EquirectangularDistanceCalculator.class

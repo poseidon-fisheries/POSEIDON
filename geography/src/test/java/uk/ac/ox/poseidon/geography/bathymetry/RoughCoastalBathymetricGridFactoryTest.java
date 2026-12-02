@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import ec.util.MersenneTwisterFast;
@@ -59,7 +60,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
   void initialLandOccupiesTheConfiguredEasternColumns() {
     final var modelGrid = grid(4, 2);
 
-    final var bathymetricGrid = factory(modelGrid).get(scope);
+    final var bathymetricGrid = resolve(factory(modelGrid), scope).get();
 
     assertThat(bathymetricGrid.getModelGrid()).isSameAs(modelGrid);
     assertThat(bathymetricGrid.getElevation(new Cell(0, 0))).isEqualTo(-4);
@@ -83,7 +84,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .maximumLandWidth(maximumLandWidth)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getAllCells().map(bathymetricGrid::getElevation))
       .hasSize(8)
@@ -98,7 +99,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .minimumElevation(minimumElevation)
       .build();
 
-    assertThatThrownBy(() -> factory.get(scope)).isInstanceOf(
+    assertThatThrownBy(() -> resolve(factory, scope).get()).isInstanceOf(
       IllegalStateException.class
     );
   }
@@ -111,7 +112,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .maximumElevation(maximumElevation)
       .build();
 
-    assertThatThrownBy(() -> factory.get(scope)).isInstanceOf(
+    assertThatThrownBy(() -> resolve(factory, scope).get()).isInstanceOf(
       IllegalStateException.class
     );
   }
@@ -123,7 +124,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .coastalRoughness(1)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getWaterCells()).containsExactlyInAnyOrder(
       new Cell(0, 0),
@@ -149,7 +150,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .probabilityOfFlippingLandToWater(probability)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getLandCells()).containsExactlyInAnyOrder(
       new Cell(2, 0),
@@ -168,7 +169,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .maximumLandWidth(4)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getWaterCells()).isEmpty();
     assertThat(bathymetricGrid.getAllCells().map(bathymetricGrid::getElevation))
@@ -184,7 +185,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .maximumLandWidth(3)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getWaterCells()).containsExactlyInAnyOrder(
       new Cell(0, 0),
@@ -205,7 +206,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .coastalRoughness(1)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getLandCells()).containsExactlyInAnyOrder(
       new Cell(2, 0),
@@ -237,7 +238,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .smoothingStrength(smoothingStrength)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getElevation(new Cell(0, 0))).isEqualTo(
       expectedWest
@@ -255,7 +256,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .smoothingIterations(1)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getElevation(new Cell(0, 0))).isEqualTo(-3);
     assertThat(bathymetricGrid.getElevation(new Cell(1, 0))).isEqualTo(1.5);
@@ -268,7 +269,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       .smoothingIterations(1)
       .build();
 
-    final var bathymetricGrid = factory.get(scope);
+    final var bathymetricGrid = resolve(factory, scope).get();
 
     assertThat(bathymetricGrid.getElevation(new Cell(0, 0))).isEqualTo(-4);
     assertThat(bathymetricGrid.getElevation(new Cell(1, 0))).isEqualTo(-3.25);

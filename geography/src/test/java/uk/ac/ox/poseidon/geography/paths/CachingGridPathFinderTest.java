@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 
 import java.util.List;
@@ -58,7 +59,7 @@ final class CachingGridPathFinderTest {
   private final MutablePortGrid portGrid = new MutablePortGrid(
     bathymetricGrid,
     Map.of(
-      port("P", "Port P").get(Scope.GLOBAL_SCOPE),
+      resolve(port("P", "Port P"), Scope.GLOBAL_SCOPE).get(),
       modelGrid.toCoordinate(new Cell(0, 0))
     )
   );
