@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.ComponentsTest.isCollected;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import java.lang.ref.Reference;
@@ -102,7 +103,9 @@ class GlobalProductSharingTest {
     final NewObjectGlobalFactory copy = factory.toBuilder().build();
 
     assertThat(copy).isEqualTo(factory);
-    assertThat(copy.get(GLOBAL_SCOPE)).isNotSameAs(factory.get(GLOBAL_SCOPE));
+    assertThat(resolve(copy, GLOBAL_SCOPE).get()).isNotSameAs(
+      resolve(factory, GLOBAL_SCOPE).get()
+    );
   }
 
   @Test
@@ -122,7 +125,7 @@ class GlobalProductSharingTest {
   ) {
     final NewObjectDerivedFactory<Scope> factory =
       new NewObjectDerivedFactory<>(input);
-    factory.get(GLOBAL_SCOPE);
+    resolve(factory, GLOBAL_SCOPE).get();
     return new WeakReference<>(factory);
   }
 

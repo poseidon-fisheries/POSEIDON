@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -152,7 +153,7 @@ class ScenarioCheckTest {
 
     @Override
     protected Object newInstance(final Scope scope) {
-      children.forEach(child -> child.get(scope));
+      children.forEach(child -> resolve(child, scope).get());
       return new Object();
     }
   }

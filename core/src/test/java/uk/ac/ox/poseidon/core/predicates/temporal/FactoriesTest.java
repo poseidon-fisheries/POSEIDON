@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.predicates.temporal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.afterDate;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.afterDateTime;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.afterTime;
@@ -72,52 +73,58 @@ class FactoriesTest {
 
   @Test
   void afterTimeFromAConstantFactoryIsTrueOnlyAfterTheReference() {
-    assertAfterTime(afterTime(timeFactory).get(GLOBAL_SCOPE));
+    assertAfterTime(resolve(afterTime(timeFactory), GLOBAL_SCOPE).get());
   }
 
   @Test
   void afterTimeFromAReporterFactoryIsTrueOnlyAfterTheReference() {
-    assertAfterTime(afterTime(timeValue).get(GLOBAL_SCOPE));
+    assertAfterTime(resolve(afterTime(timeValue), GLOBAL_SCOPE).get());
   }
 
   @Test
   void afterDateFromAConstantFactoryIsTrueOnlyAfterTheReference() {
-    assertAfterDate(afterDate(dateFactory).get(GLOBAL_SCOPE));
+    assertAfterDate(resolve(afterDate(dateFactory), GLOBAL_SCOPE).get());
   }
 
   @Test
   void afterDateTimeFromAConstantFactoryIsTrueOnlyAfterTheReference() {
-    assertAfterDateTime(afterDateTime(dateTimeFactory).get(GLOBAL_SCOPE));
+    assertAfterDateTime(
+      resolve(afterDateTime(dateTimeFactory), GLOBAL_SCOPE).get()
+    );
   }
 
   @Test
   void timeIsBeforeFromAConstantFactoryIsTrueOnlyBeforeTheReference() {
-    assertTimeIsBefore(timeIsBefore(timeFactory).get(GLOBAL_SCOPE));
+    assertTimeIsBefore(resolve(timeIsBefore(timeFactory), GLOBAL_SCOPE).get());
   }
 
   @Test
   void timeIsBeforeFromAReporterFactoryIsTrueOnlyBeforeTheReference() {
-    assertTimeIsBefore(timeIsBefore(timeValue).get(GLOBAL_SCOPE));
+    assertTimeIsBefore(resolve(timeIsBefore(timeValue), GLOBAL_SCOPE).get());
   }
 
   @Test
   void dateIsBeforeFromAConstantFactoryIsTrueOnlyBeforeTheReference() {
-    assertDateIsBefore(dateIsBefore(dateFactory).get(GLOBAL_SCOPE));
+    assertDateIsBefore(resolve(dateIsBefore(dateFactory), GLOBAL_SCOPE).get());
   }
 
   @Test
   void dateIsBeforeFromAReporterFactoryIsTrueOnlyBeforeTheReference() {
-    assertDateIsBefore(dateIsBefore(dateValue).get(GLOBAL_SCOPE));
+    assertDateIsBefore(resolve(dateIsBefore(dateValue), GLOBAL_SCOPE).get());
   }
 
   @Test
   void dateTimeIsBeforeFromAConstantFactoryIsTrueOnlyBeforeTheReference() {
-    assertDateTimeIsBefore(dateTimeIsBefore(dateTimeFactory).get(GLOBAL_SCOPE));
+    assertDateTimeIsBefore(
+      resolve(dateTimeIsBefore(dateTimeFactory), GLOBAL_SCOPE).get()
+    );
   }
 
   @Test
   void dateTimeIsBeforeFromAReporterFactoryIsTrueOnlyBeforeTheReference() {
-    assertDateTimeIsBefore(dateTimeIsBefore(dateTimeValue).get(GLOBAL_SCOPE));
+    assertDateTimeIsBefore(
+      resolve(dateTimeIsBefore(dateTimeValue), GLOBAL_SCOPE).get()
+    );
   }
 
   private static void assertAfterTime(

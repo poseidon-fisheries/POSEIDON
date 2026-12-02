@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -67,7 +68,7 @@ class PairTest {
       .second(new Value<>(1))
       .build();
 
-    assertThat(factory.get(GLOBAL_SCOPE)).isEqualTo(Pair.of("a", 1));
+    assertThat(resolve(factory, GLOBAL_SCOPE).get()).isEqualTo(Pair.of("a", 1));
   }
 
   @Getter

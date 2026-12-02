@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.core.utils.Factories.pair;
@@ -48,23 +49,26 @@ class FactoriesTest {
   void listOfFactoriesResolvesEachInOrder() {
     final ListFactory<Scope, Object> factory = listOf(object("a"), object(1));
 
-    assertThat(factory.get(GLOBAL_SCOPE)).containsExactly("a", 1);
+    assertThat(resolve(factory, GLOBAL_SCOPE).get()).containsExactly("a", 1);
   }
 
   @Test
   void listOfLiteralsWrapsThemAsAList() {
-    assertThat(listOf("a", "b").get(GLOBAL_SCOPE)).containsExactly("a", "b");
-  }
-
-  @Test
-  void pairResolvesBothInputs() {
-    assertThat(pair(object("a"), object(1)).get(GLOBAL_SCOPE)).isEqualTo(
-      Pair.of("a", 1)
+    assertThat(resolve(listOf("a", "b"), GLOBAL_SCOPE).get()).containsExactly(
+      "a",
+      "b"
     );
   }
 
   @Test
+  void pairResolvesBothInputs() {
+    assertThat(
+      resolve(pair(object("a"), object(1)), GLOBAL_SCOPE).get()
+    ).isEqualTo(Pair.of("a", 1));
+  }
+
+  @Test
   void runIdIsTheSimulationsId() {
-    assertThat(runId().get(scope)).isEqualTo(simulation.getId());
+    assertThat(resolve(runId(), scope).get()).isEqualTo(simulation.getId());
   }
 }

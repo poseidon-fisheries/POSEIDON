@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.events.Factories.eventClearer;
 import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
@@ -51,7 +52,7 @@ class FactoriesTest {
     final EventManager eventManager = mock(EventManager.class);
     when(simulation.getEventManager()).thenReturn(eventManager);
 
-    final EventPublisher publisher = eventPublisher().get(scope);
+    final EventPublisher publisher = resolve(eventPublisher(), scope).get();
 
     assertThat(publisher).isSameAs(eventManager);
   }
@@ -71,7 +72,7 @@ class FactoriesTest {
       globally(accumulator)
     );
 
-    factory.get(scope).step(simulation);
+    resolve(factory, scope).get().step(simulation);
 
     assertThat(accumulator.getEvents()).isEmpty();
   }
@@ -81,9 +82,10 @@ class FactoriesTest {
     final EventManager eventManager = mock(EventManager.class);
     when(simulation.getEventManager()).thenReturn(eventManager);
 
-    final SimpleListener<String> listener = new StringListenerFactory().get(
+    final SimpleListener<String> listener = resolve(
+      new StringListenerFactory(),
       scope
-    );
+    ).get();
 
     verify(eventManager).addListener(listener);
   }

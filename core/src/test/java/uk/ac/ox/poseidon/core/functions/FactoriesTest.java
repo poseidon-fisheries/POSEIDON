@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core.functions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.combinedDuration;
 import static uk.ac.ox.poseidon.core.functions.Factories.floorMapLookup;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapEntry;
@@ -69,10 +70,10 @@ class FactoriesTest {
 
   @Test
   void aLookupFindsTheReportedKey() {
-    final Reporter<String, Integer, String> mapping = mapLookup(
-      plusLength,
-      names
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Integer, String> mapping = resolve(
+      mapLookup(plusLength, names),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(mapping.apply("ab", 3)).isEqualTo("five");
     assertThatThrownBy(() -> mapping.apply("ab", 2))
       .isInstanceOf(NoSuchElementException.class)
@@ -81,11 +82,10 @@ class FactoriesTest {
 
   @Test
   void aLookupFallsBackOnItsDefault() {
-    final Reporter<String, Integer, String> mapping = mapLookup(
-      plusLength,
-      names,
-      "none"
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Integer, String> mapping = resolve(
+      mapLookup(plusLength, names, "none"),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(mapping.apply("ab", 3)).isEqualTo("five");
     assertThat(mapping.apply("ab", 2)).isEqualTo("none");
   }
@@ -97,10 +97,10 @@ class FactoriesTest {
 
   @Test
   void aFloorLookupFindsTheNearestEarlierEntry() {
-    final Reporter<String, Integer, String> mapping = floorMapLookup(
-      plusLength,
-      series
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Integer, String> mapping = resolve(
+      floorMapLookup(plusLength, series),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(mapping.apply("ab", 1)).isEqualTo("three");
     assertThat(mapping.apply("ab", 2)).isEqualTo("three");
     assertThat(mapping.apply("ab", 3)).isEqualTo("five");
@@ -115,10 +115,10 @@ class FactoriesTest {
     final NavigableMap<Integer, String> map = new TreeMap<>();
     map.put(2, null);
 
-    final Reporter<String, Object, String> reporter = floorMapLookup(
-      contextLength,
-      globally(map)
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Object, String> reporter = resolve(
+      floorMapLookup(contextLength, globally(map)),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(reporter.apply("abc", null)).isNull();
   }
 
@@ -134,10 +134,13 @@ class FactoriesTest {
         )
       )
     );
-    final Reporter<String, LocalDate, String> mapping = floorMapLookup(
-      globalReporter((String context, LocalDate date) -> date),
-      prices
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, LocalDate, String> mapping = resolve(
+      floorMapLookup(
+        globalReporter((String context, LocalDate date) -> date),
+        prices
+      ),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(mapping.apply("", LocalDate.of(2026, 3, 15))).isEqualTo("low");
     assertThat(mapping.apply("", LocalDate.of(2026, 7, 1))).isEqualTo("high");
     assertThatThrownBy(() -> mapping.apply("", LocalDate.of(2025, 12, 31)))
@@ -152,38 +155,41 @@ class FactoriesTest {
 
   @Test
   void aLookupReturnsAnEntrysNullValueRatherThanItsDefault() {
-    final Reporter<String, Object, String> reporter = mapLookup(
-      contextLength,
-      withNullValue,
-      "none"
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Object, String> reporter = resolve(
+      mapLookup(contextLength, withNullValue, "none"),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(reporter.apply("ab", null)).isNull();
     assertThat(reporter.apply("abc", null)).isEqualTo("none");
   }
 
   @Test
   void aLookupWithoutDefaultReturnsAnEntrysNullValue() {
-    final Reporter<String, Object, String> reporter = mapLookup(
-      contextLength,
-      withNullValue
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Object, String> reporter = resolve(
+      mapLookup(contextLength, withNullValue),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(reporter.apply("ab", null)).isNull();
   }
 
   @Test
   void anEntryWithANullValueIsFoundWhenResolved() {
-    assertThat(mapEntry(withNullValue, 2).get(GLOBAL_SCOPE)).isNull();
+    assertThat(
+      resolve(mapEntry(withNullValue, 2), GLOBAL_SCOPE).get()
+    ).isNull();
   }
 
   @Test
   void anEntryIsFoundWhenResolved() {
-    assertThat(mapEntry(names, 3).get(GLOBAL_SCOPE)).isEqualTo("three");
+    assertThat(resolve(mapEntry(names, 3), GLOBAL_SCOPE).get()).isEqualTo(
+      "three"
+    );
   }
 
   @Test
   void aMissingEntryThrowsWhenResolved() {
     final var entry = mapEntry(names, 4);
-    assertThatThrownBy(() -> entry.get(GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(entry, GLOBAL_SCOPE).get())
       .isInstanceOf(NoSuchElementException.class)
       .hasMessageContaining("4");
   }
@@ -192,26 +198,29 @@ class FactoriesTest {
   void reportedDurationsAddUp() {
     final ReporterFactory<Scope, String, Integer, Duration> hours =
       globalReporter((context, i) -> Duration.ofHours(i + context.length()));
-    final Reporter<String, Integer, Duration> mapping = combinedDuration(
-      hours,
-      constant(globally(Duration.ofHours(2)))
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Integer, Duration> mapping = resolve(
+      combinedDuration(hours, constant(globally(Duration.ofHours(2)))),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(mapping.apply("a", 1)).isEqualTo(Duration.ofHours(4));
   }
 
   @Test
   void someAlwaysHoldsTheDelegatesResult() {
-    final Reporter<String, Object, Optional<Integer>> reporter = some(
-      contextLength
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Object, Optional<Integer>> reporter = resolve(
+      some(contextLength),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(reporter.apply("abc", null)).contains(3);
   }
 
   @Test
   void aKeyJoinsTheReportedResults() {
-    final Reporter<String, Integer, String> mapping =
-      multiStringKeyFromFunctions(plusLength, constant("x")).get(GLOBAL_SCOPE);
+    final Reporter<String, Integer, String> mapping = resolve(
+      multiStringKeyFromFunctions(plusLength, constant("x")),
+      GLOBAL_SCOPE
+    ).get();
     assertThat(mapping.apply("a", 1)).isEqualTo(
       uk.ac.ox.poseidon.core.utils.Utils.multiStringKey(2, "x")
     );

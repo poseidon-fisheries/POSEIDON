@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.providers.math;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.maxDouble;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.minDouble;
@@ -62,16 +63,24 @@ class DoubleFactoriesTest {
     final Double maximum
   ) {
     assertThat(
-      minDouble(constant(a), constant(b)).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(minDouble(constant(a), constant(b)), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(minimum);
     assertThat(
-      maxDouble(constant(a), constant(b)).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(maxDouble(constant(a), constant(b)), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(maximum);
     assertThat(
-      minDouble(constant(a), b).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(minDouble(constant(a), b), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(minimum);
     assertThat(
-      maxDouble(constant(a), b).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(maxDouble(constant(a), b), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(maximum);
   }
 
@@ -94,8 +103,8 @@ class DoubleFactoriesTest {
         return givenContext[1];
       }
     );
-    final var minimum = minDouble(a, b).get(GLOBAL_SCOPE);
-    final var maximum = maxDouble(a, b).get(GLOBAL_SCOPE);
+    final var minimum = resolve(minDouble(a, b), GLOBAL_SCOPE).get();
+    final var maximum = resolve(maxDouble(a, b), GLOBAL_SCOPE).get();
 
     assertThat(readsOfA.get()).isZero();
     assertThat(readsOfB.get()).isZero();

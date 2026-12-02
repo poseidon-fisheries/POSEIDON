@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
@@ -127,7 +128,7 @@ public final class FactoryProducts {
     build.setAccessible(true);
     final Factory<Scope, ?> factory = (Factory<Scope, ?>) build.invoke(builder);
 
-    assertThat(factory.get(scope)).isNotNull();
+    assertThat(resolve(factory, scope).get()).isNotNull();
   }
 
   private static Object argumentOf(final Type type) {

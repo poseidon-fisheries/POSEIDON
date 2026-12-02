@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.providers.constant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.frozen;
 
@@ -85,8 +86,14 @@ class FrozenFactoryTest {
   void twoComponentsGivenOneFrozenFactoryReadTheSameDraw() {
     final var frozenDraw = frozen(draw);
 
-    final int first = new ReaderFactory<>(frozenDraw).get(trawlerScope);
-    final int second = new ReaderFactory<>(frozenDraw).get(trawlerScope);
+    final int first = resolve(
+      new ReaderFactory<>(frozenDraw),
+      trawlerScope
+    ).get();
+    final int second = resolve(
+      new ReaderFactory<>(frozenDraw),
+      trawlerScope
+    ).get();
 
     assertThat(second).isEqualTo(first);
     assertThat(counter).hasValue(1);
@@ -94,8 +101,14 @@ class FrozenFactoryTest {
 
   @Test
   void twoFrozenFactoriesGiveTwoDraws() {
-    final int first = new ReaderFactory<>(frozen(draw)).get(trawlerScope);
-    final int second = new ReaderFactory<>(frozen(draw)).get(trawlerScope);
+    final int first = resolve(
+      new ReaderFactory<>(frozen(draw)),
+      trawlerScope
+    ).get();
+    final int second = resolve(
+      new ReaderFactory<>(frozen(draw)),
+      trawlerScope
+    ).get();
 
     assertThat(second).isNotEqualTo(first);
     assertThat(counter).hasValue(2);
@@ -105,17 +118,17 @@ class FrozenFactoryTest {
   void eachAgentHasADrawOfItsOwn() {
     final var reader = new ReaderFactory<>(frozen(draw));
 
-    assertThat(reader.get(trawlerScope)).isEqualTo(1);
-    assertThat(reader.get(seinerScope)).isEqualTo(2);
+    assertThat(resolve(reader, trawlerScope).get()).isEqualTo(1);
+    assertThat(resolve(reader, seinerScope).get()).isEqualTo(2);
   }
 
   @Test
   void theSimulationHasOneDrawForTheRun() {
     final var frozenDraw = frozen(draw);
 
-    final var answer = frozenDraw.get(simulationScope);
+    final var answer = resolve(frozenDraw, simulationScope).get();
 
-    assertThat(frozenDraw.get(simulationScope)).isSameAs(answer);
+    assertThat(resolve(frozenDraw, simulationScope).get()).isSameAs(answer);
     assertThat(answer.apply(null, null)).isEqualTo(1);
   }
 
@@ -123,8 +136,12 @@ class FrozenFactoryTest {
   void theReporterIsReadWithItsOwnerAsContext() {
     final var frozenGear = frozen(new GearFactory());
 
-    assertThat(frozenGear.get(trawlerScope).apply(null, null)).isEqualTo("OTB");
-    assertThat(frozenGear.get(seinerScope).apply(null, null)).isEqualTo("PS");
+    assertThat(
+      resolve(frozenGear, trawlerScope).get().apply(null, null)
+    ).isEqualTo("OTB");
+    assertThat(
+      resolve(frozenGear, seinerScope).get().apply(null, null)
+    ).isEqualTo("PS");
   }
 
   @Getter

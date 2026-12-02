@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.aggregators;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.aggregators.Factories.maxAggregator;
 import static uk.ac.ox.poseidon.core.aggregators.Factories.meanAggregator;
 import static uk.ac.ox.poseidon.core.aggregators.Factories.medianAggregator;
@@ -40,30 +41,36 @@ class FactoriesTest {
 
   @Test
   void meanAggregatorResolvesToTheMean() {
-    assertThat(meanAggregator().get(GLOBAL_SCOPE).apply(numbers)).hasValue(3.0);
+    assertThat(
+      resolve(meanAggregator(), GLOBAL_SCOPE).get().apply(numbers)
+    ).hasValue(3.0);
   }
 
   @Test
   void minAggregatorResolvesToTheMinimum() {
-    assertThat(minAggregator().get(GLOBAL_SCOPE).apply(numbers)).hasValue(1.0);
+    assertThat(
+      resolve(minAggregator(), GLOBAL_SCOPE).get().apply(numbers)
+    ).hasValue(1.0);
   }
 
   @Test
   void maxAggregatorResolvesToTheMaximum() {
-    assertThat(maxAggregator().get(GLOBAL_SCOPE).apply(numbers)).hasValue(5.0);
+    assertThat(
+      resolve(maxAggregator(), GLOBAL_SCOPE).get().apply(numbers)
+    ).hasValue(5.0);
   }
 
   @Test
   void medianAggregatorResolvesToTheMedian() {
-    assertThat(medianAggregator().get(GLOBAL_SCOPE).apply(numbers)).hasValue(
-      3.0
-    );
+    assertThat(
+      resolve(medianAggregator(), GLOBAL_SCOPE).get().apply(numbers)
+    ).hasValue(3.0);
   }
 
   @Test
   void sumAggregatorResolvesToTheSum() {
-    assertThat(sumAggregator().get(GLOBAL_SCOPE).apply(numbers)).isEqualTo(
-      OptionalDouble.of(15.0)
-    );
+    assertThat(
+      resolve(sumAggregator(), GLOBAL_SCOPE).get().apply(numbers)
+    ).isEqualTo(OptionalDouble.of(15.0));
   }
 }

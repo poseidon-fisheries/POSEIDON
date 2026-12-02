@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
@@ -39,13 +40,17 @@ class ListFactoryTest {
       List.of(object("a"), object(1), object(2.5))
     );
 
-    assertThat(factory.get(GLOBAL_SCOPE)).containsExactly("a", 1, 2.5);
+    assertThat(resolve(factory, GLOBAL_SCOPE).get()).containsExactly(
+      "a",
+      1,
+      2.5
+    );
   }
 
   @Test
   void anEmptyListOfFactoriesResolvesToAnEmptyList() {
     final ListFactory<Scope, Object> factory = listOf(List.of());
 
-    assertThat(factory.get(GLOBAL_SCOPE)).isEmpty();
+    assertThat(resolve(factory, GLOBAL_SCOPE).get()).isEmpty();
   }
 }

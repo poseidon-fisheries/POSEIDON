@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.schedule;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledOnce;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledRepeating;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledRepeatingFromStart;
@@ -61,10 +62,10 @@ class FactoriesTest {
   void scheduledOnceSchedulesTheSteppableAndReturnsIt() {
     final LocalDateTime at = START.plusHours(2);
 
-    final Steppable result = scheduledOnce(
-      dateTime(at),
-      globally(recordFiring)
-    ).get(scope);
+    final Steppable result = resolve(
+      scheduledOnce(dateTime(at), globally(recordFiring)),
+      scope
+    ).get();
 
     assertThat(result).isSameAs(recordFiring);
     schedule.stepUntil(simulation, at.plusSeconds(1));
@@ -75,11 +76,10 @@ class FactoriesTest {
   void scheduledOnceWithAnOrderingSchedulesTheSteppableAndReturnsIt() {
     final LocalDateTime at = START.plusHours(2);
 
-    final Steppable result = scheduledOnce(
-      dateTime(at),
-      globally(recordFiring),
-      3
-    ).get(scope);
+    final Steppable result = resolve(
+      scheduledOnce(dateTime(at), globally(recordFiring), 3),
+      scope
+    ).get();
 
     assertThat(result).isSameAs(recordFiring);
     schedule.stepUntil(simulation, at.plusSeconds(1));
@@ -90,11 +90,10 @@ class FactoriesTest {
   void scheduledRepeatingSchedulesTheSteppableAtEveryInterval() {
     final LocalDateTime first = START.plusHours(1);
 
-    final Steppable result = scheduledRepeating(
-      dateTime(first),
-      hours(2),
-      globally(recordFiring)
-    ).get(scope);
+    final Steppable result = resolve(
+      scheduledRepeating(dateTime(first), hours(2), globally(recordFiring)),
+      scope
+    ).get();
 
     assertThat(result).isSameAs(recordFiring);
     schedule.stepUntil(simulation, START.plusHours(6));
@@ -109,12 +108,10 @@ class FactoriesTest {
   void scheduledRepeatingWithAnOrderingSchedulesAtEveryInterval() {
     final LocalDateTime first = START.plusHours(1);
 
-    final Steppable result = scheduledRepeating(
-      dateTime(first),
-      hours(2),
-      globally(recordFiring),
-      3
-    ).get(scope);
+    final Steppable result = resolve(
+      scheduledRepeating(dateTime(first), hours(2), globally(recordFiring), 3),
+      scope
+    ).get();
 
     assertThat(result).isSameAs(recordFiring);
     schedule.stepUntil(simulation, START.plusHours(6));
@@ -127,10 +124,10 @@ class FactoriesTest {
 
   @Test
   void scheduledRepeatingFromStartStartsAtTheSimulationsStart() {
-    final Steppable result = scheduledRepeatingFromStart(
-      hours(1),
-      globally(recordFiring)
-    ).get(scope);
+    final Steppable result = resolve(
+      scheduledRepeatingFromStart(hours(1), globally(recordFiring)),
+      scope
+    ).get();
 
     assertThat(result).isSameAs(recordFiring);
     schedule.stepUntil(simulation, START.plusHours(3));
@@ -143,11 +140,10 @@ class FactoriesTest {
 
   @Test
   void scheduledRepeatingFromStartWithAnOrderingStartsAtTheStart() {
-    final Steppable result = scheduledRepeatingFromStart(
-      hours(1),
-      globally(recordFiring),
-      3
-    ).get(scope);
+    final Steppable result = resolve(
+      scheduledRepeatingFromStart(hours(1), globally(recordFiring), 3),
+      scope
+    ).get();
 
     assertThat(result).isSameAs(recordFiring);
     schedule.stepUntil(simulation, START.plusHours(3));
@@ -164,10 +160,10 @@ class FactoriesTest {
     final Steppable first = _ -> runs.add("first");
     final Steppable second = _ -> runs.add("second");
 
-    final Steppable sequence = steppableSequence(
-      globally(first),
-      globally(second)
-    ).get(scope);
+    final Steppable sequence = resolve(
+      steppableSequence(globally(first), globally(second)),
+      scope
+    ).get();
     sequence.step(simulation);
 
     assertThat(sequence).isInstanceOf(Sequence.class);
@@ -180,10 +176,10 @@ class FactoriesTest {
     final Steppable first = _ -> runs.add("first");
     final Steppable second = _ -> runs.add("second");
 
-    final RandomSequence sequence = steppableRandomSequence(
-      globally(first),
-      globally(second)
-    ).get(scope);
+    final RandomSequence sequence = resolve(
+      steppableRandomSequence(globally(first), globally(second)),
+      scope
+    ).get();
     sequence.step(simulation);
 
     assertThat(runs).containsExactlyInAnyOrder("first", "second");

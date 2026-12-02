@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core.time;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.time.Factories.date;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTimeAfterStarting;
@@ -71,41 +72,51 @@ class FactoriesTest {
 
   @Test
   void aDurationIsTheSumOfItsParts() {
-    assertThat(duration(1, 2, 3, 4).get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(duration(1, 2, 3, 4), GLOBAL_SCOPE).get()).isEqualTo(
       Duration.ofDays(1).plusHours(2).plusMinutes(3).plusSeconds(4)
     );
   }
 
   @Test
   void aDurationParsesAnIso8601String() {
-    assertThat(duration("PT1H30M").get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(duration("PT1H30M"), GLOBAL_SCOPE).get()).isEqualTo(
       Duration.ofMinutes(90)
     );
   }
 
   @Test
   void daysHoursMinutesAndSecondsAreWholeDurations() {
-    assertThat(days(2).get(GLOBAL_SCOPE)).isEqualTo(Duration.ofDays(2));
-    assertThat(hours(3).get(GLOBAL_SCOPE)).isEqualTo(Duration.ofHours(3));
-    assertThat(minutes(4).get(GLOBAL_SCOPE)).isEqualTo(Duration.ofMinutes(4));
-    assertThat(seconds(5).get(GLOBAL_SCOPE)).isEqualTo(Duration.ofSeconds(5));
+    assertThat(resolve(days(2), GLOBAL_SCOPE).get()).isEqualTo(
+      Duration.ofDays(2)
+    );
+    assertThat(resolve(hours(3), GLOBAL_SCOPE).get()).isEqualTo(
+      Duration.ofHours(3)
+    );
+    assertThat(resolve(minutes(4), GLOBAL_SCOPE).get()).isEqualTo(
+      Duration.ofMinutes(4)
+    );
+    assertThat(resolve(seconds(5), GLOBAL_SCOPE).get()).isEqualTo(
+      Duration.ofSeconds(5)
+    );
   }
 
   @Test
   void aPeriodIsTheSumOfItsParts() {
-    assertThat(period("P1Y2M3D").get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(period("P1Y2M3D"), GLOBAL_SCOPE).get()).isEqualTo(
       Period.of(1, 2, 3)
     );
-    assertThat(period(Period.of(4, 5, 6)).get(GLOBAL_SCOPE)).isEqualTo(
-      Period.of(4, 5, 6)
-    );
+    assertThat(
+      resolve(period(Period.of(4, 5, 6)), GLOBAL_SCOPE).get()
+    ).isEqualTo(Period.of(4, 5, 6));
   }
 
   @Test
   void aDateTimeIsTheGivenDateAndTime() {
     final LocalDateTime dateTime = LocalDateTime.of(2025, 6, 1, 7, 8, 9);
 
-    assertThat(dateTime(dateTime).get(GLOBAL_SCOPE)).isEqualTo(dateTime);
+    assertThat(resolve(dateTime(dateTime), GLOBAL_SCOPE).get()).isEqualTo(
+      dateTime
+    );
   }
 
   @Test
@@ -123,48 +134,50 @@ class FactoriesTest {
     assertThatThrownBy(() -> new DurationFactory(Duration.ofNanos(1)))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("fractional");
-    assertThat(new DurationFactory("PT1M30S").get(GLOBAL_SCOPE)).isEqualTo(
-      Duration.ofSeconds(90)
-    );
     assertThat(
-      new DurationFactory(Duration.ofSeconds(90)).get(GLOBAL_SCOPE)
+      resolve(new DurationFactory("PT1M30S"), GLOBAL_SCOPE).get()
+    ).isEqualTo(Duration.ofSeconds(90));
+    assertThat(
+      resolve(new DurationFactory(Duration.ofSeconds(90)), GLOBAL_SCOPE).get()
     ).isEqualTo(Duration.ofSeconds(90));
   }
 
   void startOfIsMidnightOfTheGivenDate() {
-    assertThat(startOf(LocalDate.of(2020, 2, 3)).get(GLOBAL_SCOPE)).isEqualTo(
-      LocalDateTime.of(2020, 2, 3, 0, 0)
-    );
+    assertThat(
+      resolve(startOf(LocalDate.of(2020, 2, 3)), GLOBAL_SCOPE).get()
+    ).isEqualTo(LocalDateTime.of(2020, 2, 3, 0, 0));
   }
 
   @Test
   void aTimeIsTheGivenTimeOfDay() {
-    assertThat(time(1, 2, 3).get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(time(1, 2, 3), GLOBAL_SCOPE).get()).isEqualTo(
       LocalTime.of(1, 2, 3)
     );
   }
 
   @Test
   void aDateIsTheGivenDate() {
-    assertThat(date(2020, 2, 3).get(GLOBAL_SCOPE)).isEqualTo(
+    assertThat(resolve(date(2020, 2, 3), GLOBAL_SCOPE).get()).isEqualTo(
       LocalDate.of(2020, 2, 3)
     );
-    assertThat(date(LocalDate.of(2020, 2, 3)).get(GLOBAL_SCOPE)).isEqualTo(
-      LocalDate.of(2020, 2, 3)
-    );
+    assertThat(
+      resolve(date(LocalDate.of(2020, 2, 3)), GLOBAL_SCOPE).get()
+    ).isEqualTo(LocalDate.of(2020, 2, 3));
   }
 
   @Test
   void dateTimeAfterStartingAddsTheAmountToTheSimulationsStart() {
     assertThat(
-      dateTimeAfterStarting(duration(0, 5, 0, 0)).get(scope)
+      resolve(dateTimeAfterStarting(duration(0, 5, 0, 0)), scope).get()
     ).isEqualTo(START.plusHours(5));
   }
 
   @Test
   void anExponentiallyDistributedDurationResolvesItsSupplier() {
-    final ExponentiallyDistributedDuration supplier =
-      exponentiallyDistributedDuration(seconds(2)).get(scope);
+    final ExponentiallyDistributedDuration supplier = resolve(
+      exponentiallyDistributedDuration(seconds(2)),
+      scope
+    ).get();
 
     assertThat(supplier.get()).isPositive();
   }

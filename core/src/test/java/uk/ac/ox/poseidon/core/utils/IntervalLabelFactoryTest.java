@@ -26,6 +26,7 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
@@ -51,12 +52,15 @@ class IntervalLabelFactoryTest {
     globalReporter((context, _) -> (double) context.length());
 
   private Reporter<Object, Double, String> threeIntervals() {
-    return intervalLabel(
-      number,
-      entry("VL0006", 0.0),
-      entry("VL0612", 6.0),
-      entry("VL12XX", 12.0)
-    ).get(GLOBAL_SCOPE);
+    return resolve(
+      intervalLabel(
+        number,
+        entry("VL0006", 0.0),
+        entry("VL0612", 6.0),
+        entry("VL12XX", 12.0)
+      ),
+      GLOBAL_SCOPE
+    ).get();
   }
 
   @Test
@@ -104,11 +108,14 @@ class IntervalLabelFactoryTest {
 
   @Test
   void aFirstBoundOfMinusInfinityLabelsEveryNumberBelow() {
-    final Reporter<Object, Double, String> label = intervalLabel(
-      number,
-      entry("low", Double.NEGATIVE_INFINITY),
-      entry("high", 0.0)
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Double, String> label = resolve(
+      intervalLabel(
+        number,
+        entry("low", Double.NEGATIVE_INFINITY),
+        entry("high", 0.0)
+      ),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(label.apply(null, -1e300)).isEqualTo("low");
     assertThat(label.apply(null, Double.NEGATIVE_INFINITY)).isEqualTo("low");
@@ -117,12 +124,15 @@ class IntervalLabelFactoryTest {
 
   @Test
   void theOrderTheIntervalsAreWrittenInDoesNotMatter() {
-    final Reporter<Object, Double, String> label = intervalLabel(
-      number,
-      entry("VL12XX", 12.0),
-      entry("VL0006", 0.0),
-      entry("VL0612", 6.0)
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Double, String> label = resolve(
+      intervalLabel(
+        number,
+        entry("VL12XX", 12.0),
+        entry("VL0006", 0.0),
+        entry("VL0612", 6.0)
+      ),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(label.apply(null, 7.0)).isEqualTo("VL0612");
     assertThat(label.apply(null, 13.0)).isEqualTo("VL12XX");
@@ -131,11 +141,10 @@ class IntervalLabelFactoryTest {
 
   @Test
   void labelsTheNumberReadFromTheContext() {
-    final Reporter<String, Object, String> label = intervalLabel(
-      contextLength,
-      entry("short", 0.0),
-      entry("long", 3.0)
-    ).get(GLOBAL_SCOPE);
+    final Reporter<String, Object, String> label = resolve(
+      intervalLabel(contextLength, entry("short", 0.0), entry("long", 3.0)),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(label.apply("ab", null)).isEqualTo("short");
     assertThat(label.apply("abc", null)).isEqualTo("long");
@@ -144,24 +153,29 @@ class IntervalLabelFactoryTest {
   @Test
   void noIntervalsIsRejected() {
     assertThatThrownBy(() ->
-      IntervalLabelFactory.<Scope, Object, Double>builder()
-        .number(number)
-        .build()
-        .get(GLOBAL_SCOPE)
+      resolve(
+        IntervalLabelFactory.<Scope, Object, Double>builder()
+          .number(number)
+          .build(),
+        GLOBAL_SCOPE
+      ).get()
     ).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   void aNaNBoundIsRejected() {
     assertThatThrownBy(() ->
-      intervalLabel(number, entry("x", Double.NaN)).get(GLOBAL_SCOPE)
+      resolve(intervalLabel(number, entry("x", Double.NaN)), GLOBAL_SCOPE).get()
     ).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
   void aRepeatedBoundIsRejected() {
     assertThatThrownBy(() ->
-      intervalLabel(number, entry("x", 1.0), entry("y", 1.0)).get(GLOBAL_SCOPE)
+      resolve(
+        intervalLabel(number, entry("x", 1.0), entry("y", 1.0)),
+        GLOBAL_SCOPE
+      ).get()
     ).isInstanceOf(IllegalArgumentException.class);
   }
 

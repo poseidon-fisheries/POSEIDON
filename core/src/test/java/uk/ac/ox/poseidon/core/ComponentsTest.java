@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.lang.ref.Reference;
@@ -87,7 +88,7 @@ class ComponentsTest {
     simulation.finish();
 
     assertThatThrownBy(() ->
-      new ProductFactory().get(SimulationScope.of(simulation))
+      resolve(new ProductFactory(), SimulationScope.of(simulation)).get()
     ).isInstanceOf(IllegalStateException.class);
   }
 

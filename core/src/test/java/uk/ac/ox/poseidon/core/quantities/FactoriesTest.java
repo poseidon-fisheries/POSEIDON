@@ -29,6 +29,7 @@ import static tech.units.indriya.unit.Units.KILOGRAM;
 import static tech.units.indriya.unit.Units.LITRE;
 import static tech.units.indriya.unit.Units.METRE_PER_SECOND;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.quantities.Factories.kilograms;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.quantities.Factories.speedOf;
@@ -46,7 +47,10 @@ class FactoriesTest {
 
   @Test
   void massOfADoubleAndUnitKeepsTheValueAndUnit() {
-    final Quantity<Mass> mass = massOf(3.5, KILOGRAM).get(GLOBAL_SCOPE);
+    final Quantity<Mass> mass = resolve(
+      massOf(3.5, KILOGRAM),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(mass.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(mass.getUnit()).isEqualTo(KILOGRAM);
@@ -54,9 +58,10 @@ class FactoriesTest {
 
   @Test
   void massOfAQuantityKeepsTheValueAndUnit() {
-    final Quantity<Mass> mass = massOf(getQuantity(3.5, KILOGRAM)).get(
+    final Quantity<Mass> mass = resolve(
+      massOf(getQuantity(3.5, KILOGRAM)),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(mass.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(mass.getUnit()).isEqualTo(KILOGRAM);
@@ -64,7 +69,7 @@ class FactoriesTest {
 
   @Test
   void massOfAStringParsesTheValueAndUnit() {
-    final Quantity<Mass> mass = massOf("3.5 kg").get(GLOBAL_SCOPE);
+    final Quantity<Mass> mass = resolve(massOf("3.5 kg"), GLOBAL_SCOPE).get();
 
     assertThat(mass.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(mass.getUnit()).isEqualTo(KILOGRAM);
@@ -72,19 +77,25 @@ class FactoriesTest {
 
   @Test
   void kilogramsOfAFactoryUnwrapsTheResolvedMass() {
-    final Double value = kilograms(massOf(3500.0, GRAM)).get(GLOBAL_SCOPE);
+    final Double value = resolve(
+      kilograms(massOf(3500.0, GRAM)),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(value).isEqualTo(3.5);
   }
 
   @Test
   void kilogramsOfADoubleIsThatManyKilograms() {
-    assertThat(kilograms(3.5).get(GLOBAL_SCOPE)).isEqualTo(3.5);
+    assertThat(resolve(kilograms(3.5), GLOBAL_SCOPE).get()).isEqualTo(3.5);
   }
 
   @Test
   void volumeOfADoubleAndUnitKeepsTheValueAndUnit() {
-    final Quantity<Volume> volume = volumeOf(3.5, LITRE).get(GLOBAL_SCOPE);
+    final Quantity<Volume> volume = resolve(
+      volumeOf(3.5, LITRE),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(volume.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(volume.getUnit()).isEqualTo(LITRE);
@@ -92,9 +103,10 @@ class FactoriesTest {
 
   @Test
   void volumeOfAQuantityKeepsTheValueAndUnit() {
-    final Quantity<Volume> volume = volumeOf(getQuantity(3.5, LITRE)).get(
+    final Quantity<Volume> volume = resolve(
+      volumeOf(getQuantity(3.5, LITRE)),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(volume.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(volume.getUnit()).isEqualTo(LITRE);
@@ -102,7 +114,10 @@ class FactoriesTest {
 
   @Test
   void volumeOfAStringParsesTheValueAndUnit() {
-    final Quantity<Volume> volume = volumeOf("3.5 l").get(GLOBAL_SCOPE);
+    final Quantity<Volume> volume = resolve(
+      volumeOf("3.5 l"),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(volume.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(volume.getUnit()).isEqualTo(LITRE);
@@ -110,9 +125,10 @@ class FactoriesTest {
 
   @Test
   void speedOfAQuantityKeepsTheValueAndUnit() {
-    final Quantity<Speed> speed = speedOf(
-      getQuantity(3.5, METRE_PER_SECOND)
-    ).get(GLOBAL_SCOPE);
+    final Quantity<Speed> speed = resolve(
+      speedOf(getQuantity(3.5, METRE_PER_SECOND)),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(speed.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(speed.getUnit()).isEqualTo(METRE_PER_SECOND);
@@ -120,9 +136,10 @@ class FactoriesTest {
 
   @Test
   void speedOfADoubleAndUnitKeepsTheValueAndUnit() {
-    final Quantity<Speed> speed = speedOf(3.5, METRE_PER_SECOND).get(
+    final Quantity<Speed> speed = resolve(
+      speedOf(3.5, METRE_PER_SECOND),
       GLOBAL_SCOPE
-    );
+    ).get();
 
     assertThat(speed.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(speed.getUnit()).isEqualTo(METRE_PER_SECOND);
@@ -130,7 +147,10 @@ class FactoriesTest {
 
   @Test
   void speedOfAStringParsesTheValueAndUnit() {
-    final Quantity<Speed> speed = speedOf("3.5 m/s").get(GLOBAL_SCOPE);
+    final Quantity<Speed> speed = resolve(
+      speedOf("3.5 m/s"),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(speed.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(speed.getUnit()).isEqualTo(METRE_PER_SECOND);
@@ -138,10 +158,10 @@ class FactoriesTest {
 
   @Test
   void volumetricFlowRateOfADoubleAndUnitKeepsTheValueAndUnit() {
-    final Quantity<VolumetricFlowRate> rate = volumetricFlowRateOf(
-      3.5,
-      VolumetricFlowRateFactory.LITRE_PER_HOUR
-    ).get(GLOBAL_SCOPE);
+    final Quantity<VolumetricFlowRate> rate = resolve(
+      volumetricFlowRateOf(3.5, VolumetricFlowRateFactory.LITRE_PER_HOUR),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(rate.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(rate.getUnit()).isEqualTo(
@@ -151,9 +171,12 @@ class FactoriesTest {
 
   @Test
   void volumetricFlowRateOfAQuantityKeepsTheValueAndUnit() {
-    final Quantity<VolumetricFlowRate> rate = volumetricFlowRateOf(
-      getQuantity(3.5, VolumetricFlowRateFactory.LITRE_PER_HOUR)
-    ).get(GLOBAL_SCOPE);
+    final Quantity<VolumetricFlowRate> rate = resolve(
+      volumetricFlowRateOf(
+        getQuantity(3.5, VolumetricFlowRateFactory.LITRE_PER_HOUR)
+      ),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(rate.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(rate.getUnit()).isEqualTo(
@@ -163,9 +186,10 @@ class FactoriesTest {
 
   @Test
   void volumetricFlowRateOfAStringParsesTheValueAndUnit() {
-    final Quantity<VolumetricFlowRate> rate = volumetricFlowRateOf(
-      "3.5 l/h"
-    ).get(GLOBAL_SCOPE);
+    final Quantity<VolumetricFlowRate> rate = resolve(
+      volumetricFlowRateOf("3.5 l/h"),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(rate.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(rate.getUnit()).isEqualTo(

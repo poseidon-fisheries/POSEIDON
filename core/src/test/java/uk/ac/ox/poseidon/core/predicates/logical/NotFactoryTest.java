@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.predicates.logical;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
@@ -37,9 +38,10 @@ class NotFactoryTest {
 
   @Test
   void negatingAConstantGivesItsOpposite() {
-    final Reporter<Object, Object, Boolean> mapping = not(constant(true)).get(
+    final Reporter<Object, Object, Boolean> mapping = resolve(
+      not(constant(true)),
       Scope.GLOBAL_SCOPE
-    );
+    ).get();
     assertThat(mapping.apply(null, "t")).isFalse();
   }
 
@@ -48,7 +50,7 @@ class NotFactoryTest {
     final ReporterFactory<Scope, Object, Object, Boolean> nullFactory =
       globalReporter(null);
     assertThatThrownBy(() ->
-      not(nullFactory).get(Scope.GLOBAL_SCOPE)
+      resolve(not(nullFactory), Scope.GLOBAL_SCOPE).get()
     ).isInstanceOf(NullPointerException.class);
   }
 }

@@ -26,6 +26,7 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
@@ -59,12 +60,13 @@ class IntervalLabelScenarioTest {
   private static Reporter<Object, Double, String> labelOf(
     final Scenario scenario
   ) {
-    return (
+    return resolve(
       (IntervalLabelFactory<Scope, Object, Double>) scenario.component(
         "label",
         IntervalLabelFactory.class
-      )
-    ).get(GLOBAL_SCOPE);
+      ),
+      GLOBAL_SCOPE
+    ).get();
   }
 
   @Test

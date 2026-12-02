@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core.events;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
@@ -53,10 +54,12 @@ class EventClearerTest {
       String.class
     );
     accumulator.receive("a");
-    final EventClearer clearer = EventClearerFactory.<Scope>builder()
-      .eventAccumulator(new HeldAccumulator<>(accumulator))
-      .build()
-      .get(GLOBAL_SCOPE);
+    final EventClearer clearer = resolve(
+      EventClearerFactory.<Scope>builder()
+        .eventAccumulator(new HeldAccumulator<>(accumulator))
+        .build(),
+      GLOBAL_SCOPE
+    ).get();
 
     clearer.step(mock(SimState.class));
 

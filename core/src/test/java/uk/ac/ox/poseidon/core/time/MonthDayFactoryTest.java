@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.time;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.time.Month;
 import java.time.MonthDay;
@@ -36,15 +37,15 @@ class MonthDayFactoryTest {
 
   @Test
   void parsesAMonthDayString() {
-    assertThat(MonthDayFactory.parse("--12-03").get(GLOBAL_SCOPE)).isEqualTo(
-      MonthDay.of(12, 3)
-    );
+    assertThat(
+      resolve(MonthDayFactory.parse("--12-03"), GLOBAL_SCOPE).get()
+    ).isEqualTo(MonthDay.of(12, 3));
   }
 
   @Test
   void buildsFromAMonthAndADayOfMonth() {
     assertThat(
-      new MonthDayFactory(Month.DECEMBER, 3).get(GLOBAL_SCOPE)
+      resolve(new MonthDayFactory(Month.DECEMBER, 3), GLOBAL_SCOPE).get()
     ).isEqualTo(MonthDay.of(Month.DECEMBER, 3));
   }
 }

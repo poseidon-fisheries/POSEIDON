@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.predicates;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
 
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,8 @@ class EqualTest {
 
   @Test
   void factoryBuildsTheSamePredicateOverALiteralValue() {
-    assertThat(equal("foo").get(GLOBAL_SCOPE).apply(null, "foo")).isTrue();
+    assertThat(
+      resolve(equal("foo"), GLOBAL_SCOPE).get().apply(null, "foo")
+    ).isTrue();
   }
 }

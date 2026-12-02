@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.utils.Factories.finalProcess;
 
@@ -51,7 +52,7 @@ class FinalProcessFactoryTest {
       (final SimState simState) -> ran.add("ran")
     );
 
-    finalProcess(process).get(SimulationScope.of(simulation));
+    resolve(finalProcess(process), SimulationScope.of(simulation)).get();
 
     assertThat(ran).isEmpty();
     simulation.finish();
@@ -64,7 +65,7 @@ class FinalProcessFactoryTest {
     final var process = globally(steppable);
 
     assertThat(
-      finalProcess(process).get(SimulationScope.of(simulation))
+      resolve(finalProcess(process), SimulationScope.of(simulation)).get()
     ).isSameAs(steppable);
   }
 }

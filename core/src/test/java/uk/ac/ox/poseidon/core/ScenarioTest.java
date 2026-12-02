@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import com.google.common.collect.ImmutableList;
@@ -355,7 +356,7 @@ class ScenarioTest {
 
     @Override
     protected List<Object> newInstance(final Scope scope) {
-      return List.of(first.get(scope), second.get(scope));
+      return List.of(resolve(first, scope).get(), resolve(second, scope).get());
     }
   }
 

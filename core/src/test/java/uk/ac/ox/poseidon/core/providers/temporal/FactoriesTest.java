@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.providers.temporal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dateOf;
@@ -92,60 +93,62 @@ class FactoriesTest {
 
   @Test
   void nowIsTheSimulationsClock() {
-    assertThat(now().get(scope).apply(null, null)).isEqualTo(START);
+    assertThat(resolve(now(), scope).get().apply(null, null)).isEqualTo(START);
   }
 
   @Test
   void todayIsTheClockDate() {
-    assertThat(today().get(scope).apply(null, null)).isEqualTo(
+    assertThat(resolve(today(), scope).get().apply(null, null)).isEqualTo(
       START.toLocalDate()
     );
   }
 
   @Test
   void timeOfDayIsTheClockTimeOfDay() {
-    assertThat(timeOfDay().get(scope).apply(null, null)).isEqualTo(
+    assertThat(resolve(timeOfDay(), scope).get().apply(null, null)).isEqualTo(
       START.toLocalTime()
     );
   }
 
   @Test
   void thisYearIsTheClockYear() {
-    assertThat(thisYear().get(scope).apply(null, null)).isEqualTo(
+    assertThat(resolve(thisYear(), scope).get().apply(null, null)).isEqualTo(
       START.getYear()
     );
   }
 
   @Test
   void dayOfWeekIsTheClockDayOfWeek() {
-    assertThat(dayOfWeek().get(scope).apply(null, null)).isEqualTo(
+    assertThat(resolve(dayOfWeek(), scope).get().apply(null, null)).isEqualTo(
       START.getDayOfWeek()
     );
   }
 
   @Test
   void startingDateTimeIsWhereTheClockStarts() {
-    assertThat(startingDateTime().get(scope)).isEqualTo(START);
+    assertThat(resolve(startingDateTime(), scope).get()).isEqualTo(START);
   }
 
   @Test
   void theClockIsTheSimulationsSchedule() {
-    assertThat(clock().get(scope)).isSameAs(simulation.getTemporalSchedule());
+    assertThat(resolve(clock(), scope).get()).isSameAs(
+      simulation.getTemporalSchedule()
+    );
   }
 
   @Test
   void theExtractorsTakeAnyDateTime() {
     assertThat(
-      dateOf(REFERENCE_FACTORY).get(scope).apply(null, null)
+      resolve(dateOf(REFERENCE_FACTORY), scope).get().apply(null, null)
     ).isEqualTo(REFERENCE.toLocalDate());
     assertThat(
-      yearOf(REFERENCE_FACTORY).get(scope).apply(null, null)
+      resolve(yearOf(REFERENCE_FACTORY), scope).get().apply(null, null)
     ).isEqualTo(2025);
     assertThat(
-      timeOfDayOf(REFERENCE_FACTORY).get(scope).apply(null, null)
+      resolve(timeOfDayOf(REFERENCE_FACTORY), scope).get().apply(null, null)
     ).isEqualTo(REFERENCE.toLocalTime());
     assertThat(
-      dayOfWeekOf(REFERENCE_FACTORY).get(scope).apply(null, null)
+      resolve(dayOfWeekOf(REFERENCE_FACTORY), scope).get().apply(null, null)
     ).isEqualTo(REFERENCE.getDayOfWeek());
   }
 
@@ -154,12 +157,15 @@ class FactoriesTest {
     final LocalDateTime lateEvening = LocalDateTime.of(2025, 6, 1, 23, 0);
 
     assertThat(
-      nextOccurrenceAfter(
-        constant(globally(lateEvening)),
-        time(6, 0, 0),
-        time(22, 0, 0)
+      resolve(
+        nextOccurrenceAfter(
+          constant(globally(lateEvening)),
+          time(6, 0, 0),
+          time(22, 0, 0)
+        ),
+        scope
       )
-        .get(scope)
+        .get()
         .apply(null, null)
     ).isEqualTo(LocalDateTime.of(2025, 6, 2, 6, 0));
   }
@@ -167,15 +173,23 @@ class FactoriesTest {
   @Test
   void durationBetweenIsTheTimeFromTheStartToTheEnd() {
     assertThat(
-      durationBetween(now(), REFERENCE_FACTORY).get(scope).apply(null, null)
+      resolve(durationBetween(now(), REFERENCE_FACTORY), scope)
+        .get()
+        .apply(null, null)
     ).isEqualTo(Duration.between(START, REFERENCE));
   }
 
   @Test
   void dateTimeAfterAddsAReporterFactory() {
     assertThat(
-      dateTimeAfter(REFERENCE_FACTORY, constant(globally(Duration.ofHours(2))))
-        .get(scope)
+      resolve(
+        dateTimeAfter(
+          REFERENCE_FACTORY,
+          constant(globally(Duration.ofHours(2)))
+        ),
+        scope
+      )
+        .get()
         .apply(null, null)
     ).isEqualTo(REFERENCE.plusHours(2));
   }
@@ -183,8 +197,8 @@ class FactoriesTest {
   @Test
   void dateTimeAfterAddsAConstantDuration() {
     assertThat(
-      dateTimeAfter(REFERENCE_FACTORY, duration(0, 2, 0, 0))
-        .get(scope)
+      resolve(dateTimeAfter(REFERENCE_FACTORY, duration(0, 2, 0, 0)), scope)
+        .get()
         .apply(null, null)
     ).isEqualTo(REFERENCE.plusHours(2));
   }
@@ -192,8 +206,8 @@ class FactoriesTest {
   @Test
   void dateTimeAfterAddsAConstantPeriod() {
     assertThat(
-      dateTimeAfter(REFERENCE_FACTORY, period("P1M"))
-        .get(scope)
+      resolve(dateTimeAfter(REFERENCE_FACTORY, period("P1M")), scope)
+        .get()
         .apply(null, null)
     ).isEqualTo(REFERENCE.plusMonths(1));
   }
@@ -202,9 +216,10 @@ class FactoriesTest {
   void dateTimeAfterAddsAnAmountReadFromTheInputToAFixedReference() {
     final ReporterFactory<Scope, Object, Integer, Duration> travelHours =
       globalReporter((_, hours) -> Duration.ofHours(hours));
-    final var arrival = dateTimeAfter(REFERENCE_FACTORY, travelHours).get(
+    final var arrival = resolve(
+      dateTimeAfter(REFERENCE_FACTORY, travelHours),
       scope
-    );
+    ).get();
     assertThat(arrival.apply(null, 2)).isEqualTo(REFERENCE.plusHours(2));
     assertThat(arrival.apply(null, 5)).isEqualTo(REFERENCE.plusHours(5));
   }
@@ -215,16 +230,22 @@ class FactoriesTest {
       globalReporter((_, hours) -> REFERENCE.plusHours(hours));
     final ReporterFactory<Scope, Object, Integer, Duration> leg =
       globalReporter((_, hours) -> Duration.ofMinutes(hours));
-    assertThat(dateTimeAfter(stop, leg).get(scope).apply(null, 3)).isEqualTo(
-      REFERENCE.plusHours(3).plusMinutes(3)
-    );
+    assertThat(
+      resolve(dateTimeAfter(stop, leg), scope).get().apply(null, 3)
+    ).isEqualTo(REFERENCE.plusHours(3).plusMinutes(3));
   }
 
   @Test
   void dateTimeBeforeSubtractsAReporterFactory() {
     assertThat(
-      dateTimeBefore(REFERENCE_FACTORY, constant(globally(Duration.ofHours(2))))
-        .get(scope)
+      resolve(
+        dateTimeBefore(
+          REFERENCE_FACTORY,
+          constant(globally(Duration.ofHours(2)))
+        ),
+        scope
+      )
+        .get()
         .apply(null, null)
     ).isEqualTo(REFERENCE.minusHours(2));
   }
@@ -232,8 +253,8 @@ class FactoriesTest {
   @Test
   void dateTimeBeforeSubtractsAConstantDuration() {
     assertThat(
-      dateTimeBefore(REFERENCE_FACTORY, duration(0, 2, 0, 0))
-        .get(scope)
+      resolve(dateTimeBefore(REFERENCE_FACTORY, duration(0, 2, 0, 0)), scope)
+        .get()
         .apply(null, null)
     ).isEqualTo(REFERENCE.minusHours(2));
   }
@@ -241,8 +262,8 @@ class FactoriesTest {
   @Test
   void dateTimeBeforeSubtractsAConstantPeriod() {
     assertThat(
-      dateTimeBefore(REFERENCE_FACTORY, period("P1M"))
-        .get(scope)
+      resolve(dateTimeBefore(REFERENCE_FACTORY, period("P1M")), scope)
+        .get()
         .apply(null, null)
     ).isEqualTo(REFERENCE.minusMonths(1));
   }

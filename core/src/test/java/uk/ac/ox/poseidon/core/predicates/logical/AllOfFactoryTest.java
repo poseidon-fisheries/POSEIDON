@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.predicates.logical;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.allOf;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
@@ -37,10 +38,10 @@ class AllOfFactoryTest {
 
   @Test
   void combiningConstantsGivesTheirConjunction() {
-    final Reporter<Object, Object, Boolean> mapping = allOf(
-      constant(true),
-      constant(false)
-    ).get(Scope.GLOBAL_SCOPE);
+    final Reporter<Object, Object, Boolean> mapping = resolve(
+      allOf(constant(true), constant(false)),
+      Scope.GLOBAL_SCOPE
+    ).get();
     assertThat(mapping.apply(null, "t")).isEqualTo(false);
   }
 
@@ -49,7 +50,7 @@ class AllOfFactoryTest {
     final ReporterFactory<Scope, Object, Object, Boolean> nullFactory =
       globalReporter(null);
     assertThatThrownBy(() ->
-      allOf(nullFactory).get(Scope.GLOBAL_SCOPE)
+      resolve(allOf(nullFactory), Scope.GLOBAL_SCOPE).get()
     ).isInstanceOf(NullPointerException.class);
   }
 }

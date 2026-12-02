@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,12 +62,15 @@ class AgentLevelFactoryTest {
 
   @Test
   void aBuildReceivesTheAgentsScopeAndReadsItsAttributes() {
-    assertThat(new AttributesFactory().get(scope)).containsEntry("gear", "PS");
+    assertThat(resolve(new AttributesFactory(), scope).get()).containsEntry(
+      "gear",
+      "PS"
+    );
   }
 
   @Test
   void aListenerOnTheAgentHearsItsEventsUntilTheAgentsStoreEnds() {
-    new AgentListenerFactory().get(scope);
+    resolve(new AgentListenerFactory(), scope).get();
     agent.getEventManager().broadcast("before");
     simulation.getEventManager().broadcast("elsewhere");
     agent.getFactoryComponents().end();
@@ -77,7 +81,7 @@ class AgentLevelFactoryTest {
 
   @Test
   void aListenerOnTheSimulationHearsItsEventsUntilTheAgentsStoreEnds() {
-    new SimulationListenerFactory().get(scope);
+    resolve(new SimulationListenerFactory(), scope).get();
     simulation.getEventManager().broadcast("before");
     agent.getEventManager().broadcast("elsewhere");
     agent.getFactoryComponents().end();

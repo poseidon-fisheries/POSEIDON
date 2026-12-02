@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.predicates.temporal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.afterDate;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
@@ -61,7 +62,9 @@ class AfterDateTest {
   @Test
   void factoryBuildsTheSamePredicateOverAConstantReference() {
     assertThat(
-      afterDate(reference).get(GLOBAL_SCOPE).apply(null, REFERENCE.plusDays(1))
+      resolve(afterDate(reference), GLOBAL_SCOPE)
+        .get()
+        .apply(null, REFERENCE.plusDays(1))
     ).isTrue();
   }
 }

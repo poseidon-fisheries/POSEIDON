@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.providers.random;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
 
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ class FactoriesTest {
 
   @Test
   void providesTheSimulationsOwnRandomNumberGenerator() {
-    assertThat(rng().get(scope)).isSameAs(simulation.random);
+    assertThat(resolve(rng(), scope).get()).isSameAs(simulation.random);
   }
 
   @Test
@@ -53,7 +54,7 @@ class FactoriesTest {
     final RandomBooleanFactory factory = Factories.randomBoolean();
 
     assertThat(factory.getProbability()).isEqualTo(0.5);
-    assertThat(factory.get(scope)).isInstanceOf(RandomBoolean.class);
+    assertThat(resolve(factory, scope).get()).isInstanceOf(RandomBoolean.class);
   }
 
   @Test
@@ -61,7 +62,7 @@ class FactoriesTest {
     final RandomBooleanFactory factory = Factories.randomBoolean(0.2);
 
     assertThat(factory.getProbability()).isEqualTo(0.2);
-    assertThat(factory.get(scope)).isInstanceOf(RandomBoolean.class);
+    assertThat(resolve(factory, scope).get()).isInstanceOf(RandomBoolean.class);
   }
 
   @Test
@@ -70,7 +71,7 @@ class FactoriesTest {
 
     assertThat(factory.getMinimum()).isEqualTo(2);
     assertThat(factory.getMaximum()).isEqualTo(5);
-    assertThat(factory.get(scope)).isInstanceOf(RandomDouble.class);
+    assertThat(resolve(factory, scope).get()).isInstanceOf(RandomDouble.class);
   }
 
   @Test
@@ -79,7 +80,7 @@ class FactoriesTest {
 
     assertThat(factory.getMinimum()).isEqualTo(1);
     assertThat(factory.getMaximum()).isEqualTo(6);
-    assertThat(factory.get(scope)).isInstanceOf(RandomInt.class);
+    assertThat(resolve(factory, scope).get()).isInstanceOf(RandomInt.class);
   }
 
   @Test
@@ -87,6 +88,6 @@ class FactoriesTest {
     final RandomPoissonFactory factory = Factories.randomPoisson(3.5);
 
     assertThat(factory.getMean()).isEqualTo(3.5);
-    assertThat(factory.get(scope)).isInstanceOf(RandomPoisson.class);
+    assertThat(resolve(factory, scope).get()).isInstanceOf(RandomPoisson.class);
   }
 }

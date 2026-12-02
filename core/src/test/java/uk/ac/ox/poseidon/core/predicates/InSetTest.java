@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.predicates;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.Factories.in;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
@@ -64,7 +65,9 @@ class InSetTest {
     final ReporterFactory<Scope, Object, Object, Collection<String>> values =
       globalReporter((context, _) -> List.of("a", "b", "c"));
 
-    assertThat(in(values).get(GLOBAL_SCOPE).apply(null, "a")).isTrue();
+    assertThat(
+      resolve(in(values), GLOBAL_SCOPE).get().apply(null, "a")
+    ).isTrue();
   }
 
   @Test
@@ -73,12 +76,17 @@ class InSetTest {
       List.of("a", "b", "c")
     );
 
-    assertThat(in(values).get(GLOBAL_SCOPE).apply(null, "b")).isTrue();
+    assertThat(
+      resolve(in(values), GLOBAL_SCOPE).get().apply(null, "b")
+    ).isTrue();
   }
 
   @Test
   void factoryBuildsThePredicateOverAListOfMembers() {
-    final var membership = in(listOf("a", "b", "c")).get(GLOBAL_SCOPE);
+    final var membership = resolve(
+      in(listOf("a", "b", "c")),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(membership.apply(null, "b")).isTrue();
     assertThat(membership.apply(null, "z")).isFalse();

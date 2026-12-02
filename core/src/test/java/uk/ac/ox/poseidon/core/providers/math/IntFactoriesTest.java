@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.providers.math;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.maxInt;
 import static uk.ac.ox.poseidon.core.providers.math.Factories.minInt;
@@ -55,16 +56,24 @@ class IntFactoriesTest {
     final int maximum
   ) {
     assertThat(
-      minInt(constant(a), constant(b)).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(minInt(constant(a), constant(b)), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(minimum);
     assertThat(
-      maxInt(constant(a), constant(b)).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(maxInt(constant(a), constant(b)), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(maximum);
     assertThat(
-      minInt(constant(a), b).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(minInt(constant(a), b), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(minimum);
     assertThat(
-      maxInt(constant(a), b).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(maxInt(constant(a), b), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(maximum);
   }
 
@@ -87,8 +96,8 @@ class IntFactoriesTest {
         return givenContext[1];
       }
     );
-    final var minimum = minInt(a, b).get(GLOBAL_SCOPE);
-    final var maximum = maxInt(a, b).get(GLOBAL_SCOPE);
+    final var minimum = resolve(minInt(a, b), GLOBAL_SCOPE).get();
+    final var maximum = resolve(maxInt(a, b), GLOBAL_SCOPE).get();
 
     assertThat(readsOfA.get()).isZero();
     assertThat(readsOfB.get()).isZero();

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Factories.prefixedId;
 
 import org.junit.jupiter.api.AfterEach;
@@ -65,8 +66,11 @@ class PrefixedIdTest {
     final PrefixedIdFactory factory = prefixedId("V");
     final SimulationScope<Void> scope = SimulationScope.of(first);
 
-    final Reporter<Object, Object, String> one = factory.get(scope);
-    final Reporter<Object, Object, String> other = factory.get(scope);
+    final Reporter<Object, Object, String> one = resolve(factory, scope).get();
+    final Reporter<Object, Object, String> other = resolve(
+      factory,
+      scope
+    ).get();
 
     assertThat(one.apply(null, "Benoa")).isEqualTo("V0");
     assertThat(other.apply(null, "Kupang")).isEqualTo("V1");
@@ -76,10 +80,10 @@ class PrefixedIdTest {
   void eachSimulationStartsItsOwnSequence() {
     final PrefixedIdFactory factory = prefixedId("V");
 
-    factory.get(SimulationScope.of(first)).apply(null, null);
+    resolve(factory, SimulationScope.of(first)).get().apply(null, null);
 
     assertThat(
-      factory.get(SimulationScope.of(second)).apply(null, null)
+      resolve(factory, SimulationScope.of(second)).get().apply(null, null)
     ).isEqualTo("V0");
   }
 }

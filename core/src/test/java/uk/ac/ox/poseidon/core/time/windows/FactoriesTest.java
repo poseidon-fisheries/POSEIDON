@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core.time.windows;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
@@ -78,14 +79,20 @@ class FactoriesTest {
 
   @Test
   void withinTimeWindowTestsADateTimeUsedAsAPredicateOfACondition() {
-    final Reporter<Object, Object, Boolean> noonIsInTheDaytime = condition(
-      dateTime,
-      withinTimeWindow(dailyTimeWindow(time(6, 0, 0), time(18, 0, 0)))
-    ).get(GLOBAL_SCOPE);
-    final Reporter<Object, Object, Boolean> noonIsInTheNight = condition(
-      dateTime,
-      withinTimeWindow(dailyTimeWindow(time(20, 0, 0), time(6, 0, 0)))
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Object, Boolean> noonIsInTheDaytime = resolve(
+      condition(
+        dateTime,
+        withinTimeWindow(dailyTimeWindow(time(6, 0, 0), time(18, 0, 0)))
+      ),
+      GLOBAL_SCOPE
+    ).get();
+    final Reporter<Object, Object, Boolean> noonIsInTheNight = resolve(
+      condition(
+        dateTime,
+        withinTimeWindow(dailyTimeWindow(time(20, 0, 0), time(6, 0, 0)))
+      ),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(noonIsInTheDaytime.apply(null, null)).isTrue();
     assertThat(noonIsInTheNight.apply(null, null)).isFalse();
@@ -95,8 +102,10 @@ class FactoriesTest {
   void durationUntilTimeWindowOpensTakesAnArrivalTimeMapping() {
     final var night = dailyTimeWindow(time(20, 0, 0), time(6, 0, 0));
 
-    final Reporter<Object, Integer, Duration> fromArrival =
-      durationUntilTimeWindowOpens(arrival, night).get(GLOBAL_SCOPE);
+    final Reporter<Object, Integer, Duration> fromArrival = resolve(
+      durationUntilTimeWindowOpens(arrival, night),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(fromArrival.apply(null, 0)).isEqualTo(Duration.ofHours(8));
     assertThat(fromArrival.apply(null, 8)).isEqualTo(Duration.ZERO);
@@ -106,10 +115,10 @@ class FactoriesTest {
 
   @Test
   void durationUntilTimeWindowOpensNamesTheWindowAndDateTimeWhenItNeverOpens() {
-    final Reporter<Object, Object, Duration> fromNoon =
-      durationUntilTimeWindowOpens(dateTime, globally(ONE_OFF)).get(
-        GLOBAL_SCOPE
-      );
+    final Reporter<Object, Object, Duration> fromNoon = resolve(
+      durationUntilTimeWindowOpens(dateTime, globally(ONE_OFF)),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThatThrownBy(() -> fromNoon.apply(null, null))
       .isInstanceOf(IllegalStateException.class)

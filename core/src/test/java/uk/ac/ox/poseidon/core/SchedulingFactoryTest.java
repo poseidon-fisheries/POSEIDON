@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledOnceAtStart;
 
 import lombok.Value;
@@ -45,7 +46,7 @@ class SchedulingFactoryTest {
 
   @Test
   void aSchedulingFactorysBuildReceivesASchedulingScope() {
-    assertThat(new ScopeClassFactory().get(scope)).isEqualTo(
+    assertThat(resolve(new ScopeClassFactory(), scope).get()).isEqualTo(
       SchedulingScope.class
     );
   }
@@ -54,9 +55,9 @@ class SchedulingFactoryTest {
   void anInputBuiltUnderAWrapperReceivesAPlainSimulationScope() {
     final StepFactory step = new StepFactory();
 
-    scheduledOnceAtStart(step).get(scope);
+    resolve(scheduledOnceAtStart(step), scope).get();
 
-    assertThat(step.get(scope).getScopeClass()).isEqualTo(
+    assertThat(resolve(step, scope).get().getScopeClass()).isEqualTo(
       SimulationScope.class
     );
   }

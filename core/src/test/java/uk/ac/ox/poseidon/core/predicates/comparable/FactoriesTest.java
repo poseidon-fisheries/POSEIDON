@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.predicates.comparable;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.between;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.lessThan;
@@ -48,40 +49,42 @@ class FactoriesTest {
 
   @Test
   void lessThanADoubleIsTrueBelowTheThreshold() {
-    assertLessThan(lessThan(1.5).get(GLOBAL_SCOPE));
+    assertLessThan(resolve(lessThan(1.5), GLOBAL_SCOPE).get());
   }
 
   @Test
   void lessThanAConstantFactoryIsTrueBelowTheThreshold() {
-    assertLessThan(lessThan(thresholdFactory).get(GLOBAL_SCOPE));
+    assertLessThan(resolve(lessThan(thresholdFactory), GLOBAL_SCOPE).get());
   }
 
   @Test
   void lessThanAReporterFactoryIsTrueBelowTheThreshold() {
-    assertLessThan(lessThan(thresholdValue).get(GLOBAL_SCOPE));
+    assertLessThan(resolve(lessThan(thresholdValue), GLOBAL_SCOPE).get());
   }
 
   @Test
   void greaterThanADoubleIsTrueAboveTheThreshold() {
-    assertGreaterThan(greaterThan(1.5).get(GLOBAL_SCOPE));
+    assertGreaterThan(resolve(greaterThan(1.5), GLOBAL_SCOPE).get());
   }
 
   @Test
   void greaterThanAConstantFactoryIsTrueAboveTheThreshold() {
-    assertGreaterThan(greaterThan(thresholdFactory).get(GLOBAL_SCOPE));
+    assertGreaterThan(
+      resolve(greaterThan(thresholdFactory), GLOBAL_SCOPE).get()
+    );
   }
 
   @Test
   void greaterThanAReporterFactoryIsTrueAboveTheThreshold() {
-    assertGreaterThan(greaterThan(thresholdValue).get(GLOBAL_SCOPE));
+    assertGreaterThan(resolve(greaterThan(thresholdValue), GLOBAL_SCOPE).get());
   }
 
   @Test
   void betweenTwoDoublesIncludesBothBounds() {
-    final Reporter<Object, Comparable<Double>, Boolean> predicate = between(
-      1.0,
-      2.0
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Comparable<Double>, Boolean> predicate = resolve(
+      between(1.0, 2.0),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(predicate.apply(null, 1.0)).isTrue();
     assertThat(predicate.apply(null, 2.0)).isTrue();
@@ -91,12 +94,10 @@ class FactoriesTest {
 
   @Test
   void betweenTwoDoublesCanExcludeItsBounds() {
-    final Reporter<Object, Comparable<Double>, Boolean> predicate = between(
-      1.0,
-      2.0,
-      false,
-      false
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Comparable<Double>, Boolean> predicate = resolve(
+      between(1.0, 2.0, false, false),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(predicate.apply(null, 1.0)).isFalse();
     assertThat(predicate.apply(null, 2.0)).isFalse();
@@ -105,10 +106,10 @@ class FactoriesTest {
 
   @Test
   void betweenTwoValueFactoriesIncludesBothBounds() {
-    final Reporter<Object, Comparable<Double>, Boolean> predicate = between(
-      minimum,
-      maximum
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Comparable<Double>, Boolean> predicate = resolve(
+      between(minimum, maximum),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(predicate.apply(null, 1.0)).isTrue();
     assertThat(predicate.apply(null, 2.0)).isTrue();
@@ -118,12 +119,10 @@ class FactoriesTest {
 
   @Test
   void betweenTwoValueFactoriesCanExcludeItsBounds() {
-    final Reporter<Object, Comparable<Double>, Boolean> predicate = between(
-      minimum,
-      maximum,
-      false,
-      false
-    ).get(GLOBAL_SCOPE);
+    final Reporter<Object, Comparable<Double>, Boolean> predicate = resolve(
+      between(minimum, maximum, false, false),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(predicate.apply(null, 1.0)).isFalse();
     assertThat(predicate.apply(null, 2.0)).isFalse();

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.providers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.Factories.shiftedInt;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
@@ -41,13 +42,18 @@ class ShiftedIntTest {
     final int expected
   ) {
     assertThat(
-      shiftedInt(constant(value), shift).get(GLOBAL_SCOPE).apply(null, null)
+      resolve(shiftedInt(constant(value), shift), GLOBAL_SCOPE)
+        .get()
+        .apply(null, null)
     ).isEqualTo(expected);
   }
 
   @Test
   void appliesTheShiftOnEveryCall() {
-    final var shifted = shiftedInt(constant(10), 1).get(GLOBAL_SCOPE);
+    final var shifted = resolve(
+      shiftedInt(constant(10), 1),
+      GLOBAL_SCOPE
+    ).get();
 
     assertThat(shifted.apply(null, null)).isEqualTo(11);
     assertThat(shifted.apply(null, null)).isEqualTo(11);

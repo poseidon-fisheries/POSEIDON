@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core.functions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import lombok.experimental.SuperBuilder;
@@ -108,9 +109,9 @@ public class ObjectPropertyTest {
       .propertyPath("inner.code")
       .build();
 
-    assertThat(factory.get(GLOBAL_SCOPE).apply("any", new Outer())).isEqualTo(
-      "code"
-    );
+    assertThat(
+      resolve(factory, GLOBAL_SCOPE).get().apply("any", new Outer())
+    ).isEqualTo("code");
   }
 
   @Test
@@ -119,9 +120,9 @@ public class ObjectPropertyTest {
       .propertyPath("name")
       .build();
 
-    assertThat(factory.get(GLOBAL_SCOPE).apply(new Outer(), null)).isEqualTo(
-      "outer"
-    );
+    assertThat(
+      resolve(factory, GLOBAL_SCOPE).get().apply(new Outer(), null)
+    ).isEqualTo("outer");
   }
 
   @Test
