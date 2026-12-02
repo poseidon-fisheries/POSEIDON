@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.biomassGrid;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.biomassGrids;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
 import java.util.Map;
@@ -65,9 +66,9 @@ final class BiomassGridsFactoryTest {
   @Test
   void singleGridUsesTheSpeciesAndEveryCellAllocation() {
     final BiomassGrid grid = biomassGrid(
-      s -> modelGrid,
-      s -> COD,
-      s -> allocator
+      globally(modelGrid),
+      globally(COD),
+      globally(allocator)
     ).get(scope);
 
     assertThat(grid.getSpecies()).isEqualTo(COD);
@@ -79,9 +80,9 @@ final class BiomassGridsFactoryTest {
   @Test
   void singleAllocatorIsReusedForEverySpeciesWithIndependentStorage() {
     final List<BiomassGrid> grids = biomassGrids(
-      s -> modelGrid,
-      s -> List.of(HAD, COD),
-      s -> List.of(allocator)
+      globally(modelGrid),
+      globally(List.of(HAD, COD)),
+      globally(List.of(allocator))
     ).get(scope);
 
     assertThat(grids)
@@ -109,9 +110,9 @@ final class BiomassGridsFactoryTest {
     )::get;
 
     final List<BiomassGrid> grids = biomassGrids(
-      s -> modelGrid,
-      s -> List.of(HAD, COD),
-      s -> List.of(allocator, otherAllocator)
+      globally(modelGrid),
+      globally(List.of(HAD, COD)),
+      globally(List.of(allocator, otherAllocator))
     ).get(scope);
 
     assertThat(grids)
@@ -126,9 +127,9 @@ final class BiomassGridsFactoryTest {
   @Test
   void rejectsAnAllocatorCountThatDoesNotMatchTheSpecies() {
     final BiomassGridsFactory factory = biomassGrids(
-      s -> modelGrid,
-      s -> List.of(COD, HAD),
-      s -> List.of(allocator, allocator, allocator)
+      globally(modelGrid),
+      globally(List.of(COD, HAD)),
+      globally(List.of(allocator, allocator, allocator))
     );
 
     assertThatIllegalStateException()
@@ -141,9 +142,9 @@ final class BiomassGridsFactoryTest {
   @Test
   void rejectsMissingAllocatorsForANonemptySpeciesList() {
     final BiomassGridsFactory factory = biomassGrids(
-      s -> modelGrid,
-      s -> List.of(COD, HAD),
-      s -> List.of()
+      globally(modelGrid),
+      globally(List.of(COD, HAD)),
+      globally(List.of())
     );
 
     assertThatIllegalStateException().isThrownBy(() -> factory.get(scope));

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -58,9 +60,9 @@ public class IndependentBiomassGrowerFactory<S extends Scope> extends DerivedLev
   @Override
   protected IndependentBiomassGrower newInstance(final S scope) {
     return new IndependentBiomassGrower(
-      biomassGrid.get(scope),
-      carryingCapacityGrid.get(scope),
-      biomassGrowthRule.get(scope)
+      resolve(biomassGrid, scope).get(),
+      resolve(carryingCapacityGrid, scope).get(),
+      resolve(biomassGrowthRule, scope).get()
     );
   }
 }

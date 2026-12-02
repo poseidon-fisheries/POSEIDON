@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -62,10 +64,10 @@ public class CommonBiomassGrowerFactory<S extends Scope> extends DerivedLevelFac
   @Override
   protected CommonBiomassGrower newInstance(final S scope) {
     return new CommonBiomassGrower(
-      biomassGrid.get(scope),
-      carryingCapacityGrid.get(scope),
-      biomassGrowthRule.get(scope),
-      biomassRecruitmentAllocator.get(scope)
+      resolve(biomassGrid, scope).get(),
+      resolve(carryingCapacityGrid, scope).get(),
+      resolve(biomassGrowthRule, scope).get(),
+      resolve(biomassRecruitmentAllocator, scope).get()
     );
   }
 }

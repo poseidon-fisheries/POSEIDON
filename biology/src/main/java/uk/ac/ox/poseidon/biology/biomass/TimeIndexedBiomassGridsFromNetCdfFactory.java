@@ -27,6 +27,7 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
 
 import com.google.common.collect.ImmutableList;
@@ -93,13 +94,20 @@ public class TimeIndexedBiomassGridsFromNetCdfFactory<S extends Scope> extends D
     LocalDateTime,
     ImmutableList<ImmutableBiomassGrid>
   > newInstance(final S scope) {
-    final ModelGrid modelGrid = this.modelGrid.get(scope);
-    final List<? extends Species> configuredSpecies = this.species.get(scope);
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final List<? extends Species> configuredSpecies = resolve(
+      this.species,
+      scope
+    ).get();
     checkNoCodeContainsSeparator(configuredSpecies, separator);
 
     try (
-      final TimeIndexedNetCdfGridReader netCdfGridReader =
-        timeIndexedNetCdfGridReader.get(scope).get()
+      final TimeIndexedNetCdfGridReader netCdfGridReader = resolve(
+        timeIndexedNetCdfGridReader,
+        scope
+      )
+        .get()
+        .get()
     ) {
       netCdfGridReader.checkAlignmentWith(modelGrid);
 

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static java.util.Map.entry;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -71,9 +72,9 @@ public class TimeIndexedBiomassGridUpdatesFactory<S extends Scope> extends Deriv
   protected List<Entry<LocalDateTime, BiomassGridUpdate>> newInstance(
     final S scope
   ) {
-    final FisheableBiomassGrids target = biomassGrids.get(scope);
-    return timeIndexedBiomassGrids
-      .get(scope)
+    final FisheableBiomassGrids target = resolve(biomassGrids, scope).get();
+    return resolve(timeIndexedBiomassGrids, scope)
+      .get()
       .entrySet()
       .stream()
       .map(snapshot ->

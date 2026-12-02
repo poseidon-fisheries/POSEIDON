@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.species;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.biology.species.Factories.speciesFromData;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,7 @@ final class SpeciesFromDataFactoryTest {
     );
 
     final List<Species> result = speciesFromData(
-      s -> table,
+      globally(table),
       "code",
       "display",
       "stage"
@@ -69,7 +70,7 @@ final class SpeciesFromDataFactoryTest {
     );
 
     final List<Species> result = speciesFromData(
-      s -> table,
+      globally(table),
       "code",
       "display",
       null

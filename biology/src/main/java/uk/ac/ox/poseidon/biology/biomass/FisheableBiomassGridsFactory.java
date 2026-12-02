@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -54,6 +56,6 @@ public class FisheableBiomassGridsFactory<S extends Scope> extends DerivedLevelF
 
   @Override
   protected FisheableBiomassGrids newInstance(final S scope) {
-    return new FisheableBiomassGrids(biomassGrids.get(scope));
+    return new FisheableBiomassGrids(resolve(biomassGrids, scope).get());
   }
 }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.species;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import com.google.common.collect.ImmutableSet;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -64,10 +66,10 @@ public class SpeciesByCodeFactory<S extends Scope> extends DerivedLevelFactory<
   @Override
   protected List<? extends Species> newInstance(final S scope) {
     final ImmutableSet<String> speciesCodes = ImmutableSet.copyOf(
-      this.speciesCodes.get(scope)
+      resolve(this.speciesCodes, scope).get()
     );
-    return speciesList
-      .get(scope)
+    return resolve(speciesList, scope)
+      .get()
       .stream()
       .filter(s -> speciesCodes.contains(s.getCode()))
       .toList();

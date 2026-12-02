@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static uk.ac.ox.poseidon.biology.allocators.Factories.fullCarryingCapacityAllocator;
 import static uk.ac.ox.poseidon.biology.allocators.Factories.proportionOfCarryingCapacityAllocator;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.util.concurrent.atomic.AtomicReference;
@@ -58,7 +59,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
   @Test
   void constantProportionScalesEachCellsCarryingCapacity() {
     final ProportionOfCarryingCapacityAllocator allocator =
-      proportionOfCarryingCapacityAllocator(s -> capacityGrid, 0.25).get(
+      proportionOfCarryingCapacityAllocator(globally(capacityGrid), 0.25).get(
         simulationScope
       );
 
@@ -69,7 +70,9 @@ final class ProportionOfCarryingCapacityAllocatorTest {
   @Test
   void fullCapacityHelperAllocatesTheEntireCapacity() {
     final ProportionOfCarryingCapacityAllocator allocator =
-      fullCarryingCapacityAllocator(s -> capacityGrid).get(simulationScope);
+      fullCarryingCapacityAllocator(globally(capacityGrid)).get(
+        simulationScope
+      );
 
     assertThat(allocator.applyAsDouble(CELL)).isEqualTo(80);
   }
@@ -77,7 +80,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
   @Test
   void zeroProportionAllocatesNothing() {
     final ProportionOfCarryingCapacityAllocator allocator =
-      proportionOfCarryingCapacityAllocator(s -> capacityGrid, 0).get(
+      proportionOfCarryingCapacityAllocator(globally(capacityGrid), 0).get(
         simulationScope
       );
 
@@ -89,7 +92,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
     final AtomicReference<Double> proportion = new AtomicReference<>(0.25);
     final ProportionOfCarryingCapacityAllocator allocator =
       proportionOfCarryingCapacityAllocator(
-        s -> capacityGrid,
+        globally(capacityGrid),
         globalReporter((context, _) -> proportion.get())
       ).get(simulationScope);
 
@@ -104,9 +107,10 @@ final class ProportionOfCarryingCapacityAllocatorTest {
   @ValueSource(doubles = { -0.1, 1.1 })
   void rejectsProportionsOutsideTheUnitInterval(final double proportion) {
     final ProportionOfCarryingCapacityAllocator allocator =
-      proportionOfCarryingCapacityAllocator(s -> capacityGrid, proportion).get(
-        simulationScope
-      );
+      proportionOfCarryingCapacityAllocator(
+        globally(capacityGrid),
+        proportion
+      ).get(simulationScope);
 
     assertThatIllegalArgumentException().isThrownBy(() ->
       allocator.applyAsDouble(CELL)

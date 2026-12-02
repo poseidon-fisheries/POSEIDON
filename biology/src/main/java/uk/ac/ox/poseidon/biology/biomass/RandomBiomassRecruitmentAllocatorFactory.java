@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -55,6 +57,6 @@ public class RandomBiomassRecruitmentAllocatorFactory
   protected BiomassRecruitmentAllocator newInstance(
     final SimulationScope<Void> scope
   ) {
-    return new RandomBiomassRecruitmentAllocator(rng.get(scope));
+    return new RandomBiomassRecruitmentAllocator(resolve(rng, scope).get());
   }
 }

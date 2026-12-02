@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.biology.species;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static uk.ac.ox.poseidon.biology.species.Factories.speciesIndex;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
 import java.util.Map;
@@ -39,7 +40,7 @@ final class SpeciesIndexMappingTest {
 
   @Test
   void mappingAssignsConcreteValuesToSpeciesInSortedIndexOrder() {
-    final SpeciesIndex index = speciesIndex(s -> List.of(HAD, COD)).get(
+    final SpeciesIndex index = speciesIndex(globally(List.of(HAD, COD))).get(
       Scope.GLOBAL_SCOPE
     );
     final Map<Species, Double> values = Map.of(COD, 3.0, HAD, 8.0);

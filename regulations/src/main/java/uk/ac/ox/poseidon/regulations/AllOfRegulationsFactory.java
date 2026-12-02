@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.regulations;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
@@ -59,7 +60,7 @@ public class AllOfRegulationsFactory<
     return new AllOfRegulations<>(
       regulations
         .stream()
-        .map(regulation -> regulation.get(scope))
+        .map(regulation -> resolve(regulation, scope).get())
         .collect(toImmutableList())
     );
   }

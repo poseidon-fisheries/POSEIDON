@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.temporal;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.time.MonthDay;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -56,6 +58,9 @@ public class BetweenYearlyDatesFactory<S extends Scope>
   protected Reporter<Object, TemporalAction<?>, Boolean> newInstance(
     final S scope
   ) {
-    return new BetweenYearlyDates(start.get(scope), end.get(scope));
+    return new BetweenYearlyDates(
+      resolve(start, scope).get(),
+      resolve(end, scope).get()
+    );
   }
 }

@@ -27,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.commonBiomassGrower;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.logisticGrowthRule;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -64,10 +65,10 @@ final class CommonBiomassGrowerTest {
       BiomassRecruitmentAllocator.class
     );
     final CommonBiomassGrower grower = commonBiomassGrower(
-      s -> biomassGrid,
-      s -> capacityGrid,
+      globally(biomassGrid),
+      globally(capacityGrid),
       logisticGrowthRule(0.5),
-      s -> allocator
+      globally(allocator)
     ).get(Scope.GLOBAL_SCOPE);
 
     grower.step(null);

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.biology.biomass;
 
 import static com.google.common.base.Preconditions.checkState;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -68,10 +69,12 @@ public class BiomassGridsFactory
 
   @Override
   protected List<BiomassGrid> newInstance(final SimulationScope<Void> scope) {
-    final ModelGrid modelGrid = this.modelGrid.get(scope);
-    final List<? extends Species> species = this.species.get(scope);
-    final List<? extends Allocator> biomassAllocators =
-      this.biomassAllocators.get(scope);
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final List<? extends Species> species = resolve(this.species, scope).get();
+    final List<? extends Allocator> biomassAllocators = resolve(
+      this.biomassAllocators,
+      scope
+    ).get();
 
     final int numAllocators = biomassAllocators.size();
     if (numAllocators != 1) {

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -58,8 +60,11 @@ public class BiomassGridFactory extends SimulationLevelFactory<BiomassGrid> {
 
   @Override
   protected BiomassGrid newInstance(final SimulationScope<Void> scope) {
-    final Allocator biomassAllocator = this.biomassAllocator.get(scope);
-    final ModelGrid modelGrid = this.modelGrid.get(scope);
+    final Allocator biomassAllocator = resolve(
+      this.biomassAllocator,
+      scope
+    ).get();
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
     final double[][] biomassArray = modelGrid.makeDoubleArray();
     modelGrid
       .getAllCells()
@@ -68,6 +73,10 @@ public class BiomassGridFactory extends SimulationLevelFactory<BiomassGrid> {
           biomassArray[cell.getX()][cell.getY()] =
             biomassAllocator.applyAsDouble(cell)
       );
-    return new DefaultBiomassGrid(modelGrid, species.get(scope), biomassArray);
+    return new DefaultBiomassGrid(
+      modelGrid,
+      resolve(species, scope).get(),
+      biomassArray
+    );
   }
 }

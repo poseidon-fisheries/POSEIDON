@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -65,10 +67,10 @@ public class BiomassDiffuserFactory
   @Override
   protected BiomassDiffuser newInstance(final SimulationScope<Void> scope) {
     return new BiomassDiffuser(
-      biomassGrid.get(scope),
-      carryingCapacityGrid.get(scope),
-      biomassDiffusionRule.get(scope),
-      rng.get(scope)
+      resolve(biomassGrid, scope).get(),
+      resolve(carryingCapacityGrid, scope).get(),
+      resolve(biomassDiffusionRule, scope).get(),
+      resolve(rng, scope).get()
     );
   }
 }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.regulations.predicates;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -67,8 +69,8 @@ public class IsPermittedPredicateFactory<
   @Override
   protected Reporter<G, Object, Boolean> newInstance(final S scope) {
     return new IsPermittedPredicate<>(
-      actionFunction.get(scope),
-      regulations.get(scope)
+      resolve(actionFunction, scope).get(),
+      resolve(regulations, scope).get()
     );
   }
 }

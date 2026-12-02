@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -52,6 +54,6 @@ public class CarryingCapacityGridFactory<S extends Scope> extends DerivedLevelFa
 
   @Override
   protected CarryingCapacityGrid newInstance(final S scope) {
-    return new CarryingCapacityGrid(grid.get(scope));
+    return new CarryingCapacityGrid(resolve(grid, scope).get());
   }
 }

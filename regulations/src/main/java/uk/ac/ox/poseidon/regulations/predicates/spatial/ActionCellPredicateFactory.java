@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -67,7 +69,7 @@ public class ActionCellPredicateFactory
     final SimulationScope<Void> scope
   ) {
     return new ActionCellPredicate(
-      modelGrid.get(scope),
+      resolve(modelGrid, scope).get(),
       contextualised(scope, cellPredicate)::apply
     );
   }

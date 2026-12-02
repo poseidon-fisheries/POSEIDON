@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -82,11 +83,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(ANE_ADULT, HKE),
+        globally(modelGrid),
+        globally(List.of(ANE_ADULT, HKE)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"
@@ -137,11 +138,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(HKE),
+        globally(modelGrid),
+        globally(List.of(HKE)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"
@@ -165,11 +166,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(HKE),
+        globally(modelGrid),
+        globally(List.of(HKE)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"
@@ -193,11 +194,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(HKE, ANE_ADULT),
+        globally(modelGrid),
+        globally(List.of(HKE, ANE_ADULT)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"
@@ -225,11 +226,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(HKE),
+        globally(modelGrid),
+        globally(List.of(HKE)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"
@@ -258,11 +259,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(codLarva, codSpawner),
+        globally(modelGrid),
+        globally(List.of(codLarva, codSpawner)),
         "-",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"
@@ -295,11 +296,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(hkeXxx),
+        globally(modelGrid),
+        globally(List.of(hkeXxx)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"
@@ -331,11 +332,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(HKE),
+        globally(modelGrid),
+        globally(List.of(HKE)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"
@@ -353,11 +354,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(badSpecies),
+        globally(modelGrid),
+        globally(List.of(badSpecies)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> tempDir.resolve("does-not-need-to-exist.nc"),
+          globally(tempDir.resolve("does-not-need-to-exist.nc")),
           "time",
           "latitude",
           "longitude"
@@ -410,11 +411,11 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
     final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
       new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        scope -> modelGrid,
-        scope -> List.of(HKE),
+        globally(modelGrid),
+        globally(List.of(HKE)),
         "_",
         new TimeIndexedNetCdfGridReaderFactory<>(
-          scope -> fixture,
+          globally(fixture),
           "time",
           "latitude",
           "longitude"

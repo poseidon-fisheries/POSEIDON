@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.species;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -61,8 +63,8 @@ public class SpeciesFromDataFactory<S extends Scope> extends DerivedLevelFactory
 
   @Override
   protected List<Species> newInstance(final S scope) {
-    return data
-      .get(scope)
+    return resolve(data, scope)
+      .get()
       .stream()
       .map(row ->
         new Species(

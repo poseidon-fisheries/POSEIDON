@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.biology.allocators;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import lombok.AllArgsConstructor;
@@ -66,7 +67,7 @@ public class ProportionOfCarryingCapacityAllocatorFactory
     final SimulationScope<Void> scope
   ) {
     return new ProportionOfCarryingCapacityAllocator(
-      carryingCapacityGrid.get(scope),
+      resolve(carryingCapacityGrid, scope).get(),
       toSupplier(contextualised(scope, proportion))
     );
   }

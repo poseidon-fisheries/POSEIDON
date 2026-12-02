@@ -64,8 +64,8 @@ final class CarryingCapacityFactoriesTest {
   @Test
   void uniformCapacityConvertsToKilogramsAndAppliesOnlyToActiveWater() {
     final CarryingCapacityGrid grid = uniformCarryingCapacityGrid(
-      scope -> modelGrid,
-      scope -> bathymetricGrid,
+      globally(modelGrid),
+      globally(bathymetricGrid),
       globally(Quantities.getQuantity(6000, GRAM))
     ).get(simulationScope);
 
@@ -82,8 +82,8 @@ final class CarryingCapacityFactoriesTest {
   @Test
   void totalCapacityConvertsToKilogramsAndSplitsOnlyAcrossActiveWater() {
     final CarryingCapacityGrid grid = totalCarryingCapacityGrid(
-      scope -> modelGrid,
-      scope -> bathymetricGrid,
+      globally(modelGrid),
+      globally(bathymetricGrid),
       globally(Quantities.getQuantity(6000, GRAM))
     ).get(simulationScope);
 

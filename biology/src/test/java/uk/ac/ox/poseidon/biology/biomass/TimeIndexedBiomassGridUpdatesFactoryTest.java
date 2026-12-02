@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -68,17 +69,19 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
     final LocalDateTime noon = LocalDateTime.of(2026, 3, 1, 12, 0);
     final TimeIndexedBiomassGridUpdatesFactory<SimulationScope<?>> factory =
       new TimeIndexedBiomassGridUpdatesFactory<>(
-        _ ->
+        globally(
           new FisheableBiomassGrids(
             List.of(new DefaultBiomassGrid(modelGrid, HKE, 0.0))
-          ),
-        _ ->
+          )
+        ),
+        globally(
           Map.of(
             midnight,
             List.of(snapshot(HKE, 1.0)),
             noon,
             List.of(snapshot(HKE, 2.0))
           )
+        )
       );
 
     assertThat(factory.get(scope()))
@@ -95,12 +98,13 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
     );
     final TimeIndexedBiomassGridUpdatesFactory<SimulationScope<?>> factory =
       new TimeIndexedBiomassGridUpdatesFactory<>(
-        _ -> new FisheableBiomassGrids(List.of(target)),
-        _ ->
+        globally(new FisheableBiomassGrids(List.of(target))),
+        globally(
           Map.of(
             LocalDate.of(2026, 3, 1).atStartOfDay(),
             List.of(snapshot(HKE, 5.0))
           )
+        )
       );
 
     final List<Entry<LocalDateTime, BiomassGridUpdate>> updates = factory.get(
@@ -126,12 +130,13 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
     );
     final TimeIndexedBiomassGridUpdatesFactory<SimulationScope<?>> factory =
       new TimeIndexedBiomassGridUpdatesFactory<>(
-        _ -> new FisheableBiomassGrids(List.of(hkeGrid, aneGrid)),
-        _ ->
+        globally(new FisheableBiomassGrids(List.of(hkeGrid, aneGrid))),
+        globally(
           Map.of(
             LocalDate.of(2020, 1, 1).atStartOfDay(),
             List.of(snapshot(HKE, 3.0), snapshot(ANE, 7.0))
           )
+        )
       );
 
     factory.get(scope()).forEach(update -> update.getValue().step(null));

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.biology.species;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -55,6 +57,6 @@ public class SpeciesIndexFactory<S extends Scope> extends DerivedLevelFactory<
 
   @Override
   protected SpeciesIndex newInstance(final S scope) {
-    return SpeciesIndex.of(speciesFactory.get(scope));
+    return SpeciesIndex.of(resolve(speciesFactory, scope).get());
   }
 }
