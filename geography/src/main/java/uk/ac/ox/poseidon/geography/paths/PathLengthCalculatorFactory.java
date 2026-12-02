@@ -46,16 +46,18 @@ public class PathLengthCalculatorFactory
 {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends GridPathFinder
   > pathFinder;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends DistanceCalculator
   > distance;
 
   @Override
-  protected PathLengthCalculator newInstance(final SimulationScope scope) {
+  protected PathLengthCalculator newInstance(
+    final SimulationScope<Void> scope
+  ) {
     return new PathLengthCalculator(pathFinder.get(scope), distance.get(scope));
   }
 }

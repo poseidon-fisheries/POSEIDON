@@ -83,7 +83,7 @@ class SimpleFuelTankFactoryTest {
 
   private VesselComponentScope componentScope(final Vessel vessel) {
     return componentScopeOf(
-      new VesselScope(new SimulationScope(simulation), vessel)
+      new VesselScope(SimulationScope.of(simulation), vessel)
     );
   }
 }

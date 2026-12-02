@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 final class FuelStationFactoriesTest {
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope scope = new SimulationScope(simulation);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final EventManager eventManager = mock(EventManager.class);
   private final PortGrid portGrid = mock(PortGrid.class);
   private final Port portA = port("A", new Cell(1, 2));
@@ -95,7 +95,7 @@ final class FuelStationFactoriesTest {
     final FuelStation stationB = mock(FuelStation.class);
     when(stationB.getPort()).thenReturn(portB);
 
-    final FuelStationGrid grid = new FuelStationGridFactory<SimulationScope>(
+    final FuelStationGrid grid = new FuelStationGridFactory<SimulationScope<?>>(
       _ -> portGrid,
       _ -> List.of(stationA, stationB)
     ).get(scope);

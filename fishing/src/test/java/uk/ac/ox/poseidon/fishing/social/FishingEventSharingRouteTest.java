@@ -133,7 +133,7 @@ class FishingEventSharingRouteTest {
     fishingActionSharer(network);
 
   private Simulation simulation;
-  private SimulationScope simulationScope;
+  private SimulationScope<?> simulationScope;
   private Fleet fleet;
 
   @BeforeEach
@@ -234,7 +234,7 @@ class FishingEventSharingRouteTest {
       scenario.component("fishingActionSharer", fishingActionSharer);
     }
     simulation = scenario.build().startNewSimulation();
-    simulationScope = new SimulationScope(simulation);
+    simulationScope = SimulationScope.of(simulation);
     fleet = simulation.getComponent(Fleet.class);
     simulation.step();
   }

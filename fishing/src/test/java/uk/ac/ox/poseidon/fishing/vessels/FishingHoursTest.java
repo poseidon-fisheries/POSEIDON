@@ -130,7 +130,7 @@ class FishingHoursTest {
   private VesselSpecification specification() {
     final var nightHours = dailyTimeWindow(openingTime, closingTime);
     return new VesselSpecification(
-      new SimulationScope(simulation),
+      SimulationScope.of(simulation),
       fleet,
       schedule,
       behaviour(

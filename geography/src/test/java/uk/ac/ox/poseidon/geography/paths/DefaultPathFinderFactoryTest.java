@@ -60,9 +60,9 @@ class DefaultPathFinderFactoryTest {
       globally(mock(DistanceCalculator.class))
     );
 
-    final GridPathFinder first = factory.get(new SimulationScope(simulation));
+    final GridPathFinder first = factory.get(SimulationScope.of(simulation));
     final GridPathFinder second = factory.get(
-      new SimulationScope(otherSimulation)
+      SimulationScope.of(otherSimulation)
     );
 
     assertThat(first).isNotSameAs(second);
@@ -75,7 +75,7 @@ class DefaultPathFinderFactoryTest {
       globally(mock(PortGrid.class)),
       globally(mock(DistanceCalculator.class))
     );
-    final SimulationScope scope = new SimulationScope(simulation);
+    final SimulationScope<Void> scope = SimulationScope.of(simulation);
 
     final GridPathFinder first = factory.get(scope);
     final GridPathFinder second = factory.get(scope);
@@ -96,10 +96,10 @@ class DefaultPathFinderFactoryTest {
     final Cell cell = new Cell(1, 1);
 
     factory
-      .get(new SimulationScope(simulation))
+      .get(SimulationScope.of(simulation))
       .getAccessibleWaterNeighbours(cell, 1);
     factory
-      .get(new SimulationScope(otherSimulation))
+      .get(SimulationScope.of(otherSimulation))
       .getAccessibleWaterNeighbours(cell, 1);
 
     verify(modelGrid, times(1)).getNeighbours(cell, 1);

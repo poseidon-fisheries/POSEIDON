@@ -47,12 +47,12 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @SuperBuilder(toBuilder = true)
 public class CurrentTimeAtSeaFactory
   extends SimulationLevelFactory<Reporter<Vessel, Object, Duration>>
-  implements ReporterFactory<SimulationScope, Vessel, Object, Duration>
+  implements ReporterFactory<SimulationScope<?>, Vessel, Object, Duration>
 {
 
   @Override
   protected Reporter<Vessel, Object, Duration> newInstance(
-    final SimulationScope scope
+    final SimulationScope<Void> scope
   ) {
     return new CurrentTimeAtSea(clock().get(scope));
   }

@@ -45,18 +45,18 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class RandomBooleanFactory
   extends SimulationLevelFactory<Reporter<Object, Object, Boolean>>
-  implements ReporterFactory<SimulationScope, Object, Object, Boolean>
+  implements ReporterFactory<SimulationScope<?>, Object, Object, Boolean>
 {
 
   private final double probability;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
   protected Reporter<Object, Object, Boolean> newInstance(
-    final SimulationScope scope
+    final SimulationScope<Void> scope
   ) {
     return new RandomBoolean(probability, rng.get(scope));
   }

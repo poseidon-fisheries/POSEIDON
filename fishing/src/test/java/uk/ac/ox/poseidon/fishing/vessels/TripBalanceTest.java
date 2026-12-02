@@ -124,7 +124,7 @@ class TripBalanceTest {
     final TemporalSchedule schedule = mock(TemporalSchedule.class);
     when(schedule.now()).thenAnswer(_ -> now.get());
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
-    final var scope = new SimulationScope(simulation);
+    final var scope = SimulationScope.of(simulation);
     final ModelGrid grid = ModelGrid.create(2, 1, new Envelope(10, 12, 40, 41));
     final var field = vesselField(_ -> grid).get(scope);
     final Port port = mock(Port.class);
@@ -330,7 +330,7 @@ class TripBalanceTest {
     final Vessel vessel,
     final VesselComponent<Engine> engine,
     final VesselComponent<SimpleFuelTank> tank,
-    final SimulationScope scope
+    final SimulationScope<Void> scope
   ) {
     final PathFinder<Cell> pathFinder = (origin, destination) ->
       Optional.of(ImmutableList.of(origin, destination));

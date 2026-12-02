@@ -48,8 +48,11 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class ScheduledOnceFactory<P extends Steppable> extends SchedulingFactory<P> {
 
-  private final Factory<? super SimulationScope, ? extends Temporal> dateTime;
-  private final Factory<? super SimulationScope, ? extends P> steppable;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends Temporal
+  > dateTime;
+  private final Factory<? super SimulationScope<Void>, ? extends P> steppable;
   private final int ordering;
 
   @Override

@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 final class MarketFactoriesTest {
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope scope = new SimulationScope(simulation);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final EventManager eventManager = mock(EventManager.class);
   private final PortGrid portGrid = mock(PortGrid.class);
   private final Port portA = port("A", new Cell(1, 2));
@@ -121,7 +121,7 @@ final class MarketFactoriesTest {
     final Market marketA = MarketGridTest.market(portA);
     final Market marketB = MarketGridTest.market(portB);
 
-    final MarketGrid grid = new MarketGridFactory<SimulationScope>(
+    final MarketGrid grid = new MarketGridFactory<SimulationScope<?>>(
       _ -> portGrid,
       _ -> List.of(marketA, marketB)
     ).get(scope);

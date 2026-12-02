@@ -52,16 +52,16 @@ public class BiomassMarketFactory
   extends SimulationLevelFactory<BiomassMarket>
 {
 
-  private final Factory<? super SimulationScope, ? extends Port> port;
+  private final Factory<? super SimulationScope<?>, ? extends Port> port;
   private final String marketCode;
   private final String currencyCode;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends EventManager
   > eventManager;
 
   @Override
-  protected BiomassMarket newInstance(final SimulationScope scope) {
+  protected BiomassMarket newInstance(final SimulationScope<Void> scope) {
     checkNotNull(port, "port must not be null");
     checkNotNull(currencyCode, "currencyCode must not be null");
     final Port port = this.port.get(scope);

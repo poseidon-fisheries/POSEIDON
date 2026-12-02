@@ -127,7 +127,7 @@ class GlobalProductSharingTest {
   }
 
   private static Scenario scenarioWith(
-    final Factory<? super SimulationScope, ?> factory
+    final Factory<? super SimulationScope<?>, ?> factory
   ) {
     return Scenario.builder()
       .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
@@ -154,7 +154,7 @@ class GlobalProductSharingTest {
   {
 
     @Override
-    protected Product newInstance(final SimulationScope scope) {
+    protected Product newInstance(final SimulationScope<Void> scope) {
       return new Product();
     }
   }

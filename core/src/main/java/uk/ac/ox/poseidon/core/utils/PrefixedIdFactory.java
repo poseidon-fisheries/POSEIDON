@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class PrefixedIdFactory
   extends SimulationLevelFactory<Reporter<Object, Object, String>>
-  implements ReporterFactory<SimulationScope, Object, Object, String>
+  implements ReporterFactory<SimulationScope<?>, Object, Object, String>
 {
 
   @NonNull
@@ -53,7 +53,7 @@ public class PrefixedIdFactory
 
   @Override
   protected Reporter<Object, Object, String> newInstance(
-    final SimulationScope scope
+    final SimulationScope<Void> scope
   ) {
     return new PrefixedId(prefix);
   }

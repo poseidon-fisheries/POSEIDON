@@ -62,7 +62,7 @@ public class VesselSpecificationFactory
   implements ScenarioCheck
 {
 
-  private final Factory<? super SimulationScope, ? extends Fleet> fleet;
+  private final Factory<? super SimulationScope<?>, ? extends Fleet> fleet;
   private final VesselComponent<? extends Task<Vessel>> behaviour;
 
   @Singular
@@ -109,7 +109,7 @@ public class VesselSpecificationFactory
   }
 
   @Override
-  protected VesselSpecification newInstance(final SimulationScope scope) {
+  protected VesselSpecification newInstance(final SimulationScope<Void> scope) {
     return new VesselSpecification(
       scope,
       fleet.get(scope),

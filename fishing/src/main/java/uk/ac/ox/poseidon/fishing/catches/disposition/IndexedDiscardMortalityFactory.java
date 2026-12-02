@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.catches.disposition;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
-
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -32,13 +30,13 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of
+ * A {@link SimulationLevelFactory} counterpart of
  * {@link IndexedDiscardMortality}, built via
  * {@link Factories#indexedDiscardMortality}.
  */
@@ -47,28 +45,29 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IndexedDiscardMortalityFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  IndexedDiscardMortality
-> {
+public class IndexedDiscardMortalityFactory
+  extends SimulationLevelFactory<IndexedDiscardMortality>
+{
 
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? extends Collection<? extends Species>
   > species;
 
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super Species,
     Double
   > rateFunction;
 
   @Override
-  protected IndexedDiscardMortality newInstance(final S scope) {
+  protected IndexedDiscardMortality newInstance(
+    final SimulationScope<Void> scope
+  ) {
     return new IndexedDiscardMortality(
       SpeciesIndex.of(species.get(scope)).mapToDoubleArray(
-        toFunction(rateFunction.get(scope))
+        contextualised(scope, rateFunction)
       )
     );
   }

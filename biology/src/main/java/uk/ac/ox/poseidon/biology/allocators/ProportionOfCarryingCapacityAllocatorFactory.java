@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.biology.allocators;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import lombok.AllArgsConstructor;
@@ -31,13 +30,13 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of
+ * A {@link SimulationLevelFactory} counterpart of
  * {@link ProportionOfCarryingCapacityAllocator}, built via
  * {@link Factories#proportionOfCarryingCapacityAllocator(Factory, ReporterFactory)}/
  * {@link Factories#fullCarryingCapacityAllocator(Factory)}.
@@ -47,27 +46,28 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ProportionOfCarryingCapacityAllocatorFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  ProportionOfCarryingCapacityAllocator
-> {
+public class ProportionOfCarryingCapacityAllocatorFactory
+  extends SimulationLevelFactory<ProportionOfCarryingCapacityAllocator>
+{
 
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super Void,
     Double
   > proportion;
 
   @Override
-  protected ProportionOfCarryingCapacityAllocator newInstance(final S scope) {
+  protected ProportionOfCarryingCapacityAllocator newInstance(
+    final SimulationScope<Void> scope
+  ) {
     return new ProportionOfCarryingCapacityAllocator(
       carryingCapacityGrid.get(scope),
-      toSupplier(toFunction(proportion.get(scope)))
+      toSupplier(contextualised(scope, proportion))
     );
   }
 }

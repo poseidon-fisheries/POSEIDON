@@ -190,6 +190,7 @@ class BuilderConstructorTest {
   @SuperBuilder
   public abstract static class TestFactory<P> extends AbstractFactory<
     Scope,
+    Scope,
     P
   > {
 

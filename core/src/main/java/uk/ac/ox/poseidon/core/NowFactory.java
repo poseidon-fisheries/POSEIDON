@@ -42,12 +42,12 @@ import uk.ac.ox.poseidon.core.providers.temporal.Now;
 @SuperBuilder(toBuilder = true)
 public class NowFactory
   extends SimulationLevelFactory<Reporter<Object, Object, LocalDateTime>>
-  implements ReporterFactory<SimulationScope, Object, Object, LocalDateTime>
+  implements ReporterFactory<SimulationScope<?>, Object, Object, LocalDateTime>
 {
 
   @Override
   protected Reporter<Object, Object, LocalDateTime> newInstance(
-    final SimulationScope scope
+    final SimulationScope<Void> scope
   ) {
     return new Now(clock().get(scope));
   }

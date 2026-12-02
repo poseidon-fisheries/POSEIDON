@@ -50,7 +50,7 @@ class ScheduledOnceAtStartFactoryTest {
     final Steppable result = Factories.scheduledOnceAtStart(
       _ -> steppable,
       3
-    ).get(new SimulationScope(simulation));
+    ).get(SimulationScope.of(simulation));
 
     assertThat(result).isSameAs(steppable);
     simulation.schedule.step(simulation);

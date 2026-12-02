@@ -69,7 +69,7 @@ class CurrentPortStayStartDateTimeFactoryTest {
 
   private VesselComponentScope componentScopeOf(final Vessel vessel) {
     return GivenComponents.componentScopeOf(
-      new VesselScope(new SimulationScope(simulation), vessel)
+      new VesselScope(SimulationScope.of(simulation), vessel)
     );
   }
 

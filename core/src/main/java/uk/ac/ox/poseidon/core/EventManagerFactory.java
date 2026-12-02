@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 public class EventManagerFactory extends SimulationLevelFactory<EventManager> {
 
   @Override
-  protected EventManager newInstance(final SimulationScope scope) {
+  protected EventManager newInstance(final SimulationScope<Void> scope) {
     return scope.getSimulation().getEventManager();
   }
 }

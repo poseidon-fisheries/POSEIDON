@@ -83,8 +83,10 @@ class EventSharerFactoryTest {
 
   @Test
   void givesOneSharerPerSimulation() {
-    final SimulationScope scope = new SimulationScope(simulation);
-    final SimulationScope otherScope = new SimulationScope(otherSimulation);
+    final SimulationScope<Void> scope = SimulationScope.of(simulation);
+    final SimulationScope<Void> otherScope = SimulationScope.of(
+      otherSimulation
+    );
 
     assertThat(factory.get(scope)).isNotNull().isSameAs(factory.get(scope));
     assertThat(factory.get(scope)).isNotSameAs(factory.get(otherScope));
@@ -92,7 +94,7 @@ class EventSharerFactoryTest {
 
   @Test
   void aFishingEventBroadcastOnAVesselsEventManagerReachesItsRecipientThroughForwarding() {
-    final SimulationScope scope = new SimulationScope(simulation);
+    final SimulationScope<Void> scope = SimulationScope.of(simulation);
     final List<FishingActionEvent> heardByB = new ArrayList<>();
     factory.get(scope).register(
       b,

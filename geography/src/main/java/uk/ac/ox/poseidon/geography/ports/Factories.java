@@ -112,17 +112,20 @@ public final class Factories {
    *         of (port, coordinate) pairs, one per cell, at the cell's centre
    * @see PortsFromCellsFactory
    */
-  public static <S extends Scope> PortsFromCellsFactory<S> portsFromCells(
-    final Factory<? super S, ? extends Collection<Cell>> cells,
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
+  public static PortsFromCellsFactory portsFromCells(
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends Collection<Cell>
+    > cells,
+    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? super Void,
       ? super Cell,
       ? extends String
     > code
   ) {
-    return new PortsFromCellsFactory<>(cells, modelGrid, code);
+    return new PortsFromCellsFactory(cells, modelGrid, code);
   }
 
   /**
@@ -140,11 +143,11 @@ public final class Factories {
    */
   public static RandomCellsPortGridFactory randomCellsPortGrid(
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? extends BathymetricGrid
     > bathymetricGrid,
     final ReporterFactory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? super Void,
       ? super Cell,
       ? extends String

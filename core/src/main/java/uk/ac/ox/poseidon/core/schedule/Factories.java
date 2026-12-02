@@ -57,7 +57,7 @@ public final class Factories {
    */
   public static <P extends Steppable> ScheduledByDateTimeFactory<P> scheduledByDateTime(
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<Void>,
       ? extends List<Entry<LocalDateTime, P>>
     > steppablesByDateTime
   ) {
@@ -72,8 +72,8 @@ public final class Factories {
    * @see ScheduledOnceFactory
    */
   public static <P extends Steppable> SchedulingFactory<P> scheduledOnce(
-    final Factory<? super SimulationScope, ? extends Temporal> dateTime,
-    final Factory<? super SimulationScope, ? extends P> steppable
+    final Factory<? super SimulationScope<Void>, ? extends Temporal> dateTime,
+    final Factory<? super SimulationScope<Void>, ? extends P> steppable
   ) {
     return scheduledOnce(dateTime, steppable, DEFAULT_ORDERING);
   }
@@ -87,8 +87,8 @@ public final class Factories {
    * @see ScheduledOnceFactory
    */
   public static <P extends Steppable> SchedulingFactory<P> scheduledOnce(
-    final Factory<? super SimulationScope, ? extends Temporal> dateTime,
-    final Factory<? super SimulationScope, ? extends P> steppable,
+    final Factory<? super SimulationScope<Void>, ? extends Temporal> dateTime,
+    final Factory<? super SimulationScope<Void>, ? extends P> steppable,
     final int ordering
   ) {
     return new ScheduledOnceFactory<>(dateTime, steppable, ordering);
@@ -101,7 +101,7 @@ public final class Factories {
    * @see ScheduledOnceAtStartFactory
    */
   public static <P extends Steppable> SchedulingFactory<P> scheduledOnceAtStart(
-    final Factory<? super SimulationScope, ? extends P> steppable
+    final Factory<? super SimulationScope<Void>, ? extends P> steppable
   ) {
     return scheduledOnceAtStart(steppable, DEFAULT_ORDERING);
   }
@@ -114,7 +114,7 @@ public final class Factories {
    * @see ScheduledOnceAtStartFactory
    */
   public static <P extends Steppable> SchedulingFactory<P> scheduledOnceAtStart(
-    final Factory<? super SimulationScope, ? extends P> steppable,
+    final Factory<? super SimulationScope<Void>, ? extends P> steppable,
     final int ordering
   ) {
     return new ScheduledOnceAtStartFactory<>(steppable, ordering);
@@ -129,9 +129,12 @@ public final class Factories {
    * @see ScheduledRepeatingFactory
    */
   public static <P extends Steppable> SchedulingFactory<P> scheduledRepeating(
-    final Factory<? super SimulationScope, ? extends Temporal> dateTime,
-    final Factory<? super SimulationScope, ? extends TemporalAmount> interval,
-    final Factory<? super SimulationScope, ? extends P> steppable
+    final Factory<? super SimulationScope<Void>, ? extends Temporal> dateTime,
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends TemporalAmount
+    > interval,
+    final Factory<? super SimulationScope<Void>, ? extends P> steppable
   ) {
     return scheduledRepeating(dateTime, interval, steppable, DEFAULT_ORDERING);
   }
@@ -146,9 +149,12 @@ public final class Factories {
    * @see ScheduledRepeatingFactory
    */
   public static <P extends Steppable> SchedulingFactory<P> scheduledRepeating(
-    final Factory<? super SimulationScope, ? extends Temporal> dateTime,
-    final Factory<? super SimulationScope, ? extends TemporalAmount> interval,
-    final Factory<? super SimulationScope, ? extends P> steppable,
+    final Factory<? super SimulationScope<Void>, ? extends Temporal> dateTime,
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends TemporalAmount
+    > interval,
+    final Factory<? super SimulationScope<Void>, ? extends P> steppable,
     final int ordering
   ) {
     return new ScheduledRepeatingFactory<>(
@@ -168,8 +174,11 @@ public final class Factories {
    * @see ScheduledRepeatingFromStartFactory
    */
   public static <P extends Steppable> SchedulingFactory<P> scheduledRepeatingFromStart(
-    final Factory<? super SimulationScope, ? extends TemporalAmount> interval,
-    final Factory<? super SimulationScope, ? extends P> steppable
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends TemporalAmount
+    > interval,
+    final Factory<? super SimulationScope<Void>, ? extends P> steppable
   ) {
     return scheduledRepeatingFromStart(interval, steppable, DEFAULT_ORDERING);
   }
@@ -184,8 +193,11 @@ public final class Factories {
    * @see ScheduledRepeatingFromStartFactory
    */
   public static <P extends Steppable> SchedulingFactory<P> scheduledRepeatingFromStart(
-    final Factory<? super SimulationScope, ? extends TemporalAmount> interval,
-    final Factory<? super SimulationScope, ? extends P> steppable,
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends TemporalAmount
+    > interval,
+    final Factory<? super SimulationScope<Void>, ? extends P> steppable,
     final int ordering
   ) {
     return new ScheduledRepeatingFromStartFactory<>(
@@ -203,7 +215,10 @@ public final class Factories {
    */
   @SafeVarargs
   public static SteppableSequenceFactory steppableSequence(
-    final Factory<? super SimulationScope, ? extends Steppable>... steppables
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends Steppable
+    >... steppables
   ) {
     return new SteppableSequenceFactory(ImmutableList.copyOf(steppables));
   }
@@ -216,7 +231,10 @@ public final class Factories {
    */
   @SafeVarargs
   public static SteppableRandomSequenceFactory steppableRandomSequence(
-    final Factory<? super SimulationScope, ? extends Steppable>... steppables
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends Steppable
+    >... steppables
   ) {
     return new SteppableRandomSequenceFactory(ImmutableList.copyOf(steppables));
   }

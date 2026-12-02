@@ -41,7 +41,7 @@ import lombok.experimental.SuperBuilder;
 public class RunIdFactory extends SimulationLevelFactory<UUID> {
 
   @Override
-  protected UUID newInstance(final SimulationScope scope) {
+  protected UUID newInstance(final SimulationScope<Void> scope) {
     return scope.getSimulation().getId();
   }
 }

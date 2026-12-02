@@ -32,11 +32,22 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Scenario;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.geography.grids.BaseDoubleGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 final class ProportionOfCarryingCapacityAllocatorTest {
+
+  private final Simulation simulation = Scenario.builder()
+    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .build()
+    .startNewSimulation();
+  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+    simulation
+  );
 
   private static final Cell CELL = new Cell(0, 0);
   private final CarryingCapacityGrid capacityGrid = new CarryingCapacityGrid(
@@ -47,7 +58,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
   void constantProportionScalesEachCellsCarryingCapacity() {
     final ProportionOfCarryingCapacityAllocator allocator =
       proportionOfCarryingCapacityAllocator(s -> capacityGrid, 0.25).get(
-        Scope.GLOBAL_SCOPE
+        simulationScope
       );
 
     assertThat(allocator.applyAsDouble(CELL)).isEqualTo(20);
@@ -57,7 +68,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
   @Test
   void fullCapacityHelperAllocatesTheEntireCapacity() {
     final ProportionOfCarryingCapacityAllocator allocator =
-      fullCarryingCapacityAllocator(s -> capacityGrid).get(Scope.GLOBAL_SCOPE);
+      fullCarryingCapacityAllocator(s -> capacityGrid).get(simulationScope);
 
     assertThat(allocator.applyAsDouble(CELL)).isEqualTo(80);
   }
@@ -66,7 +77,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
   void zeroProportionAllocatesNothing() {
     final ProportionOfCarryingCapacityAllocator allocator =
       proportionOfCarryingCapacityAllocator(s -> capacityGrid, 0).get(
-        Scope.GLOBAL_SCOPE
+        simulationScope
       );
 
     assertThat(allocator.applyAsDouble(CELL)).isZero();
@@ -79,7 +90,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
       proportionOfCarryingCapacityAllocator(
         s -> capacityGrid,
         s -> (context, _) -> proportion.get()
-      ).get(Scope.GLOBAL_SCOPE);
+      ).get(simulationScope);
 
     assertThat(allocator.applyAsDouble(CELL)).isEqualTo(20);
 
@@ -93,7 +104,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
   void rejectsProportionsOutsideTheUnitInterval(final double proportion) {
     final ProportionOfCarryingCapacityAllocator allocator =
       proportionOfCarryingCapacityAllocator(s -> capacityGrid, proportion).get(
-        Scope.GLOBAL_SCOPE
+        simulationScope
       );
 
     assertThatIllegalArgumentException().isThrownBy(() ->

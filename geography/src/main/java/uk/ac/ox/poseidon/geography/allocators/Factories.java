@@ -26,7 +26,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
@@ -47,16 +47,19 @@ public final class Factories {
    *         {@link FilteredAllocator}
    * @see FilteredAllocator
    */
-  public static <S extends Scope> FilteredAllocatorFactory<S> filteredAllocator(
-    final Factory<? super S, ? extends Allocator> delegateAllocator,
+  public static FilteredAllocatorFactory filteredAllocator(
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends Allocator
+    > delegateAllocator,
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? super Void,
       ? super Cell,
       Boolean
     > cellPredicate
   ) {
-    return new FilteredAllocatorFactory<>(delegateAllocator, cellPredicate);
+    return new FilteredAllocatorFactory(delegateAllocator, cellPredicate);
   }
 
   /**
@@ -65,10 +68,15 @@ public final class Factories {
    *         {@link SupplierAllocator}
    * @see SupplierAllocator
    */
-  public static <S extends Scope> SupplierAllocatorFactory<S> supplierAllocator(
-    final ReporterFactory<? super S, ? super Void, ? super Void, Double> weight
+  public static SupplierAllocatorFactory supplierAllocator(
+    final ReporterFactory<
+      ? super SimulationScope<Void>,
+      ? super Void,
+      ? super Void,
+      Double
+    > weight
   ) {
-    return new SupplierAllocatorFactory<>(weight);
+    return new SupplierAllocatorFactory(weight);
   }
 
   /**
@@ -76,7 +84,7 @@ public final class Factories {
    * @return the same as {@link #supplierAllocator(ReporterFactory)}, with a
    *         constant {@code weight}
    */
-  public static <S extends Scope> SupplierAllocatorFactory<S> supplierAllocator(
+  public static SupplierAllocatorFactory supplierAllocator(
     final double weight
   ) {
     return supplierAllocator(constant(weight));

@@ -68,7 +68,7 @@ import lombok.experimental.SuperBuilder;
 public abstract class DerivedLevelFactory<
   S extends Scope,
   P
-> extends AbstractFactory<S, P> {
+> extends AbstractFactory<S, S, P> {
 
   private static final ClassValue<List<Method>> INPUT_READ_METHODS =
     new ClassValue<>() {
@@ -136,7 +136,7 @@ public abstract class DerivedLevelFactory<
    *                                       {@link #levelFor}), not declared
    */
   @Override
-  protected Class<S> scopeClass() {
+  protected Class<? extends Scope> scopeClass() {
     throw new UnsupportedOperationException(
       "Derived factories do not declare a level"
     );
@@ -148,7 +148,7 @@ public abstract class DerivedLevelFactory<
         ?,
         ?
       > relative -> relative.inputLevel.get();
-      case final AbstractFactory<?, ?> declared -> declared.scopeClass();
+      case final AbstractFactory<?, ?, ?> declared -> declared.scopeClass();
       default -> null;
     };
   }
@@ -308,8 +308,10 @@ public abstract class DerivedLevelFactory<
     } else if (scope.equals(scopeVariable)) {
       kind = Kind.INPUT;
     } else if (
-      scope instanceof final Class<?> scopeClass &&
-      Scope.class.isAssignableFrom(scopeClass)
+      (scope instanceof final Class<?> scopeClass &&
+        Scope.class.isAssignableFrom(scopeClass)) ||
+      (scope instanceof final ParameterizedType parameterized &&
+        parameterized.getRawType() == SimulationScope.class)
     ) {
       kind = Kind.HELD;
     } else {

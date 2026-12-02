@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
@@ -33,13 +32,25 @@ import static uk.ac.ox.poseidon.geography.ports.Factories.portsFromCells;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.core.utils.Pair;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGridFactory;
 
 class PortsFromCellsFactoryTest {
+
+  private final Simulation simulation = Scenario.builder()
+    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .build()
+    .startNewSimulation();
+  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+    simulation
+  );
 
   private final ModelGridFactory modelGrid = modelGrid(1, 0, 3, 0, 3);
 
@@ -53,7 +64,7 @@ class PortsFromCellsFactoryTest {
       globally(List.of(new Cell(2, 1), new Cell(0, 0))),
       modelGrid,
       cellCode
-    ).get(GLOBAL_SCOPE);
+    ).get(simulationScope);
 
     assertThat(ports).containsExactly(
       Pair.of(new Port("2_1", "Port 2_1"), new Coordinate(2.5, 1.5)),
@@ -66,26 +77,26 @@ class PortsFromCellsFactoryTest {
     final ReporterFactory<Scope, Object, Cell, String> noCode = scope ->
       (context, cell) ->
         null;
-    final PortsFromCellsFactory<Scope> ports = portsFromCells(
+    final PortsFromCellsFactory ports = portsFromCells(
       globally(List.of(new Cell(2, 1))),
       modelGrid,
       noCode
     );
 
-    assertThatThrownBy(() -> ports.get(GLOBAL_SCOPE))
+    assertThatThrownBy(() -> ports.get(simulationScope))
       .isInstanceOf(NullPointerException.class)
       .hasMessage("No port code for Cell(x=2, y=1).");
   }
 
   @Test
   void twoCellsWithTheSameCodeAreAnError() {
-    final PortsFromCellsFactory<Scope> ports = portsFromCells(
+    final PortsFromCellsFactory ports = portsFromCells(
       globally(List.of(new Cell(2, 1), new Cell(0, 0))),
       modelGrid,
       constant("P")
     );
 
-    assertThatThrownBy(() -> ports.get(GLOBAL_SCOPE))
+    assertThatThrownBy(() -> ports.get(simulationScope))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("P=Cell(x=2, y=1)")
       .hasMessageContaining("P=Cell(x=0, y=0)");

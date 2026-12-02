@@ -80,8 +80,11 @@ public final class Factories {
    * @see Fleet
    */
   public static FleetFactory fleet(
-    final Factory<? super SimulationScope, ? extends VesselField> vesselField,
-    final Factory<? super SimulationScope, ? extends PortGrid> portGrid
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends VesselField
+    > vesselField,
+    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid
   ) {
     return new FleetFactory(vesselField, portGrid, eventManager());
   }
@@ -98,7 +101,7 @@ public final class Factories {
    */
   @SafeVarargs
   public static VesselSpecificationFactory vesselSpecification(
-    final Factory<? super SimulationScope, ? extends Fleet> fleet,
+    final Factory<? super SimulationScope<?>, ? extends Fleet> fleet,
     final VesselComponent<? extends Task<Vessel>> behaviour,
     final Map.Entry<String, ? extends VesselComponent<?>>... components
   ) {
@@ -126,16 +129,16 @@ public final class Factories {
    */
   public static CreateVesselsAtPortFactory createVesselsAtPort(
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<Void>,
       ? extends VesselSpecification
     > vesselSpecification,
     final ReporterFactory<
-      ? super SimulationScope,
+      ? super SimulationScope<Void>,
       ? super Void,
       ? super Port,
       ? extends String
     > vesselIds,
-    final Factory<? super SimulationScope, ? extends Port> port,
+    final Factory<? super SimulationScope<Void>, ? extends Port> port,
     final int numberOfVessels
   ) {
     return new CreateVesselsAtPortFactory(
@@ -178,9 +181,9 @@ public final class Factories {
    * @see VesselRegisterFactory
    */
   public static VesselRegisterFactory vesselRegister(
-    final Factory<? super SimulationScope, ? extends Table> data,
+    final Factory<? super SimulationScope<Void>, ? extends Table> data,
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<Void>,
       ? extends VesselSpecification
     > vesselSpecification,
     final String vesselIdColumn,

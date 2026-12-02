@@ -53,11 +53,11 @@ public class SteppableSequenceFactory
 
   @Singular
   private final ImmutableList<
-    Factory<? super SimulationScope, ? extends Steppable>
+    Factory<? super SimulationScope<Void>, ? extends Steppable>
   > steppables;
 
   @Override
-  protected Steppable newInstance(final SimulationScope scope) {
+  protected Steppable newInstance(final SimulationScope<Void> scope) {
     return new Sequence(
       steppables
         .stream()

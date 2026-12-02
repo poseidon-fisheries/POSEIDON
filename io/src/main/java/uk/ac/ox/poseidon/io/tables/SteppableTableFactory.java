@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.io.tables;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import com.google.common.collect.ImmutableList;
@@ -52,22 +51,27 @@ public class SteppableTableFactory
 {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     TableDefinition
   > tableDefinition;
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<? super SimulationScope, ? super Void, ? super Void, ?>
+    ReporterFactory<
+      ? super SimulationScope<Void>,
+      ? super Void,
+      ? super Void,
+      ?
+    >
   > columns;
 
   @Override
-  protected SteppableTable newInstance(final SimulationScope scope) {
+  protected SteppableTable newInstance(final SimulationScope<Void> scope) {
     return new SteppableTable(
       tableDefinition.get(scope),
       columns
         .stream()
-        .map(column -> toSupplier(toFunction(column.get(scope))))
+        .map(column -> toSupplier(contextualised(scope, column)))
         .toList()
     );
   }

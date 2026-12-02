@@ -39,7 +39,7 @@ public final class Factories {
    * @see VesselFieldFactory
    */
   public static VesselFieldFactory vesselField(
-    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid
+    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid
   ) {
     return new VesselFieldFactory(modelGrid);
   }

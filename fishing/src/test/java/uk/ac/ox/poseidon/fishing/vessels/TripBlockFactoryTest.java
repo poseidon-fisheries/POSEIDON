@@ -55,7 +55,7 @@ final class TripBlockFactoryTest {
       mock(TemporalSchedule.class)
     );
     return componentScopeOf(
-      new VesselScope(new SimulationScope(simulation), vessel)
+      new VesselScope(SimulationScope.of(simulation), vessel)
     );
   }
 

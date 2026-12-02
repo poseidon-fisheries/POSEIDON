@@ -48,9 +48,9 @@ public final class Factories {
    * @see FixedCostCollector
    */
   public static FixedCostCollectorFactory fixedCostCollector(
-    final Factory<? super SimulationScope, ? extends Fleet> fleet,
+    final Factory<? super SimulationScope<?>, ? extends Fleet> fleet,
     final ReporterFactory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Void,
       ? extends Money
@@ -66,8 +66,8 @@ public final class Factories {
    *         over a constant {@code cost}
    */
   public static FixedCostCollectorFactory fixedCostCollector(
-    final Factory<? super SimulationScope, ? extends Fleet> fleet,
-    final Factory<? super SimulationScope, ? extends Money> cost
+    final Factory<? super SimulationScope<?>, ? extends Fleet> fleet,
+    final Factory<? super SimulationScope<?>, ? extends Money> cost
   ) {
     return fixedCostCollector(fleet, constant(cost));
   }

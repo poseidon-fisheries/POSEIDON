@@ -54,15 +54,15 @@ class DefaultPathCacheFactoryTest {
 
   @Test
   void sharesCacheWhenRoutingInputsAreGlobal() {
-    final DefaultPathCacheFactory<SimulationScope> factory = pathCache(
+    final DefaultPathCacheFactory<SimulationScope<?>> factory = pathCache(
       globally(bathymetricGrid()),
       globally(mock(PortGrid.class)),
       globally(mock(DistanceCalculator.class))
     );
 
-    final PathCache<Cell> first = factory.get(new SimulationScope(simulation));
+    final PathCache<Cell> first = factory.get(SimulationScope.of(simulation));
     final PathCache<Cell> second = factory.get(
-      new SimulationScope(otherSimulation)
+      SimulationScope.of(otherSimulation)
     );
 
     assertThat(first).isSameAs(second);
@@ -70,15 +70,15 @@ class DefaultPathCacheFactoryTest {
 
   @Test
   void separatesCacheWhenRoutingInputsAreSimulationScoped() {
-    final DefaultPathCacheFactory<SimulationScope> factory = pathCache(
+    final DefaultPathCacheFactory<SimulationScope<?>> factory = pathCache(
       new SimulationBathymetricGridFactory(),
       globally(mock(PortGrid.class)),
       globally(mock(DistanceCalculator.class))
     );
 
-    final PathCache<Cell> first = factory.get(new SimulationScope(simulation));
+    final PathCache<Cell> first = factory.get(SimulationScope.of(simulation));
     final PathCache<Cell> second = factory.get(
-      new SimulationScope(otherSimulation)
+      SimulationScope.of(otherSimulation)
     );
 
     assertThat(first).isNotSameAs(second);
@@ -97,7 +97,7 @@ class DefaultPathCacheFactoryTest {
   {
 
     @Override
-    protected BathymetricGrid newInstance(final SimulationScope scope) {
+    protected BathymetricGrid newInstance(final SimulationScope<Void> scope) {
       return bathymetricGrid();
     }
   }

@@ -47,14 +47,19 @@ public final class PortGridPortrayalFactory
   extends SimulationLevelFactory<SparseGridPortrayal2D>
 {
 
-  private final Factory<? super SimulationScope, ? extends PortGrid> portGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends PortGrid
+  > portGrid;
 
   /**
    * @return a sparse grid portrayal showing {@link #portGrid}'s cells with a
    *         port icon
    */
   @Override
-  protected SparseGridPortrayal2D newInstance(final SimulationScope scope) {
+  protected SparseGridPortrayal2D newInstance(
+    final SimulationScope<Void> scope
+  ) {
     final SparseGridPortrayal2D sparseGridPortrayal2D =
       new SparseGridPortrayal2D();
     final PortGrid grid = portGrid.get(scope);

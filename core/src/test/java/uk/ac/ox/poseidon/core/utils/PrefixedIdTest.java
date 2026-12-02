@@ -63,7 +63,7 @@ class PrefixedIdTest {
   @Test
   void consumersOfOneFactoryShareASequenceWithinASimulation() {
     final PrefixedIdFactory factory = prefixedId("V");
-    final SimulationScope scope = new SimulationScope(first);
+    final SimulationScope<Void> scope = SimulationScope.of(first);
 
     final Reporter<Object, Object, String> one = factory.get(scope);
     final Reporter<Object, Object, String> other = factory.get(scope);
@@ -76,10 +76,10 @@ class PrefixedIdTest {
   void eachSimulationStartsItsOwnSequence() {
     final PrefixedIdFactory factory = prefixedId("V");
 
-    factory.get(new SimulationScope(first)).apply(null, null);
+    factory.get(SimulationScope.of(first)).apply(null, null);
 
     assertThat(
-      factory.get(new SimulationScope(second)).apply(null, null)
+      factory.get(SimulationScope.of(second)).apply(null, null)
     ).isEqualTo("V0");
   }
 }

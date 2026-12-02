@@ -82,7 +82,7 @@ final class FactoriesTest {
 
   @Test
   void randomCellsPortGridKeepsEachArgumentInItsPlace() {
-    final Factory<SimulationScope, BathymetricGrid> grid = ignored -> null;
+    final Factory<SimulationScope<?>, BathymetricGrid> grid = ignored -> null;
 
     final var factory = randomCellsPortGrid(grid, ignored -> null, 4, 3);
 

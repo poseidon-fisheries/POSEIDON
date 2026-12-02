@@ -45,6 +45,7 @@ import uk.ac.ox.poseidon.core.AbstractFactory;
 @EqualsAndHashCode(callSuper = true)
 public abstract class VesselComponentScopeFactory<P> extends AbstractFactory<
   VesselComponentScope,
+  VesselComponentScope,
   P
 > {
 

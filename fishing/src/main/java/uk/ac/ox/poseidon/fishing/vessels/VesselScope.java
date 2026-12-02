@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class VesselScope extends SimulationScope {
+public class VesselScope extends SimulationScope<Vessel> {
 
   private final WeakReference<Vessel> vessel;
 
@@ -61,11 +61,18 @@ public class VesselScope extends SimulationScope {
    * @param vessel          the vessel to scope to
    */
   public VesselScope(
-    final SimulationScope simulationScope,
+    final SimulationScope<?> simulationScope,
     final Vessel vessel
   ) {
-    super(simulationScope);
-    this.vessel = new WeakReference<>(vessel);
+    this(simulationScope, new WeakReference<>(vessel));
+  }
+
+  private VesselScope(
+    final SimulationScope<?> simulationScope,
+    final WeakReference<Vessel> vessel
+  ) {
+    super(simulationScope, vessel::get);
+    this.vessel = vessel;
   }
 
   /**

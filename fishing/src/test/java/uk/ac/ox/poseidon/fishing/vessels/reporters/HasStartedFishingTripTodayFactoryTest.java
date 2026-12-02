@@ -68,7 +68,7 @@ class HasStartedFishingTripTodayFactoryTest {
 
   private VesselComponentScope componentScope() {
     return componentScopeOf(
-      new VesselScope(new SimulationScope(simulation), vessel)
+      new VesselScope(SimulationScope.of(simulation), vessel)
     );
   }
 

@@ -58,7 +58,7 @@ public class SharedEventListenerFactory<
 
   private final Factory<? super VesselComponentScope, ? extends L> listener;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends EventSharer<E>
   > eventSharer;
 

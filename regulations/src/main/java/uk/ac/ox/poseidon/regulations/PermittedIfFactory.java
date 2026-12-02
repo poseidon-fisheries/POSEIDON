@@ -22,18 +22,16 @@
 
 package uk.ac.ox.poseidon.regulations;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
-
 import lombok.*;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} for a {@link PermittedIf}. Built via
+ * A {@link SimulationLevelFactory} for a {@link PermittedIf}. Built via
  * {@link Factories#permittedIf}.
  */
 @Getter
@@ -41,20 +39,19 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PermittedIfFactory<
-  S extends Scope,
-  A extends Action<?>
-> extends DerivedLevelFactory<S, PermittedIf<A>> {
+public class PermittedIfFactory<A extends Action<?>> extends SimulationLevelFactory<
+  PermittedIf<A>
+> {
 
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super A,
     Boolean
   > actionPredicate;
 
   @Override
-  protected PermittedIf<A> newInstance(final S scope) {
-    return new PermittedIf<>(toFunction(actionPredicate.get(scope))::apply);
+  protected PermittedIf<A> newInstance(final SimulationScope<Void> scope) {
+    return new PermittedIf<>(contextualised(scope, actionPredicate)::apply);
   }
 }

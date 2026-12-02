@@ -53,15 +53,18 @@ public class OneBiomassMarketPerPortFactory
   extends SimulationLevelFactory<List<BiomassMarket>>
 {
 
-  private final Factory<? super SimulationScope, ? extends PortGrid> portGrid;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends PortGrid
+  > portGrid;
   private final String currencyCode;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends EventManager
   > eventManager;
 
   @Override
-  protected List<BiomassMarket> newInstance(final SimulationScope scope) {
+  protected List<BiomassMarket> newInstance(final SimulationScope<Void> scope) {
     checkNotNull(currencyCode, "currencyCode must not be null");
     final CurrencyUnit currencyUnit = CurrencyUnit.of(currencyCode);
     final EventManager eventManager = this.eventManager.get(scope);

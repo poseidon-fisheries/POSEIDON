@@ -55,7 +55,7 @@ final class FactoriesTest {
 
   @Test
   void roughCoastalBathymetricGridKeepsEachArgumentInItsPlace() {
-    final Factory<SimulationScope, ModelGrid> grid = ignored -> modelGrid;
+    final Factory<SimulationScope<?>, ModelGrid> grid = ignored -> modelGrid;
 
     final var factory = roughCoastalBathymetricGrid(
       grid,

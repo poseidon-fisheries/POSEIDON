@@ -139,7 +139,7 @@ final class FishingEventListenerTableTest {
   void factoryBuildsAnEmptyListener() {
     final FishingEventListenerTable listener =
       new FishingEventListenerTableFactory().newListener(
-        new SimulationScope(simulation)
+        SimulationScope.of(simulation)
       );
 
     assertThat(listener.get().rowCount()).isZero();

@@ -77,21 +77,21 @@ public class RegulationGridPortrayalFactory
 
   private final VesselComponent<? extends Gear> gear;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends Regulations<? super ExtendedFishingAction>
   > regulations;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends VesselField
   > vesselField;
   private final ReporterFactory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? super Vessel,
     ? super Void,
     Boolean
   > fleet;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends BathymetricGrid
   > bathymetric;
   private final int displayWidth;
@@ -102,7 +102,9 @@ public class RegulationGridPortrayalFactory
    *         forbidden to fish
    */
   @Override
-  protected ObjectGridPortrayal2D newInstance(final SimulationScope scope) {
+  protected ObjectGridPortrayal2D newInstance(
+    final SimulationScope<Void> scope
+  ) {
     return new Portrayal(
       gear,
       clock().get(scope),

@@ -47,12 +47,15 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 public class FleetFactory extends SchedulingFactory<Fleet> {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends VesselField
   > vesselField;
-  private final Factory<? super SimulationScope, ? extends PortGrid> portGrid;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
+    ? extends PortGrid
+  > portGrid;
+  private final Factory<
+    ? super SimulationScope<?>,
     ? extends EventManager
   > eventManager;
 

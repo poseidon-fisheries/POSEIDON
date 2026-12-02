@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static com.google.common.base.Preconditions.checkState;
 import static uk.ac.ox.poseidon.core.MasonUtils.shuffledStream;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import ec.util.MersenneTwisterFast;
 import java.util.List;
@@ -64,11 +63,11 @@ public class RandomCellsPortGridFactory
 {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends BathymetricGrid
   > bathymetricGrid;
   private final ReporterFactory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super Cell,
     ? extends String
@@ -76,12 +75,12 @@ public class RandomCellsPortGridFactory
   private final int numberOfPorts;
   private final int minimumAdjacentWaterTiles;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
-  protected PortGrid newInstance(final SimulationScope scope) {
+  protected PortGrid newInstance(final SimulationScope<Void> scope) {
     final BathymetricGrid bathymetricGrid = this.bathymetricGrid.get(scope);
     final ModelGrid modelGrid = bathymetricGrid.getModelGrid();
     final List<Cell> suitableTiles = bathymetricGrid
@@ -109,7 +108,7 @@ public class RandomCellsPortGridFactory
       bathymetricGrid,
       sparseGrid2D
     );
-    final Function<Cell, String> code = toFunction(this.code.get(scope));
+    final Function<Cell, String> code = contextualised(scope, this.code);
     shuffledStream(suitableTiles, rng.get(scope))
       .limit(numberOfPorts)
       .forEach(cell -> {

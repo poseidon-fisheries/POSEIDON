@@ -92,8 +92,10 @@ class CliqueDynamicsFactoryTest {
 
   @Test
   void givesOneDynamicsPerSimulation() {
-    final SimulationScope scope = new SimulationScope(simulation);
-    final SimulationScope otherScope = new SimulationScope(otherSimulation);
+    final SimulationScope<Void> scope = SimulationScope.of(simulation);
+    final SimulationScope<Void> otherScope = SimulationScope.of(
+      otherSimulation
+    );
 
     assertThat(factory.get(scope)).isNotNull().isSameAs(factory.get(scope));
     assertThat(factory.get(scope)).isNotSameAs(factory.get(otherScope));
@@ -101,7 +103,7 @@ class CliqueDynamicsFactoryTest {
 
   @Test
   void aTripStartBroadcastOnAVesselsEventManagerFormsACliqueThroughForwarding() {
-    final SimulationScope scope = new SimulationScope(simulation);
+    final SimulationScope<Void> scope = SimulationScope.of(simulation);
     factory.get(scope);
     a.getEventManager().broadcast(
       new FishingTripStartEvent(a, mock(Port.class), LocalDateTime.MIN)

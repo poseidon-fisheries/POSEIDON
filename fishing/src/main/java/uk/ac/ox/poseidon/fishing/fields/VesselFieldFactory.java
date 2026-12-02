@@ -43,10 +43,13 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @SuperBuilder(toBuilder = true)
 public class VesselFieldFactory extends SimulationLevelFactory<VesselField> {
 
-  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends ModelGrid
+  > modelGrid;
 
   @Override
-  protected VesselField newInstance(final SimulationScope scope) {
+  protected VesselField newInstance(final SimulationScope<Void> scope) {
     return new VesselField(modelGrid.get(scope));
   }
 }

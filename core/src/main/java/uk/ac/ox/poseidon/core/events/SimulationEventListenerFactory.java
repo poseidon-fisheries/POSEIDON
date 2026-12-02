@@ -49,7 +49,7 @@ public abstract class SimulationEventListenerFactory<T extends Listener<?>> exte
    * @param scope the scope being resolved against
    * @return a freshly built listener, not yet registered with the event manager
    */
-  protected abstract T newListener(final SimulationScope scope);
+  protected abstract T newListener(final SimulationScope<Void> scope);
 
   /**
    * Builds the listener via {@link #newListener}, then registers it through
@@ -57,7 +57,7 @@ public abstract class SimulationEventListenerFactory<T extends Listener<?>> exte
    * {@link uk.ac.ox.poseidon.core.events.EventManager} before returning it.
    */
   @Override
-  protected final T newInstance(final SimulationScope scope) {
+  protected final T newInstance(final SimulationScope<Void> scope) {
     final T listener = newListener(scope);
     scope.addListener(listener);
     return listener;

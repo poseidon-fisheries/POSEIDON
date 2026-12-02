@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Collection;
@@ -35,17 +34,17 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.utils.Pair;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link DerivedLevelFactory} for one (port, coordinate) pair per cell of a
+ * A {@link SimulationLevelFactory} for one (port, coordinate) pair per cell of a
  * resolved collection, in its iteration order, for models that give their ports
  * as cells. Each port's code is what the code reporter gives for its cell,
  * called once per cell, and its name is {@code "Port "} followed by the code;
@@ -61,24 +60,31 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PortsFromCellsFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  List<Pair<Port, Coordinate>>
-> {
+public class PortsFromCellsFactory
+  extends SimulationLevelFactory<List<Pair<Port, Coordinate>>>
+{
 
-  private final Factory<? super S, ? extends Collection<Cell>> cells;
-  private final Factory<? super S, ? extends ModelGrid> modelGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends Collection<Cell>
+  > cells;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends ModelGrid
+  > modelGrid;
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super Cell,
     ? extends String
   > code;
 
   @Override
-  protected List<Pair<Port, Coordinate>> newInstance(final S scope) {
+  protected List<Pair<Port, Coordinate>> newInstance(
+    final SimulationScope<Void> scope
+  ) {
     final ModelGrid modelGrid = this.modelGrid.get(scope);
-    final Function<Cell, String> code = toFunction(this.code.get(scope));
+    final Function<Cell, String> code = contextualised(scope, this.code);
     final ImmutableMap<String, Cell> cellsByCode = cells
       .get(scope)
       .stream()

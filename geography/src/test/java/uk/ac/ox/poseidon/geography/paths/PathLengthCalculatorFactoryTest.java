@@ -52,12 +52,12 @@ class PathLengthCalculatorFactoryTest {
 
   @Test
   void buildsOnePerSimulationEvenFromGlobalInputs() {
-    final SimulationScope scope = new SimulationScope(simulation);
+    final SimulationScope<Void> scope = SimulationScope.of(simulation);
 
     final PathLengthCalculator first = factory.get(scope);
 
     assertThat(factory.get(scope)).isSameAs(first);
-    assertThat(factory.get(new SimulationScope(otherSimulation))).isNotSameAs(
+    assertThat(factory.get(SimulationScope.of(otherSimulation))).isNotSameAs(
       first
     );
   }

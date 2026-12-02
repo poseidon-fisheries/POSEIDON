@@ -49,7 +49,7 @@ final class BiomassGridsFactoryTest {
   private static final Cell FIRST = new Cell(0, 0);
   private static final Cell SECOND = new Cell(1, 0);
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope scope = new SimulationScope(simulation);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final ModelGrid modelGrid = ModelGrid.create(
     2,
     1,

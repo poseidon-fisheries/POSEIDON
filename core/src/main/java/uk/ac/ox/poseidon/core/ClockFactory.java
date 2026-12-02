@@ -40,7 +40,7 @@ import lombok.experimental.SuperBuilder;
 public class ClockFactory extends SimulationLevelFactory<Clock> {
 
   @Override
-  protected Clock newInstance(final SimulationScope scope) {
+  protected Clock newInstance(final SimulationScope<Void> scope) {
     return scope.getSimulation().getTemporalSchedule();
   }
 }

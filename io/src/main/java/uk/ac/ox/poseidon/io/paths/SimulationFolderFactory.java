@@ -49,14 +49,14 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class SimulationFolderFactory
   extends SimulationLevelFactory<Path>
-  implements PathFactory<SimulationScope>
+  implements PathFactory<SimulationScope<?>>
 {
 
-  private final Factory<? super SimulationScope, ? extends Path> parent;
-  private final Factory<? super SimulationScope, ? extends UUID> runId;
+  private final Factory<? super SimulationScope<?>, ? extends Path> parent;
+  private final Factory<? super SimulationScope<?>, ? extends UUID> runId;
 
   @Override
-  protected Path newInstance(final SimulationScope scope) {
+  protected Path newInstance(final SimulationScope<Void> scope) {
     final Path path = checkNotNull(parent, "Parent path factory is null")
       .get(scope)
       .resolve(runId.get(scope).toString());

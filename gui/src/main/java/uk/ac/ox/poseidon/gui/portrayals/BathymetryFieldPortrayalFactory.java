@@ -43,13 +43,13 @@ import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 @SuppressWarnings("unchecked")
 @SuperBuilder(toBuilder = true)
 public class BathymetryFieldPortrayalFactory
-  extends SimpleFieldPortrayalFactory<SimulationScope>
+  extends SimpleFieldPortrayalFactory<SimulationScope<Void>>
 {
 
   /** @param bathymetricGrid the grid to portray; starts visible */
   public BathymetryFieldPortrayalFactory(
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<Void>,
       ? extends BathymetricGrid
     > bathymetricGrid
   ) {
@@ -62,7 +62,7 @@ public class BathymetryFieldPortrayalFactory
    */
   public BathymetryFieldPortrayalFactory(
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<Void>,
       ? extends BathymetricGrid
     > bathymetricGrid,
     final boolean visible

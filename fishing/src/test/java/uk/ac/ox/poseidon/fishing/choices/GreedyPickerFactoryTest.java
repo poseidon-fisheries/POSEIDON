@@ -43,12 +43,12 @@ class GreedyPickerFactoryTest {
   private final Simulation simulation = simulation();
   private final Vessel vesselA = newVessel();
   private final VesselScope scopeA = new VesselScope(
-    new SimulationScope(simulation),
+    SimulationScope.of(simulation),
     vesselA
   );
   private final Vessel vesselB = newVessel();
   private final VesselScope scopeB = new VesselScope(
-    new SimulationScope(simulation),
+    SimulationScope.of(simulation),
     vesselB
   );
 

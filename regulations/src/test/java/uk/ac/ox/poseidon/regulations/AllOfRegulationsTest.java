@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.regulations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.regulations.Factories.allOf;
 import static uk.ac.ox.poseidon.regulations.Factories.forbiddenIf;
@@ -33,9 +32,20 @@ import static uk.ac.ox.poseidon.regulations.Factories.permittedIf;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Scenario;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 class AllOfRegulationsTest {
+
+  private final Simulation simulation = Scenario.builder()
+    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .build()
+    .startNewSimulation();
+  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+    simulation
+  );
 
   @SuppressWarnings("unchecked")
   private final Action<Object> action = mock(Action.class);
@@ -86,16 +96,22 @@ class AllOfRegulationsTest {
 
   @Test
   void allOfRulesGivesRules() {
-    final AllOfRegulationsFactory<Scope, Action<Object>> permitting = allOf(
+    final AllOfRegulationsFactory<
+      SimulationScope<?>,
+      Action<Object>
+    > permitting = allOf(
       permittedIf(constant(true)),
       forbiddenIf(constant(false))
     );
-    final AllOfRegulationsFactory<Scope, Action<Object>> forbidding = allOf(
+    final AllOfRegulationsFactory<
+      SimulationScope<?>,
+      Action<Object>
+    > forbidding = allOf(
       permittedIf(constant(true)),
       forbiddenIf(constant(true))
     );
 
-    assertThat(permitting.get(GLOBAL_SCOPE).isPermitted(action)).isTrue();
-    assertThat(forbidding.get(GLOBAL_SCOPE).isPermitted(action)).isFalse();
+    assertThat(permitting.get(simulationScope).isPermitted(action)).isTrue();
+    assertThat(forbidding.get(simulationScope).isPermitted(action)).isFalse();
   }
 }

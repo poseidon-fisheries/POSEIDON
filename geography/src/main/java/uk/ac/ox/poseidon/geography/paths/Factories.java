@@ -78,12 +78,12 @@ public final class Factories {
    */
   public static DefaultPathFinderFactory pathFinder(
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? extends BathymetricGrid
     > bathymetricGrid,
-    final Factory<? super SimulationScope, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? extends DistanceCalculator
     > distance
   ) {
@@ -104,9 +104,12 @@ public final class Factories {
    * @see PathLengthCalculator
    */
   public static PathLengthCalculatorFactory pathLengthCalculator(
-    final Factory<? super SimulationScope, ? extends GridPathFinder> pathFinder,
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
+      ? extends GridPathFinder
+    > pathFinder,
+    final Factory<
+      ? super SimulationScope<?>,
       ? extends DistanceCalculator
     > distance
   ) {

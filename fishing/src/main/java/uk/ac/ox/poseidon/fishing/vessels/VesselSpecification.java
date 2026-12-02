@@ -57,7 +57,7 @@ public class VesselSpecification {
 
   /** The scope each vessel's scope narrows. */
   @Getter(NONE)
-  private final SimulationScope scope;
+  private final SimulationScope<?> scope;
 
   /** The fleet the vessels join. */
   private final Fleet fleet;

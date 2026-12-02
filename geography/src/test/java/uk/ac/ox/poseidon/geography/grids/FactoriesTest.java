@@ -39,10 +39,22 @@ import java.util.List;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.geography.Envelope;
 
 final class FactoriesTest {
+
+  private final Simulation simulation = Scenario.builder()
+    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .build()
+    .startNewSimulation();
+  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+    simulation
+  );
 
   private final ModelGrid modelGrid = ModelGrid.create(
     2,
@@ -68,7 +80,7 @@ final class FactoriesTest {
     final DoubleGrid grid = doubleGridFromAllocator(
       ignored -> modelGrid,
       supplierAllocator(2.5)
-    ).get(GLOBAL_SCOPE);
+    ).get(simulationScope);
 
     assertThat(grid.getSum()).isEqualTo(10.0);
     assertThat(grid.getValue(new Cell(1, 0))).isEqualTo(2.5);
@@ -79,7 +91,7 @@ final class FactoriesTest {
     final MutableDoubleGrid grid = mutableDoubleGridFromAllocator(
       ignored -> modelGrid,
       supplierAllocator(2.5)
-    ).get(GLOBAL_SCOPE);
+    ).get(simulationScope);
 
     assertThat(grid.getSum()).isEqualTo(10.0);
   }
@@ -90,7 +102,7 @@ final class FactoriesTest {
       ignored -> modelGrid,
       supplierAllocator(1.0),
       ignored -> 8
-    ).get(GLOBAL_SCOPE);
+    ).get(simulationScope);
 
     assertThat(grid.getSum()).isEqualTo(8.0);
     assertThat(grid.getValue(new Cell(0, 1))).isEqualTo(2.0);
@@ -102,7 +114,7 @@ final class FactoriesTest {
       ignored -> modelGrid,
       supplierAllocator(1.0),
       ignored -> 8
-    ).get(GLOBAL_SCOPE);
+    ).get(simulationScope);
 
     assertThat(grid.getSum()).isEqualTo(8.0);
     assertThat(grid.getValue(new Cell(0, 1))).isEqualTo(2.0);

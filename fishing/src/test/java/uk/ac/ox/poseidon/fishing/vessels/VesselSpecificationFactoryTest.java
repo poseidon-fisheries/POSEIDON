@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.io.ScenarioWriter;
 
 class VesselSpecificationFactoryTest {
 
-  private final Factory<? super SimulationScope, Fleet> fleet = _ -> null;
+  private final Factory<? super SimulationScope<?>, Fleet> fleet = _ -> null;
   private final VesselComponent<?> holdComponent = vesselComponent(
     object("hold")
   );
@@ -48,8 +48,10 @@ class VesselSpecificationFactoryTest {
   );
 
   @SuppressWarnings("unchecked")
-  private <T> Factory<SimulationScope, T> literalStandIn(final Object literal) {
-    return (Factory<SimulationScope, T>) (Factory<?, ?>) object(literal);
+  private <T> Factory<SimulationScope<?>, T> literalStandIn(
+    final Object literal
+  ) {
+    return (Factory<SimulationScope<?>, T>) (Factory<?, ?>) object(literal);
   }
 
   @Test

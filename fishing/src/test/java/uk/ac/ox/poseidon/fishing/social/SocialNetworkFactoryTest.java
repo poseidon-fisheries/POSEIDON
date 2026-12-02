@@ -65,14 +65,16 @@ class SocialNetworkFactoryTest {
     when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
   }
 
-  private Factory<SimulationScope, Fleet> fleetFactory() {
+  private Factory<SimulationScope<?>, Fleet> fleetFactory() {
     return scope -> fleet;
   }
 
   @Test
   void givesOneNetworkPerSimulation() {
-    final SimulationScope scope = new SimulationScope(simulation);
-    final SimulationScope otherScope = new SimulationScope(otherSimulation);
+    final SimulationScope<Void> scope = SimulationScope.of(simulation);
+    final SimulationScope<Void> otherScope = SimulationScope.of(
+      otherSimulation
+    );
 
     assertThat(factory.get(scope)).isNotNull().isSameAs(factory.get(scope));
     assertThat(factory.get(scope)).isNotSameAs(factory.get(otherScope));
@@ -80,13 +82,13 @@ class SocialNetworkFactoryTest {
 
   @Test
   void vesselsAddedToTheFleetLaterAreCandidates() {
-    final SocialNetwork network = factory.get(new SimulationScope(simulation));
+    final SocialNetwork network = factory.get(SimulationScope.of(simulation));
 
     final Vessel vessel = vesselSpecification(
       fleetFactory(),
       behaviour(scope -> new Success<>())
     )
-      .get(new SimulationScope(simulation))
+      .get(SimulationScope.of(simulation))
       .create("A", Optional.empty(), Map.of());
 
     assertThat(network.getCandidates()).containsExactly(vessel);

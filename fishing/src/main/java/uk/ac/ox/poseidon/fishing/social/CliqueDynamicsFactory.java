@@ -54,23 +54,23 @@ public class CliqueDynamicsFactory
 {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends SocialNetwork
   > network;
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<? super SimulationScope, ? super Vessel, ? super Void, ?>
+    ReporterFactory<? super SimulationScope<?>, ? super Vessel, ? super Void, ?>
   > groupingKeys;
 
   private final int maximumCliqueSize;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
-  protected CliqueDynamics newListener(final SimulationScope scope) {
+  protected CliqueDynamics newListener(final SimulationScope<Void> scope) {
     checkNotNull(network, "network must not be null");
     checkNotNull(groupingKeys, "groupingKeys must not be null");
     return new CliqueDynamics(

@@ -59,7 +59,7 @@ class PickerContractsFactoryTest {
   private final Simulation simulation = mock(Simulation.class);
   private final Vessel vessel = mock(Vessel.class);
   private final VesselScope scope = new VesselScope(
-    new SimulationScope(simulation),
+    SimulationScope.of(simulation),
     vessel
   );
 

@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.core;
 
+import java.util.function.Function;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
@@ -40,12 +41,30 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
 public abstract class SimulationLevelFactory<P> extends AbstractFactory<
-  SimulationScope,
+  SimulationScope<?>,
+  SimulationScope<Void>,
   P
 > {
 
+  /**
+   * @param scope the simulation's build scope
+   * @param input the reporter to resolve and contextualise
+   * @return a function that applies the reporter with the void context
+   */
+  protected static <T, R> Function<T, R> contextualised(
+    final SimulationScope<Void> scope,
+    final ReporterFactory<
+      ? super SimulationScope<Void>,
+      ? super Void,
+      ? super T,
+      ? extends R
+    > input
+  ) {
+    return scope.contextualised(input);
+  }
+
   @Override
-  protected Class<SimulationScope> scopeClass() {
+  protected Class<? extends Scope> scopeClass() {
     return SimulationScope.class;
   }
 }

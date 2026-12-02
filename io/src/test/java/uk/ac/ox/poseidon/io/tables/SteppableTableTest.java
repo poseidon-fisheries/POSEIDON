@@ -47,12 +47,12 @@ class SteppableTableTest {
     when(otherSimulation.getProductStore()).thenReturn(new ProductStore());
     final var readsOfName = new AtomicInteger();
     final var readsOfValue = new AtomicInteger();
-    final ReporterFactory<SimulationScope, Void, Object, String> name = _ ->
+    final ReporterFactory<SimulationScope<?>, Void, Object, String> name = _ ->
       (context, _) -> {
         assertThat(context).isNull();
         return "row " + readsOfName.incrementAndGet();
       };
-    final ReporterFactory<SimulationScope, Void, Object, Double> value = _ ->
+    final ReporterFactory<SimulationScope<?>, Void, Object, Double> value = _ ->
       (context, _) -> {
         assertThat(context).isNull();
         return readsOfValue.incrementAndGet() * 1.25;
@@ -65,7 +65,7 @@ class SteppableTableTest {
       name,
       value
     );
-    final var scope = new SimulationScope(simulation);
+    final var scope = SimulationScope.of(simulation);
     final var table = factory.get(scope);
 
     assertThat(readsOfName.get()).isZero();
@@ -85,7 +85,7 @@ class SteppableTableTest {
     ).containsExactly(1.25, 2.5);
     assertThat(readsOfName.get()).isEqualTo(2);
     assertThat(readsOfValue.get()).isEqualTo(2);
-    final var otherTable = factory.get(new SimulationScope(otherSimulation));
+    final var otherTable = factory.get(SimulationScope.of(otherSimulation));
     assertThat(otherTable).isNotSameAs(table);
     assertThat(otherTable.get().rowCount()).isZero();
     assertThat(table.get().rowCount()).isEqualTo(2);

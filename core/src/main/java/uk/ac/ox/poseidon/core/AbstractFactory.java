@@ -37,14 +37,16 @@ import lombok.experimental.SuperBuilder;
  * referencing one factory object from several places: two distinct factory
  * objects never share a product, however equal their values. A factory's
  * level says which owner it builds for: declared by a level base class
- * ({@link GlobalLevelFactory}, {@link SimulationLevelFactory} and the vessel
- * one), or derived from its inputs by {@link DerivedLevelFactory}.
+ * such as {@link GlobalLevelFactory}, {@link SimulationLevelFactory} or
+ * {@link ContextLevelFactory}, or derived from its inputs by
+ * {@link DerivedLevelFactory}.
  * Subclasses supply the actual construction logic (via {@link #newInstance}).
  * Extend a level base class or {@link DerivedLevelFactory} rather than
  * implementing {@link Factory} directly unless you have a specific reason not
  * to.
  *
  * @param <S> the scope this factory resolves against
+ * @param <B> the scope the build receives
  * @param <P> the type of the product
  */
 @SuperBuilder(toBuilder = true)
@@ -52,6 +54,7 @@ import lombok.experimental.SuperBuilder;
 @EqualsAndHashCode()
 public abstract class AbstractFactory<
   S extends Scope,
+  B extends S,
   P
 > implements Factory<S, P> {
 
@@ -63,10 +66,10 @@ public abstract class AbstractFactory<
   /**
    * Returns the product held for {@code scope}'s owner at this factory's
    * level, building it with {@link #newInstance} and storing it if it isn't
-   * there. The scope is first widened to this factory's level: a scope of
-   * exactly that class is constructed over the same owners, so that the build
-   * receives nothing a narrower scope offers, and its registrations go to the
-   * store that holds its product. The product of a global factory is kept in
+   * there. The scope is first widened to this factory's level, so the build
+   * receives the scope of the owner whose store holds its product. A level
+   * class can supply a specialised build scope over that owner. The product
+   * of a global factory is kept in
    * this factory's own store, shared by every simulation reaching this
    * factory, possibly at once, so its build is locked by this factory.
    *
@@ -86,24 +89,33 @@ public abstract class AbstractFactory<
       level.getSimpleName(),
       scope.getClass().getSimpleName()
     );
-    @SuppressWarnings("unchecked")
-    final S widened = (S) scope.widenedTo(level);
+    final Scope widened = scope.widenedTo(level);
     final P product;
     if (level == Scope.class) {
       synchronized (this) {
         product = getFrom(globalStore, widened);
       }
     } else {
-      product = getFrom(((SimulationScope) widened).getProductStore(), widened);
+      product = getFrom(
+        ((SimulationScope<?>) widened).getProductStore(),
+        widened
+      );
     }
     return product;
   }
 
+  // The scope was widened to the level the factory declares. A context-level
+  // factory keeps the asking scope, which accepts the context its build uses.
+  @SuppressWarnings("unchecked")
+  B buildScope(final Scope scope) {
+    return (B) scope;
+  }
+
   // Looked up, built and then stored, not filled in one call: the build asks
   // for its inputs, which may be stored in the same store.
-  private P getFrom(final ProductStore store, final S scope) {
+  private P getFrom(final ProductStore store, final Scope scope) {
     if (!store.contains(this)) {
-      store.put(this, newInstance(scope));
+      store.put(this, newInstance(buildScope(scope)));
     }
     return store.get(this);
   }
@@ -122,11 +134,11 @@ public abstract class AbstractFactory<
    *              level
    * @return a freshly built {@code P}, called at most once per store
    */
-  protected abstract P newInstance(S scope);
+  protected abstract P newInstance(B scope);
 
   /**
    * @return the level this factory declares: the concrete {@link Scope}
    *         subclass it resolves against
    */
-  protected abstract Class<S> scopeClass();
+  protected abstract Class<? extends Scope> scopeClass();
 }

@@ -50,17 +50,17 @@ class AccessibleWaterCellsCacheFactoryTest {
 
   @Test
   void sharesCacheWhenGridsAreGlobal() {
-    final AccessibleWaterCellsCacheFactory<SimulationScope> factory =
+    final AccessibleWaterCellsCacheFactory<SimulationScope<?>> factory =
       accessibleWaterCellsCache(
         globally(mock(BathymetricGrid.class)),
         globally(mock(PortGrid.class))
       );
 
     final AccessibleWaterCellsCache first = factory.get(
-      new SimulationScope(simulation)
+      SimulationScope.of(simulation)
     );
     final AccessibleWaterCellsCache second = factory.get(
-      new SimulationScope(otherSimulation)
+      SimulationScope.of(otherSimulation)
     );
 
     assertThat(first).isSameAs(second);
@@ -68,16 +68,16 @@ class AccessibleWaterCellsCacheFactoryTest {
 
   @Test
   void separatesCacheWhenGridsAreSimulationScoped() {
-    final AccessibleWaterCellsCacheFactory<SimulationScope> factory =
+    final AccessibleWaterCellsCacheFactory<SimulationScope<?>> factory =
       accessibleWaterCellsCache(new SimulationBathymetricGridFactory(), _ ->
         mock(PortGrid.class)
       );
 
     final AccessibleWaterCellsCache first = factory.get(
-      new SimulationScope(simulation)
+      SimulationScope.of(simulation)
     );
     final AccessibleWaterCellsCache second = factory.get(
-      new SimulationScope(otherSimulation)
+      SimulationScope.of(otherSimulation)
     );
 
     assertThat(first).isNotSameAs(second);
@@ -88,7 +88,7 @@ class AccessibleWaterCellsCacheFactoryTest {
   {
 
     @Override
-    protected BathymetricGrid newInstance(final SimulationScope scope) {
+    protected BathymetricGrid newInstance(final SimulationScope<Void> scope) {
       return mock(BathymetricGrid.class);
     }
   }

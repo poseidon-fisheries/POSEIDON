@@ -22,24 +22,22 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.regulations.SpatialAction;
 
 /**
- * A {@link DerivedLevelFactory} for an {@link ActionCellPredicate}. Built via
+ * A {@link SimulationLevelFactory} for an {@link ActionCellPredicate}. Built via
  * {@link Factories#actionCellPredicate}.
  */
 @Getter
@@ -47,14 +45,18 @@ import uk.ac.ox.poseidon.regulations.SpatialAction;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ActionCellPredicateFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, SpatialAction<?>, Boolean>>
-  implements ReporterFactory<S, Object, SpatialAction<?>, Boolean>
+public class ActionCellPredicateFactory
+  extends SimulationLevelFactory<Reporter<Object, SpatialAction<?>, Boolean>>
+  implements
+    ReporterFactory<SimulationScope<?>, Object, SpatialAction<?>, Boolean>
 {
 
-  private final Factory<? super S, ? extends ModelGrid> modelGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends ModelGrid
+  > modelGrid;
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super Cell,
     Boolean
@@ -62,11 +64,11 @@ public class ActionCellPredicateFactory<S extends Scope>
 
   @Override
   protected Reporter<Object, SpatialAction<?>, Boolean> newInstance(
-    final S scope
+    final SimulationScope<Void> scope
   ) {
     return new ActionCellPredicate(
       modelGrid.get(scope),
-      toFunction(cellPredicate.get(scope))::apply
+      contextualised(scope, cellPredicate)::apply
     );
   }
 }

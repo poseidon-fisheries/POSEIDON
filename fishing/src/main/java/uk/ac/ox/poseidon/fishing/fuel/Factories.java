@@ -64,9 +64,9 @@ public final class Factories {
    * @see OneFuelStationPerPortFactory
    */
   public static OneFuelStationPerPortFactory oneFuelStationPerPort(
-    final Factory<? super SimulationScope, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
     final ReporterFactory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? super Void,
       ? super FuelStation,
       Money
@@ -91,7 +91,7 @@ public final class Factories {
    * @see OneFuelStationPerPortFactory
    */
   public static OneFuelStationPerPortFactory oneFuelStationPerPort(
-    final Factory<? super SimulationScope, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
     final MoneyFactory pricePerLitre,
     final double pumpRateInLitresPerMinute
   ) {

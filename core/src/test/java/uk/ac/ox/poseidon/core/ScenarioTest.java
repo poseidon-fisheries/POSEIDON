@@ -153,10 +153,10 @@ class ScenarioTest {
 
   @Test
   void aContainerTheChangeDoesNotReachIsKeptAsIs() {
-    final Factory<? super SimulationScope, ?> table = object(
+    final Factory<? super SimulationScope<?>, ?> table = object(
       Map.of("key", 1.0)
     );
-    final Factory<? super SimulationScope, ?> list = new ListFactory<>(
+    final Factory<? super SimulationScope<?>, ?> list = new ListFactory<>(
       ImmutableList.of(number(1))
     );
     final Scenario scenario = scenario(
@@ -312,7 +312,10 @@ class ScenarioTest {
   }
 
   private static Scenario scenario(
-    final Map<String, ? extends Factory<? super SimulationScope, ?>> components
+    final Map<
+      String,
+      ? extends Factory<? super SimulationScope<?>, ?>
+    > components
   ) {
     return Scenario.builder()
       .startingDateTime(START)
@@ -394,7 +397,7 @@ class ScenarioTest {
     private final CountDownLatch latch;
 
     @Override
-    protected Double newInstance(final SimulationScope scope) {
+    protected Double newInstance(final SimulationScope<Void> scope) {
       latch.countDown();
       try {
         if (!latch.await(10, SECONDS)) {

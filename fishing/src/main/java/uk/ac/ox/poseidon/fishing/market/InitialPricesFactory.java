@@ -59,11 +59,11 @@ public class InitialPricesFactory
 
   @Singular
   private final ImmutableList<
-    Factory<? super SimulationScope, ? extends List<MarketPrice>>
+    Factory<? super SimulationScope<?>, ? extends List<MarketPrice>>
   > marketPrices;
 
   @Override
-  protected List<MarketPrice> newInstance(final SimulationScope scope) {
+  protected List<MarketPrice> newInstance(final SimulationScope<Void> scope) {
     final List<MarketPrice> resolved = marketPrices
       .stream()
       .flatMap(factory -> factory.get(scope).stream())

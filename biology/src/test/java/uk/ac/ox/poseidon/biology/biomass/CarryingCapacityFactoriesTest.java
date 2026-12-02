@@ -30,7 +30,10 @@ import static uk.ac.ox.poseidon.biology.biomass.Factories.uniformCarryingCapacit
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import tech.units.indriya.quantity.Quantities;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Scenario;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
@@ -38,6 +41,14 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 final class CarryingCapacityFactoriesTest {
+
+  private final Simulation simulation = Scenario.builder()
+    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .build()
+    .startNewSimulation();
+  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+    simulation
+  );
 
   private final ModelGrid modelGrid = ModelGrid.create(
     4,
@@ -55,7 +66,7 @@ final class CarryingCapacityFactoriesTest {
       scope -> modelGrid,
       scope -> bathymetricGrid,
       scope -> Quantities.getQuantity(6000, GRAM)
-    ).get(Scope.GLOBAL_SCOPE);
+    ).get(simulationScope);
 
     assertThat(grid.getCarryingCapacity(new Cell(0, 0))).isEqualTo(6);
     assertThat(grid.getCarryingCapacity(new Cell(1, 0))).isEqualTo(6);
@@ -73,7 +84,7 @@ final class CarryingCapacityFactoriesTest {
       scope -> modelGrid,
       scope -> bathymetricGrid,
       scope -> Quantities.getQuantity(6000, GRAM)
-    ).get(Scope.GLOBAL_SCOPE);
+    ).get(simulationScope);
 
     assertThat(grid.getCarryingCapacity(new Cell(0, 0))).isEqualTo(3);
     assertThat(grid.getCarryingCapacity(new Cell(1, 0))).isEqualTo(3);

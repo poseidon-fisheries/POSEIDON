@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.geography.allocators;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import lombok.AllArgsConstructor;
@@ -30,12 +29,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link SupplierAllocator},
+ * A {@link SimulationLevelFactory} counterpart of {@link SupplierAllocator},
  * built via {@link Factories#supplierAllocator(ReporterFactory)}.
  */
 @Getter
@@ -43,20 +42,19 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SupplierAllocatorFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  SupplierAllocator
-> {
+public class SupplierAllocatorFactory
+  extends SimulationLevelFactory<SupplierAllocator>
+{
 
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super Void,
     Double
   > weight;
 
   @Override
-  protected SupplierAllocator newInstance(final S scope) {
-    return new SupplierAllocator(toSupplier(toFunction(weight.get(scope))));
+  protected SupplierAllocator newInstance(final SimulationScope<Void> scope) {
+    return new SupplierAllocator(toSupplier(contextualised(scope, weight)));
   }
 }

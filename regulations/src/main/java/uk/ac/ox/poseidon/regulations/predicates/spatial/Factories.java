@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -43,16 +43,16 @@ public final class Factories {
    *         {@link ActionCellPredicate}
    * @see ActionCellPredicateFactory
    */
-  public static <S extends Scope> ActionCellPredicateFactory<S> actionCellPredicate(
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
+  public static ActionCellPredicateFactory actionCellPredicate(
+    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? super Void,
       ? super Cell,
       Boolean
     > cellPredicate
   ) {
-    return new ActionCellPredicateFactory<>(modelGrid, cellPredicate);
+    return new ActionCellPredicateFactory(modelGrid, cellPredicate);
   }
 
   /**
@@ -60,14 +60,14 @@ public final class Factories {
    *         {@link ActionCoordinatePredicate}
    * @see ActionCoordinatePredicateFactory
    */
-  public static <S extends Scope> ActionCoordinatePredicateFactory<S> actionCoordinatePredicate(
+  public static ActionCoordinatePredicateFactory actionCoordinatePredicate(
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? super Void,
       ? super Coordinate,
       Boolean
     > coordinatePredicate
   ) {
-    return new ActionCoordinatePredicateFactory<>(coordinatePredicate);
+    return new ActionCoordinatePredicateFactory(coordinatePredicate);
   }
 }

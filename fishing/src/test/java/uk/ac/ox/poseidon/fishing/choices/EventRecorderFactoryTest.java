@@ -72,11 +72,11 @@ class EventRecorderFactoryTest {
   private final Vessel vessel = newVessel();
   private final Vessel otherVessel = newVessel();
   private final VesselScope scope = new VesselScope(
-    new SimulationScope(simulation),
+    SimulationScope.of(simulation),
     vessel
   );
   private final VesselScope otherScope = new VesselScope(
-    new SimulationScope(simulation),
+    SimulationScope.of(simulation),
     otherVessel
   );
   private final PartitionedMemoryFactory<

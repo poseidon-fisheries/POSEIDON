@@ -48,14 +48,14 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 @SuperBuilder(toBuilder = true)
 public class DepartNowActionFunctionFactory
   extends SimulationLevelFactory<Reporter<Vessel, Object, DepartNow>>
-  implements ReporterFactory<SimulationScope, Vessel, Object, DepartNow>
+  implements ReporterFactory<SimulationScope<?>, Vessel, Object, DepartNow>
 {
 
   private final VesselComponent<? extends Gear> gear;
 
   @Override
   protected Reporter<Vessel, Object, DepartNow> newInstance(
-    final SimulationScope scope
+    final SimulationScope<Void> scope
   ) {
     return new DepartNowActionFunction(gear, clock().get(scope));
   }

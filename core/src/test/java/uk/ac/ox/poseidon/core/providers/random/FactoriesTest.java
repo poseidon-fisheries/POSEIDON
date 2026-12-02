@@ -41,7 +41,7 @@ class FactoriesTest {
     .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
     .build()
     .startNewSimulation(42);
-  private final SimulationScope scope = new SimulationScope(simulation);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
 
   @Test
   void providesTheSimulationsOwnRandomNumberGenerator() {

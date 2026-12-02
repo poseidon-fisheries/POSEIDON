@@ -70,13 +70,13 @@ class FishingHoursTripLimitTest {
   private static final Cell CANDIDATE = new Cell(2, 0);
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope scope = new SimulationScope(simulation);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final Vessel vessel = mock(Vessel.class);
   private final VesselComponent<Engine> engine = componentGiving(
     vessel,
     engineGoing10Kph()
   );
-  private final Factory<SimulationScope, PathLengthCalculator> pathLengths =
+  private final Factory<SimulationScope<?>, PathLengthCalculator> pathLengths =
     scope -> pathLengthCalculator();
 
   private static Engine engineGoing10Kph() {

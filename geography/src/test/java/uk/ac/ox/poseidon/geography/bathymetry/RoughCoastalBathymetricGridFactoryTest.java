@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 final class RoughCoastalBathymetricGridFactoryTest {
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope scope = new SimulationScope(simulation);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final MersenneTwisterFast rng = mock(MersenneTwisterFast.class);
 
   @BeforeEach

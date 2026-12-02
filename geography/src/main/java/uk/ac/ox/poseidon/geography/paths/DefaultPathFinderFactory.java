@@ -56,25 +56,28 @@ public class DefaultPathFinderFactory
 {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends BathymetricGrid
   > bathymetricGrid;
-  private final Factory<? super SimulationScope, ? extends PortGrid> portGrid;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
+    ? extends PortGrid
+  > portGrid;
+  private final Factory<
+    ? super SimulationScope<?>,
     ? extends DistanceCalculator
   > distance;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends PathCache<Cell>
   > pathCache;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends AccessibleWaterCellsCache
   > accessibleWaterCellsCache;
 
   @Override
-  protected GridPathFinder newInstance(final SimulationScope scope) {
+  protected GridPathFinder newInstance(final SimulationScope<Void> scope) {
     final BathymetricGrid bathymetricGrid = this.bathymetricGrid.get(scope);
     final PortGrid portGrid = this.portGrid.get(scope);
     return new CachingGridPathFinder(

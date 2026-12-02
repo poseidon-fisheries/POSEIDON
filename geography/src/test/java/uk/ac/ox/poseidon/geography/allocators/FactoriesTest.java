@@ -23,22 +23,33 @@
 package uk.ac.ox.poseidon.geography.allocators;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.Scenario;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 final class FactoriesTest {
+
+  private final Simulation simulation = Scenario.builder()
+    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .build()
+    .startNewSimulation();
+  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+    simulation
+  );
 
   private final Cell cell = new Cell(1, 2);
 
   @Test
   void supplierAllocatorFromAConstantGivesThatValueEverywhere() {
-    final Allocator allocator = supplierAllocator(2.5).get(GLOBAL_SCOPE);
+    final Allocator allocator = supplierAllocator(2.5).get(simulationScope);
 
     assertThat(allocator.applyAsDouble(cell)).isEqualTo(2.5);
     assertThat(allocator.applyAsDouble(new Cell(0, 0))).isEqualTo(2.5);
@@ -47,7 +58,7 @@ final class FactoriesTest {
   @Test
   void supplierAllocatorFromAReporterFactoryGivesThatValueEverywhere() {
     final Allocator allocator = supplierAllocator(constant(4.0)).get(
-      GLOBAL_SCOPE
+      simulationScope
     );
 
     assertThat(allocator.applyAsDouble(cell)).isEqualTo(4.0);
@@ -60,7 +71,7 @@ final class FactoriesTest {
     final Allocator allocator = filteredAllocator(
       supplierAllocator(3.0),
       ignored -> predicate
-    ).get(GLOBAL_SCOPE);
+    ).get(simulationScope);
 
     assertThat(allocator.applyAsDouble(cell)).isEqualTo(3.0);
     assertThat(allocator.applyAsDouble(new Cell(0, 2))).isNaN();

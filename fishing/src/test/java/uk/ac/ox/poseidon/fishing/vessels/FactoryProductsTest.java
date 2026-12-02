@@ -107,7 +107,7 @@ final class FactoryProductsTest {
     return FactoryProducts.everyFactoryBuildsItsProduct(
       "uk.ac.ox.poseidon.fishing",
       new VesselComponentScope(
-        new VesselScope(new SimulationScope(simulation), vessel),
+        new VesselScope(SimulationScope.of(simulation), vessel),
         new ProductStore()
       ),
       clazz -> EXCLUDED.contains(clazz)

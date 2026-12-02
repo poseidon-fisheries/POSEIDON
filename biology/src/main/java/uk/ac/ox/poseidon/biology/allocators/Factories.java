@@ -27,7 +27,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGrid;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for {@link uk.ac.ox.poseidon.geography.allocators.Allocator}s over
@@ -46,19 +46,19 @@ public final class Factories {
    *         {@link ProportionOfCarryingCapacityAllocator}
    * @see ProportionOfCarryingCapacityAllocator
    */
-  public static <S extends Scope> ProportionOfCarryingCapacityAllocatorFactory<S> proportionOfCarryingCapacityAllocator(
+  public static ProportionOfCarryingCapacityAllocatorFactory proportionOfCarryingCapacityAllocator(
     final Factory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? super Void,
       ? super Void,
       Double
     > proportion
   ) {
-    return new ProportionOfCarryingCapacityAllocatorFactory<>(
+    return new ProportionOfCarryingCapacityAllocatorFactory(
       carryingCapacityGrid,
       proportion
     );
@@ -72,9 +72,9 @@ public final class Factories {
    * @return the same as the overload taking a {@link ReporterFactory}
    *         proportion, with a constant {@code proportion}
    */
-  public static <S extends Scope> ProportionOfCarryingCapacityAllocatorFactory<S> proportionOfCarryingCapacityAllocator(
+  public static ProportionOfCarryingCapacityAllocatorFactory proportionOfCarryingCapacityAllocator(
     final Factory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
     final double proportion
@@ -92,13 +92,13 @@ public final class Factories {
    *         by its full carrying capacity
    * @see ProportionOfCarryingCapacityAllocator
    */
-  public static <S extends Scope> ProportionOfCarryingCapacityAllocatorFactory<S> fullCarryingCapacityAllocator(
+  public static ProportionOfCarryingCapacityAllocatorFactory fullCarryingCapacityAllocator(
     final Factory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid
   ) {
-    return new ProportionOfCarryingCapacityAllocatorFactory<>(
+    return new ProportionOfCarryingCapacityAllocatorFactory(
       carryingCapacityGrid,
       constant(1.0)
     );

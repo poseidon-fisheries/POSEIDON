@@ -53,7 +53,7 @@ public class VesselFieldPortrayalFactory
 
   private static final double SCALE = 0.5;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends VesselField
   > vesselField;
 
@@ -62,7 +62,9 @@ public class VesselFieldPortrayalFactory
    *         compass marker
    */
   @Override
-  protected ContinuousPortrayal2D newInstance(final SimulationScope scope) {
+  protected ContinuousPortrayal2D newInstance(
+    final SimulationScope<Void> scope
+  ) {
     final ContinuousPortrayal2D continuousPortrayal2D =
       new ContinuousPortrayal2D();
     continuousPortrayal2D.setField(vesselField.get(scope).getField());

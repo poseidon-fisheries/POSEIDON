@@ -77,7 +77,7 @@ final class SpecificationFixtures {
       componentsByName.put("component" + i, components[i]);
     }
     return new VesselSpecification(
-      new SimulationScope(mock(Simulation.class)),
+      SimulationScope.of(mock(Simulation.class)),
       null,
       mock(Clock.class),
       behaviour,

@@ -145,10 +145,10 @@ class DerivedLevelFactoryTest {
     extends DerivedLevelFactory<Scope, Object>
   {
 
-    private final List<Factory<? super SimulationScope, ?>> childFactories =
+    private final List<Factory<? super SimulationScope<?>, ?>> childFactories =
       List.of();
 
-    public List<Factory<? super SimulationScope, ?>> getChildFactories() {
+    public List<Factory<? super SimulationScope<?>, ?>> getChildFactories() {
       return childFactories;
     }
 
@@ -195,10 +195,10 @@ class DerivedLevelFactoryTest {
     extends DerivedLevelFactory<Scope, Object>
   {
 
-    private final Factory<? super SimulationScope, ?> childFactory = scope ->
+    private final Factory<? super SimulationScope<?>, ?> childFactory = scope ->
       new Object();
 
-    public Factory<? super SimulationScope, ?> getChildFactory() {
+    public Factory<? super SimulationScope<?>, ?> getChildFactory() {
       return childFactory;
     }
 
@@ -230,7 +230,7 @@ class DerivedLevelFactoryTest {
   private abstract static class RightScope extends Scope {}
 
   private abstract static class LeftLevelFactory
-    extends AbstractFactory<LeftScope, Object>
+    extends AbstractFactory<LeftScope, LeftScope, Object>
   {
 
     @Override
@@ -245,7 +245,7 @@ class DerivedLevelFactoryTest {
   }
 
   private abstract static class RightLevelFactory
-    extends AbstractFactory<RightScope, Object>
+    extends AbstractFactory<RightScope, RightScope, Object>
   {
 
     @Override

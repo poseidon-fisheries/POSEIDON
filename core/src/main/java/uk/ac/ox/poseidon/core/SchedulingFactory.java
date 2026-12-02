@@ -35,21 +35,19 @@ import lombok.experimental.SuperBuilder;
  */
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
-public abstract class SchedulingFactory<P> extends SimulationLevelFactory<P> {
+public abstract class SchedulingFactory<P> extends AbstractFactory<
+  SimulationScope<?>,
+  SchedulingScope,
+  P
+> {
 
-  /**
-   * Builds the product with {@link #newInstance(SchedulingScope)}, under a
-   * scheduling scope over {@code scope}.
-   */
   @Override
-  protected final P newInstance(final SimulationScope scope) {
-    return newInstance(new SchedulingScope(scope));
+  SchedulingScope buildScope(final Scope scope) {
+    return new SchedulingScope((SimulationScope<?>) scope);
   }
 
-  /**
-   * @param scope the scope being resolved against, which offers the
-   *              simulation's schedule
-   * @return a freshly built {@code P}, called at most once per simulation
-   */
-  protected abstract P newInstance(SchedulingScope scope);
+  @Override
+  protected Class<? extends Scope> scopeClass() {
+    return SimulationScope.class;
+  }
 }

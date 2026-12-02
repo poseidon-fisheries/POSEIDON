@@ -23,8 +23,10 @@
 package uk.ac.ox.poseidon.core;
 
 import java.lang.ref.WeakReference;
-import lombok.Data;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.events.Listener;
 
@@ -38,27 +40,68 @@ import uk.ac.ox.poseidon.core.events.Listener;
  * simulation in a field: one that only the scope references, such as a local
  * variable not used afterwards, can be collected mid-test, and the test then
  * fails at random.
+ * <p>
+ * The context type is used only in argument positions: contextualising
+ * supplies it to a reporter. Nothing on the scope returns its context.
+ * This lets a factory that accepts a wider context build in this scope.
+ *
+ * @param <X> the context of components built in this scope
  */
-@Data
-@EqualsAndHashCode(callSuper = true)
-public class SimulationScope extends Scope {
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
+@ToString(onlyExplicitlyIncluded = true)
+public class SimulationScope<X> extends Scope {
 
+  @EqualsAndHashCode.Include
+  @ToString.Include
   private final WeakReference<Simulation> simulation;
 
-  /**
-   * Copy constructor: shares the same underlying simulation reference as
-   * {@code simulationScope}.
-   */
-  public SimulationScope(final SimulationScope simulationScope) {
-    this.simulation = simulationScope.simulation;
+  private final Supplier<? extends X> context;
+
+  private SimulationScope(
+    final WeakReference<Simulation> simulation,
+    final Supplier<? extends X> context
+  ) {
+    this.simulation = simulation;
+    this.context = context;
   }
 
   /**
-   * @param simulation the simulation this scope is tied to, held via a
-   *                   {@link WeakReference}
+   * @param simulation the simulation whose scope is created
+   * @return a scope over the simulation, with a void context
    */
-  public SimulationScope(final Simulation simulation) {
-    this.simulation = new WeakReference<>(simulation);
+  public static SimulationScope<Void> of(final Simulation simulation) {
+    return new SimulationScope<>(new WeakReference<>(simulation), () -> null);
+  }
+
+  /**
+   * @param scope the scope whose simulation reference this scope shares
+   * @param context supplies the context when a reporter is called
+   */
+  protected SimulationScope(
+    final SimulationScope<?> scope,
+    final Supplier<? extends X> context
+  ) {
+    this(scope.simulation, context);
+  }
+
+  /**
+   * @param scope the scope whose simulation and context references this
+   *              scope shares
+   */
+  protected SimulationScope(final SimulationScope<X> scope) {
+    this(scope, scope.context);
+  }
+
+  final <T, R> Function<T, R> contextualised(
+    final ReporterFactory<
+      ? super SimulationScope<X>,
+      ? super X,
+      ? super T,
+      ? extends R
+    > input
+  ) {
+    final var reporter = input.get(this);
+    return argument -> reporter.apply(context.get(), argument);
   }
 
   /**
@@ -87,7 +130,7 @@ public class SimulationScope extends Scope {
   @Override
   protected Scope at(final Class<? extends Scope> level) {
     return level == SimulationScope.class
-      ? new SimulationScope(this)
+      ? new SimulationScope<Void>(this, () -> null)
       : super.at(level);
   }
 

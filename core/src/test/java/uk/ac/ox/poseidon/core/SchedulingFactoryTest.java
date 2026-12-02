@@ -41,7 +41,7 @@ class SchedulingFactoryTest {
     .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
     .build()
     .startNewSimulation();
-  private final SimulationScope scope = new SimulationScope(simulation);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
 
   @Test
   void aSchedulingFactorysBuildReceivesASchedulingScope() {
@@ -74,7 +74,7 @@ class SchedulingFactoryTest {
   static final class StepFactory extends SimulationLevelFactory<Step> {
 
     @Override
-    protected Step newInstance(final SimulationScope scope) {
+    protected Step newInstance(final SimulationScope<Void> scope) {
       return new Step(scope.getClass());
     }
   }

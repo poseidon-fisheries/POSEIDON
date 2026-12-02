@@ -59,7 +59,7 @@ class ScheduledByDateTimeFactoryTest {
 
     final List<Entry<LocalDateTime, Steppable>> result =
       Factories.scheduledByDateTime(_ -> steppables).get(
-        new SimulationScope(simulation)
+        SimulationScope.of(simulation)
       );
 
     verify(schedule).scheduleByDateTime(steppables);

@@ -66,7 +66,7 @@ class SharedTripLearningTest {
   private final Vessel b = mock(Vessel.class);
   private final Cell cell = mock(Cell.class);
   private final Simulation simulation = simulation();
-  private final SimulationScope simulationScope = new SimulationScope(
+  private final SimulationScope<Void> simulationScope = SimulationScope.of(
     simulation
   );
   private final SocialNetworkFactory network = socialNetwork(_ ->

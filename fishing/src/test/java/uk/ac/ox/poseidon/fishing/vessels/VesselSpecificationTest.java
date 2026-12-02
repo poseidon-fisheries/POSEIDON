@@ -72,7 +72,7 @@ class VesselSpecificationTest {
   /** What happened, in order: builds and steps, by vessel id. */
   private final List<String> events = new ArrayList<>();
   private final VesselSpecification specification = new VesselSpecification(
-    new SimulationScope(mock(Simulation.class)),
+    SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
     behaviour(scope -> {
@@ -156,7 +156,7 @@ class VesselSpecificationTest {
   void aBuildSeesTheVesselsAttributesHomePortAndAccount() {
     final List<Vessel> vesselsBuilt = new ArrayList<>();
     final VesselSpecification specification = new VesselSpecification(
-      new SimulationScope(mock(Simulation.class)),
+      SimulationScope.of(mock(Simulation.class)),
       fleet,
       schedule,
       behaviour(scope -> {

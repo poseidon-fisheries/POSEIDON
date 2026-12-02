@@ -54,7 +54,7 @@ public final class Factories {
    * @see BiomassMarket
    */
   public static BiomassMarketFactory biomassMarket(
-    final Factory<? super SimulationScope, ? extends Port> port,
+    final Factory<? super SimulationScope<?>, ? extends Port> port,
     final String marketCode,
     final String currencyCode
   ) {
@@ -103,7 +103,7 @@ public final class Factories {
   @SafeVarargs
   public static InitialPricesFactory initialPrices(
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? extends List<MarketPrice>
     >... marketPrices
   ) {
@@ -161,7 +161,7 @@ public final class Factories {
    * @see OneBiomassMarketPerPortFactory
    */
   public static OneBiomassMarketPerPortFactory oneBiomassMarketPerPort(
-    final Factory<? super SimulationScope, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
     final String currencyCode
   ) {
     return new OneBiomassMarketPerPortFactory(

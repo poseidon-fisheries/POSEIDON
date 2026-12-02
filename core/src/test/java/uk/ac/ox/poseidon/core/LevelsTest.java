@@ -26,6 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 
+import java.util.function.Function;
+import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -41,8 +43,8 @@ class LevelsTest {
 
   private final Simulation first = newSimulation();
   private final Simulation second = newSimulation();
-  private final SimulationScope firstScope = new SimulationScope(first);
-  private final SimulationScope secondScope = new SimulationScope(second);
+  private final SimulationScope<Void> firstScope = SimulationScope.of(first);
+  private final SimulationScope<Void> secondScope = SimulationScope.of(second);
 
   private static Simulation newSimulation() {
     return Scenario.builder()
@@ -77,6 +79,33 @@ class LevelsTest {
   }
 
   @Test
+  void aContextLevelFactoryBuildsAndStoresInEachAskingScope() {
+    final var bow = new TestContextScope(firstScope, "bow");
+    final var stern = new TestContextScope(firstScope, "stern");
+    final var factory = new ContextProductFactory();
+
+    final var bowProduct = factory.get(bow);
+    final var sternProduct = factory.get(stern);
+
+    assertThat(factory.get(bow)).isSameAs(bowProduct);
+    assertThat(factory.get(stern)).isSameAs(sternProduct);
+    assertThat(sternProduct).isNotSameAs(bowProduct);
+    assertThat(bowProduct.apply(1)).isEqualTo("bow:1");
+    assertThat(sternProduct.apply(2)).isEqualTo("stern:2");
+  }
+
+  @Test
+  void aSimulationLevelFactoryContextualisesWithVoidFromANarrowerScope() {
+    final var narrowerScope = new TestContextScope(firstScope, "bow");
+    final var factory = new VoidContextProductFactory();
+
+    final var product = factory.get(narrowerScope);
+
+    assertThat(product).isSameAs(factory.get(firstScope));
+    assertThat(product.apply(1)).isEqualTo("null:1");
+  }
+
+  @Test
   void aDerivedFactoryWithNoInputIsGlobal() {
     final DerivedProductFactory<Scope> factory = new DerivedProductFactory<>(
       null,
@@ -90,7 +119,7 @@ class LevelsTest {
 
   @Test
   void aDerivedFactoryTakesTheLevelOfItsNarrowestInput() {
-    final DerivedProductFactory<SimulationScope> factory =
+    final DerivedProductFactory<SimulationScope<?>> factory =
       new DerivedProductFactory<>(
         new DerivedProductFactory<>(new SimulationProductFactory(), null),
         null
@@ -114,7 +143,7 @@ class LevelsTest {
 
   @Test
   void aDerivedFactoryWithAnInputOfNoReadableLevelTakesTheLevelOfItsScope() {
-    final DerivedProductFactory<SimulationScope> factory =
+    final DerivedProductFactory<SimulationScope<?>> factory =
       new DerivedProductFactory<>(scope -> new Product(scope.getClass()), null);
 
     assertThat(factory.get(firstScope)).isNotSameAs(factory.get(secondScope));
@@ -148,8 +177,53 @@ class LevelsTest {
   {
 
     @Override
-    protected Product newInstance(final SimulationScope scope) {
+    protected Product newInstance(final SimulationScope<Void> scope) {
       return new Product(scope.getClass());
+    }
+  }
+
+  @EqualsAndHashCode(callSuper = true)
+  static final class TestContextScope extends SimulationScope<String> {
+
+    private final ProductStore productStore = new ProductStore();
+
+    TestContextScope(final SimulationScope<?> scope, final String context) {
+      super(scope, () -> context);
+    }
+
+    @Override
+    protected ProductStore getProductStore() {
+      return productStore;
+    }
+  }
+
+  static final class ContextProductFactory
+    extends ContextLevelFactory<Object, Function<Integer, String>>
+  {
+
+    @Override
+    protected Function<Integer, String> newInstance(
+      final SimulationScope<Object> scope
+    ) {
+      return contextualised(
+        scope,
+        ignored -> (context, argument) -> "%s:%d".formatted(context, argument)
+      );
+    }
+  }
+
+  static final class VoidContextProductFactory
+    extends SimulationLevelFactory<Function<Integer, String>>
+  {
+
+    @Override
+    protected Function<Integer, String> newInstance(
+      final SimulationScope<Void> scope
+    ) {
+      return contextualised(
+        scope,
+        ignored -> (context, argument) -> "%s:%d".formatted(context, argument)
+      );
     }
   }
 
@@ -160,11 +234,11 @@ class LevelsTest {
   > {
 
     private final Factory<? super S, ?> input;
-    private final Factory<? super SimulationScope, ?> childFactory;
+    private final Factory<? super SimulationScope<?>, ?> childFactory;
 
     DerivedProductFactory(
       final Factory<? super S, ?> input,
-      final Factory<? super SimulationScope, ?> childFactory
+      final Factory<? super SimulationScope<?>, ?> childFactory
     ) {
       this.input = input;
       this.childFactory = childFactory;
@@ -174,7 +248,7 @@ class LevelsTest {
       return input;
     }
 
-    public Factory<? super SimulationScope, ?> getChildFactory() {
+    public Factory<? super SimulationScope<?>, ?> getChildFactory() {
       return childFactory;
     }
 

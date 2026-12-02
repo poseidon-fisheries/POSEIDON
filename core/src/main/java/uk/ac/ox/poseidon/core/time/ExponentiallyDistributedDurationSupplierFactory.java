@@ -48,17 +48,17 @@ public class ExponentiallyDistributedDurationSupplierFactory
 {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends Duration
   > meanDuration;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
   protected ExponentiallyDistributedDuration newInstance(
-    final SimulationScope scope
+    final SimulationScope<Void> scope
   ) {
     return new ExponentiallyDistributedDuration(
       meanDuration.get(scope),

@@ -22,19 +22,17 @@
 
 package uk.ac.ox.poseidon.regulations;
 
-import static uk.ac.ox.poseidon.core.functions.VoidContextConversions.toFunction;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} for a {@link ForbiddenIf}. Built via
+ * A {@link SimulationLevelFactory} for a {@link ForbiddenIf}. Built via
  * {@link Factories#forbiddenIf}.
  */
 @Getter
@@ -42,20 +40,19 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ForbiddenIfFactory<
-  S extends Scope,
-  A extends Action<?>
-> extends DerivedLevelFactory<S, ForbiddenIf<A>> {
+public class ForbiddenIfFactory<A extends Action<?>> extends SimulationLevelFactory<
+  ForbiddenIf<A>
+> {
 
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super Void,
     ? super A,
     Boolean
   > actionPredicate;
 
   @Override
-  protected ForbiddenIf<A> newInstance(final S scope) {
-    return new ForbiddenIf<>(toFunction(actionPredicate.get(scope))::apply);
+  protected ForbiddenIf<A> newInstance(final SimulationScope<Void> scope) {
+    return new ForbiddenIf<>(contextualised(scope, actionPredicate)::apply);
   }
 }

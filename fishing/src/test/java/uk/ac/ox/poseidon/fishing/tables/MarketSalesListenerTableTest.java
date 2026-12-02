@@ -119,7 +119,7 @@ final class MarketSalesListenerTableTest {
   void factoryBuildsAnEmptyListener() {
     final MarketSalesListenerTable listener =
       new MarketSalesListenerTableFactory().newListener(
-        new SimulationScope(simulation)
+        SimulationScope.of(simulation)
       );
 
     assertThat(listener.get().rowCount()).isZero();

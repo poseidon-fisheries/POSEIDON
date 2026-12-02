@@ -51,11 +51,11 @@ public class SpeciesBiomassFieldPortrayalFactory
 {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends BiomassGrid
   > biomassGrid;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final boolean visible;
@@ -65,7 +65,7 @@ public class SpeciesBiomassFieldPortrayalFactory
    *         species' name and life stage
    */
   @Override
-  protected NamedPortrayal newInstance(final SimulationScope scope) {
+  protected NamedPortrayal newInstance(final SimulationScope<Void> scope) {
     final Species species = biomassGrid.get(scope).getSpecies();
     final String name =
       species.getName() +

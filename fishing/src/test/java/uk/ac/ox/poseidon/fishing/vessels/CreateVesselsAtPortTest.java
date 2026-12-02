@@ -103,7 +103,7 @@ final class CreateVesselsAtPortTest {
       portGrid
     );
     final VesselSpecification specification = new VesselSpecification(
-      new SimulationScope(simulation),
+      SimulationScope.of(simulation),
       fleet,
       schedule,
       behaviour(_ -> mock(VesselTask.class)),

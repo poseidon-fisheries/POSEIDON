@@ -54,7 +54,7 @@ class SharedEventListenerFactoryTest {
   private final Vessel a = mock(Vessel.class);
   private final Vessel b = mock(Vessel.class);
   private final Fleet fleet = fleetOf(a, b);
-  private final SimulationScope simulationScope = new SimulationScope(
+  private final SimulationScope<Void> simulationScope = SimulationScope.of(
     simulation
   );
   private final ProductStore componentStoreB = new ProductStore();

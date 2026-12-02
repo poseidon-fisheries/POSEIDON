@@ -130,7 +130,7 @@ public final class Factories {
    * @see FinalProcessFactory
    */
   public static <P extends Steppable> FinalProcessFactory<P> finalProcess(
-    final Factory<? super SimulationScope, P> process
+    final Factory<? super SimulationScope<?>, P> process
   ) {
     return new FinalProcessFactory<>(process);
   }

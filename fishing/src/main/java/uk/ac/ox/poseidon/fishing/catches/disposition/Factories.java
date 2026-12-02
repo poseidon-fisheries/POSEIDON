@@ -29,6 +29,7 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for catch sorting and discard mortality.
@@ -80,16 +81,19 @@ public final class Factories {
    *         {@link IndexedDiscardMortality}
    * @see IndexedDiscardMortality
    */
-  public static <S extends Scope> IndexedDiscardMortalityFactory<S> indexedDiscardMortality(
-    final Factory<? super S, ? extends Collection<? extends Species>> species,
+  public static IndexedDiscardMortalityFactory indexedDiscardMortality(
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends Collection<? extends Species>
+    > species,
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? super Void,
       ? super Species,
       Double
     > rateFunction
   ) {
-    return new IndexedDiscardMortalityFactory<S>(species, rateFunction);
+    return new IndexedDiscardMortalityFactory(species, rateFunction);
   }
 
   /**

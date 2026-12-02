@@ -48,7 +48,7 @@ public final class MarketGridPortrayalFactory
 {
 
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<Void>,
     ? extends MarketGrid
   > marketGrid;
 
@@ -57,7 +57,9 @@ public final class MarketGridPortrayalFactory
    *         ovals
    */
   @Override
-  protected SparseGridPortrayal2D newInstance(final SimulationScope scope) {
+  protected SparseGridPortrayal2D newInstance(
+    final SimulationScope<Void> scope
+  ) {
     final SparseGridPortrayal2D sparseGridPortrayal2D =
       new SparseGridPortrayal2D();
     sparseGridPortrayal2D.setField(marketGrid.get(scope).copyOfField());

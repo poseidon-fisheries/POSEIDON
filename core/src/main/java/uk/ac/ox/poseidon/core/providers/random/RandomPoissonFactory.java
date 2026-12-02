@@ -46,18 +46,18 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class RandomPoissonFactory
   extends SimulationLevelFactory<Reporter<Object, Object, Integer>>
-  implements ReporterFactory<SimulationScope, Object, Object, Integer>
+  implements ReporterFactory<SimulationScope<?>, Object, Object, Integer>
 {
 
   private final double mean;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
   protected Reporter<Object, Object, Integer> newInstance(
-    final SimulationScope scope
+    final SimulationScope<Void> scope
   ) {
     return new RandomPoisson(new Poisson(mean, rng.get(scope)));
   }

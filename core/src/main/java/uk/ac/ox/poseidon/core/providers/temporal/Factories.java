@@ -130,22 +130,22 @@ public final class Factories {
   }
 
   /** @return the date of {@link #now()} */
-  public static <C> DateOfFactory<SimulationScope, C> today() {
+  public static <C> DateOfFactory<SimulationScope<?>, C> today() {
     return dateOf(now());
   }
 
   /** @return the year of {@link #now()} */
-  public static <C> YearOfFactory<SimulationScope, C> thisYear() {
+  public static <C> YearOfFactory<SimulationScope<?>, C> thisYear() {
     return yearOf(now());
   }
 
   /** @return the time of day of {@link #now()} */
-  public static <C> TimeOfDayOfFactory<SimulationScope, C> timeOfDay() {
+  public static <C> TimeOfDayOfFactory<SimulationScope<?>, C> timeOfDay() {
     return timeOfDayOf(now());
   }
 
   /** @return the day of the week of {@link #now()} */
-  public static <C> DayOfWeekOfFactory<SimulationScope, C> dayOfWeek() {
+  public static <C> DayOfWeekOfFactory<SimulationScope<?>, C> dayOfWeek() {
     return dayOfWeekOf(now());
   }
 

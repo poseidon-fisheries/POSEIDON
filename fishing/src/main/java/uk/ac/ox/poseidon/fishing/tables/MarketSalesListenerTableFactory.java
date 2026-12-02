@@ -46,7 +46,9 @@ public class MarketSalesListenerTableFactory
 {
 
   @Override
-  protected MarketSalesListenerTable newListener(final SimulationScope scope) {
+  protected MarketSalesListenerTable newListener(
+    final SimulationScope<Void> scope
+  ) {
     return new MarketSalesListenerTable();
   }
 }

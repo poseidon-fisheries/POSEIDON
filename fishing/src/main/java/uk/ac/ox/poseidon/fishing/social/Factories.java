@@ -50,7 +50,7 @@ public final class Factories {
    * @see SocialNetwork
    */
   public static SocialNetworkFactory socialNetwork(
-    final Factory<? super SimulationScope, ? extends Fleet> fleet
+    final Factory<? super SimulationScope<?>, ? extends Fleet> fleet
   ) {
     return new SocialNetworkFactory(fleet);
   }
@@ -72,15 +72,15 @@ public final class Factories {
    * @see FriendshipDynamics
    */
   public static FriendshipDynamicsFactory friendshipDynamics(
-    final Factory<? super SimulationScope, ? extends SocialNetwork> network,
+    final Factory<? super SimulationScope<?>, ? extends SocialNetwork> network,
     final ReporterFactory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Void,
       ? extends Number
     > targetNumberOfFriends,
     final ReporterFactory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Vessel,
       Boolean
@@ -104,10 +104,10 @@ public final class Factories {
    *         ReporterFactory)}, with the target a constant
    */
   public static FriendshipDynamicsFactory friendshipDynamics(
-    final Factory<? super SimulationScope, ? extends SocialNetwork> network,
+    final Factory<? super SimulationScope<?>, ? extends SocialNetwork> network,
     final int targetNumberOfFriends,
     final ReporterFactory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Vessel,
       Boolean
@@ -134,10 +134,10 @@ public final class Factories {
    * @see CliqueDynamics
    */
   public static CliqueDynamicsFactory cliqueDynamics(
-    final Factory<? super SimulationScope, ? extends SocialNetwork> network,
+    final Factory<? super SimulationScope<?>, ? extends SocialNetwork> network,
     final List<
       ? extends ReporterFactory<
-        ? super SimulationScope,
+        ? super SimulationScope<?>,
         ? super Vessel,
         ? super Void,
         ?
@@ -162,7 +162,7 @@ public final class Factories {
    * @see EventSharer
    */
   public static EventSharerFactory<FishingActionEvent> fishingActionSharer(
-    final Factory<? super SimulationScope, ? extends SocialNetwork> network
+    final Factory<? super SimulationScope<?>, ? extends SocialNetwork> network
   ) {
     return new EventSharerFactory<>(
       FishingActionEvent.class.getName(),
@@ -180,7 +180,7 @@ public final class Factories {
    * @see EventSharer
    */
   public static EventSharerFactory<FishingTripEndEvent> fishingTripEndSharer(
-    final Factory<? super SimulationScope, ? extends SocialNetwork> network
+    final Factory<? super SimulationScope<?>, ? extends SocialNetwork> network
   ) {
     return new EventSharerFactory<>(
       FishingTripEndEvent.class.getName(),
@@ -202,7 +202,7 @@ public final class Factories {
   > sharedFishingActionListener(
     final Factory<? super VesselComponentScope, ? extends L> listener,
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? extends EventSharer<FishingActionEvent>
     > fishingActionSharer
   ) {
@@ -223,7 +223,7 @@ public final class Factories {
   > sharedFishingTripEndListener(
     final Factory<? super VesselComponentScope, ? extends L> listener,
     final Factory<
-      ? super SimulationScope,
+      ? super SimulationScope<?>,
       ? extends EventSharer<FishingTripEndEvent>
     > fishingTripEndSharer
   ) {

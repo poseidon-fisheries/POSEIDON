@@ -87,7 +87,7 @@ class ProductStoreTest {
     simulation.finish();
 
     assertThatThrownBy(() ->
-      new ProductFactory().get(new SimulationScope(simulation))
+      new ProductFactory().get(SimulationScope.of(simulation))
     ).isInstanceOf(IllegalStateException.class);
   }
 
@@ -139,7 +139,7 @@ class ProductStoreTest {
   static final class ProductFactory extends SimulationLevelFactory<Product> {
 
     @Override
-    protected Product newInstance(final SimulationScope scope) {
+    protected Product newInstance(final SimulationScope<Void> scope) {
       return new Product(scope.getSimulation());
     }
   }

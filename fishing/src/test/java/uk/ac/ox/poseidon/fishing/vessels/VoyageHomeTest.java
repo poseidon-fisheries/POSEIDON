@@ -79,7 +79,7 @@ class VoyageHomeTest {
   /** What the vessel did, in order. */
   private final List<String> log = new ArrayList<>();
   private final VesselSpecification specification = new VesselSpecification(
-    new SimulationScope(mock(Simulation.class)),
+    SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
     behaviour(

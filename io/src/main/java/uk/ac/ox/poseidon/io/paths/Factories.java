@@ -67,7 +67,7 @@ public final class Factories {
    * @see SimulationFolderFactory
    */
   public static SimulationFolderFactory simulationFolder(
-    final Factory<? super SimulationScope, ? extends Path> parent
+    final Factory<? super SimulationScope<?>, ? extends Path> parent
   ) {
     return new SimulationFolderFactory(parent, runId());
   }

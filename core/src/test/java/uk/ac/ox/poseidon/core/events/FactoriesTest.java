@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 class FactoriesTest {
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope scope = new SimulationScope(simulation);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
 
   @BeforeEach
   void giveTheSimulationAProductStore() {
@@ -59,7 +59,7 @@ class FactoriesTest {
       String.class
     );
     accumulator.receive("a");
-    final EventClearerFactory<SimulationScope> factory = eventClearer(
+    final EventClearerFactory<SimulationScope<?>> factory = eventClearer(
       _ -> accumulator
     );
 
@@ -85,7 +85,9 @@ class FactoriesTest {
   {
 
     @Override
-    protected SimpleListener<String> newListener(final SimulationScope scope) {
+    protected SimpleListener<String> newListener(
+      final SimulationScope<Void> scope
+    ) {
       return new SimpleListener<>(String.class, _ -> {});
     }
   }

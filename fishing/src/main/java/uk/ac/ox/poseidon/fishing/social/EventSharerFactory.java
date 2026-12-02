@@ -54,13 +54,13 @@ public class EventSharerFactory<E extends HasVessel> extends SimulationEventList
 
   private final String eventClass;
   private final Factory<
-    ? super SimulationScope,
+    ? super SimulationScope<?>,
     ? extends SocialNetwork
   > network;
 
   @Override
   @SuppressWarnings("unchecked")
-  protected EventSharer<E> newListener(final SimulationScope scope) {
+  protected EventSharer<E> newListener(final SimulationScope<Void> scope) {
     checkNotNull(eventClass, "eventClass must not be null");
     checkNotNull(network, "network must not be null");
     final Class<E> eventClass;

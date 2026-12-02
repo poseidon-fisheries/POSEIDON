@@ -61,7 +61,7 @@ public final class Scenario {
   @Singular
   private final Map<
     String,
-    ? extends Factory<? super SimulationScope, ?>
+    ? extends Factory<? super SimulationScope<Void>, ?>
   > components;
 
   /**
@@ -73,7 +73,10 @@ public final class Scenario {
    */
   public Scenario(
     final Factory<Scope, LocalDateTime> startingDateTime,
-    final Map<String, ? extends Factory<? super SimulationScope, ?>> components
+    final Map<
+      String,
+      ? extends Factory<? super SimulationScope<Void>, ?>
+    > components
   ) {
     components
       .keySet()
@@ -96,7 +99,10 @@ public final class Scenario {
    */
   public Scenario(
     final LocalDateTime startingDateTime,
-    final Map<String, ? extends Factory<? super SimulationScope, ?>> components
+    final Map<
+      String,
+      ? extends Factory<? super SimulationScope<Void>, ?>
+    > components
   ) {
     this(dateTime(startingDateTime), components);
   }
@@ -107,7 +113,10 @@ public final class Scenario {
    */
   public Scenario(
     final LocalDate startingDate,
-    final Map<String, ? extends Factory<? super SimulationScope, ?>> components
+    final Map<
+      String,
+      ? extends Factory<? super SimulationScope<Void>, ?>
+    > components
   ) {
     this(startingDate.atStartOfDay(), components);
   }
@@ -142,7 +151,7 @@ public final class Scenario {
    */
   public Scenario withComponent(
     final String name,
-    final Factory<? super SimulationScope, ?> factory
+    final Factory<? super SimulationScope<Void>, ?> factory
   ) {
     return toBuilder().component(name, factory).build();
   }
@@ -196,7 +205,9 @@ public final class Scenario {
       startingDateTime.get(GLOBAL_SCOPE)
     );
     final Simulation simulation = new Simulation(seed, schedule, simulationId);
-    final SimulationScope simulationScope = new SimulationScope(simulation);
+    final SimulationScope<Void> simulationScope = SimulationScope.of(
+      simulation
+    );
     simulation.start();
     final ImmutableMap.Builder<String, Object> resolved =
       ImmutableMap.builder();
@@ -221,8 +232,10 @@ public final class Scenario {
    *                                  name
    */
   @SuppressWarnings("unchecked")
-  public <P> Factory<SimulationScope, P> component(final String componentName) {
-    return (Factory<SimulationScope, P>) component(
+  public <P> Factory<SimulationScope<Void>, P> component(
+    final String componentName
+  ) {
+    return (Factory<SimulationScope<Void>, P>) component(
       componentName,
       Factory.class
     );

@@ -83,7 +83,7 @@ class FleetTest {
       }
     };
   private final VesselSpecification specification = new VesselSpecification(
-    new SimulationScope(mock(Simulation.class)),
+    SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
     behaviour(scope -> {
