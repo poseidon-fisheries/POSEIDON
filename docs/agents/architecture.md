@@ -7,8 +7,8 @@ is in `runtime-model.md`.
 
 The model is built around a declarative configuration → runtime object pattern:
 
-- `Factory<S extends Scope, P>` (`core/.../Factory.java`) is a `get(scope) -> P`
-  producer. Most simulation components (species, regulations, vessels,
+- `Factory<S extends Scope, P>` (`core/.../Factory.java`) is a source of a `P`
+  that a scope resolves; it has no methods. Most simulation components (species, regulations, vessels,
   allocators, providers…) are expressed as a `Factory` implementation plus a
   plain value/config class, so that scenarios can be built either
   programmatically or deserialized from YAML.
@@ -20,7 +20,9 @@ The model is built around a declarative configuration → runtime object pattern
   simulation-start time, not something scenario code does itself.
 - Extend one of the `ComponentFactory` level classes. In a build, obtain an
   input with `resolve(input, scope)`. Read a fixed input needed during the build
-  with `resolve(input, scope).get()`.
+  with `resolve(input, scope).get()`. `ComponentFactory.get(scope)` is
+  package-private, called only by core; tests and other code outside core
+  resolve with `resolve(factory, scope).get()` too.
 - **`DerivedLevelFactory` is the default level for every factory, and a fixed
   level (`GlobalLevelFactory`, `SimulationLevelFactory`, `AgentLevelFactory`)
   needs a reason tying the product to it.** There are three:

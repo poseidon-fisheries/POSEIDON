@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core;
 
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 
 import com.google.common.collect.ImmutableMap;
@@ -202,7 +203,7 @@ public final class Scenario {
   ) {
     ScenarioWalk.check(this);
     final TemporalSchedule schedule = new TemporalSchedule(
-      startingDateTime.get(GLOBAL_SCOPE)
+      resolve(startingDateTime, GLOBAL_SCOPE).get()
     );
     final Simulation simulation = new Simulation(seed, schedule, simulationId);
     final SimulationScope<Void> simulationScope = SimulationScope.of(
@@ -212,7 +213,7 @@ public final class Scenario {
     final ImmutableMap.Builder<String, Object> resolved =
       ImmutableMap.builder();
     components.forEach((name, factory) ->
-      resolved.put(name, factory.get(simulationScope))
+      resolved.put(name, resolve(factory, simulationScope).get())
     );
     simulation.components = resolved.buildOrThrow();
     return simulation;

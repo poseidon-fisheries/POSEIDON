@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapEntry;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
@@ -62,7 +63,15 @@ class FactoryLiteralChecksTest {
     }
   }
 
-  private static final Factory<Scope, Object> A_FACTORY = _ -> "x";
+  private static final Factory<Scope, Object> A_FACTORY = new Factory<>() {};
+
+  private static <S extends Scope> Factory<S, Map<Object, Object>> aMap() {
+    return new Factory<>() {};
+  }
+
+  private static ReporterFactory<Scope, Object, Object, Object> aKey() {
+    return new ReporterFactory<>() {};
+  }
 
   private static Stream<Object> literals() {
     return Stream.of(
@@ -97,17 +106,11 @@ class FactoryLiteralChecksTest {
   private static Stream<Supplier<Object>> builds(final Object value) {
     return Stream.of(
       () -> ObjectFactory.builder().value(value).build(),
-      () ->
-        MapEntryFactory.builder()
-          .map(_ -> Map.of())
-          .key(value)
-          .build(),
+      () -> MapEntryFactory.builder().map(aMap()).key(value).build(),
       () ->
         MapLookupFactory.builder()
-          .key(
-            (ReporterFactory<Scope, Object, Object, Object>) _ -> (_, _) -> 1
-          )
-          .map(_ -> Map.of())
+          .key(aKey())
+          .map(aMap())
           .defaultValue(value)
           .build()
     );
@@ -141,16 +144,13 @@ class FactoryLiteralChecksTest {
   @Test
   void aMapLookupWithNoDefaultValueIsAccepted() {
     assertThatCode(() ->
-      MapLookupFactory.builder()
-        .key((ReporterFactory<Scope, Object, Object, Object>) _ -> (_, _) -> 1)
-        .map(_ -> Map.of())
-        .build()
+      MapLookupFactory.builder().key(aKey()).map(aMap()).build()
     ).doesNotThrowAnyException();
   }
 
   @Test
   void aMapEntryWithANullKeyIsRejected() {
-    assertThatThrownBy(() -> mapEntry(_ -> Map.of(), null)).isInstanceOf(
+    assertThatThrownBy(() -> mapEntry(aMap(), null)).isInstanceOf(
       IllegalArgumentException.class
     );
   }
@@ -160,13 +160,13 @@ class FactoryLiteralChecksTest {
     assertThatThrownBy(() -> object(new Bean())).isInstanceOf(
       IllegalArgumentException.class
     );
-    assertThatThrownBy(() -> mapEntry(_ -> Map.of(), new Bean())).isInstanceOf(
+    assertThatThrownBy(() -> mapEntry(aMap(), new Bean())).isInstanceOf(
       IllegalArgumentException.class
     );
-    final ReporterFactory<Scope, Object, Object, Object> key = _ -> (_, _) -> 1;
-    assertThatThrownBy(() ->
-      mapLookup(key, _ -> Map.of(), new Bean())
-    ).isInstanceOf(IllegalArgumentException.class);
+    final ReporterFactory<Scope, Object, Object, Object> key = aKey();
+    assertThatThrownBy(() -> mapLookup(key, aMap(), new Bean())).isInstanceOf(
+      IllegalArgumentException.class
+    );
   }
 
   @Test
@@ -184,7 +184,7 @@ class FactoryLiteralChecksTest {
   @Test
   void aMapEntryStillLooksTheKeyUp() throws IOException {
     assertThat(
-      mapEntry(object(Map.of("k", 7)), "k").get(GLOBAL_SCOPE)
+      resolve(mapEntry(object(Map.of("k", 7)), "k"), GLOBAL_SCOPE).get()
     ).isEqualTo(7);
     assertThat(entry("k", 7).getValue()).isEqualTo(7);
   }

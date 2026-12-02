@@ -85,14 +85,14 @@ public abstract class ComponentFactory<
    * of a global factory is kept in
    * this factory's own store, shared by every simulation reaching this
    * factory, possibly at once, so its build is locked by this factory.
+   * Package-private: code resolves an input with {@link Scope#resolve}.
    *
    * @param scope the scope to resolve against, must not be null
    * @return the stored or newly-built object
    * @throws IllegalArgumentException if {@code scope} is wider than this
    *                                  factory's level
    */
-  @Override
-  public final C get(@NonNull final S scope) {
+  final C get(@NonNull final S scope) {
     final Class<? extends Scope> level = levelFor(scope);
     checkArgument(
       level.isInstance(scope),

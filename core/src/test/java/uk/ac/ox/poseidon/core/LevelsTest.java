@@ -68,7 +68,7 @@ class LevelsTest {
   void aProductAskedForWithAWiderScopeIsRefused() {
     final Factory factory = new SimulationProductFactory();
 
-    assertThatThrownBy(() -> factory.get(GLOBAL_SCOPE))
+    assertThatThrownBy(() -> resolve(factory, GLOBAL_SCOPE).get())
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining(SimulationProductFactory.class.getName());
   }
@@ -121,9 +121,9 @@ class LevelsTest {
     final var narrowerScope = new TestContextScope(firstScope, "bow");
     final var factory = new VoidContextProductFactory();
 
-    final var product = factory.get(narrowerScope);
+    final var product = resolve(factory, narrowerScope).get();
 
-    assertThat(product).isSameAs(factory.get(firstScope));
+    assertThat(product).isSameAs(resolve(factory, firstScope).get());
     assertThat(product.apply(1)).isEqualTo("null:1");
   }
 
@@ -134,8 +134,8 @@ class LevelsTest {
       null
     );
 
-    assertThat(factory.get(firstScope))
-      .isSameAs(factory.get(secondScope))
+    assertThat(resolve(factory, firstScope).get())
+      .isSameAs(resolve(factory, secondScope).get())
       .isEqualTo(new Product(Scope.class));
   }
 
@@ -147,9 +147,9 @@ class LevelsTest {
         null
       );
 
-    assertThat(factory.get(firstScope))
-      .isSameAs(factory.get(firstScope))
-      .isNotSameAs(factory.get(secondScope))
+    assertThat(resolve(factory, firstScope).get())
+      .isSameAs(resolve(factory, firstScope).get())
+      .isNotSameAs(resolve(factory, secondScope).get())
       .isEqualTo(new Product(SimulationScope.class));
   }
 
@@ -160,20 +160,29 @@ class LevelsTest {
       new SimulationProductFactory()
     );
 
-    assertThat(factory.get(firstScope)).isSameAs(factory.get(secondScope));
+    assertThat(resolve(factory, firstScope).get()).isSameAs(
+      resolve(factory, secondScope).get()
+    );
   }
 
   @Test
   void aDerivedFactoryWithAnInputOfNoReadableLevelTakesTheLevelOfItsScope() {
     final DerivedProductFactory<SimulationScope<?>> factory =
-      new DerivedProductFactory<>(scope -> new Product(scope.getClass()), null);
+      new DerivedProductFactory<>(
+        new Factory<SimulationScope<?>, Object>() {},
+        null
+      );
 
-    assertThat(factory.get(firstScope)).isNotSameAs(factory.get(secondScope));
+    assertThat(resolve(factory, firstScope).get()).isNotSameAs(
+      resolve(factory, secondScope).get()
+    );
   }
 
   @Test
   void aChildTypedWithNoScopeIsRefusedNamingItsClassAndProperty() {
-    assertThatThrownBy(() -> new UntypedChildFactory().get(firstScope))
+    assertThatThrownBy(() ->
+      resolve(new UntypedChildFactory(), firstScope).get()
+    )
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining(UntypedChildFactory.class.getName())
       .hasMessageContaining("child");
@@ -280,8 +289,8 @@ class LevelsTest {
 
     @Override
     protected Product newInstance(final S scope) {
-      if (input != null) {
-        input.get(scope);
+      if (input instanceof ComponentFactory) {
+        resolve(input, scope).get();
       }
       return new Product(scope.getClass());
     }

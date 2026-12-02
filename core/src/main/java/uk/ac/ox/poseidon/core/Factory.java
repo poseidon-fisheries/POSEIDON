@@ -29,17 +29,11 @@ package uk.ac.ox.poseidon.core;
  * expressed as a {@link Factory} implementation (typically extending
  * {@link ComponentFactory}) plus a plain value/config class, so scenarios can be
  * built either programmatically or deserialized from YAML. Scenario-building
- * code composes {@code Factory}- returning static helpers only; never call
- * {@link #get} directly in scenario-building code — resolving the graph is the
- * framework's job at simulation-start time.
+ * code composes {@code Factory}-returning static helpers only; resolving the
+ * graph is the framework's job at simulation-start time, and a build obtains
+ * its inputs with {@link Scope#resolve}.
  *
  * @param <S> the scope this factory resolves against
  * @param <P> the type of the product
  */
-public interface Factory<S extends Scope, P> extends ComponentSource<S, P> {
-  /**
-   * @param scope the scope to resolve this factory against
-   * @return the resolved object, of type {@code P}
-   */
-  P get(S scope);
-}
+public interface Factory<S extends Scope, P> extends ComponentSource<S, P> {}

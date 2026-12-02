@@ -233,13 +233,7 @@ class FactoryPropertiesTest {
   /** A plain bean, neither a factory nor a literal. */
   public static final class Bean {}
 
-  public abstract static class TestFactory implements Factory<Scope, Object> {
-
-    @Override
-    public Object get(final Scope scope) {
-      return null;
-    }
-  }
+  public abstract static class TestFactory implements Factory<Scope, Object> {}
 
   public static final class PlainBeanFactory extends TestFactory {
 

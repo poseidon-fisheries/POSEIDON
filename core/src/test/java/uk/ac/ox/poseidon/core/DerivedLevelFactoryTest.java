@@ -198,8 +198,8 @@ class DerivedLevelFactoryTest {
     extends DerivedLevelFactory<Scope, Object>
   {
 
-    private final Factory<? super SimulationScope<?>, ?> childFactory = scope ->
-      new Object();
+    private final Factory<? super SimulationScope<?>, ?> childFactory =
+      new Factory<SimulationScope<?>, Object>() {};
 
     public Factory<? super SimulationScope<?>, ?> getChildFactory() {
       return childFactory;

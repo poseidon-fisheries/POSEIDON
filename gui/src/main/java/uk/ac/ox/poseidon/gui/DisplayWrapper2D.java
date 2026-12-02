@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.gui;
 
 import static java.lang.System.Logger.Level.WARNING;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import java.awt.*;
@@ -110,7 +111,7 @@ public class DisplayWrapper2D extends DisplayWrapper<Display2D> {
     fieldPortrayalFactories
       .stream()
       .flatMap(factory -> {
-        final Object o = factory.get(scope);
+        final Object o = resolve(factory, scope).get();
         return o instanceof final Collection<?> os ? os.stream() : Stream.of(o);
       })
       .forEach(o -> {
