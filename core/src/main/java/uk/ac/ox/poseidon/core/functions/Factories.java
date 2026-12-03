@@ -30,6 +30,7 @@ import java.util.NavigableMap;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for reporters that transform, combine or look up results.
@@ -222,20 +223,24 @@ public final class Factories {
    * {@code condition(other(homePort()), equal(homePort()))} holds when the
    * other vessel's home port is the vessel's. A reporter used there without it
    * runs for the agent the call is for.
+   * <p>
+   * The reporter must be buildable in the simulation's scope: one that holds
+   * or reads an agent's state, such as a per-vessel component or a frozen
+   * draw made for a vessel, does not compile here.
    *
    * @param reporter the reporter to run for the other agent
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
    *         {@link Other}
    * @see Other
    */
-  public static <S extends Scope, A, R> OtherFactory<S, A, R> other(
+  public static <A, R> OtherFactory<A, R> other(
     final ReporterFactory<
-      ? super S,
+      ? super SimulationScope<Void>,
       ? super A,
       ? super Void,
       ? extends R
     > reporter
   ) {
-    return new OtherFactory<S, A, R>(reporter);
+    return new OtherFactory<A, R>(reporter);
   }
 }

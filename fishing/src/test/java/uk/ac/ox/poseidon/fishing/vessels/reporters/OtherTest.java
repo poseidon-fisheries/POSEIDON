@@ -34,9 +34,12 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselIsPresent;
 
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -44,6 +47,14 @@ class OtherTest {
 
   private final Port home = mock(Port.class);
   private final Port elsewhere = mock(Port.class);
+  // Held here: the scope keeps only a weak reference to its simulation.
+  private final Simulation simulation = mock(Simulation.class);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+
+  @BeforeEach
+  void giveTheSimulationItsComponents() {
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+  }
 
   private static Vessel vessel(final Port homePort, final boolean present) {
     final Vessel vessel = mock(Vessel.class);
@@ -58,9 +69,7 @@ class OtherTest {
     final Vessel otherVessel = vessel(elsewhere, false);
 
     assertThat(
-      resolve(other(vesselIsPresent()), Scope.GLOBAL_SCOPE)
-        .get()
-        .apply(vessel, otherVessel)
+      resolve(other(vesselIsPresent()), scope).get().apply(vessel, otherVessel)
     ).isFalse();
   }
 
@@ -72,7 +81,7 @@ class OtherTest {
           other(vesselIsPresent()),
           condition(other(homePort()), equal(homePort()))
         ),
-        Scope.GLOBAL_SCOPE
+        scope
       ).get();
     final Vessel vessel = vessel(home, false);
 

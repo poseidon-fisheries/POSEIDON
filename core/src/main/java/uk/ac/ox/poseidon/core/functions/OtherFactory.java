@@ -29,14 +29,19 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link Other}, built via
+ * A {@link SimulationLevelFactory} counterpart of {@link Other}, built via
  * {@link Factories#other(ReporterFactory)}.
+ * <p>
+ * It takes only a reporter whose factory can be built in the simulation's
+ * scope, so the compiler refuses one that holds or reads an agent's state,
+ * even inside a composition: built for one agent, such a reporter would answer
+ * with that agent's state when run for another.
  *
  * @param <A> the type of the agents related
  * @param <R> the type of the result
@@ -46,20 +51,22 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class OtherFactory<S extends Scope, A, R>
-  extends DerivedLevelFactory<S, Reporter<Object, A, R>>
-  implements ReporterFactory<S, Object, A, R>
+public class OtherFactory<A, R>
+  extends SimulationLevelFactory<Reporter<Object, A, R>>
+  implements ReporterFactory<SimulationScope<?>, Object, A, R>
 {
 
   private final ReporterFactory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? super A,
     ? super Void,
     ? extends R
   > reporter;
 
   @Override
-  protected Reporter<Object, A, R> newInstance(final S scope) {
+  protected Reporter<Object, A, R> newInstance(
+    final SimulationScope<Void> scope
+  ) {
     return new Other<>(resolve(reporter, scope).get());
   }
 }
