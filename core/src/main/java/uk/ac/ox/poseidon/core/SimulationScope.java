@@ -127,19 +127,24 @@ public class SimulationScope<X> extends Scope {
   /**
    * Registers a listener on the simulation's event manager, so that it
    * receives the events the simulation's products broadcast from now on.
+   * Package-private: a build registers through the protected statics of the
+   * level class whose build scope fixes where the listener registers.
    *
    * @param listener the listener to register
    */
-  public void addListener(final Listener<?> listener) {
+  void addListener(final Listener<?> listener) {
     getSimulation().getEventManager().addListener(listener);
   }
 
   /**
    * Registers a process to run once, when the simulation finishes.
+   * Package-private: only a {@link SimulationLevelFactory} registers one,
+   * through its protected static, since an end-of-run process belongs to the
+   * simulation.
    *
    * @param process the process to run
    */
-  public void addFinalProcess(final Steppable process) {
+  void addFinalProcess(final Steppable process) {
     getSimulation().addFinalProcess(process);
   }
 }

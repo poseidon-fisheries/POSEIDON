@@ -120,7 +120,7 @@ public final class AgentScope<A> extends SimulationScope<A> {
    * @param listener the listener to register
    */
   @Override
-  public void addListener(final Listener<?> listener) {
+  void addListener(final Listener<?> listener) {
     final EventManager eventManager = getAgent().getEventManager();
     eventManager.addListener(listener);
     getFactoryComponents().addTeardown(() ->

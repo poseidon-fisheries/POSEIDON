@@ -40,10 +40,9 @@ The model is built around a declarative configuration → runtime object pattern
     cache lives as long as its factory. A cache that is only fast from one
     thread, such as a fastutil map, keeps a fixed simulation level
     (`PathLengthCalculatorFactory`);
-  - **`newInstance` uses the scope itself**: it registers its product through
-    the scope (`scope.addListener`, `scope.register`, `scope.addFinalProcess`).
-    A derived factory with global inputs would build it once, from the first
-    scope it was given;
+  - **`newInstance` uses the scope itself**: it registers its product
+    (`addListener`, `scope.register`, `addFinalProcess`). A derived factory with
+    global inputs would build it once, from the first scope it was given;
   - **`newInstance` has side effects**, such as changing the objects its inputs
     give it (`InitialPricesFactory` sets the prices of the markets it is given;
     `frozen` draws from the random number generator). The scope decides how many

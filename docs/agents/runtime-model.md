@@ -197,15 +197,18 @@ or a missing one, leaves the vessel absent.
 ## Registration
 
 A build registers through its scope, never directly. In an agent's scope,
-`addListener` registers on the agent's event manager and
 `register(registry, item)` registers in an `AgentRegistry` (the fishing event
 sharer), which takes the agent from the scope and returns its own teardown; the
-scope gives each teardown to its store. An `AgentLevelFactory` registers through
-its protected statics: `addListener`, on its agent's event manager, and
-`addSimulationListener`, on the simulation's, with the teardown in the agent's
-store. In a simulation scope, `addListener` registers on the simulation's event
-manager with no teardown: the simulation's store ends only at the finish, which
-takes nothing back. The global scope offers no way to register.
+scope gives each teardown to its store. Listeners and final processes register
+only through the protected statics of the level class whose build scope fixes
+where they register; the scopes' own methods are package-private. An
+`AgentLevelFactory` has `addListener`, on its agent's event manager, and
+`addSimulationListener`, on the simulation's, each with the teardown in the
+agent's store. A `SimulationLevelFactory` has `addListener`, on the simulation's
+event manager with no teardown, since the simulation's store ends only at the
+finish, which takes nothing back, and `addFinalProcess`, run once at the finish.
+No other factory, a `ContextLevelFactory` or `DerivedLevelFactory` included, can
+register a listener. The global scope offers no way to register.
 
 ## Simulation services
 

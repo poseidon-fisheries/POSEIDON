@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselEventListener;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.specificationOf;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -364,14 +365,11 @@ class VesselWhereaboutsTest {
     ? super AgentScope<Vessel>,
     SimpleListener<HasVessel>
   > recordingEventsIn(final List<HasVessel> events) {
-    return vesselComponentFactory(scope -> {
-      final SimpleListener<HasVessel> listener = new SimpleListener<>(
-        HasVessel.class,
-        events::add
-      );
-      scope.addListener(listener);
-      return listener;
-    });
+    return vesselEventListener(
+      vesselComponentFactory(_ ->
+        new SimpleListener<>(HasVessel.class, events::add)
+      )
+    );
   }
 
   @Test

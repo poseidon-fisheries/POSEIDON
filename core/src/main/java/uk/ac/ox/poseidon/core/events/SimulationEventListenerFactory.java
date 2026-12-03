@@ -52,14 +52,14 @@ public abstract class SimulationEventListenerFactory<T extends Listener<?>> exte
   protected abstract T newListener(final SimulationScope<Void> scope);
 
   /**
-   * Builds the listener via {@link #newListener}, then registers it through
-   * the scope with the simulation's
+   * Builds the listener via {@link #newListener}, then registers it with the
+   * simulation's
    * {@link uk.ac.ox.poseidon.core.events.EventManager} before returning it.
    */
   @Override
   protected final T newInstance(final SimulationScope<Void> scope) {
     final T listener = newListener(scope);
-    scope.addListener(listener);
+    addListener(scope, listener);
     return listener;
   }
 }

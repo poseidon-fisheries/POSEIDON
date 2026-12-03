@@ -25,6 +25,8 @@ package uk.ac.ox.poseidon.core;
 import java.util.function.Function;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
+import sim.engine.Steppable;
+import uk.ac.ox.poseidon.core.events.Listener;
 
 /**
  * A {@link Factory} whose produced object is kept in its {@link Simulation}'s
@@ -61,6 +63,33 @@ public abstract class SimulationLevelFactory<P> extends ComponentFactory<
     > input
   ) {
     return SimulationScope.contextualised(scope, input);
+  }
+
+  /**
+   * Registers a listener on the simulation's event manager, so that it
+   * receives the events broadcast across the simulation from now on.
+   *
+   * @param scope    the simulation's build scope
+   * @param listener the listener to register
+   */
+  protected static void addListener(
+    final SimulationScope<Void> scope,
+    final Listener<?> listener
+  ) {
+    scope.addListener(listener);
+  }
+
+  /**
+   * Registers a process to run once, when the simulation finishes.
+   *
+   * @param scope   the simulation's build scope
+   * @param process the process to run
+   */
+  protected static void addFinalProcess(
+    final SimulationScope<Void> scope,
+    final Steppable process
+  ) {
+    scope.addFinalProcess(process);
   }
 
   @Override

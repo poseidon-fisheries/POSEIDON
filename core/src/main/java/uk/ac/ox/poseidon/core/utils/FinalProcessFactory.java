@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * A {@link SimulationLevelFactory} that resolves the given steppable and
- * registers it, through the scope, as a final process of the simulation (run
+ * registers it as a final process of the simulation (run
  * at {@code finish()}), then returns that same steppable. No separate plain component class here:
  * registering the final process is a side effect of building the factory, not a
  * distinct behavior class. Built via {@link Factories#finalProcess(Factory)}.
@@ -53,7 +53,7 @@ public class FinalProcessFactory<P extends Steppable> extends SimulationLevelFac
   @Override
   protected P newInstance(final SimulationScope<Void> scope) {
     final P process = resolve(this.process, scope).get();
-    scope.addFinalProcess(process);
+    addFinalProcess(scope, process);
     return process;
   }
 }
