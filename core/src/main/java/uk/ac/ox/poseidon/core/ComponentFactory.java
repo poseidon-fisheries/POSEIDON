@@ -80,10 +80,10 @@ public abstract class ComponentFactory<
    * Returns the product held for {@code scope}'s owner at this factory's
    * level, building it with {@link #newInstance} and storing it if it isn't
    * there. The scope is first widened to this factory's level, so the build
-   * receives the scope of the owner whose store holds its product. A level
+   * receives the scope of the owner whose {@link Components} hold its product. A level
    * class can supply a specialised build scope over that owner. The product
    * of a global factory is kept in
-   * this factory's own store, shared by every simulation reaching this
+   * this factory's own {@link Components}, shared by every simulation reaching this
    * factory, possibly at once, so its build is locked by this factory.
    * Package-private: code resolves an input with {@link Scope#resolve}.
    *
@@ -155,7 +155,7 @@ public abstract class ComponentFactory<
   /**
    * @param scope the scope being resolved against, of exactly this factory's
    *              level
-   * @return a freshly built {@code C}, called at most once per store
+   * @return a freshly built {@code C}, called at most once per owner
    */
   protected abstract C newInstance(B scope);
 

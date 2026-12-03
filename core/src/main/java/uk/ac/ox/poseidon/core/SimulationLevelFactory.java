@@ -30,7 +30,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
 
 /**
  * A {@link Factory} whose produced object is kept in its {@link Simulation}'s
- * store — one instance per simulation run, shared by every resolution within
+ * {@link Components} — one instance per simulation run, shared by every resolution within
  * that run, but never shared across different runs.
  * <p>
  * Declare this level only when the product needs it: it holds mutable state of

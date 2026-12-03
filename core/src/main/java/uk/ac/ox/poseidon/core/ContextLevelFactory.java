@@ -28,7 +28,8 @@ import lombok.experimental.SuperBuilder;
 
 /**
  * Builds one component per context of the asking scope. The build receives
- * that same scope, and the component is held in its store.
+ * that same scope, and the component is held in the {@link Components} of
+ * that scope's owner.
  *
  * @param <X> the context used by the build
  * @param <C> the type of the component

@@ -1,9 +1,9 @@
 # Core architectural pattern: Factory + Scenario
 
 This document holds the rules for writing factories, scenarios and model time
-values. How the framework runs them (product stores, levels and scopes, vessel
-components, vessel creation and statements, registration, services, scheduling)
-is in `runtime-model.md`.
+values. How the framework runs them (component ownership, levels and scopes,
+vessel components, vessel creation and statements, registration, services,
+scheduling) is in `runtime-model.md`.
 
 The model is built around a declarative configuration → runtime object pattern:
 
@@ -18,9 +18,17 @@ The model is built around a declarative configuration → runtime object pattern
   call `.get(scope)`, `.apply(...)`, or `.test(...)` directly in
   scenario-building code; resolving the graph is the framework's job at
   simulation-start time, not something scenario code does itself.
-- Extend one of the `ComponentFactory` level classes. In a build, obtain an
-  input with `resolve(input, scope)`. Read a fixed input needed during the build
-  with `resolve(input, scope).get()`. `ComponentFactory.get(scope)` is
+- Extend one of the `ComponentFactory` level classes (`GlobalLevelFactory`,
+  `SimulationLevelFactory`, `SchedulingFactory`, `AgentLevelFactory`,
+  `ContextLevelFactory`, `DerivedLevelFactory`), which fix the scope that may
+  resolve the factory and the scope its build receives. Every input is a
+  `ComponentSource`, a factory or a `ComponentSelector` (`selectedBy(...)`), and
+  an owner (the simulation, an agent, a global factory) holds one component per
+  factory in its `Components`. In a build, obtain an input with
+  `resolve(input, scope)`, which gives a `Supplier`. Call `get()` on it when the
+  component is used, so that a selector's current selection is followed; read a
+  fixed input needed during the build with `resolve(input, scope).get()`, which
+  a selector's supplier refuses during a build. `ComponentFactory.get(scope)` is
   package-private, called only by core; tests and other code outside core
   resolve with `resolve(factory, scope).get()` too.
 - **`DerivedLevelFactory` is the default level for every factory, and a fixed
@@ -40,14 +48,31 @@ The model is built around a declarative configuration → runtime object pattern
     cache lives as long as its factory. A cache that is only fast from one
     thread, such as a fastutil map, keeps a fixed simulation level
     (`PathLengthCalculatorFactory`);
-  - **`newInstance` uses the scope itself**: it registers its product
-    (`addListener`, `scope.register`, `addFinalProcess`). A derived factory with
-    global inputs would build it once, from the first scope it was given;
+  - **`newInstance` uses the scope itself**: it registers its product (a
+    listener, `scope.register`, a final process). A derived factory with global
+    inputs would build it once, from the first scope it was given. Registration
+    goes through the protected statics of the level class that fixes where it
+    registers, so only `SimulationLevelFactory` and `AgentLevelFactory` can
+    register a listener, and only `SimulationLevelFactory` a final process; see
+    "Registration" in `runtime-model.md`;
   - **`newInstance` has side effects**, such as changing the objects its inputs
     give it (`InitialPricesFactory` sets the prices of the markets it is given;
     `frozen` draws from the random number generator). The scope decides how many
     times the side effect runs, so it shouldn't depend on what the inputs happen
     to resolve at.
+
+  A fourth reason fixes a level from the consumer's side: **a consumer that
+  applies a reporter to vessels other than its owner takes it at simulation
+  level.** `other(...)`, the fixed-cost collector and the friendship dynamics
+  are simulation-level and accept only reporters resolvable in
+  `SimulationScope<Void>`, so a reporter holding a vessel's state, or reading a
+  vessel's component, does not compile there, instead of silently answering with
+  the builder's state: a vessel-level input is refused.
+
+  A factory that only contextualises its reporters, with no state or
+  registration of its own, is a `ContextLevelFactory`, generic in its context,
+  so one helper serves a component with no agent and an agent's component; it is
+  built and held in the scope it is asked in.
 
   A derived factory takes the narrowest level of its inputs, global if it has
   none. A context-level input keeps the asking scope through derived factories.
@@ -64,14 +89,18 @@ The model is built around a declarative configuration → runtime object pattern
   `withStartingDateTime(start)` moves the start. Calibration derives one
   scenario per candidate. A run is started with its seed and, optionally, its
   id: `startNewSimulation(seed[, simulationId])`.
-- Consumers take a **vessel component** (`vesselComponent(factory)` or
-  `varyingBy`), not what it builds: see "Vessel components" in
-  `runtime-model.md`.
+- A scenario author gives a factory a variable and passes the variable wherever
+  the same thing is meant: each owner has one component per factory, so a
+  variable given to two inputs shares one component, and two things take two
+  variables. A variable always means its owner's component: a vessel-level
+  factory's component is its vessel's, and there is no lookup of another
+  vessel's component. A value that varies by a vessel attribute is a selector
+  over factories, not a reporter: see "Vessel components" in `runtime-model.md`.
 - **Nothing goes on `Vessel` unless every possible model needs it.** State or
   queries that only some models need (a chosen destination, the current fishing
-  trip, whether a fishing trip started today) live in vessel components, or in
-  other objects built for the models that need them, never as fields or methods
-  of the vessel.
+  trip, whether a fishing trip started today) live in components of their own,
+  or in other objects built for the models that need them, never as fields or
+  methods of the vessel.
 - A factory that draws random numbers, publishes events or needs the run's id
   takes the simulation service's factory (`rng()`, `eventPublisher()`,
   `runId()`) as an input, which its helper passes, so scenario code never names
@@ -200,14 +229,16 @@ captured with an action or event (`HasAttributes`, which `Vessel`,
 component with no agent. Everything else is input: a cell, a route, a
 fishing-action event, a trip, a fuel station. Whatever reads a vessel (a reader
 of its state such as `currentCell()` or `vesselProperty(...)`, a route, a cell
-checker, a time cost, a valuation, a picker) is asked for it on each call and
-holds none, so one serves every vessel: a per-vessel consumer calls
-`apply(vessel, input)`, or `apply(vessel, null)` for a reporter without input.
-Attribute reporters (`stringAttribute`, `doubleAttribute`) take `HasAttributes`
-as their context, so a fleet segment or gear key reads the same on a vessel now
-and on its state as recorded with an action or event; a reporter of live vessel
-state, such as `currentCell()`, is refused at compile time where captured state
-is the context. `now()` means the present everywhere, captured state included.
+checker, a time cost, a picker) is asked for it as its context, so one reporter
+serves every vessel. A shared query gets its vessel only from the call; a
+component's operation gets its agent through contextualising, never as an
+argument, so pickers, option values, valuation and cost take no vessel; a task
+gets its vessel from its behaviour tree during its agent's step. Attribute
+reporters (`stringAttribute`, `doubleAttribute`) take `HasAttributes` as their
+context, so a fleet segment or gear key reads the same on a vessel now and on
+its state as recorded with an action or event; a reporter of live vessel state,
+such as `currentCell()`, is refused at compile time where captured state is the
+context. `now()` means the present everywhere, captured state included.
 
 A test relating the agent a call is for to another agent, such as a friendship
 condition, takes that other agent as its input and runs reporters for it with
@@ -217,13 +248,24 @@ holds when the other vessel's home port is the vessel's. A reporter without
 `other(...)` runs for the agent the call is for.
 
 A factory binds a reporter's context once during construction with
-`contextualised(scope, reporter)`. A simulation-level factory supplies a `Void`
-context. An agent-level factory supplies its agent and a context-level factory
-uses the asking scope's context. The result is a `Function` of the reporter's
-remaining input. For a reporter with no input,
-`toSupplier(contextualised(scope, reporter))` gives a `Supplier`. Adapt a
-contextualised Boolean function to a `Predicate` with `function::apply` when the
-product takes one.
+`contextualised(scope, reporter)`, a protected static of the level classes
+allowed to contextualise: `SimulationLevelFactory` supplies a `Void` context,
+`AgentLevelFactory` its agent, and `ContextLevelFactory` the asking scope's
+context. Any other factory calling it does not compile, so a missed level
+declaration cannot widen a contextualising factory and share its component
+across vessels. A factory holding a contextualising input, at any depth, is also
+built in the scope it is asked in, so a derived factory over it is held per
+vessel. The result is a `Function` of the reporter's remaining input. For a
+reporter with no input, `toSupplier(contextualised(scope, reporter))` gives a
+`Supplier`. Adapt a contextualised Boolean function to a `Predicate` with
+`function::apply` when the product takes one. Contextualising removes only the
+context and keeps live inputs live; retaining an answer takes `frozen(x)`, which
+reads `x` once for its owner's lifetime, one per vessel at vessel level. A
+reporter input is typed `ReporterFactory`, so a selector over reporters does not
+compile where a reporter is consumed: a reporter varies per vessel through its
+context, by reading an attribute, or, when it holds state, by selecting its
+consumer. A build that needs a sequence of ids of its own holds an `IdSequence`
+rather than constructing a reporter.
 
 A yes/no is a reporter with a `Boolean` result. A fixed result is `constant(x)`
 wherever a reporter is expected: a filter (`constant(true)`), a per-input result

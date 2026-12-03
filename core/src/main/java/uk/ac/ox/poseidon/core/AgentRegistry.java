@@ -26,7 +26,7 @@ package uk.ac.ox.poseidon.core;
  * A structure that holds something for each agent registered in it, such as
  * a listener. A build registers in it through {@link AgentScope#register},
  * never directly, so that what it registers is taken back when the agent's
- * store ends.
+ * {@link Components} end.
  *
  * @param <A> the type of agent registered for
  * @param <T> the type of what is registered

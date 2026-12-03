@@ -26,7 +26,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link Factory} whose produced object is kept in the factory's own store,
+ * A {@link Factory} whose produced object is kept in the factory's own {@link Components},
  * regardless of the scope it's resolved against — so one instance is shared
  * across every simulation that reaches this factory object.
  * <p>

@@ -41,7 +41,7 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * A simulation starts once and finishes by running its final processes and
- * ending its product store, after which the store refuses further use.
+ * ending its components, after which they refuse further use.
  */
 class SimulationTest {
 

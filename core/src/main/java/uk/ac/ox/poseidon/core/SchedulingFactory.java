@@ -28,10 +28,10 @@ import lombok.experimental.SuperBuilder;
 /**
  * A simulation-level {@link Factory} whose build schedules steps: core's
  * scheduling wrappers and the fleet. Its product is kept in its simulation's
- * store, as any simulation-level product is, and its build receives a
+ * {@link Components}, as any simulation-level product is, and its build receives a
  * {@link SchedulingScope}, which offers the simulation's schedule. The inputs
  * the build asks for receive plain scopes. What it schedules needs no undo:
- * the simulation's store ends only when the simulation finishes.
+ * the simulation's {@link Components} end only when the simulation finishes.
  */
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor

@@ -33,10 +33,10 @@ import uk.ac.ox.poseidon.core.events.Listener;
 /**
  * A {@link SimulationScope} narrowed to one {@link Agent}, for factories
  * building one component per agent ({@link AgentLevelFactory}). Builds in it
- * resolve their inputs to the agent's store and contextualise reporters with
+ * resolve their inputs to the agent's {@link Components} and contextualise reporters with
  * the agent. A build reads the agent's attributes, and registers for the
  * agent, through this scope, which gives each registration's teardown to the
- * scope's store, so that it is taken back when that store ends.
+ * agent's {@link Components}, so that it is taken back when they end.
  * <p>
  * No scope hands out its agent, and nothing on this class is typed by its
  * agent type {@code A} except in argument positions. That is what makes it
@@ -61,7 +61,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
 public final class AgentScope<A> extends SimulationScope<A> {
 
   // Typed as A for the teardowns and registries that take it; of() requires
-  // it to be an Agent, which supplies the event manager, store and attributes.
+  // it to be an Agent, which supplies the event manager, components and attributes.
   @ToString.Include
   @EqualsAndHashCode.Include
   private final WeakReference<A> agent;
@@ -106,7 +106,7 @@ public final class AgentScope<A> extends SimulationScope<A> {
     return getAgent().getAttributes();
   }
 
-  /** @return the scoped agent's store */
+  /** @return the scoped agent's components */
   @Override
   Components getFactoryComponents() {
     return getAgent().getFactoryComponents();
@@ -114,8 +114,8 @@ public final class AgentScope<A> extends SimulationScope<A> {
 
   /**
    * Registers a listener on the agent's event manager, so that it receives
-   * the events the agent broadcasts from now on, until this scope's store
-   * ends.
+   * the events the agent broadcasts from now on, until the agent's
+   * components end.
    *
    * @param listener the listener to register
    */
@@ -129,8 +129,8 @@ public final class AgentScope<A> extends SimulationScope<A> {
   }
 
   /**
-   * Runs {@code teardown} with the agent when this scope's store ends, as the
-   * store's own teardowns run, the last added first. A teardown that throws
+   * Runs {@code teardown} with the agent when the agent's components end, as their
+   * own teardowns run, the last added first. A teardown that throws
    * refuses the end.
    *
    * @param teardown takes back, for the agent, what a build did
@@ -141,8 +141,8 @@ public final class AgentScope<A> extends SimulationScope<A> {
   }
 
   /**
-   * Registers {@code item} for the agent in {@code registry}, until this
-   * scope's store ends.
+   * Registers {@code item} for the agent in {@code registry}, until the agent's
+   * components end.
    *
    * @param registry the structure to register {@code item} in
    * @param item     what to register for the agent

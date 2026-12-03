@@ -40,9 +40,9 @@ import lombok.RequiredArgsConstructor;
  * are equal. The owner's components end together. Teardowns
  * run in reverse registration order, and subsequent access fails.
  *
- * <p>A store is used by one thread at a time: the simulation that owns it, or
+ * <p>A {@code Components} is used by one thread at a time: the simulation that owns it, or
  * that holds its owner, is built and stepped by one thread. A factory's own
- * store, which holds its product when it is global, is locked by that factory.
+ * one, which holds its product when it is global, is locked by that factory.
  */
 public final class Components {
 
@@ -54,8 +54,8 @@ public final class Components {
 
   /**
    * @param factory the factory whose product to look for
-   * @return whether {@code factory}'s product is in this store
-   * @throws IllegalStateException if this store has ended
+   * @return whether {@code factory}'s product is in this {@code Components}
+   * @throws IllegalStateException if this {@code Components} has ended
    */
   boolean contains(final Factory<?, ?> factory) {
     checkNotEnded();
@@ -66,7 +66,7 @@ public final class Components {
    * @param factory the factory whose product to return
    * @return {@code factory}'s product, which only {@code factory} can have put
    *         here
-   * @throws IllegalStateException if this store has ended
+   * @throws IllegalStateException if this {@code Components} has ended
    */
   @SuppressWarnings("unchecked")
   <P> P get(final Factory<?, P> factory) {
@@ -76,8 +76,8 @@ public final class Components {
 
   /**
    * @param factory the factory that built {@code product}
-   * @param product what {@code factory} built for this store's owner
-   * @throws IllegalStateException if this store has ended
+   * @param product what {@code factory} built for this {@code Components}'s owner
+   * @throws IllegalStateException if this {@code Components} has ended
    */
   <P> void put(final Factory<?, P> factory, final P product) {
     checkNotEnded();
@@ -150,9 +150,9 @@ public final class Components {
   }
 
   /**
-   * @param teardown takes back a registration made for one of this store's
-   *                 products, when this store ends
-   * @throws IllegalStateException if this store has ended
+   * @param teardown takes back a registration made for one of this {@code Components}'s
+   *                 products, when this {@code Components} ends
+   * @throws IllegalStateException if this {@code Components} has ended
    */
   void addTeardown(final Runnable teardown) {
     checkNotEnded();
@@ -160,10 +160,10 @@ public final class Components {
   }
 
   /**
-   * Runs this store's teardowns, the last added first, then drops its
-   * products. Every later use of this store throws.
+   * Runs this {@code Components}'s teardowns, the last added first, then drops its
+   * products. Every later use of this {@code Components} throws.
    *
-   * @throws IllegalStateException if this store has already ended
+   * @throws IllegalStateException if this {@code Components} has already ended
    */
   public void end() {
     checkNotEnded();
@@ -177,6 +177,6 @@ public final class Components {
   }
 
   private void checkNotEnded() {
-    checkState(!ended, "This product store has ended.");
+    checkState(!ended, "These components have ended.");
   }
 }

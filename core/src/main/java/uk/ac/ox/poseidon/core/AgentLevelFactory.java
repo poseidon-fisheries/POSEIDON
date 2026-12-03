@@ -30,12 +30,17 @@ import uk.ac.ox.poseidon.core.events.Listener;
 
 /**
  * A {@link Factory} building one component per {@link Agent}, kept in the
- * agent's store: shared by every resolution for that agent, never by two
- * agents, and taken back when the agent's store ends. Its build receives the
+ * agent's {@link Components}: shared by every resolution for that agent, never
+ * by two agents, and taken back when the agent exits. Its build receives the
  * agent's {@link AgentScope}, contextualises reporters with the agent, and
  * registers for it.
- * A component's history starts when it is built. Its registrations stay
- * active for the rest of the agent's lifetime.
+ * <p>
+ * A component's history starts when it is built: at the agent's creation, for
+ * what the agent is made of from the start, or at the first resolution or
+ * selection, for what only a selector's entry uses. A component that listens
+ * knows only what has happened since then. Its registrations stay active for
+ * the rest of the agent's lifetime, whether or not the agent is present
+ * meanwhile.
  * <p>
  * Declare this level only when the component needs one instance per agent: it
  * holds mutable state of its own, its build registers for the agent, or its
@@ -80,7 +85,7 @@ public abstract class AgentLevelFactory<
 
   /**
    * Registers a listener on the agent's event manager, so that it receives
-   * the events the agent broadcasts, until the agent's store ends.
+   * the events the agent broadcasts, until the agent exits.
    *
    * @param scope    the agent's build scope
    * @param listener the listener to register
@@ -94,8 +99,8 @@ public abstract class AgentLevelFactory<
 
   /**
    * Registers the agent's listener on the simulation's event manager, so that
-   * it receives the events broadcast across the simulation, until the agent's
-   * store ends, whether or not the agent is present meanwhile.
+   * it receives the events broadcast across the simulation, until the agent exits,
+   * whether or not the agent is present meanwhile.
    *
    * @param scope    the agent's build scope
    * @param listener the listener to register

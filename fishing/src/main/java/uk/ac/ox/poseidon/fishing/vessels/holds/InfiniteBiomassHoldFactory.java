@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link AgentLevelFactory} counterpart of
- * {@link InfiniteBiomassHold}, which refuses to have its store ended while it holds
+ * {@link InfiniteBiomassHold}, which refuses to be ended while it holds
  * catch, built via {@link Factories#infiniteBiomassHold}.
  */
 @Getter

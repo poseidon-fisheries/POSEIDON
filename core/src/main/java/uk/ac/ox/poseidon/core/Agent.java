@@ -26,7 +26,7 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 
 /**
  * An owner of components below the simulation, one per agent: each agent has
- * its own store of what the factories building one component per agent
+ * its own {@link Components} of what the factories building one component per agent
  * ({@link AgentLevelFactory}) built for it, its own events and its current
  * attributes. Builds reach it only through its {@link AgentScope}.
  */
@@ -38,7 +38,7 @@ public interface Agent extends HasAttributes {
   EventManager getEventManager();
 
   /**
-   * @return the store of what the factories building one component per agent
+   * @return the {@link Components} of what the factories building one component per agent
    *         built for this agent
    */
   Components getFactoryComponents();

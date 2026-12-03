@@ -5,23 +5,69 @@ writing factories and scenarios are in `architecture.md`.
 
 ## Component ownership
 
-`ComponentFactory` builds once per owner and keeps the result in a `Components`
-keyed by factory identity. The owner is the simulation, the agent or the global
-factory according to the factory's level. The same factory object given to
-several inputs shares its component at that level. A copy made by derivation
-builds its own. Each owner has one stack of teardowns, run in reverse
-registration order when its components end.
+`ComponentFactory` builds once per owner and keeps the result in the owner's
+`Components`, keyed by factory identity. The owner is the simulation, the agent
+or the global factory according to the factory's level, and each holds one
+`Components`; a global factory's own is locked, since simulations may reach it
+at once. The same factory object given to several inputs shares its component at
+that level: one hold per vessel, one market grid per simulation. A copy made by
+derivation builds its own, so two things take two variables. A variable given to
+a factory always means its owner's component; there is no lookup of another
+vessel's component. A `Components` keeps one stack of the teardowns registered
+by its owner's builds and runs it in reverse order when its owner ends; nothing
+is dropped earlier, so teardowns are not tracked per component. A `frozen(x)`
+reads its answer once, when its owner builds it, and keeps it for the owner's
+lifetime.
 
 ## Levels and scopes
 
 A factory's **level** says which owner its product belongs to: global (`Scope`),
 a simulation (`SimulationScope`) or an agent such as a vessel
-(`AgentScope<Vessel>`). A level base class declares it (`GlobalLevelFactory`,
-`SimulationLevelFactory`, `AgentLevelFactory`); a `DerivedLevelFactory` derives
-it. `get` refuses a scope wider than the factory's level, and widens a narrower
-one by constructing a scope of exactly that level over the same owners, so a
-build receives nothing a narrower scope offers, and its registrations go to the
-store that holds its product.
+(`AgentScope<Vessel>`). There is no level below the agent. A level class
+declares it, and binds the two scope types a factory has: the scope that may
+resolve it (S) and the scope its build receives (B), which `newInstance` takes.
+
+| Level class                 | Resolvable from                | Build receives          | Component held                          |
+| --------------------------- | ------------------------------ | ----------------------- | --------------------------------------- |
+| `GlobalLevelFactory<C>`     | `Scope`                        | `Scope`                 | once, in the factory's own `Components` |
+| `SimulationLevelFactory<C>` | `SimulationScope<?>`           | `SimulationScope<Void>` | once per simulation                     |
+| `SchedulingFactory<C>`      | `SimulationScope<?>`           | `SchedulingScope`       | once per simulation                     |
+| `AgentLevelFactory<A, C>`   | `AgentScope<? extends A>`      | `AgentScope<A>`         | once per agent                          |
+| `ContextLevelFactory<X, C>` | `SimulationScope<? extends X>` | `SimulationScope<X>`    | once per context of the asking scope    |
+| `DerivedLevelFactory<S, C>` | `S`                            | `S`                     | at the narrowest of its inputs' levels  |
+
+`SimulationScope<X>` takes the context type of the components built in it: the
+simulation's own scope, and `SchedulingScope`, have `Void`, and an
+`AgentScope<A>` has its agent. Both take that type in argument positions alone,
+which is why a generic factory's build can receive a vessel's
+`AgentScope<Vessel>` as an `AgentScope<A>`; their Javadoc states the rule.
+
+Every factory answers `levelFor(scope)`: a level class returns its constant
+level, a `ContextLevelFactory` the asking scope's, and a `DerivedLevelFactory`
+the narrowest of its inputs'. A `ComponentSelector` is not a factory and has no
+level of its own; where core needs one, it counts as agent level, since its
+selection reads each agent's attributes, so a derived factory over a selector is
+held per vessel while each entry is held at its own level. A factory holding a
+contextualising input, at any depth, is built in the scope it is asked in, so
+that `filteredAllocator(«nearHome»)` in a vessel's scope needs that vessel even
+when `homePort()` is global.
+
+Components are obtained through `resolve`; `ComponentFactory.get(scope)` is
+package-private and called only by `Components` and core's scope code.
+`resolve(input, scope)` finds or builds the component for the scope's owner at
+the input's level and returns it as a `Supplier`: constant for a fixed input,
+reading the current selection for a varying one. The compiler checks the input's
+scope type against the scope's; `resolve` checks the level again at run time,
+since derived levels are known only then, and rejects a source that is neither a
+`ComponentFactory` nor a `ComponentSelector`. A scope wider than the factory's
+level is refused, and a narrower one is widened by constructing a scope of
+exactly that level over the same owners, so a build receives nothing a narrower
+scope offers, and its registrations go to the `Components` that hold its
+product. A fixed input's value needed during a build is
+`resolve(input, scope).get()`. A varying input's `get()` while a build is
+running on the calling thread throws, naming the reader and the selector: read
+on use instead, so that a component follows the selection. The check is per
+thread, since calibration runs simulations in parallel.
 
 ## Simulations
 
@@ -32,48 +78,70 @@ list of resolved components; `finalProcesses` run at `finish()`.
 
 ## Vessel components
 
-A **vessel component** (its gear, engine, fuel tank, hold, behaviour, option
-values, learners, recorders) is made once, with `vesselComponent(factory)`, or
-varying by one vessel attribute, and the component is what consumers take:
-`fishing(gear, hold, fuelTank, ...)`, `refuel(fuelTank, ...)`,
-`componentProperty(hold, "availableCapacityInKg")`. A consumer reads what the
-component built for the vessel when it uses it, with `gear.of(vessel)` (or
-`findIn` where absence is normal). A component is also a reporter of a vessel (a
-global `ReporterFactory` whose product reads the vessel's component), so it goes
-wherever a reporter of a vessel is expected: a picker takes the option values'
-component as the option values of the vessel it picks for.
+Whatever is built for a vessel (its gear, engine, fuel tank, hold, behaviour,
+tasks, memory, pickers, option values, learners, recorders) is a component of
+its `AgentLevelFactory`, held in the vessel's `Components` from its creation,
+first resolution or first selection until the vessel exits, whether or not a
+selector currently selects it. There is no component of a different kind and no
+name for one: a consumer is given the factory, as an input, and obtains it in
+its own build with `resolve(factory, scope)`. For example,
+`fishing(gear, hold, fuelTank, ...)` and `refuel(fuelTank, ...)` take factories,
+and `componentProperty(hold, "availableCapacityInKg")` reads its own vessel's
+hold. A reader of a vessel's component is vessel-level and resolves its own
+vessel's; model code has no lookup of another vessel's component. Tasks, holds,
+fuel tanks and listener wrappers that need their own instance per vessel are
+`AgentLevelFactory`s.
 
-The vessel resolves the factories of its listed components in its
-`AgentScope<Vessel>`. The vessel's selection gives the instance that direct
-resolution of that same factory gives. Tasks, holds, fuel tanks and listener
-wrappers that need their own instance per vessel use `AgentLevelFactory`.
+A component's history starts when it is built: at the vessel's creation for what
+the vessel is made of from the start (its additional components and its starting
+behaviour's components), and at an entry's first selection for what only that
+entry uses. A listening component knows what has happened since then.
 
-A varying component
-(`varyingBy("main_fishing_gear", entry("PS", purseSeine), entry("OTB", bottomTrawl))`)
-maps values of one required vessel attribute directly to the factory that builds
-the component for each. A value it does not list gives no factory: for the
-behaviour, the vessel is then absent, so the behaviour's listing states which
-values the model covers; any other component gives an absent vessel nothing, and
-fails to build for a present one, naming the vessel, the attribute and the
-value, including when an absent vessel becomes present. A present vessel thus
-has every component its specification lists. Duplicate keys and mixed key types
-fail when the component is constructed. Missing attributes and values of another
-type fail when the vessel is given the component. With no listed values, there
-is no key type to check, but the attribute is still required. A varying
-component reads an attribute only, never another component, and a component
-property drawn by `frozen` is drawn on the sampling factory's first resolution
-for the vessel.
+A **selector**
+(`selectedBy("main_fishing_gear", entry("PS", purseSeine), entry("OTB", bottomTrawl))`)
+is a `ComponentSelector`, a `ComponentSource` that is not a factory and builds
+nothing. It reads one attribute of the vessel and selects the entry for its
+value. An entry may itself be a selector; a selector matches a vessel when the
+chain of entries it follows reaches a factory, and `hasEntryFor(attributes)`
+answers without building. The vessel's `Components` holds, under the selector, a
+reference to the selected entry's component, which is held at the entry's own
+level; each selector walks the chain itself, so the order selectors are
+re-selected in does not matter. A value it does not list leaves no selection:
+for the behaviour, the vessel is then absent, so the behaviour's listing states
+which values the model covers; for any other selector, `get()` on its supplier
+throws, naming the vessel, the attribute, its value and the selector, when a
+present vessel reads it. Resolving a selector builds the entry its vessel's
+current attributes match, so its errors surface when the vessel is built. The
+supplier `resolve` returns for a selector reads the current selection on each
+`get()` and never builds.
 
-Only the vessel builds what a component's factories build: building the
-component itself builds only its reader. Before a simulation starts, the
-description's `ScenarioCheck`s run over every node: a component some consumer
-uses but no vessel specification lists fails then, naming the consumer.
+A selection never changes during a run, since attribute updates apply only while
+the behaviour is not running. After an update, the vessel's `Components`
+re-select every selector, and build any entry selected for the first time there
+and then. Nothing is built again, dropped or torn down by a change of selection,
+and returning to an entry gives back the instance built earlier with its state:
+a vessel switching from trawl to seine and back fishes with the same trawl gear,
+and every entry resolves the same hold. Listeners that an entry registered keep
+receiving events while another is selected, so a scenario that wants an entry to
+read only the observations made with its gear shares one memory partitioned by
+gear, as NW Med does. A value listed twice fails when the selector is
+constructed. Only agents have attributes, so a selector given to a
+simulation-level factory does not compile. Deriving a scenario with
+`Scenario.with`, and the checks that walk it, go through selectors into their
+entries.
+
+The GUI's regulation grid finds the gear's factory in the scenario by its
+address, and reads that factory's entry in each present vessel's `Components` by
+reflection: a documented workaround for an unsettled overlay design, since the
+model has no lookup of another vessel's component.
 
 ## Vessel creation
 
 The **vessel specification**
-(`vesselSpecification(fleet, behaviour, entry(...))`, one call whose trailing
-named components keep the order they are built in) is what a vessel of the
+(`vesselSpecification(fleet, behaviour, additionalComponents...)`: the behaviour
+is its root task factory or a selector over root tasks, and the additional
+components are a plain list of vessel-level factories, built in the order given,
+that nothing else resolves, such as the catch recorders) is what a vessel of the
 scenario is made of, and the only thing that creates vessels: a creation source
 (`createVesselsAtPort`, the vessel register) asks it to create each vessel from
 an id, an `Optional<String>` home-port code and attributes. The specification
@@ -92,9 +160,10 @@ the vessel, if there is none, as do `HomePortCatchValuation` and
 Creation runs in a fixed order: the vessel joins the fleet with an account,
 takes its home port and attributes (which place it at its home port if it is
 present; see "Whereabouts"), and builds its components, present or absent, the
-behaviour first if its attributes select one, then the others as listed; only
-then is its first step scheduled, at the current instant. The fleet announces no
-entry.
+behaviour first if its attributes select one, then the additional components as
+listed, whatever its presence; everything else a vessel has is built because a
+build resolves it; only then is its first step scheduled, at the current
+instant. The fleet announces no entry.
 
 ## Statements, selection and exits
 
@@ -199,16 +268,17 @@ or a missing one, leaves the vessel absent.
 A build registers through its scope, never directly. In an agent's scope,
 `register(registry, item)` registers in an `AgentRegistry` (the fishing event
 sharer), which takes the agent from the scope and returns its own teardown; the
-scope gives each teardown to its store. Listeners and final processes register
-only through the protected statics of the level class whose build scope fixes
-where they register; the scopes' own methods are package-private. An
+scope gives each teardown to its `Components`. Listeners and final processes
+register only through the protected statics of the level class whose build scope
+fixes where they register; the scopes' own methods are package-private. An
 `AgentLevelFactory` has `addListener`, on its agent's event manager, and
 `addSimulationListener`, on the simulation's, each with the teardown in the
-agent's store. A `SimulationLevelFactory` has `addListener`, on the simulation's
-event manager with no teardown, since the simulation's store ends only at the
-finish, which takes nothing back, and `addFinalProcess`, run once at the finish.
-No other factory, a `ContextLevelFactory` or `DerivedLevelFactory` included, can
-register a listener. The global scope offers no way to register.
+agent's `Components`. A `SimulationLevelFactory` has `addListener`, on the
+simulation's event manager with no teardown, since the simulation's `Components`
+end only at the finish, which takes nothing back, and `addFinalProcess`, run
+once at the finish. No other factory, a `ContextLevelFactory` or
+`DerivedLevelFactory` included, can register a listener. The global scope offers
+no way to register.
 
 ## Simulation services
 
@@ -217,10 +287,10 @@ clock (`clock()`, `now()`, `startingDateTime()`), its event publisher
 (`eventPublisher()`, the simulation's event manager as something to broadcast on
 only) and the run's id (`runId()`). A scope does not offer the simulation to a
 build: `SimulationScope`'s accessor is package-private, and the only readers,
-all in `core`, are the services' own factories, the store routing
-(`SimulationLevelFactory`, `PerSimulationFactory`), the scope's registration
-methods, `AgentLevelFactory`'s registration of an agent's listener on the
-simulation's event manager, and the `SchedulingScope`. A service is
+all in `core`, are the services' own factories, the routing to the owner's
+`Components` (`SimulationLevelFactory`, `PerSimulationFactory`), the scope's
+registration methods, `AgentLevelFactory`'s registration of an agent's listener
+on the simulation's event manager, and the `SchedulingScope`. A service is
 simulation-level, so a derived factory that takes one is at least
 simulation-level.
 
