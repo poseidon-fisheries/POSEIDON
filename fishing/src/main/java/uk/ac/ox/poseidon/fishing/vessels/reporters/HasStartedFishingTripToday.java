@@ -29,18 +29,17 @@ import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * Holds for a vessel that has started a fishing trip on the current calendar
- * date. It listens to the vessel's fishing trip starts, keeping the date of the
- * last one, so it must be registered on the event manager of the vessel it is
- * asked about, from before that vessel's first trip. Never holds for a vessel
- * that has started no fishing trip.
+ * Holds when its vessel has started a fishing trip on the current calendar
+ * date. It listens to its vessel's fishing trip starts, keeping the date of the
+ * last one, so it must be registered on that vessel's event manager, from
+ * before the vessel's first trip. It answers for that vessel alone and ignores
+ * its context. Never holds while its vessel has started no fishing trip.
  */
 @RequiredArgsConstructor
 public class HasStartedFishingTripToday
-  implements Reporter<Vessel, Object, Boolean>, Listener<FishingTripStartEvent>
+  implements Reporter<Object, Object, Boolean>, Listener<FishingTripStartEvent>
 {
 
   /** The clock, which gives the current date. */
@@ -64,7 +63,7 @@ public class HasStartedFishingTripToday
   }
 
   @Override
-  public Boolean apply(final Vessel vessel, final Object argument) {
+  public Boolean apply(final Object context, final Object argument) {
     return (
       lastFishingTripStartDate != null &&
       lastFishingTripStartDate.equals(clock.now().toLocalDate())

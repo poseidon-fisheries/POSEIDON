@@ -41,7 +41,9 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * {@link HasStartedFishingTripToday}, which it registers on the vessel's event
  * manager. Each vessel gets one, kept for the vessel's life, so the date of its
  * last fishing trip is retained across behaviour changes, such as
- * its behaviour after a change of gear. Built via
+ * its behaviour after a change of gear. A consumer contextualises it in its
+ * vessel's scope; it cannot be built for another vessel's, so
+ * {@code other(...)} refuses it. Built via
  * {@link Factories#hasStartedFishingTripToday()}.
  */
 @Getter
@@ -50,13 +52,13 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class HasStartedFishingTripTodayFactory
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Boolean>>
+  extends AgentLevelFactory<Vessel, Reporter<Object, Object, Boolean>>
   implements
-    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Boolean>
+    ReporterFactory<AgentScope<? extends Vessel>, Object, Object, Boolean>
 {
 
   @Override
-  protected Reporter<Vessel, Object, Boolean> newInstance(
+  protected Reporter<Object, Object, Boolean> newInstance(
     final AgentScope<Vessel> scope
   ) {
     final HasStartedFishingTripToday hasStartedFishingTripToday =
