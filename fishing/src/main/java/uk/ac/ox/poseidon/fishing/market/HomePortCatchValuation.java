@@ -24,14 +24,10 @@ package uk.ac.ox.poseidon.fishing.market;
 
 import static lombok.AccessLevel.PACKAGE;
 
-import java.time.LocalDateTime;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
-import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.choices.Valuation;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -43,32 +39,14 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * currency. Species without a price count as zero. The home port is read, and
  * so the market selected, when a comparison begins; a change of home port or
  * of prices shows at the next comparison.
- * <p>
- * Values are remembered per catch, and forgotten when the home port's market
- * changes or its prices change ({@link Market#getLastPriceChangeDateTime}).
- * This assumes that a catch never changes once remembered, as {@link Bucket}s
- * are immutable, and that the catch categoriser always sorts the same catch the
- * same way.
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class HomePortCatchValuation implements Valuation<Bucket> {
 
-  // Catches no longer remembered would pile up here, so it is cleared past this
-  // size. Weak keys would drop them precisely, but made NW Med runs 10% slower.
-  // The size is checked when put in context, so the values of one choice can
-  // take it past the limit until the next.
-  private static final int MAXIMUM_NUMBER_OF_VALUES = 10_000;
-
   // The vessel's home port, read when a comparison begins.
   private final Supplier<? extends Port> homePort;
   private final CatchCategoriser catchCategoriser;
-  private final Clock clock;
   private final MarketGrid marketGrid;
-  // By identity: cheaper than comparing catches, and a catch never changes.
-  private final Map<Bucket, Double> values = new IdentityHashMap<>();
-  // The market and the time from which the values above hold.
-  private Market valuedMarket;
-  private LocalDateTime valuedSince;
 
   /**
    * @return what a catch would sell for at the vessel's home port now, for one
@@ -80,30 +58,7 @@ public class HomePortCatchValuation implements Valuation<Bucket> {
   @Override
   public ToDoubleFunction<Bucket> forCurrentCircumstances() {
     final Market market = marketGrid.getMarket(homePort.get());
-    final boolean valuesHold =
-      market == valuedMarket &&
-      !pricesChangedSince(market, valuedSince) &&
-      values.size() <= MAXIMUM_NUMBER_OF_VALUES;
-    if (!valuesHold) {
-      values.clear();
-      valuedMarket = market;
-      valuedSince = clock.now();
-    }
     return bucket ->
-      values.computeIfAbsent(bucket, key ->
-        market.quote(catchCategoriser.apply(key)).getAmount().doubleValue()
-      );
-  }
-
-  // Strictly before: a price set in the same second as a valuation may have
-  // come after it.
-  private static boolean pricesChangedSince(
-    final Market market,
-    final LocalDateTime dateTime
-  ) {
-    return market
-      .getLastPriceChangeDateTime()
-      .map(lastPriceChange -> !lastPriceChange.isBefore(dateTime))
-      .orElse(false);
+      market.quote(bucket, catchCategoriser).getAmount().doubleValue();
   }
 }

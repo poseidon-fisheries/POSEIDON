@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.market;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
@@ -32,12 +31,9 @@ import static uk.ac.ox.poseidon.fishing.market.MarketGridTest.market;
 import static uk.ac.ox.poseidon.fishing.market.MarketGridTest.marketGrid;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.ToDoubleFunction;
-import java.util.stream.IntStream;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,9 +91,6 @@ class HomePortCatchValuationTest {
   @Test
   void valuesTheCatchAtTheHomePortsMarketWhenAnotherPortSharesItsCell() {
     final Market otherMarket = market(mock(Port.class));
-    when(otherMarket.quote(any())).thenThrow(
-      new AssertionError("quoted the wrong port")
-    );
     valuation = valuationOver(market, otherMarket);
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     assertThat(
@@ -233,26 +226,6 @@ class HomePortCatchValuationTest {
   }
 
   @Test
-  void keepsTenThousandValuesButNotMore() {
-    market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
-    final List<Bucket> buckets = IntStream.range(0, 10_001)
-      .mapToObj(_ -> Bucket.of(pricedSpecies, 1.0))
-      .toList();
-    now = now.plusHours(1);
-    final ToDoubleFunction<Bucket> first = valuation.forCurrentCircumstances();
-    buckets.subList(0, 10_000).forEach(first::applyAsDouble);
-    catchesCategorised.set(0);
-
-    valuation.forCurrentCircumstances().applyAsDouble(buckets.getFirst());
-    assertThat(catchesCategorised).hasValue(0);
-
-    first.applyAsDouble(buckets.getLast());
-    catchesCategorised.set(0);
-    valuation.forCurrentCircumstances().applyAsDouble(buckets.getFirst());
-    assertThat(catchesCategorised).hasValue(1);
-  }
-
-  @Test
   void throwsWithoutAMarketForTheHomePort() {
     valuation = valuationOver(market(mock(Port.class)));
     assertThatThrownBy(() ->
@@ -290,24 +263,6 @@ class HomePortCatchValuationTest {
     assertThat(catchesCategorised).hasValue(1);
   }
 
-  @Test
-  void forgetsTheValuesOfCatchesOncePastTheLimitAtTheNextPick() {
-    market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
-    final Bucket bucket = Bucket.of(pricedSpecies, 10.0);
-    now = now.plusHours(1);
-    final ToDoubleFunction<Bucket> forOnePick =
-      valuation.forCurrentCircumstances();
-    forOnePick.applyAsDouble(bucket);
-    for (int i = 0; i < 10_000; i++) {
-      forOnePick.applyAsDouble(Bucket.of(pricedSpecies, 1.0));
-    }
-    catchesCategorised.set(0);
-
-    valuation.forCurrentCircumstances().applyAsDouble(bucket);
-
-    assertThat(catchesCategorised).hasValue(1);
-  }
-
   private HomePortCatchValuation valuationOver(final Market... markets) {
     return valuationOver(vessel, markets);
   }
@@ -319,7 +274,6 @@ class HomePortCatchValuationTest {
     return new HomePortCatchValuation(
       () -> new HomePort().apply(sellingVessel, null),
       catchCategoriser,
-      () -> now,
       marketGrid(markets)
     );
   }

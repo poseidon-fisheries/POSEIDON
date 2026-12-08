@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.market;
 
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
 
 import lombok.AllArgsConstructor;
@@ -40,8 +39,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * An {@link AgentLevelFactory} counterpart of {@link HomePortCatchValuation},
- * built via {@link Factories#homePortCatchValuation}. Its valuation reads the
- * home port of the vessel it is built for, and keeps that vessel's cache.
+ * built via {@link Factories#homePortCatchValuation}.
  */
 @Getter
 @ToString
@@ -66,7 +64,6 @@ public class HomePortCatchValuationFactory
     return new HomePortCatchValuation(
       toSupplier(contextualised(scope, homePort())),
       resolve(catchCategoriser, scope).get(),
-      resolve(clock(), scope).get(),
       resolve(marketGrid, scope).get()
     );
   }

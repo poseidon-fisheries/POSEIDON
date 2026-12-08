@@ -23,8 +23,9 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 import org.joda.money.Money;
+import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -53,6 +54,22 @@ public interface Market {
   );
 
   /**
+   * Sells the entire catch, checking that every item has a price before
+   * publishing the sale.
+   *
+   * @param vessel           the selling vessel
+   * @param categorisedCatch the catch offered for sale
+   * @param dateTime         when the sale happens
+   * @return the resulting sale
+   * @throws IllegalStateException if any of the catch has no price
+   */
+  Sale sellAll(
+    Vessel vessel,
+    CategorisedCatch categorisedCatch,
+    LocalDateTime dateTime
+  );
+
+  /**
    * Prices {@code categorisedCatch} as {@link #sell} would, without selling it:
    * nothing is broadcast and no sale ID is used.
    *
@@ -64,8 +81,16 @@ public interface Market {
   Money quote(CategorisedCatch categorisedCatch);
 
   /**
-   * @return when this market's prices last changed, or empty if they never
-   *         have: a {@link #quote} made strictly after that still holds
+   * Categorises and quotes a catch at this market's current prices.
+   *
+   * @param bucket           the catch to categorise
+   * @param catchCategoriser the categoriser to apply to the catch
+   * @return what the categorised catch would sell for
    */
-  Optional<LocalDateTime> getLastPriceChangeDateTime();
+  default Money quote(
+    final Bucket bucket,
+    final CatchCategoriser catchCategoriser
+  ) {
+    return quote(catchCategoriser.apply(bucket));
+  }
 }

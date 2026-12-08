@@ -30,7 +30,9 @@ import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.fishing.market.Market;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTripTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
@@ -61,7 +63,8 @@ public class LandCatches extends ExtendedTripTask {
    *
    * @return {@link Status#SUCCEEDED}
    * @throws IllegalStateException if the vessel is not docked, or its port
-   *                               does not have exactly one market
+   *                               does not have exactly one market, or any of
+   *                               the catch has no price
    */
   @Override
   protected Status complete() {
@@ -71,12 +74,15 @@ public class LandCatches extends ExtendedTripTask {
       "Vessel %s is landing while not docked.",
       vessel.getId()
     );
-    marketGrid
-      .getMarket(vessel.getPortDockedAt())
-      .sell(vessel, hold.get().extractContent(), clock.now())
-      .summary()
-      .values()
-      .forEach(getTrip().getAccount()::add);
+    final Market market = marketGrid.getMarket(vessel.getPortDockedAt());
+    final Hold vesselHold = hold.get();
+    final Sale sale = market.sellAll(
+      vessel,
+      vesselHold.getContent(),
+      clock.now()
+    );
+    vesselHold.extractContent();
+    sale.summary().values().forEach(getTrip().getAccount()::add);
     return SUCCEEDED;
   }
 }

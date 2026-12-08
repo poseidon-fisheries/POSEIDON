@@ -74,8 +74,11 @@ public class Price {
 
   /** @return this price's value for {@code content}'s biomass */
   public Money valueFor(final Content content) {
-    final double value = amountPerKg * content.asKg();
-    return Money.of(amount.getCurrencyUnit(), value, HALF_EVEN);
+    return roundValue(valueForKgDouble(content.asKg()));
+  }
+
+  Money roundValue(final double unroundedValue) {
+    return Money.of(amount.getCurrencyUnit(), unroundedValue, HALF_EVEN);
   }
 
   /**

@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Value;
@@ -122,10 +123,7 @@ public class Sale implements HasAttributes, HasVessel {
         .getPrice()
         .getAmount()
         .getCurrencyUnit();
-      final double value = item
-        .getPrice()
-        .valueForKgDouble(item.getContent().asKg());
-      totals.merge(currencyUnit, value, Double::sum);
+      totals.merge(currencyUnit, item.getUnroundedValue(), Double::sum);
     }
     final Map<CurrencyUnit, Money> result = new HashMap<>();
     totals.forEach((currencyUnit, total) ->
@@ -158,8 +156,30 @@ public class Sale implements HasAttributes, HasVessel {
     /** The price it sold at. */
     Price price;
 
+    @Getter(AccessLevel.PACKAGE)
+    double unroundedValue;
+
     /** The total value of this line, computed lazily on first access. */
     @Getter(lazy = true)
-    Money saleValue = price.valueFor(content);
+    Money saleValue = price.roundValue(unroundedValue);
+
+    /**
+     * @param category the item's catch category
+     * @param species  the item's species
+     * @param content  how much sold
+     * @param price    the price it sold at
+     */
+    public Item(
+      final CatchCategory category,
+      final Species species,
+      final Content content,
+      final Price price
+    ) {
+      this.category = category;
+      this.species = species;
+      this.content = content;
+      this.price = price;
+      this.unroundedValue = price.valueForKgDouble(content.asKg());
+    }
   }
 }

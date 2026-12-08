@@ -22,19 +22,22 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import static com.google.common.base.Equivalence.identity;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
 
+import com.google.common.base.Equivalence.Wrapper;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.Maps;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.Map.Entry;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.ToString;
+import lombok.Value;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
@@ -42,6 +45,7 @@ import uk.ac.ox.poseidon.biology.buckets.BucketBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
+import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -59,6 +63,8 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 @ToString
 public class BiomassMarket implements Market {
 
+  private static final int MAXIMUM_NUMBER_OF_QUOTES = 10_000;
+
   private final Port port;
   private final String code;
   /** The currency every price at this market is in. */
@@ -73,6 +79,20 @@ public class BiomassMarket implements Market {
   @Getter(AccessLevel.NONE)
   private final Map<CatchCategory, Map<Species, Optional<Price>>> priceCache =
     new HashMap<>();
+
+  @Getter(AccessLevel.NONE)
+  @ToString.Exclude
+  private final Cache<CategorisedCatch, Money> categorisedCatchQuotes =
+    CacheBuilder.newBuilder()
+      .weakKeys()
+      .maximumSize(MAXIMUM_NUMBER_OF_QUOTES)
+      .build();
+
+  @Getter(AccessLevel.NONE)
+  @ToString.Exclude
+  private final Cache<QuoteKey, Money> catchQuotes = CacheBuilder.newBuilder()
+    .maximumSize(MAXIMUM_NUMBER_OF_QUOTES)
+    .build();
 
   // Absent until the first price is set.
   @Getter(AccessLevel.NONE)
@@ -108,14 +128,120 @@ public class BiomassMarket implements Market {
     final CategorisedCatch categorisedCatch,
     final LocalDateTime dateTime
   ) {
-    final List<Sale.Item> soldItems = new ArrayList<>();
+    return completeSale(vessel, priceCatch(categorisedCatch), dateTime);
+  }
+
+  @Override
+  public Sale sellAll(
+    final Vessel vessel,
+    final CategorisedCatch categorisedCatch,
+    final LocalDateTime dateTime
+  ) {
+    final PricedCatch pricedCatch = priceCatch(categorisedCatch);
+    final CategorisedCatch unsold = pricedCatch.getUnsold();
+    if (!unsold.isEmpty()) {
+      final StringJoiner quantities = new StringJoiner(", ");
+      unsold.getBuckets().forEach((category, bucket) ->
+        bucket.forEach((species, biomass) -> {
+          if (biomass.asKg() > 0.0) {
+            quantities.add(
+              "%s (%s): %s kg".formatted(
+                species,
+                category.getCode(),
+                biomass.asKg()
+              )
+            );
+          }
+        })
+      );
+      throw new IllegalStateException(
+        "Cannot land catch at market %s on %s. No price for %s.".formatted(
+          code,
+          dateTime,
+          quantities
+        )
+      );
+    }
+    return completeSale(vessel, pricedCatch, dateTime);
+  }
+
+  private Sale completeSale(
+    final Vessel vessel,
+    final PricedCatch pricedCatch,
+    final LocalDateTime dateTime
+  ) {
+    final Sale sale = new Sale(
+      dateTime,
+      saleIds.nextId(),
+      this,
+      vessel,
+      pricedCatch.getItems(),
+      pricedCatch.getUnsold()
+    );
+    eventPublisher.broadcast(sale);
+    return sale;
+  }
+
+  @Override
+  public Money quote(final CategorisedCatch categorisedCatch) {
+    return categorisedCatchQuotes
+      .asMap()
+      .computeIfAbsent(categorisedCatch, this::quoteTotal);
+  }
+
+  /**
+   * Reuses a quote for the same immutable bucket and categoriser while the
+   * market's prices hold. The categoriser must sort the same bucket the same way.
+   */
+  @Override
+  public Money quote(
+    final Bucket bucket,
+    final CatchCategoriser catchCategoriser
+  ) {
+    final QuoteKey quoteKey = new QuoteKey(
+      identity().wrap(bucket),
+      identity().wrap(catchCategoriser)
+    );
+    return catchQuotes
+      .asMap()
+      .computeIfAbsent(quoteKey, key ->
+        quoteTotal(catchCategoriser.apply(bucket))
+      );
+  }
+
+  private Money quoteTotal(final CategorisedCatch categorisedCatch) {
+    return Sale.summarise(priceCatch(categorisedCatch).getItems()).getOrDefault(
+      currencyUnit,
+      Money.zero(currencyUnit)
+    );
+  }
+
+  private PricedCatch priceCatch(final CategorisedCatch categorisedCatch) {
+    final List<Sale.Item> items = new ArrayList<>();
     final Map<CatchCategory, BucketBuilder> unsoldByCategory =
       new LinkedHashMap<>();
-    split(categorisedCatch, soldItems::add, (catchCategory, bucket) ->
-      unsoldByCategory
-        .computeIfAbsent(catchCategory, key -> Bucket.newBuilder())
-        .add(bucket)
-    );
+    categorisedCatch.getBuckets().forEach((catchCategory, bucket) -> {
+      if (prices.get(catchCategory) == null) {
+        unsoldByCategory
+          .computeIfAbsent(catchCategory, key -> Bucket.newBuilder())
+          .add(bucket);
+      } else {
+        bucket.forEach((species, biomass) -> {
+          if (biomass.asKg() > 0.0) {
+            getPrice(catchCategory, species).ifPresentOrElse(
+              price ->
+                items.add(
+                  new Sale.Item(catchCategory, species, biomass, price)
+                ),
+              () ->
+                unsoldByCategory
+                  .computeIfAbsent(catchCategory, key -> Bucket.newBuilder())
+                  .add(species, biomass)
+            );
+          }
+        });
+      }
+    });
     final CategorisedCatch unsold = unsoldByCategory.isEmpty()
       ? CategorisedCatch.empty()
       : new CategorisedCatch(
@@ -126,82 +252,7 @@ public class BiomassMarket implements Market {
               toImmutableMap(Entry::getKey, entry -> entry.getValue().build())
             )
         );
-    final Sale sale = new Sale(
-      dateTime,
-      saleIds.nextId(),
-      this,
-      vessel,
-      soldItems,
-      unsold
-    );
-    eventPublisher.broadcast(sale);
-    return sale;
-  }
-
-  /**
-   * Prices {@code categorisedCatch} via {@link #getPrice}, as {@link #sell}
-   * does: what has no price pays nothing. The total is rounded once, to the
-   * nearest minor unit of {@link #currencyUnit}, as {@link Sale#summarise}
-   * rounds a sale's total.
-   */
-  @Override
-  public Money quote(final CategorisedCatch categorisedCatch) {
-    final double[] total = { 0.0 };
-    categorisedCatch.getBuckets().forEach((catchCategory, bucket) -> {
-      final Map<Species, Price> pricePerSpecies = prices.get(catchCategory);
-      if (pricePerSpecies != null) {
-        final Map<Species, Optional<Price>> priceCacheBySpecies =
-          priceCache.computeIfAbsent(catchCategory, key -> new HashMap<>());
-        bucket.forEachBiomassValue((species, biomass) -> {
-          final Optional<Price> price = priceCacheBySpecies.computeIfAbsent(
-            species,
-            key -> resolvePrice(pricePerSpecies, key)
-          );
-          if (price.isPresent()) {
-            total[0] += price.get().valueForKgDouble(biomass);
-          }
-        });
-      }
-    });
-    return Money.ofMinor(
-      currencyUnit,
-      (long) Math.rint(total[0] * Math.pow(10, currencyUnit.getDecimalPlaces()))
-    );
-  }
-
-  /**
-   * Splits {@code categorisedCatch} into priced items (priced via
-   * {@link #getPrice}), passed to {@code pricedItemConsumer}, and unpriced
-   * catch (no price for that category, or that species within it), passed to
-   * {@code unpricedCatchConsumer}. Species with no biomass are skipped, except
-   * within a wholly unpriced category.
-   */
-  private void split(
-    final CategorisedCatch categorisedCatch,
-    final Consumer<Sale.Item> pricedItemConsumer,
-    final BiConsumer<CatchCategory, Bucket> unpricedCatchConsumer
-  ) {
-    categorisedCatch.getBuckets().forEach((catchCategory, bucket) -> {
-      if (prices.get(catchCategory) == null) {
-        unpricedCatchConsumer.accept(catchCategory, bucket);
-      } else {
-        bucket.forEach((species, biomass) -> {
-          if (biomass.asKg() > 0.0) {
-            getPrice(catchCategory, species).ifPresentOrElse(
-              price ->
-                pricedItemConsumer.accept(
-                  new Sale.Item(catchCategory, species, biomass, price)
-                ),
-              () ->
-                unpricedCatchConsumer.accept(
-                  catchCategory,
-                  Bucket.of(species, biomass)
-                )
-            );
-          }
-        });
-      }
-    });
+    return new PricedCatch(items, unsold);
   }
 
   /**
@@ -243,7 +294,7 @@ public class BiomassMarket implements Market {
           .computeIfAbsent(species, key -> resolvePrice(pricePerSpecies, key));
   }
 
-  @Override
+  /** @return when this market's prices last changed, if they have */
   public Optional<LocalDateTime> getLastPriceChangeDateTime() {
     return Optional.ofNullable(lastPriceChangeDateTime);
   }
@@ -267,6 +318,8 @@ public class BiomassMarket implements Market {
       .computeIfAbsent(catchCategory, k -> new LinkedHashMap<>())
       .put(species, price);
     priceCache.remove(catchCategory);
+    categorisedCatchQuotes.invalidateAll();
+    catchQuotes.invalidateAll();
     lastPriceChangeDateTime = dateTime;
   }
 
@@ -298,6 +351,20 @@ public class BiomassMarket implements Market {
         .map(Entry::getValue)
         .findFirst()
     );
+  }
+
+  @Value
+  private static final class PricedCatch {
+
+    List<Sale.Item> items;
+    CategorisedCatch unsold;
+  }
+
+  @Value
+  private static final class QuoteKey {
+
+    Wrapper<Bucket> bucket;
+    Wrapper<CatchCategoriser> catchCategoriser;
   }
 
   /**

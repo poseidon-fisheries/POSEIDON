@@ -44,6 +44,7 @@ import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
+import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -182,16 +183,16 @@ class BiomassMarketTest {
       new IdSequence("M4"),
       eventManager
     );
-    market.setPrice(pricedCategory, pricedSpecies, eurosPerKg(2.37), DATE_TIME);
+    market.setPrice(pricedCategory, pricedSpecies, eurosPerKg(1.00), DATE_TIME);
     final CategorisedCatch categorisedCatch = new CategorisedCatch(
       Map.of(
         pricedCategory,
         Bucket.of(
           Map.of(
             pricedSpecies,
-            Biomass.ofKg(10.3),
+            Biomass.ofKg(0.004),
             coveredSpecies,
-            Biomass.ofKg(5.5),
+            Biomass.ofKg(0.004),
             unpricedSpecies,
             Biomass.ofKg(20.0)
           )
@@ -204,8 +205,8 @@ class BiomassMarketTest {
     final Money quote = market.quote(categorisedCatch);
 
     verifyNoInteractions(eventManager);
-    // (10.3 + 5.5) kg at 2.37 EUR/kg is 37.446 EUR.
-    assertThat(quote).isEqualTo(Money.of(CurrencyUnit.EUR, 37.45));
+    // Both lines round to zero on their own; the total rounds to one cent.
+    assertThat(quote).isEqualTo(Money.of(CurrencyUnit.EUR, 0.01));
     assertThat(quote).isEqualTo(saleTotal(market, categorisedCatch));
   }
 
@@ -239,6 +240,33 @@ class BiomassMarketTest {
     assertThat(market.quote(categorisedCatch)).isEqualTo(
       saleTotal(market, categorisedCatch)
     );
+  }
+
+  @Test
+  void quotesTheSameBucketAccordingToEachCategoriser() {
+    final CatchCategory firstCategory = new CatchCategory("C1");
+    final CatchCategory secondCategory = new CatchCategory("C2");
+    final Species species = new Species("S1", null, null);
+    final BiomassMarket market = marketWithPrices(
+      "M8",
+      Map.of(
+        firstCategory,
+        Map.of(species, eurosPerKg(2.0)),
+        secondCategory,
+        Map.of(species, eurosPerKg(3.0))
+      )
+    );
+    final Bucket bucket = Bucket.of(species, 10.0);
+    final CatchCategoriser firstCategoriser = catchBucket ->
+      new CategorisedCatch(Map.of(firstCategory, catchBucket));
+    final CatchCategoriser secondCategoriser = catchBucket ->
+      new CategorisedCatch(Map.of(secondCategory, catchBucket));
+
+    final Money firstQuote = market.quote(bucket, firstCategoriser);
+    final Money secondQuote = market.quote(bucket, secondCategoriser);
+
+    assertThat(firstQuote).isEqualTo(Money.of(CurrencyUnit.EUR, 20.0));
+    assertThat(secondQuote).isEqualTo(Money.of(CurrencyUnit.EUR, 30.0));
   }
 
   @Test
