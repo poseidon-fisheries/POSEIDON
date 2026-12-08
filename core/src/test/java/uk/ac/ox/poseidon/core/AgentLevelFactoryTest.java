@@ -97,6 +97,7 @@ class AgentLevelFactoryTest {
     private final EventManager eventManager = new SimpleEventManager();
     private final Components factoryComponents = new Components();
     private final Map<String, Object> attributes;
+    private final String label = "test agent";
   }
 
   /** Gives the attributes its build reads from the agent's scope. */

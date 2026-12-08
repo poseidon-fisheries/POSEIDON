@@ -51,18 +51,20 @@ public class TimeCost<T> implements Cost<T> {
 
   private final @NonNull Function<? super T, ? extends Duration> travelTime;
   private final @NonNull Supplier<? extends Money> hourlyCost;
+  private final @NonNull String agentLabel;
 
   /**
    * @return the vessel's current hourly cost times the hours it would travel to
    *         take an option, rounded half-even to the currency's minor unit
    * @throws NullPointerException if {@code hourlyCost} gives no cost for the
-   *                              vessel
+   *                              vessel, naming it by its label
    */
   @Override
   public ToDoubleFunction<T> forCurrentCircumstances() {
     final Money costPerHour = checkNotNull(
       hourlyCost.get(),
-      "The vessel has no hourly cost."
+      "%s has no hourly cost.",
+      agentLabel
     );
     final CurrencyUnit currencyUnit = costPerHour.getCurrencyUnit();
     final long minorUnitsPerHour = costPerHour.getAmountMinorLong();

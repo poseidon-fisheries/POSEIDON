@@ -101,6 +101,7 @@ final class FactoryProductsTest {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(vessel.getEventManager()).thenReturn(mock(EventManager.class));
     when(vessel.getFactoryComponents()).thenReturn(new Components());
+    when(vessel.getLabel()).thenReturn("vessel");
   }
 
   @TestFactory

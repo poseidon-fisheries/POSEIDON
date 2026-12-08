@@ -32,6 +32,16 @@ import uk.ac.ox.poseidon.core.events.EventManager;
  */
 public interface Agent extends HasAttributes {
   /**
+   * A short label telling this agent apart from every other agent in its
+   * simulation, over the whole run, unchanged for the agent's life. Messages
+   * name the agent by it. Distinctness is a contract on implementations;
+   * nothing checks it.
+   *
+   * @return this agent's label, one line, to sit inside a sentence
+   */
+  String getLabel();
+
+  /**
    * @return the event manager this agent broadcasts its events on, on which
    *         its components' listeners register
    */

@@ -151,6 +151,7 @@ class FrozenFactoryTest {
     private final EventManager eventManager = new SimpleEventManager();
     private final Components factoryComponents = new Components();
     private final Map<String, Object> attributes;
+    private final String label = "test agent";
   }
 
   /** Gives the next count on each reading. */

@@ -92,8 +92,9 @@ public final class AgentScope<A> extends SimulationScope<A> {
     return (Agent) agent.get();
   }
 
-  String agentDescription() {
-    return String.valueOf(getAgent());
+  /** @return the {@link Agent#getLabel() label} of this scope's agent */
+  public String getAgentLabel() {
+    return getAgent().getLabel();
   }
 
   /** Reselects the agent's components after an attribute update. */

@@ -680,6 +680,12 @@ public class Vessel implements Oriented2D, Agent {
     return id;
   }
 
+  /** @return this vessel's id */
+  @Override
+  public String getLabel() {
+    return id;
+  }
+
   /** @return this vessel's current attributes */
   @Override
   public Map<String, Object> getAttributes() {

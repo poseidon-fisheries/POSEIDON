@@ -161,11 +161,7 @@ class ComponentSelectorTest {
     private final Map<String, Object> attributes = new HashMap<>(
       Map.of("gear", "trawl", "port", "A")
     );
-
-    @Override
-    public String toString() {
-      return "test agent";
-    }
+    private final String label = "test agent";
   }
 
   @Getter

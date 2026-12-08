@@ -67,7 +67,8 @@ public class TimeCostFactory<A, T> extends AgentLevelFactory<A, TimeCost<T>> {
   protected TimeCost<T> newInstance(final AgentScope<A> scope) {
     return new TimeCost<>(
       contextualised(scope, travelTime),
-      toSupplier(contextualised(scope, hourlyCost))
+      toSupplier(contextualised(scope, hourlyCost)),
+      scope.getAgentLabel()
     );
   }
 }

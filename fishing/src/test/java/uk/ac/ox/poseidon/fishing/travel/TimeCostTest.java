@@ -55,7 +55,8 @@ class TimeCostTest {
   );
   private final TimeCost<Cell> timeCost = new TimeCost<>(
     cell -> Duration.ofMinutes((long) cell.getX() * minutesPerCell.get()),
-    hourlyCost::get
+    hourlyCost::get,
+    "vessel A"
   );
 
   // Kept in fields: a scope holds its vessel weakly
@@ -115,15 +116,17 @@ class TimeCostTest {
   void throwsWithoutAnHourlyCost() {
     hourlyCost.set(null);
 
-    assertThatThrownBy(timeCost::forCurrentCircumstances).isInstanceOf(
-      NullPointerException.class
-    );
+    assertThatThrownBy(timeCost::forCurrentCircumstances)
+      .isInstanceOf(NullPointerException.class)
+      .hasMessage("vessel A has no hourly cost.");
   }
 
   @Test
   void eachVesselsCostReadsItsOwnTravelTimeAndHourlyCost() {
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(otherVessel.getFactoryComponents()).thenReturn(new Components());
+    when(vessel.getLabel()).thenReturn("vessel A");
+    when(otherVessel.getLabel()).thenReturn("vessel B");
     final TimeCostFactory<Vessel, Cell> factory = timeCost(
       globalReporter((final Vessel travellingVessel, final Cell cell) ->
         travellingVessel == vessel

@@ -70,9 +70,12 @@ The model is built around a declarative configuration → runtime object pattern
   the builder's state: a vessel-level input is refused.
 
   A factory that only contextualises its reporters, with no state or
-  registration of its own, is a `ContextLevelFactory`, generic in its context,
-  so one helper serves a component with no agent and an agent's component; it is
-  built and held in the scope it is asked in.
+  registration of its own, and whose inputs are all context-level or global, is
+  a `ContextLevelFactory`, generic in its context, so one helper serves a
+  component with no agent and an agent's component; it is built and held in the
+  scope it is asked in. One with an agent-level input is an `AgentLevelFactory`:
+  a `ContextLevelFactory` builds in a simulation scope, which cannot resolve
+  that input.
 
   A derived factory takes the narrowest level of its inputs, global if it has
   none. A context-level input keeps the asking scope through derived factories.

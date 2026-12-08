@@ -138,7 +138,7 @@ public final class Components {
         final String attribute = selector.getAttribute();
         throw new IllegalStateException(
           "%s has no selection for %s with attribute %s = %s".formatted(
-            scope.agentDescription(),
+            scope.getAgentLabel(),
             selector,
             attribute,
             scope.getAttributes().get(attribute)
