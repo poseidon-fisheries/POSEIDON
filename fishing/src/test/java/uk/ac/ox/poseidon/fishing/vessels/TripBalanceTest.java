@@ -230,9 +230,10 @@ class TripBalanceTest {
       ),
       GLOBAL_SCOPE
     ).get();
-    final var tripBlock = new FishingTripBlock(
+    final var tripBlock = new TripBlock<>(
       () -> Optional.of(FISHING_CELL),
       () -> now.get(),
+      FishingTrip::new,
       List.of(_ -> Money.of(CurrencyUnit.EUR, 8)),
       List.of(
         travel(vessel, engineComponent, tankComponent, scope),

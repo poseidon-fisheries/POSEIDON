@@ -24,12 +24,15 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
+import java.time.Duration;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
+import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
@@ -210,31 +213,107 @@ public final class Factories {
   }
 
   /**
-   * @param hourlyCosts gives the hourly cost of a vessel at sea
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
-   *         {@link TimeAtSeaCost}, the cost of a finished trip's time at sea
-   * @see TimeAtSeaCostFactory
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   *         {@link TotalTimeAtSea}
+   * @see TotalTimeAtSea
    */
-  public static <S extends Scope> TimeAtSeaCostFactory<S> timeAtSeaCost(
+  public static TotalTimeAtSeaFactory totalTimeAtSea() {
+    return new TotalTimeAtSeaFactory();
+  }
+
+  /**
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   *         {@link TotalTimeFished}
+   * @see TotalTimeFished
+   */
+  public static TotalTimeFishedFactory totalTimeFished() {
+    return new TotalTimeFishedFactory();
+  }
+
+  /**
+   * @param hourlyRate gives the vessel's cost of an hour of the time
+   * @param time       gives the time of a finished trip to price, such as
+   *                   {@link #totalTimeAtSea()}
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link TimeCost}, the cost of a finished trip's {@code time}
+   * @see TimeCostFactory
+   */
+  public static <S extends Scope, T extends Trip> TimeCostFactory<
+    S,
+    T
+  > timeCost(
     final ReporterFactory<
       ? super S,
       ? super Vessel,
       ? super Void,
       ? extends Money
-    > hourlyCosts
+    > hourlyRate,
+    final ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super T,
+      ? extends Duration
+    > time
   ) {
-    return new TimeAtSeaCostFactory<>(hourlyCosts);
+    return new TimeCostFactory<>(hourlyRate, time);
   }
 
   /**
-   * @param hourlyCosts the cost of an hour at sea, the same for every vessel
-   * @return the same as {@link #timeAtSeaCost(ReporterFactory)}, over a constant
-   *         {@code hourlyCosts}
+   * @param hourlyRate gives the hourly cost of a vessel at sea
+   * @return the cost of a finished trip's {@linkplain #totalTimeAtSea() time at
+   *         sea}, by {@link #timeCost}
    */
-  public static <S extends Scope> TimeAtSeaCostFactory<S> timeAtSeaCost(
-    final Factory<? super S, ? extends Money> hourlyCosts
+  public static <S extends Scope> TimeCostFactory<S, Trip> timeAtSeaCost(
+    final ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super Void,
+      ? extends Money
+    > hourlyRate
   ) {
-    return timeAtSeaCost(constant(hourlyCosts));
+    return timeCost(hourlyRate, totalTimeAtSea());
+  }
+
+  /**
+   * @param hourlyRate the cost of an hour at sea, the same for every vessel
+   * @return the same as {@link #timeAtSeaCost(ReporterFactory)}, over a constant
+   *         {@code hourlyRate}
+   */
+  public static <S extends Scope> TimeCostFactory<S, Trip> timeAtSeaCost(
+    final Factory<? super S, ? extends Money> hourlyRate
+  ) {
+    return timeAtSeaCost(constant(hourlyRate));
+  }
+
+  /**
+   * @param hourlyRate gives the hourly cost of a vessel fishing
+   * @return the cost of a finished fishing trip's
+   *         {@linkplain #totalTimeFished() time fished}, by {@link #timeCost}
+   */
+  public static <S extends Scope> TimeCostFactory<
+    S,
+    FishingTrip
+  > timeFishedCost(
+    final ReporterFactory<
+      ? super S,
+      ? super Vessel,
+      ? super Void,
+      ? extends Money
+    > hourlyRate
+  ) {
+    return timeCost(hourlyRate, totalTimeFished());
+  }
+
+  /**
+   * @param hourlyRate the cost of an hour fishing, the same for every vessel
+   * @return the same as {@link #timeFishedCost(ReporterFactory)}, over a
+   *         constant {@code hourlyRate}
+   */
+  public static <S extends Scope> TimeCostFactory<
+    S,
+    FishingTrip
+  > timeFishedCost(final Factory<? super S, ? extends Money> hourlyRate) {
+    return timeFishedCost(constant(hourlyRate));
   }
 
   /**

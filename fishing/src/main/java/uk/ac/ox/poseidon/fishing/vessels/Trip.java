@@ -32,7 +32,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Function;
+import java.util.function.Supplier;
 import lombok.Getter;
 import lombok.NonNull;
 import org.joda.money.Money;
@@ -255,12 +255,13 @@ public class Trip implements HasVessel {
    * {@link TripEndEvent}, so that the event carries the final balances.
    *
    * @param endDateTime when the trip ends
-   * @param tripCosts   the costs of the finished trip, possibly none
+   * @param tripCosts   the costs of this finished trip, each worked out when
+   *                    called, so after the trip's end is set; possibly none
    * @throws IllegalStateException if the vessel is not docked
    */
   void endTrip(
     final @NonNull LocalDateTime endDateTime,
-    final List<? extends Function<? super Trip, ? extends Money>> tripCosts
+    final List<? extends Supplier<? extends Money>> tripCosts
   ) {
     checkState(
       vessel.isDocked(),
@@ -269,7 +270,7 @@ public class Trip implements HasVessel {
     );
     this.endDateTime = endDateTime;
     this.portArrivalDateTime = openDocking.getDateTime();
-    tripCosts.forEach(tripCost -> account.subtract(tripCost.apply(this)));
+    tripCosts.forEach(tripCost -> account.subtract(tripCost.get()));
     this.eventManager.broadcast(newEndEvent());
   }
 

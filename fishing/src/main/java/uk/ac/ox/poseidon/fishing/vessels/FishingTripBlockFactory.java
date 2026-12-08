@@ -24,31 +24,29 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
-import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Supplier;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /**
- * A {@link TaskFactory} for a {@link FishingTripBlock}. Built via
+ * A {@link TaskFactory} for a {@link TripBlock} of a {@link FishingTrip}, so that the trip records its fishing events and announces its start and end to readers of fishing trips. Built via
  * {@link Factories#fishingTrip}.
  */
 @Getter
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FishingTripBlockFactory extends TripBlockFactory {
+public class FishingTripBlockFactory
+  extends AbstractTripBlockFactory<FishingTrip>
+{
 
   /**
    * @param initialDestination gives the trip's first destination for the
@@ -68,7 +66,7 @@ public class FishingTripBlockFactory extends TripBlockFactory {
       ? extends ReporterFactory<
         ? super AgentScope<Vessel>,
         ? super Vessel,
-        ? super Trip,
+        ? super FishingTrip,
         ? extends Money
       >
     > tripCosts,
@@ -80,14 +78,7 @@ public class FishingTripBlockFactory extends TripBlockFactory {
   }
 
   @Override
-  FishingTripBlock newTripBlock(
-    final Supplier<
-      ? extends Optional<? extends Destination>
-    > initialDestination,
-    final Clock clock,
-    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
-    final List<? extends Task<Vessel>> children
-  ) {
-    return new FishingTripBlock(initialDestination, clock, tripCosts, children);
+  TripBlock.TripConstructor<FishingTrip> tripConstructor() {
+    return FishingTrip::new;
   }
 }

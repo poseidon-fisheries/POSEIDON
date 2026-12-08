@@ -188,7 +188,7 @@ class TripRecordingTest {
     dock(trip, START.plusHours(2).plusMinutes(15));
     trip.endTrip(
       START.plusHours(3),
-      List.of(_ -> Money.of(CurrencyUnit.EUR, 20))
+      List.of(() -> Money.of(CurrencyUnit.EUR, 20))
     );
     assertThat(profits).containsExactly(50.0);
 

@@ -22,8 +22,11 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,7 +43,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * A {@link Trip} taken to fish: it records its fishing events, and broadcasts
  * a {@link FishingTripStartEvent} and a {@link FishingTripEndEvent}, so that
  * readers of fishing trips only, such as learning, never hear of other trips.
- * Only a {@link FishingTripBlock}, through the vessel, starts one.
+ * Only a {@link TripBlock}, through the vessel, starts one.
  */
 public class FishingTrip extends Trip {
 
@@ -95,5 +98,21 @@ public class FishingTrip extends Trip {
    */
   public List<FishingActionEvent> getFishingEvents() {
     return Collections.unmodifiableList(fishingEvents);
+  }
+
+  /**
+   * @return the sum of the durations of this trip's fishing events
+   * @throws IllegalStateException if the trip has not ended
+   */
+  public Duration getTotalTimeFished() {
+    checkState(
+      getEndDateTime() != null,
+      "The trip of vessel %s has not ended.",
+      getVessel().getId()
+    );
+    return fishingEvents
+      .stream()
+      .map(event -> event.getAction().getDuration())
+      .reduce(Duration.ZERO, Duration::plus);
   }
 }

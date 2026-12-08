@@ -527,10 +527,25 @@ class VesselTest {
     final Trip trip = vessel.getCurrentTrip();
     vessel.dockAt(port, START.plusHours(8));
 
-    vessel.endTrip(START.plusHours(9), List.of());
+    vessel.endTrip(trip, START.plusHours(9), List.of());
 
     assertThat(vessel.getCurrentTrip()).isNull();
     assertThat(trip.getEndDateTime()).isEqualTo(START.plusHours(9));
+  }
+
+  @Test
+  void endTripRefusesATripThatIsNotTheCurrentTrip() {
+    final Port port = mock(Port.class);
+    final Vessel vessel = vesselDockedAt(port);
+    startTrip(vessel);
+    vessel.dockAt(port, START.plusHours(8));
+
+    assertThatThrownBy(() ->
+      vessel.endTrip(mock(Trip.class), START.plusHours(9), List.of())
+    )
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining("not its current trip");
+    assertThat(vessel.getCurrentTrip()).isNotNull();
   }
 
   @Test

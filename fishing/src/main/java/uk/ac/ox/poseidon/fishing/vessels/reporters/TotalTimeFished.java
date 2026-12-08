@@ -22,39 +22,25 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 import java.time.Duration;
-import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
-import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.fishing.vessels.Trip;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
-class TimeAtSeaCostTest {
+/**
+ * Provides a finished fishing trip's
+ * {@linkplain FishingTrip#getTotalTimeFished() total time fished}.
+ */
+public class TotalTimeFished
+  implements Reporter<Vessel, FishingTrip, Duration>
+{
 
-  @Test
-  void appliesTheContextVesselsRateToTheTripsHoursAtSea() {
-    final CurrencyUnit eur = CurrencyUnit.of("EUR");
-
-    final Vessel vessel = mock(Vessel.class);
-    final Vessel tripVessel = mock(Vessel.class);
-    when(vessel.getId()).thenReturn("context vessel");
-    final Trip trip = mock(Trip.class);
-    when(trip.getVessel()).thenReturn(tripVessel);
-    when(trip.getTotalTimeAtSea()).thenReturn(Duration.ofHours(3));
-
-    final TimeAtSeaCost timeAtSeaCost = new TimeAtSeaCost((contextVessel, _) ->
-      Money.of(
-        eur,
-        "context vessel".equals(contextVessel.getId()) ? 10.0 : 20.0
-      )
-    );
-
-    assertThat(timeAtSeaCost.apply(vessel, trip)).isEqualTo(
-      Money.of(eur, 30.0)
-    );
+  /**
+   * @return the trip's total time fished
+   * @throws IllegalStateException if the trip has not ended
+   */
+  @Override
+  public Duration apply(final Vessel vessel, final FishingTrip trip) {
+    return trip.getTotalTimeFished();
   }
 }

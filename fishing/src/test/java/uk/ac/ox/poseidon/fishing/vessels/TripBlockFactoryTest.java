@@ -70,24 +70,24 @@ final class TripBlockFactoryTest {
       ImmutableList.of(vesselComponentFactory(_ -> child))
     );
 
-    final TripBlock tripBlock = resolve(factory, scope).get();
+    final TripBlock<Trip> tripBlock = resolve(factory, scope).get();
 
-    assertThat(tripBlock).isNotNull().isNotInstanceOf(FishingTripBlock.class);
+    assertThat(tripBlock).isNotNull();
     assertThat(tripBlock.getChildCount()).isEqualTo(1);
     assertThat(tripBlock.getChild(0)).isSameAs(child);
   }
 
   @Test
   void buildsAFishingTripBlockWithItsChildren() {
-    final TripBlockFactory factory = new FishingTripBlockFactory(
+    final FishingTripBlockFactory factory = new FishingTripBlockFactory(
       globalReporter((_, _) -> Optional.empty()),
       ImmutableList.of(),
       ImmutableList.of(vesselComponentFactory(_ -> child))
     );
 
-    final TripBlock tripBlock = resolve(factory, scope).get();
+    final TripBlock<FishingTrip> tripBlock = resolve(factory, scope).get();
 
-    assertThat(tripBlock).isInstanceOf(FishingTripBlock.class);
+    assertThat(tripBlock).isNotNull();
     assertThat(tripBlock.getChildCount()).isEqualTo(1);
   }
 }

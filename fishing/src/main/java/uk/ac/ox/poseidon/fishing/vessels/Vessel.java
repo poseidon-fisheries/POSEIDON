@@ -765,13 +765,21 @@ public class Vessel implements Oriented2D, Agent {
    * {@link Trip#endTrip}), and folds its account into the vessel's own. Only
    * a {@link TripBlock} closes a trip.
    *
+   * @param trip        the trip to end, which must be the current trip
    * @param endDateTime when the trip ends
-   * @param tripCosts   the costs of the finished trip, possibly none
+   * @param tripCosts   the costs of {@code trip}, possibly none
+   * @throws IllegalStateException if {@code trip} is not the current trip
    */
   void endTrip(
+    final Trip trip,
     final LocalDateTime endDateTime,
-    final List<? extends Function<? super Trip, ? extends Money>> tripCosts
+    final List<? extends Supplier<? extends Money>> tripCosts
   ) {
+    checkState(
+      trip == currentTrip,
+      "Vessel %s cannot end a trip that is not its current trip.",
+      id
+    );
     currentTrip.endTrip(endDateTime, tripCosts);
     this.account.add(currentTrip.getAccount());
     this.currentTrip = null;

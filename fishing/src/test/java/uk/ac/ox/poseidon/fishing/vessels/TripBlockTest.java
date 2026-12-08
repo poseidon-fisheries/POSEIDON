@@ -111,26 +111,27 @@ class TripBlockTest {
 
   @SafeVarargs
   @SuppressWarnings("varargs")
-  private TripBlock tripTo(
+  private TripBlock<Trip> tripTo(
     final Optional<Cell> initialDestination,
     final Task<Vessel>... children
   ) {
-    return new TripBlock(
+    return new TripBlock<>(
       () -> initialDestination,
       () -> NOW,
+      Trip::new,
       List.of(),
       List.of(children)
     );
   }
 
-  private BehaviorTree<Vessel> treeOver(final TripBlock tripBlock) {
+  private BehaviorTree<Vessel> treeOver(final TripBlock<Trip> tripBlock) {
     return new BehaviorTree<>(tripBlock, vessel);
   }
 
   @Test
   void opensATripForItsTasksAndClosesItWhenTheyAllSucceed() {
     final ScriptedTask fishing = new ScriptedTask(RUNNING, SUCCEEDED);
-    final TripBlock tripBlock = tripTo(
+    final TripBlock<Trip> tripBlock = tripTo(
       Optional.of(DESTINATION),
       fishing,
       new SetDestinationToOrigin(),
@@ -177,9 +178,10 @@ class TripBlockTest {
     final ScriptedTask task = new ScriptedTask(SUCCEEDED);
 
     treeOver(
-      new FishingTripBlock(
+      new TripBlock<>(
         () -> Optional.of(DESTINATION),
         () -> NOW,
+        FishingTrip::new,
         List.of(),
         List.of(
           task,
@@ -195,9 +197,10 @@ class TripBlockTest {
   @Test
   void chargesItsTripCostsInOrderAsItClosesTheTrip() {
     final ScriptedTask task = new ScriptedTask(SUCCEEDED);
-    final TripBlock tripBlock = new TripBlock(
+    final TripBlock<Trip> tripBlock = new TripBlock<>(
       () -> Optional.of(DESTINATION),
       () -> NOW,
+      Trip::new,
       List.of(
         _ -> Money.of(CurrencyUnit.EUR, 5),
         _ -> Money.of(CurrencyUnit.EUR, 2)
@@ -219,9 +222,10 @@ class TripBlockTest {
   @Test
   void opensATripToADestinationThatAlwaysExists() {
     final Port otherPort = mock(Port.class);
-    final TripBlock tripBlock = new TripBlock(
+    final TripBlock<Trip> tripBlock = new TripBlock<>(
       () -> Optional.of(otherPort),
       () -> NOW,
+      Trip::new,
       List.of(),
       List.of(new ScriptedTask(RUNNING))
     );
@@ -240,7 +244,7 @@ class TripBlockTest {
 
   @Test
   void refusesToReadItsVesselOutsideAStep() {
-    final TripBlock tripBlock = tripTo(
+    final TripBlock<Trip> tripBlock = tripTo(
       Optional.of(DESTINATION),
       new ScriptedTask(SUCCEEDED)
     );
@@ -253,7 +257,7 @@ class TripBlockTest {
   @Test
   void runsItsTasksFromTheStartAgainOnTheNextTrip() {
     final ScriptedTask fishing = new ScriptedTask(SUCCEEDED, SUCCEEDED);
-    final TripBlock tripBlock = tripTo(
+    final TripBlock<Trip> tripBlock = tripTo(
       Optional.of(DESTINATION),
       fishing,
       new SetDestinationToOrigin(),
@@ -272,7 +276,7 @@ class TripBlockTest {
   @Test
   void failsWithoutOpeningATripWhenThereIsNoDestination() {
     final ScriptedTask fishing = new ScriptedTask(SUCCEEDED);
-    final TripBlock tripBlock = tripTo(Optional.empty(), fishing);
+    final TripBlock<Trip> tripBlock = tripTo(Optional.empty(), fishing);
 
     treeOver(tripBlock).step();
 
@@ -283,7 +287,7 @@ class TripBlockTest {
 
   @Test
   void aTaskFailingWithTheTripOpenThrows() {
-    final TripBlock tripBlock = tripTo(
+    final TripBlock<Trip> tripBlock = tripTo(
       Optional.of(DESTINATION),
       new ScriptedTask(FAILED)
     );
@@ -295,7 +299,7 @@ class TripBlockTest {
 
   @Test
   void cancellingARunningTripBlockThrows() {
-    final TripBlock tripBlock = tripTo(
+    final TripBlock<Trip> tripBlock = tripTo(
       Optional.of(DESTINATION),
       new ScriptedTask(RUNNING)
     );
@@ -310,7 +314,7 @@ class TripBlockTest {
 
   @Test
   void aTripBlockInsideAnotherThrows() {
-    final TripBlock tripBlock = tripTo(
+    final TripBlock<Trip> tripBlock = tripTo(
       Optional.of(DESTINATION),
       tripTo(Optional.of(DESTINATION), new DockAtDestination(() -> NOW))
     );
@@ -323,12 +327,13 @@ class TripBlockTest {
   @Test
   void invokesItsDestinationPickerOnceAcrossRunningChildren() {
     final AtomicInteger picks = new AtomicInteger();
-    final TripBlock block = new TripBlock(
+    final TripBlock<Trip> block = new TripBlock<>(
       () -> {
         picks.incrementAndGet();
         return Optional.of(DESTINATION);
       },
       () -> NOW,
+      Trip::new,
       List.of(),
       List.of(
         new ScriptedTask(RUNNING, SUCCEEDED),
@@ -346,12 +351,13 @@ class TripBlockTest {
   @Test
   void invokesItsDestinationPickerOnceWhenThereIsNoAnswer() {
     final AtomicInteger picks = new AtomicInteger();
-    final TripBlock block = new TripBlock(
+    final TripBlock<Trip> block = new TripBlock<>(
       () -> {
         picks.incrementAndGet();
         return Optional.empty();
       },
       () -> NOW,
+      Trip::new,
       List.of(),
       List.of(new ScriptedTask(SUCCEEDED))
     );

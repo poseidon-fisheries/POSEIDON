@@ -22,44 +22,31 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
+import java.time.Duration;
+import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.fishing.vessels.Trip;
+import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DerivedLevelFactory} for a {@link TimeAtSeaCost}. Built via
- * {@link Factories#timeAtSeaCost}.
+ * A {@link GlobalLevelFactory} counterpart of {@link TotalTimeFished}, built via
+ * {@link Factories#totalTimeFished()}.
  */
-@Getter
-@ToString
-@AllArgsConstructor
-@EqualsAndHashCode(callSuper = true)
+@NoArgsConstructor
 @SuperBuilder(toBuilder = true)
-public class TimeAtSeaCostFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Trip, Money>>
-  implements ReporterFactory<S, Vessel, Trip, Money>
+public class TotalTimeFishedFactory
+  extends GlobalLevelFactory<Reporter<Vessel, FishingTrip, Duration>>
+  implements ReporterFactory<Scope, Vessel, FishingTrip, Duration>
 {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super Vessel,
-    ? super Void,
-    ? extends Money
-  > hourlyCosts;
-
   @Override
-  protected Reporter<Vessel, Trip, Money> newInstance(final S scope) {
-    return new TimeAtSeaCost(resolve(hourlyCosts, scope).get());
+  protected Reporter<Vessel, FishingTrip, Duration> newInstance(
+    final Scope scope
+  ) {
+    return new TotalTimeFished();
   }
 }

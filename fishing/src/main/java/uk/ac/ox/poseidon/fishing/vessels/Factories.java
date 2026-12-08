@@ -266,9 +266,52 @@ public final class Factories {
    *                           vessel's home port, wrap it in
    *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
    *                           some(...)}
+   * @param tripCosts          give the costs of the finished trip, charged in
+   *                           order as the block closes it
    * @param children           the tasks run in sequence during the trip
-   * @return a {@link TaskFactory} for a {@link FishingTripBlock}, which opens a
-   *         fishing trip, runs {@code children} and closes the trip, charging
+   * @return a {@link TaskFactory} for a {@link TripBlock} of {@link Trip}s,
+   *         which opens a trip, runs {@code children} and closes the trip,
+   *         charging {@code tripCosts}
+   * @see TripBlockFactory
+   */
+  @SafeVarargs
+  public static TripBlockFactory trip(
+    final ReporterFactory<
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
+      ? super Void,
+      ? extends Optional<? extends Destination>
+    > initialDestination,
+    final List<
+      ? extends ReporterFactory<
+        ? super AgentScope<Vessel>,
+        ? super Vessel,
+        ? super Trip,
+        ? extends Money
+      >
+    > tripCosts,
+    final Factory<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    >... children
+  ) {
+    return new TripBlockFactory(
+      initialDestination,
+      ImmutableList.copyOf(tripCosts),
+      ImmutableList.copyOf(children)
+    );
+  }
+
+  /**
+   * @param initialDestination gives the trip's first destination for the
+   *                           vessel, or none if it should not leave; for a
+   *                           destination that always exists, such as the
+   *                           vessel's home port, wrap it in
+   *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
+   *                           some(...)}
+   * @param children           the tasks run in sequence during the trip
+   * @return a {@link TaskFactory} for a {@link TripBlock} of
+   *         {@link FishingTrip}s, which opens a fishing trip, runs {@code children} and closes the trip, charging
    *         no cost
    * @see FishingTripBlockFactory
    */
@@ -302,8 +345,8 @@ public final class Factories {
    * @param tripCost           gives the cost of the finished trip, charged as
    *                           the block closes it
    * @param children           the tasks run in sequence during the trip
-   * @return a {@link TaskFactory} for a {@link FishingTripBlock}, which opens a
-   *         fishing trip, runs {@code children} and closes the trip, charging
+   * @return a {@link TaskFactory} for a {@link TripBlock} of
+   *         {@link FishingTrip}s, which opens a fishing trip, runs {@code children} and closes the trip, charging
    *         {@code tripCost}
    * @see FishingTripBlockFactory
    */
@@ -329,6 +372,49 @@ public final class Factories {
     return new FishingTripBlockFactory(
       initialDestination,
       ImmutableList.of(tripCost),
+      ImmutableList.copyOf(children)
+    );
+  }
+
+  /**
+   * @param initialDestination gives the trip's first destination for the
+   *                           vessel, or none if it should not leave; for a
+   *                           destination that always exists, such as the
+   *                           vessel's home port, wrap it in
+   *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
+   *                           some(...)}
+   * @param tripCosts          give the costs of the finished trip, charged in
+   *                           order as the block closes it
+   * @param children           the tasks run in sequence during the trip
+   * @return a {@link TaskFactory} for a {@link TripBlock} of {@link FishingTrip}s,
+   *         which opens a trip, runs {@code children} and closes the trip,
+   *         charging {@code tripCosts}
+   * @see FishingTripBlockFactory
+   */
+  @SafeVarargs
+  public static FishingTripBlockFactory fishingTrip(
+    final ReporterFactory<
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
+      ? super Void,
+      ? extends Optional<? extends Destination>
+    > initialDestination,
+    final List<
+      ? extends ReporterFactory<
+        ? super AgentScope<Vessel>,
+        ? super Vessel,
+        ? super FishingTrip,
+        ? extends Money
+      >
+    > tripCosts,
+    final Factory<
+      ? super AgentScope<Vessel>,
+      ? extends Task<Vessel>
+    >... children
+  ) {
+    return new FishingTripBlockFactory(
+      initialDestination,
+      ImmutableList.copyOf(tripCosts),
       ImmutableList.copyOf(children)
     );
   }

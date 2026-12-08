@@ -163,6 +163,37 @@ class FishingTripTest {
     ).isInstanceOf(UnsupportedOperationException.class);
   }
 
+  @Test
+  void totalTimeFishedSumsTheDurationsOfItsFishingEventsOnceEnded() {
+    final Vessel vessel = newVessel(new Cell(0, 0), mock(ModelGrid.class));
+    when(vessel.isDocked()).thenReturn(true);
+    final FishingTrip trip = new FishingTrip(
+      vessel,
+      ORIGIN,
+      new Cell(1, 1),
+      START
+    );
+    trip
+      .getEventManager()
+      .broadcast(new DockingEvent(vessel, ORIGIN, START.plusHours(8)));
+    trip.getEventManager().broadcast(newFishingEvent(Duration.ofHours(2)));
+    trip.getEventManager().broadcast(newFishingEvent(Duration.ofMinutes(90)));
+
+    assertThatThrownBy(trip::getTotalTimeFished)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining("has not ended");
+
+    trip.endTrip(START.plusHours(9), List.of());
+
+    assertThat(trip.getTotalTimeFished()).isEqualTo(Duration.ofMinutes(210));
+  }
+
+  private static FishingActionEvent newFishingEvent(final Duration duration) {
+    final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
+    when(action.getDuration()).thenReturn(duration);
+    return new FishingActionEvent(action, mock(FishingOutcome.class));
+  }
+
   private static FishingActionEvent newFishingEvent() {
     return new FishingActionEvent(
       mock(ExtendedFishingAction.class),

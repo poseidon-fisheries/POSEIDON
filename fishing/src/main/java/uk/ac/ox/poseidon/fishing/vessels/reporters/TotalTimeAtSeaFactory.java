@@ -22,39 +22,29 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import java.math.RoundingMode;
 import java.time.Duration;
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
-import org.joda.money.Money;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * The cost of a finished trip's time at sea: its
- * {@linkplain Trip#getTotalTimeAtSea() total time at sea} times the hourly
- * rate for the vessel whose behaviour is charging it.
+ * A {@link GlobalLevelFactory} counterpart of {@link TotalTimeAtSea}, built via
+ * {@link Factories#totalTimeAtSea()}.
  */
-@RequiredArgsConstructor
-public class TimeAtSeaCost implements Reporter<Vessel, Trip, Money> {
+@NoArgsConstructor
+@SuperBuilder(toBuilder = true)
+public class TotalTimeAtSeaFactory
+  extends GlobalLevelFactory<Reporter<Vessel, Trip, Duration>>
+  implements ReporterFactory<Scope, Vessel, Trip, Duration>
+{
 
-  @NonNull
-  private final Reporter<
-    ? super Vessel,
-    ? super Void,
-    ? extends Money
-  > hourlyCosts;
-
-  /**
-   * @return the rate for {@code vessel} times the trip's hours at sea
-   * @throws IllegalStateException if the trip has not ended
-   */
   @Override
-  public Money apply(final Vessel vessel, final Trip trip) {
-    final Duration timeAtSea = trip.getTotalTimeAtSea();
-    return hourlyCosts
-      .apply(vessel, null)
-      .multipliedBy(timeAtSea.toSeconds() / 3600.0, RoundingMode.HALF_EVEN);
+  protected Reporter<Vessel, Trip, Duration> newInstance(final Scope scope) {
+    return new TotalTimeAtSea();
   }
 }

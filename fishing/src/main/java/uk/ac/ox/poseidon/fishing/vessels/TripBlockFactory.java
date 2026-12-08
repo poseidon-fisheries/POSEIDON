@@ -22,95 +22,61 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
-import static com.google.common.collect.ImmutableList.toImmutableList;
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
-
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
-import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Supplier;
-import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /**
- * A {@link TaskFactory} for a {@link TripBlock}. Built via
+ * A {@link TaskFactory} for a {@link TripBlock} of a plain {@link Trip}. Built via
  * {@link Factories#trip}.
  */
 @Getter
-@ToString
-@AllArgsConstructor
+@ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TripBlockFactory extends TaskFactory<TripBlock> {
-
-  private final ReporterFactory<
-    ? super AgentScope<Vessel>,
-    ? super Vessel,
-    ? super Void,
-    ? extends Optional<? extends Destination>
-  > initialDestination;
-
-  /** Give the costs of the finished trip, charged in order; possibly none. */
-  @Singular
-  private final ImmutableList<
-    ? extends ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super Trip,
-      ? extends Money
-    >
-  > tripCosts;
-
-  @Singular
-  private final ImmutableList<
-    ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
-  > children;
-
-  @Override
-  protected TripBlock newInstance(final AgentScope<Vessel> scope) {
-    return newTripBlock(
-      toSupplier(contextualised(scope, initialDestination)),
-      resolve(clock(), scope).get(),
-      tripCosts
-        .stream()
-        .<Function<? super Trip, ? extends Money>>map(tripCost ->
-          contextualised(scope, tripCost)
-        )
-        .collect(toImmutableList()),
-      children
-        .stream()
-        .<Task<Vessel>>map(child -> resolve(child, scope).get())
-        .collect(toImmutableList())
-    );
-  }
+public class TripBlockFactory extends AbstractTripBlockFactory<Trip> {
 
   /**
-   * @return a block of this factory's kind, over the resolved parts
-   * @see TripBlock#TripBlock
+   * @param initialDestination gives the trip's first destination for the
+   *                           vessel, or none if it should not leave
+   * @param tripCosts          give the costs of the finished trip, charged in
+   *                           order; possibly none
+   * @param children           the tasks run in sequence during the trip
    */
-  TripBlock newTripBlock(
-    final Supplier<
+  public TripBlockFactory(
+    final ReporterFactory<
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
+      ? super Void,
       ? extends Optional<? extends Destination>
     > initialDestination,
-    final Clock clock,
-    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
-    final List<? extends Task<Vessel>> children
+    final ImmutableList<
+      ? extends ReporterFactory<
+        ? super AgentScope<Vessel>,
+        ? super Vessel,
+        ? super Trip,
+        ? extends Money
+      >
+    > tripCosts,
+    final ImmutableList<
+      ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
+    > children
   ) {
-    return new TripBlock(initialDestination, clock, tripCosts, children);
+    super(initialDestination, tripCosts, children);
+  }
+
+  @Override
+  TripBlock.TripConstructor<Trip> tripConstructor() {
+    return Trip::new;
   }
 }

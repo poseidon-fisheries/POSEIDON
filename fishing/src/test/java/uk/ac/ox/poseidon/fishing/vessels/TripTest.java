@@ -255,8 +255,8 @@ class TripTest {
 
     trip.endTrip(
       START.plusHours(9),
-      List.of(finished ->
-        Money.of(CurrencyUnit.EUR, finished.getTotalTimeAtSea().toHours())
+      List.of(() ->
+        Money.of(CurrencyUnit.EUR, trip.getTotalTimeAtSea().toHours())
       )
     );
 

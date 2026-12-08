@@ -39,14 +39,15 @@ import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
- * A composite task that opens a trip, runs its children in sequence and
- * closes the trip once they have all succeeded. It opens a plain
- * {@link Trip}; a {@link FishingTripBlock} opens a {@link FishingTrip}. Only a
- * trip block sets or clears the vessel's current trip, so a behaviour that is
- * not running has no trip open.
+ * A composite task that opens a trip of its kind {@code T}, runs its children
+ * in sequence and closes the trip once they have all succeeded. It opens the
+ * trip with the constructor it is given: a plain {@link Trip}, or a
+ * {@link FishingTrip}. Only a trip block sets or clears the vessel's current
+ * trip, so a behaviour that is not running has no trip open.
  *
- * <p>It has trip costs, possibly none, each a function of the finished trip,
- * which it charges as it closes the trip, before the trip's end is broadcast.
+ * <p>It has trip costs, possibly none, each a function of the finished trip of
+ * its kind, which it charges as it closes the trip, before the trip's end is
+ * broadcast.
  *
  * <p>When it starts running, it asks {@code initialDestination} for the
  * trip's first destination and fails, without opening a trip, if there is
@@ -54,23 +55,42 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * closing it: a child that fails, or a cancellation of the block, throws, as
  * a trip left open at sea is a model error. Aborting a trip is modelled
  * inside it, by a task that heads home.
+ *
+ * @param <T> the kind of trip the block opens
  */
-public class TripBlock extends Sequence<Vessel> {
+public class TripBlock<T extends Trip> extends Sequence<Vessel> {
+
+  /** Gives a new trip, as the constructor of a trip's class does. */
+  @FunctionalInterface
+  interface TripConstructor<T extends Trip> {
+    /**
+     * @return a new trip for {@code vessel}, from {@code origin} towards
+     *         {@code destination}, starting at {@code startDateTime}
+     */
+    T newTrip(
+      Vessel vessel,
+      Port origin,
+      Destination destination,
+      LocalDateTime startDateTime
+    );
+  }
 
   private final Supplier<
     ? extends Optional<? extends Destination>
   > initialDestination;
   private final Clock clock;
-  private final List<
-    ? extends Function<? super Trip, ? extends Money>
-  > tripCosts;
-  private boolean tripOpen;
+  private final TripConstructor<T> tripConstructor;
+  private final List<? extends Function<? super T, ? extends Money>> tripCosts;
+
+  /** The trip this block opened and has not yet closed, if any. */
+  private T trip;
 
   /**
    * @param initialDestination gives the trip's first destination for the
    *                           vessel, contextualised for it, or none if it
    *                           should not leave
    * @param clock              dates the trip's start and end
+   * @param tripConstructor    opens the block's kind of trip
    * @param tripCosts          the costs of the finished trip, charged in
    *                           order; possibly none
    * @param children           the tasks run in sequence during the trip
@@ -81,12 +101,14 @@ public class TripBlock extends Sequence<Vessel> {
       ? extends Optional<? extends Destination>
     > initialDestination,
     final Clock clock,
-    final List<? extends Function<? super Trip, ? extends Money>> tripCosts,
+    final TripConstructor<T> tripConstructor,
+    final List<? extends Function<? super T, ? extends Money>> tripCosts,
     final List<? extends Task<Vessel>> children
   ) {
     checkArgument(!children.isEmpty(), "A trip needs at least one task.");
     this.initialDestination = initialDestination;
     this.clock = clock;
+    this.tripConstructor = tripConstructor;
     this.tripCosts = List.copyOf(tripCosts);
     children.forEach(this::addChild);
   }
@@ -94,7 +116,7 @@ public class TripBlock extends Sequence<Vessel> {
   @Override
   public void start() {
     super.start();
-    tripOpen = false;
+    trip = null;
   }
 
   /**
@@ -103,10 +125,10 @@ public class TripBlock extends Sequence<Vessel> {
    */
   @Override
   public void run() {
-    if (!tripOpen) {
+    if (trip == null) {
       initialDestination.get().ifPresentOrElse(this::openTrip, this::fail);
     }
-    if (tripOpen) {
+    if (trip != null) {
       super.run();
     }
   }
@@ -114,10 +136,16 @@ public class TripBlock extends Sequence<Vessel> {
   private void openTrip(final Destination destination) {
     final Vessel vessel = getVessel();
     final LocalDateTime startDateTime = clock.now();
-    vessel.startTrip(origin ->
-      newTrip(vessel, origin, destination, startDateTime)
-    );
-    tripOpen = true;
+    vessel.startTrip(origin -> {
+      final T newTrip = tripConstructor.newTrip(
+        vessel,
+        origin,
+        destination,
+        startDateTime
+      );
+      trip = newTrip;
+      return newTrip;
+    });
   }
 
   /**
@@ -128,29 +156,24 @@ public class TripBlock extends Sequence<Vessel> {
    */
   @Override
   public void end() {
-    if (tripOpen) {
+    if (trip != null) {
       checkState(
         getStatus() == SUCCEEDED,
         "A trip block ended as %s with its trip open: a trip ends only " +
           "docked in port.",
         getStatus()
       );
-      getVessel().endTrip(clock.now(), tripCosts);
-      tripOpen = false;
+      final T openTrip = trip;
+      getVessel().endTrip(
+        openTrip,
+        clock.now(),
+        tripCosts
+          .stream()
+          .<Supplier<Money>>map(tripCost -> () -> tripCost.apply(openTrip))
+          .toList()
+      );
+      trip = null;
     }
-  }
-
-  /**
-   * @return a new trip of this block's kind, a plain {@link Trip}, for
-   *         {@code vessel} to start
-   */
-  Trip newTrip(
-    final Vessel vessel,
-    final Port origin,
-    final Destination destination,
-    final LocalDateTime startDateTime
-  ) {
-    return new Trip(vessel, origin, destination, startDateTime);
   }
 
   private Vessel getVessel() {
