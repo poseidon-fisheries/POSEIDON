@@ -42,12 +42,13 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 /**
  * Picks, for its agent, a random accessible water cell in the neighbourhood of
  * a search centre, asked once on each pick. An absent centre gives no option.
- * Otherwise it grows the search radius until a cell satisfies the criteria. The radius grows by at most {@code maximumWidening} cells
- * beyond the initial one. Widening stops at the grid's larger dimension; a
- * supplied radius already beyond that is searched once. An unbounded search
- * would otherwise test every water cell when none qualifies. Its eligibility,
- * radius and search centre are contextualised for its agent at build, so it
- * ignores its context.
+ * Otherwise it grows the search radius until a cell satisfies the criteria. The
+ * radius grows by at most {@code maximumWidening} cells beyond the initial one.
+ * Widening stops at the grid's larger dimension; a supplied radius already
+ * beyond that is searched once. An unbounded search would otherwise test every
+ * water cell when none qualifies. Its eligibility, radius, maximum widening and
+ * search centre are contextualised for its agent at build and read on each
+ * pick, so it ignores its context.
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class NearbyCellPicker
@@ -57,7 +58,7 @@ public class NearbyCellPicker
   private final GridPathFinder pathFinder;
   private final Function<? super Cell, Boolean> optionEligibilityCriteria;
   private final Supplier<Integer> searchRadius;
-  private final int maximumWidening;
+  private final Supplier<Integer> maximumWidening;
   private final Supplier<? extends Optional<Cell>> searchCentre;
   private final MersenneTwisterFast rng;
 
@@ -79,21 +80,19 @@ public class NearbyCellPicker
    */
   private Optional<Cell> pickAround(final Cell centre) {
     final int initialSearchRadius = searchRadius.get();
+    final int widening = maximumWidening.get();
     checkArgument(
       initialSearchRadius >= 0,
       "searchRadius must not be negative."
     );
-    checkArgument(
-      maximumWidening >= 0,
-      "maximumWidening must not be negative."
-    );
+    checkArgument(widening >= 0, "maximumWidening must not be negative.");
     final int gridExtent = max(
       pathFinder.getModelGrid().getGridWidth(),
       pathFinder.getModelGrid().getGridHeight()
     );
     final int maximumSearchRadius =
       initialSearchRadius +
-      min(maximumWidening, max(0, gridExtent - initialSearchRadius));
+      min(widening, max(0, gridExtent - initialSearchRadius));
     return IntStream.rangeClosed(initialSearchRadius, maximumSearchRadius)
       .mapToObj(searchRadius ->
         pickWithin(centre, searchRadius, searchRadius == initialSearchRadius)

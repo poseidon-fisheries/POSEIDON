@@ -74,7 +74,12 @@ public class NearbyCellPickerFactory<A>
     ? super Void,
     Integer
   > searchRadius;
-  private final int maximumWidening;
+  private final ReporterFactory<
+    ? super AgentScope<A>,
+    ? super A,
+    ? super Void,
+    Integer
+  > maximumWidening;
   private final ReporterFactory<
     ? super AgentScope<A>,
     ? super A,
@@ -94,7 +99,7 @@ public class NearbyCellPickerFactory<A>
       resolve(pathFinder, scope).get(),
       contextualised(scope, cellEligibilityCriteria),
       toSupplier(contextualised(scope, searchRadius)),
-      maximumWidening,
+      toSupplier(contextualised(scope, maximumWidening)),
       toSupplier(contextualised(scope, searchCentre)),
       resolve(rng, scope).get()
     );

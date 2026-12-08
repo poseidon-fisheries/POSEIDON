@@ -24,6 +24,8 @@ package uk.ac.ox.poseidon.core.providers.random;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.providers.random.Factories.randomDouble;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
 
 import org.junit.jupiter.api.Test;
@@ -85,9 +87,16 @@ class FactoriesTest {
 
   @Test
   void aRandomPoissonKeepsItsMean() {
-    final RandomPoissonFactory factory = Factories.randomPoisson(3.5);
+    final var factory = Factories.randomPoisson(3.5);
 
-    assertThat(factory.getMean()).isEqualTo(3.5);
+    assertThat(factory.getMean()).isEqualTo(constant(3.5));
+    assertThat(resolve(factory, scope).get()).isInstanceOf(RandomPoisson.class);
+  }
+
+  @Test
+  void aRandomPoissonTakesALiveMean() {
+    final var factory = Factories.randomPoisson(randomDouble(1, 5));
+
     assertThat(resolve(factory, scope).get()).isInstanceOf(RandomPoisson.class);
   }
 }

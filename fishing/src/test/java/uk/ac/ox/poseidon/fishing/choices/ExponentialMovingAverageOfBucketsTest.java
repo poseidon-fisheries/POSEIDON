@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -37,7 +38,7 @@ class ExponentialMovingAverageOfBucketsTest {
   private final Species a = new Species("A", null, "A");
   private final Species b = new Species("B", null, "B");
   private final ExponentialMovingAverageOfBuckets rule =
-    new ExponentialMovingAverageOfBuckets(0.25);
+    new ExponentialMovingAverageOfBuckets(() -> 0.25);
 
   @Test
   void firstObservationIsRememberedUnchanged() {
@@ -99,12 +100,46 @@ class ExponentialMovingAverageOfBucketsTest {
   }
 
   @Test
-  void alphaOutsideTheUnitRangeIsRejected() {
+  void alphaOutsideTheUnitRangeIsRejectedOnUpdate() {
+    final Bucket observation = Bucket.of(a, 4);
+    final LocalDateTime when = LocalDateTime.of(2026, 1, 1, 12, 0);
+
     assertThatIllegalArgumentException().isThrownBy(() ->
-      new ExponentialMovingAverageOfBuckets(-0.1)
+      new ExponentialMovingAverageOfBuckets(() -> -0.1).update(
+        Optional.of(Bucket.of(a, 10)),
+        observation,
+        when
+      )
     );
     assertThatIllegalArgumentException().isThrownBy(() ->
-      new ExponentialMovingAverageOfBuckets(1.1)
+      new ExponentialMovingAverageOfBuckets(() -> 1.1).update(
+        Optional.of(Bucket.of(a, 10)),
+        observation,
+        when
+      )
     );
+  }
+
+  @Test
+  void alphaIsReadOnEachUpdate() {
+    final AtomicReference<Double> alpha = new AtomicReference<>(0.25);
+    final ExponentialMovingAverageOfBuckets live =
+      new ExponentialMovingAverageOfBuckets(alpha::get);
+    final LocalDateTime when = LocalDateTime.of(2026, 1, 1, 12, 0);
+
+    final Bucket slow = live.update(
+      Optional.of(Bucket.of(a, 10)),
+      Bucket.of(a, 4),
+      when
+    );
+    alpha.set(0.75);
+    final Bucket fast = live.update(
+      Optional.of(Bucket.of(a, 10)),
+      Bucket.of(a, 4),
+      when
+    );
+
+    assertThat(slow.getKg(a)).isCloseTo(10 * 0.75 + 4 * 0.25, within(1e-12));
+    assertThat(fast.getKg(a)).isCloseTo(10 * 0.25 + 4 * 0.75, within(1e-12));
   }
 }

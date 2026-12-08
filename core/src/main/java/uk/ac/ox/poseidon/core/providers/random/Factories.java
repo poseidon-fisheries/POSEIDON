@@ -22,7 +22,11 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+
 import uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for reporters that draw a fresh random value, from the simulation's
@@ -91,13 +95,33 @@ public final class Factories {
   }
 
   /**
+   * @param mean the live mean of each draw
+   * @param <S>  the scope type
+   * @param <C>  the context the mean is read for
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link RandomPoisson} drawing from the simulation's random number
+   *         generator at the mean reported on each draw
+   * @see RandomPoisson
+   */
+  public static <S extends SimulationScope<?>, C> RandomPoissonFactory<
+    S,
+    C
+  > randomPoisson(
+    final ReporterFactory<? super S, ? super C, ? super Void, Double> mean
+  ) {
+    return new RandomPoissonFactory<>(mean, rng());
+  }
+
+  /**
    * @param mean the mean of the Poisson distribution the resulting provider
    *             draws from
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link RandomPoisson} with the given mean
    * @see RandomPoisson
    */
-  public static RandomPoissonFactory randomPoisson(final double mean) {
-    return new RandomPoissonFactory(mean, rng());
+  public static RandomPoissonFactory<SimulationScope<?>, Object> randomPoisson(
+    final double mean
+  ) {
+    return randomPoisson(constant(mean));
   }
 }

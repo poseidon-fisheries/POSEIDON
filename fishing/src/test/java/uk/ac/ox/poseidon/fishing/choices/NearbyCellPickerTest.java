@@ -122,7 +122,7 @@ class NearbyCellPickerTest {
       pathFinder,
       cell -> optionPredicate.test(cell),
       () -> neighbourhoodSize,
-      maximumWidening,
+      () -> maximumWidening,
       () -> Optional.ofNullable(searchCentre.get()),
       rng
     );
@@ -172,7 +172,7 @@ class NearbyCellPickerTest {
       realPathFinder,
       cell -> isActiveWaterCell.apply(null, cell),
       () -> 3,
-      0,
+      () -> 0,
       () -> Optional.of(new Cell(0, 0)),
       rng
     );
@@ -239,7 +239,9 @@ class NearbyCellPickerTest {
           pickedFor == vessel ? cell.getY() == 0 : cell.equals(new Cell(2, 1))
         ),
         globalReporter((final Vessel pickedFor, final Object argument) -> 1),
-        BEYOND_THE_GRID,
+        globalReporter(
+          (final Vessel pickedFor, final Object argument) -> BEYOND_THE_GRID
+        ),
         globalReporter((final Vessel pickedFor, final Object argument) ->
           Optional.of(pickedFor.getCell())
         ),
@@ -269,7 +271,7 @@ class NearbyCellPickerTest {
       () -> {
         throw new AssertionError("read radius");
       },
-      2,
+      () -> 2,
       () -> Optional.empty(),
       rng
     );
@@ -505,7 +507,7 @@ class NearbyCellPickerTest {
       pathFinder,
       cell -> true,
       () -> radius.get(),
-      1,
+      () -> 1,
       () -> {
         centres.incrementAndGet();
         return Optional.of(CENTRE);
@@ -547,6 +549,28 @@ class NearbyCellPickerTest {
     assertThatIllegalArgumentException().isThrownBy(() ->
       picker.apply(null, null)
     );
+  }
+
+  @Test
+  void readsTheMaximumWideningOnEachPick() {
+    neighbourhood(CENTRE, 1, new Cell(5, 2));
+    neighbourhood(CENTRE, 3, new Cell(1, 2));
+    final AtomicInteger maximumWidening = new AtomicInteger(0);
+    final NearbyCellPicker picker = new NearbyCellPicker(
+      pathFinder,
+      cell -> cell.equals(new Cell(1, 2)),
+      () -> 1,
+      maximumWidening::get,
+      () -> Optional.of(CENTRE),
+      rng
+    );
+
+    final Optional<Cell> narrow = picker.apply(null, null);
+    maximumWidening.set(2);
+    final Optional<Cell> wide = picker.apply(null, null);
+
+    assertThat(narrow).isEmpty();
+    assertThat(wide).contains(new Cell(1, 2));
   }
 
   @Test

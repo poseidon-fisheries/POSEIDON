@@ -30,37 +30,42 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import sim.util.distribution.Poisson;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link RandomPoisson}, built
- * via {@link Factories#randomPoisson(double)}.
+ * A {@link DerivedLevelFactory} counterpart of {@link RandomPoisson}, built
+ * via {@link Factories#randomPoisson}. Its mean is read on each draw.
+ *
+ * @param <S> the scope type
+ * @param <C> the context type of the draw
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class RandomPoissonFactory
-  extends SimulationLevelFactory<Reporter<Object, Object, Integer>>
-  implements ReporterFactory<SimulationScope<?>, Object, Object, Integer>
+public class RandomPoissonFactory<S extends Scope, C>
+  extends DerivedLevelFactory<S, Reporter<C, Object, Integer>>
+  implements ReporterFactory<S, C, Object, Integer>
 {
 
-  private final double mean;
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends MersenneTwisterFast
-  > rng;
+  private final ReporterFactory<
+    ? super S,
+    ? super C,
+    ? super Void,
+    Double
+  > mean;
+  private final Factory<? super S, ? extends MersenneTwisterFast> rng;
 
   @Override
-  protected Reporter<Object, Object, Integer> newInstance(
-    final SimulationScope<Void> scope
-  ) {
-    return new RandomPoisson(new Poisson(mean, resolve(rng, scope).get()));
+  protected Reporter<C, Object, Integer> newInstance(final S scope) {
+    return new RandomPoisson<>(
+      resolve(mean, scope).get(),
+      resolve(rng, scope).get()
+    );
   }
 }

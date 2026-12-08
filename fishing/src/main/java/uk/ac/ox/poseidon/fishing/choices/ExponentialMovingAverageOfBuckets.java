@@ -26,13 +26,14 @@ import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.function.Supplier;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 
 /**
  * An {@link UpdateRule} for {@link Bucket}s: an exponential moving
  * average taken species by species, which remembers
  * {@code recollection × (1 − alpha) + observation × alpha} of each species'
- * biomass. The first observation is remembered unchanged. Thereafter, a
+ * biomass, with {@code alpha} read on each update. The first observation is remembered unchanged. Thereafter, a
  * species missing from either bucket counts as zero there, so a species that
  * is remembered but not observed decays, and one newly observed enters at
  * {@code alpha} of its observed biomass.
@@ -45,11 +46,14 @@ public class ExponentialMovingAverageOfBuckets
   implements UpdateRule<Bucket, Bucket>
 {
 
-  private final double alpha;
+  private final Supplier<Double> alpha;
 
-  /** @param alpha the weight of a new observation, between 0 and 1 */
-  ExponentialMovingAverageOfBuckets(final double alpha) {
-    this.alpha = checkUnitRange(alpha, "alpha");
+  /**
+   * @param alpha the weight of a new observation, between 0 and 1, read on
+   *              each update
+   */
+  ExponentialMovingAverageOfBuckets(final Supplier<Double> alpha) {
+    this.alpha = alpha;
   }
 
   @Override
@@ -58,11 +62,12 @@ public class ExponentialMovingAverageOfBuckets
     final Bucket observation,
     final LocalDateTime observationDateTime
   ) {
+    final double weight = checkUnitRange(alpha.get(), "alpha");
     return remembered
       .map(recollection ->
         recollection
-          .mapBiomassValue((species, kg) -> kg * (1 - alpha))
-          .add(observation.mapBiomassValue((species, kg) -> kg * alpha))
+          .mapBiomassValue((species, kg) -> kg * (1 - weight))
+          .add(observation.mapBiomassValue((species, kg) -> kg * weight))
       )
       .orElse(observation);
   }

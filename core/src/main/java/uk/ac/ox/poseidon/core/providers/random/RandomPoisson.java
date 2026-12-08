@@ -22,22 +22,38 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
-import lombok.RequiredArgsConstructor;
+import ec.util.MersenneTwisterFast;
 import sim.util.distribution.Poisson;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter of a Poisson-distributed random integer with the given mean on
- * each call, drawn from the simulation's shared RNG. Built via
- * {@link Factories#randomPoisson(double)} in this package.
+ * A reporter of a Poisson-distributed random integer on each call, drawn from
+ * the simulation's shared RNG. Its mean is a reporter asked for the draw's
+ * context on each call. Built via {@link Factories#randomPoisson} in this
+ * package.
+ *
+ * @param <C> the type of the context
  */
-@RequiredArgsConstructor
-public class RandomPoisson implements Reporter<Object, Object, Integer> {
+public class RandomPoisson<C> implements Reporter<C, Object, Integer> {
 
+  private final Reporter<? super C, ? super Void, Double> mean;
   private final Poisson poisson;
 
+  /**
+   * @param mean the mean of each draw
+   * @param rng  the generator the draws come from
+   */
+  RandomPoisson(
+    final Reporter<? super C, ? super Void, Double> mean,
+    final MersenneTwisterFast rng
+  ) {
+    this.mean = mean;
+    // MASON redoes its setup only when the mean differs from the last call's.
+    this.poisson = new Poisson(1.0, rng);
+  }
+
   @Override
-  public Integer apply(final Object context, final Object argument) {
-    return poisson.nextInt();
+  public Integer apply(final C context, final Object argument) {
+    return poisson.nextInt(mean.apply(context, null));
   }
 }

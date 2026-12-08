@@ -102,16 +102,36 @@ public final class Factories {
   }
 
   /**
-   * @param alpha the weight of a new observation, between 0 and 1
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @param alpha the live weight of a new observation, between 0 and 1, read
+   *              on each update
+   * @param <A>   the type of the agents it builds for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for an
    *         {@link UpdateRule} that is a species-by-species exponential
    *         moving average of {@link uk.ac.ox.poseidon.biology.buckets.Bucket}s
    * @see ExponentialMovingAverageOfBuckets
    */
-  public static ExponentialMovingAverageOfBucketsFactory exponentialMovingAverageOfBuckets(
+  public static <A> ExponentialMovingAverageOfBucketsFactory<A> exponentialMovingAverageOfBuckets(
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      Double
+    > alpha
+  ) {
+    return new ExponentialMovingAverageOfBucketsFactory<>(alpha);
+  }
+
+  /**
+   * @param alpha the weight of a new observation, between 0 and 1
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for an
+   *         {@link UpdateRule} that is a species-by-species exponential
+   *         moving average of {@link uk.ac.ox.poseidon.biology.buckets.Bucket}s
+   * @see ExponentialMovingAverageOfBuckets
+   */
+  public static ExponentialMovingAverageOfBucketsFactory<Object> exponentialMovingAverageOfBuckets(
     final double alpha
   ) {
-    return new ExponentialMovingAverageOfBucketsFactory(alpha);
+    return exponentialMovingAverageOfBuckets(constant(alpha));
   }
 
   /**
@@ -434,6 +454,54 @@ public final class Factories {
    * @param pathFinder supplies accessible water neighbours
    * @param cellEligibilityCriteria which cells may be selected
    * @param searchRadius the live radius in cells, read once per pick
+   * @param maximumWidening the live maximum additional radius in cells, read
+   *                        on each pick
+   * @param searchCentre gives the centre once; absence means no exploration
+   * @param <A> the type of the agents it builds for
+   * @return an agent-level factory for nearby-cell exploration
+   * @see NearbyCellPicker
+   */
+  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Cell,
+      Boolean
+    > cellEligibilityCriteria,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      Integer
+    > searchRadius,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      Integer
+    > maximumWidening,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      ? extends Optional<Cell>
+    > searchCentre
+  ) {
+    return new NearbyCellPickerFactory<>(
+      pathFinder,
+      cellEligibilityCriteria,
+      searchRadius,
+      maximumWidening,
+      searchCentre,
+      rng()
+    );
+  }
+
+  /**
+   * @param pathFinder supplies accessible water neighbours
+   * @param cellEligibilityCriteria which cells may be selected
+   * @param searchRadius the live radius in cells, read once per pick
    * @param maximumWidening the maximum additional radius in cells
    * @param searchCentre gives the centre once; absence means no exploration
    * @param <A> the type of the agents it builds for
@@ -462,13 +530,12 @@ public final class Factories {
       ? extends Optional<Cell>
     > searchCentre
   ) {
-    return new NearbyCellPickerFactory<>(
+    return nearbyCellPicker(
       pathFinder,
       cellEligibilityCriteria,
       searchRadius,
-      maximumWidening,
-      searchCentre,
-      rng()
+      constant(maximumWidening),
+      searchCentre
     );
   }
 

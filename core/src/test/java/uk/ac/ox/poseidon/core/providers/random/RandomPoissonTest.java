@@ -25,23 +25,56 @@ package uk.ac.ox.poseidon.core.providers.random;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ec.util.MersenneTwisterFast;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import sim.util.distribution.Poisson;
+import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A random Poisson returns the next draw of the distribution it wraps.
+ * A random Poisson draws from the distribution whose mean its reporter gives
+ * on each draw, asked for the context of the draw.
  */
 class RandomPoissonTest {
 
   @Test
-  void returnsTheDistributionsNextValue() {
-    final RandomPoisson random = new RandomPoisson(
-      new Poisson(20, new MersenneTwisterFast(42))
+  void returnsTheNextDrawAtTheMeanReported() {
+    final RandomPoisson<Object> random = new RandomPoisson<>(
+      (context, argument) -> 20.0,
+      new MersenneTwisterFast(42)
     );
     final Poisson expected = new Poisson(20, new MersenneTwisterFast(42));
 
     assertThat(random.apply(null, null))
       .isPositive()
       .isEqualTo(expected.nextInt());
+  }
+
+  @Test
+  void readsTheMeanAgainOnEachDraw() {
+    final AtomicReference<Double> mean = new AtomicReference<>(1.0);
+    final Reporter<Object, Void, Double> liveMean = (context, argument) ->
+      mean.get();
+    final RandomPoisson<Object> random = new RandomPoisson<>(
+      liveMean,
+      new MersenneTwisterFast(7)
+    );
+    final Poisson expected = new Poisson(1.0, new MersenneTwisterFast(7));
+
+    final int first = random.apply(null, null);
+    mean.set(500.0);
+    final int second = random.apply(null, null);
+
+    assertThat(first).isEqualTo(expected.nextInt(1.0));
+    assertThat(second).isEqualTo(expected.nextInt(500.0));
+  }
+
+  @Test
+  void asksTheMeanForTheContextOfTheDraw() {
+    final RandomPoisson<Double> random = new RandomPoisson<>(
+      (context, argument) -> context,
+      new MersenneTwisterFast(1)
+    );
+
+    assertThat(random.apply(1000.0, null)).isGreaterThan(500);
   }
 }

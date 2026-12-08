@@ -22,32 +22,48 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of
+ * An {@link AgentLevelFactory} counterpart of
  * {@link ExponentialMovingAverageOfBuckets}, built via
- * {@link Factories#exponentialMovingAverageOfBuckets(double)}.
+ * {@link Factories#exponentialMovingAverageOfBuckets}. It gives each agent a
+ * rule with the learning rate contextualised for that agent.
+ *
+ * @param <A> the type of the agents it builds for
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ExponentialMovingAverageOfBucketsFactory
-  extends GlobalLevelFactory<ExponentialMovingAverageOfBuckets>
-{
+public class ExponentialMovingAverageOfBucketsFactory<A> extends AgentLevelFactory<
+  A,
+  ExponentialMovingAverageOfBuckets
+> {
 
-  private final double alpha;
+  private final ReporterFactory<
+    ? super AgentScope<A>,
+    ? super A,
+    ? super Void,
+    Double
+  > alpha;
 
   @Override
-  protected ExponentialMovingAverageOfBuckets newInstance(final Scope scope) {
-    return new ExponentialMovingAverageOfBuckets(alpha);
+  protected ExponentialMovingAverageOfBuckets newInstance(
+    final AgentScope<A> scope
+  ) {
+    return new ExponentialMovingAverageOfBuckets(
+      toSupplier(contextualised(scope, alpha))
+    );
   }
 }

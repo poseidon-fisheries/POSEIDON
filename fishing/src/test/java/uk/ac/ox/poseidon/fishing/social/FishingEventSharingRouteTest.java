@@ -51,6 +51,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.TripFixtures.startFishingTrip;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
@@ -75,6 +76,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.catches.disposition.Disposition;
 import uk.ac.ox.poseidon.fishing.choices.MemoryEntries;
 import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
+import uk.ac.ox.poseidon.fishing.choices.UpdateRule;
 import uk.ac.ox.poseidon.fishing.choices.Valuation;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
@@ -105,9 +107,9 @@ class FishingEventSharingRouteTest {
   private static final double OWN_ALPHA = 0.5;
   private static final double SOCIAL_ALPHA = 0.25;
   private static final String VESSEL_REGISTER = """
-  cfr,name_of_vessel,place_of_registration,event,event_start_date,gear
-  A,Vessel A,P1,CEN,2001-01-01,PS
-  B,Vessel B,P1,CEN,2001-01-01,PS
+  cfr,name_of_vessel,place_of_registration,event,event_start_date,gear,alpha
+  A,Vessel A,P1,CEN,2001-01-01,PS,0.5
+  B,Vessel B,P1,CEN,2001-01-01,PS,0.25
   """;
 
   private final Species species = new Species("S", null, "S");
@@ -163,6 +165,26 @@ class FishingEventSharingRouteTest {
     final String vesselRegister,
     final boolean withSharing
   ) {
+    startSimulation(
+      vesselRegister,
+      withSharing,
+      exponentialMovingAverageOfBuckets(OWN_ALPHA),
+      exponentialMovingAverageOfBuckets(SOCIAL_ALPHA)
+    );
+  }
+
+  private void startSimulation(
+    final String vesselRegister,
+    final boolean withSharing,
+    final Factory<
+      ? super AgentScope<Vessel>,
+      ? extends UpdateRule<? super Bucket, Bucket>
+    > ownRule,
+    final Factory<
+      ? super AgentScope<Vessel>,
+      ? extends UpdateRule<? super Bucket, Bucket>
+    > sharedRule
+  ) {
     final var vesselBehaviour = waitFor(constant(days(1)));
     final var holdComponent = vesselComponentFactory(_ -> hold);
     final var engineComponent = vesselComponentFactory(_ -> engine);
@@ -178,7 +200,7 @@ class FishingEventSharingRouteTest {
               fishingCell(),
               retainedCatch(),
               vesselMemory,
-              exponentialMovingAverageOfBuckets(OWN_ALPHA)
+              ownRule
             )
           ),
           sharedFishingActionListener(
@@ -186,7 +208,7 @@ class FishingEventSharingRouteTest {
               fishingCell(),
               retainedCatch(),
               vesselMemory,
-              exponentialMovingAverageOfBuckets(SOCIAL_ALPHA)
+              sharedRule
             ),
             fishingActionSharer
           )
@@ -211,7 +233,7 @@ class FishingEventSharingRouteTest {
             "event",
             "event_start_date",
             "place_of_registration",
-            List.of("name_of_vessel", "place_of_registration", "gear"),
+            List.of("name_of_vessel", "place_of_registration", "gear", "alpha"),
             List.of("CEN", "CST", "IMP", "CHA"),
             List.of("MOD"),
             List.of("DES", "EXP", "RET")
@@ -320,6 +342,29 @@ class FishingEventSharingRouteTest {
   }
 
   @Test
+  void aSharedObservationUpdatesTheReceiversMemoryByTheReceiversAlpha() {
+    final var ruleReadingTheVesselsAlpha = exponentialMovingAverageOfBuckets(
+      doubleAttribute("alpha")
+    );
+    startSimulation(
+      VESSEL_REGISTER,
+      true,
+      ruleReadingTheVesselsAlpha,
+      ruleReadingTheVesselsAlpha
+    );
+    final Vessel a = vessel("A");
+    final Vessel b = vessel("B");
+    remember(a, 10);
+    remember(b, 10);
+    final Trip trip = startFishingTrip(a, cell, now());
+
+    fishingEvent(trip, 20);
+
+    assertThat(valueOfTheCellFor(a)).contains(10 * 0.5 + 20 * 0.5);
+    assertThat(valueOfTheCellFor(b)).contains(10 * 0.75 + 20 * 0.25);
+  }
+
+  @Test
   void aFirstObservationOfACellIsStoredAsIsBySenderAndReceiver() {
     startSimulation(VESSEL_REGISTER, true);
     final Vessel a = vessel("A");
@@ -336,9 +381,9 @@ class FishingEventSharingRouteTest {
   void aSharedTrawlCatchGoesIntoTheTrawlPartitionWhileThePurseSeinerPicksFromItsOwn() {
     startSimulation(
       """
-      cfr,name_of_vessel,place_of_registration,event,event_start_date,gear
-      A,Vessel A,P1,CEN,2001-01-01,OTB
-      B,Vessel B,P1,CEN,2001-01-01,PS
+      cfr,name_of_vessel,place_of_registration,event,event_start_date,gear,alpha
+      A,Vessel A,P1,CEN,2001-01-01,OTB,0.5
+      B,Vessel B,P1,CEN,2001-01-01,PS,0.25
       """,
       true
     );
@@ -384,7 +429,7 @@ class FishingEventSharingRouteTest {
     startSimulation(
       VESSEL_REGISTER +
         """
-        C,Vessel C,P1,CEN,2001-01-05,PS
+        C,Vessel C,P1,CEN,2001-01-05,PS,0.5
         """,
       true
     );
@@ -409,7 +454,7 @@ class FishingEventSharingRouteTest {
     startSimulation(
       VESSEL_REGISTER +
         """
-        B,Vessel B,P1,DES,2001-01-05,PS
+        B,Vessel B,P1,DES,2001-01-05,PS,0.25
         """,
       true
     );
