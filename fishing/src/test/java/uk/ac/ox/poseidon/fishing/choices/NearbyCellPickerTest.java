@@ -565,12 +565,12 @@ class NearbyCellPickerTest {
       rng
     );
 
-    final Optional<Cell> narrow = picker.apply(null, null);
+    final Optional<Cell> pickedBeforeWidening = picker.apply(null, null);
     maximumWidening.set(2);
-    final Optional<Cell> wide = picker.apply(null, null);
+    final Optional<Cell> pickedAfterWidening = picker.apply(null, null);
 
-    assertThat(narrow).isEmpty();
-    assertThat(wide).contains(new Cell(1, 2));
+    assertThat(pickedBeforeWidening).isEmpty();
+    assertThat(pickedAfterWidening).contains(new Cell(1, 2));
   }
 
   @Test

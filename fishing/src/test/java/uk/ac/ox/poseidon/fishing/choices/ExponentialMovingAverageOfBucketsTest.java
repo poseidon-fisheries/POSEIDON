@@ -102,20 +102,26 @@ class ExponentialMovingAverageOfBucketsTest {
   @Test
   void alphaOutsideTheUnitRangeIsRejectedOnUpdate() {
     final Bucket observation = Bucket.of(a, 4);
-    final LocalDateTime when = LocalDateTime.of(2026, 1, 1, 12, 0);
+    final LocalDateTime observationDateTime = LocalDateTime.of(
+      2026,
+      1,
+      1,
+      12,
+      0
+    );
 
     assertThatIllegalArgumentException().isThrownBy(() ->
       new ExponentialMovingAverageOfBuckets(() -> -0.1).update(
         Optional.of(Bucket.of(a, 10)),
         observation,
-        when
+        observationDateTime
       )
     );
     assertThatIllegalArgumentException().isThrownBy(() ->
       new ExponentialMovingAverageOfBuckets(() -> 1.1).update(
         Optional.of(Bucket.of(a, 10)),
         observation,
-        when
+        observationDateTime
       )
     );
   }
@@ -123,23 +129,35 @@ class ExponentialMovingAverageOfBucketsTest {
   @Test
   void alphaIsReadOnEachUpdate() {
     final AtomicReference<Double> alpha = new AtomicReference<>(0.25);
-    final ExponentialMovingAverageOfBuckets live =
+    final ExponentialMovingAverageOfBuckets rule =
       new ExponentialMovingAverageOfBuckets(alpha::get);
-    final LocalDateTime when = LocalDateTime.of(2026, 1, 1, 12, 0);
+    final LocalDateTime observationDateTime = LocalDateTime.of(
+      2026,
+      1,
+      1,
+      12,
+      0
+    );
 
-    final Bucket slow = live.update(
+    final Bucket updatedAtQuarter = rule.update(
       Optional.of(Bucket.of(a, 10)),
       Bucket.of(a, 4),
-      when
+      observationDateTime
     );
     alpha.set(0.75);
-    final Bucket fast = live.update(
+    final Bucket updatedAtThreeQuarters = rule.update(
       Optional.of(Bucket.of(a, 10)),
       Bucket.of(a, 4),
-      when
+      observationDateTime
     );
 
-    assertThat(slow.getKg(a)).isCloseTo(10 * 0.75 + 4 * 0.25, within(1e-12));
-    assertThat(fast.getKg(a)).isCloseTo(10 * 0.25 + 4 * 0.75, within(1e-12));
+    assertThat(updatedAtQuarter.getKg(a)).isCloseTo(
+      10 * 0.75 + 4 * 0.25,
+      within(1e-12)
+    );
+    assertThat(updatedAtThreeQuarters.getKg(a)).isCloseTo(
+      10 * 0.25 + 4 * 0.75,
+      within(1e-12)
+    );
   }
 }

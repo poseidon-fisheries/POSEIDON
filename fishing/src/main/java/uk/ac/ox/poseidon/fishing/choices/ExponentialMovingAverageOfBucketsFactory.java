@@ -36,8 +36,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 /**
  * An {@link AgentLevelFactory} counterpart of
  * {@link ExponentialMovingAverageOfBuckets}, built via
- * {@link Factories#exponentialMovingAverageOfBuckets}. It gives each agent a
- * rule with the learning rate contextualised for that agent.
+ * {@link Factories#exponentialMovingAverageOfBuckets}.
  *
  * @param <A> the type of the agents it builds for
  */

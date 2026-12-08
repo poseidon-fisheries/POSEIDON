@@ -22,39 +22,35 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 
 /**
  * An {@link UpdateRule} for {@link Bucket}s: an exponential moving
  * average taken species by species, which remembers
  * {@code recollection × (1 − alpha) + observation × alpha} of each species'
- * biomass, with {@code alpha} read on each update. The first observation is remembered unchanged. Thereafter, a
- * species missing from either bucket counts as zero there, so a species that
- * is remembered but not observed decays, and one newly observed enters at
- * {@code alpha} of its observed biomass.
+ * biomass, with {@code alpha} read on each update. The first observation is
+ * remembered unchanged. Thereafter, a species missing from either bucket counts
+ * as zero there, so a species that is remembered but not observed decays, and
+ * one newly observed enters at {@code alpha} of its observed biomass.
  * <p>
  * Every species' content is averaged as
  * {@link uk.ac.ox.poseidon.biology.biomass.Biomass}, so any structure a content
  * has beyond its weight in kilograms is lost.
  */
+@RequiredArgsConstructor(access = PACKAGE)
 public class ExponentialMovingAverageOfBuckets
   implements UpdateRule<Bucket, Bucket>
 {
 
+  /** The weight of a new observation, between 0 and 1, read on each update. */
   private final Supplier<Double> alpha;
-
-  /**
-   * @param alpha the weight of a new observation, between 0 and 1, read on
-   *              each update
-   */
-  ExponentialMovingAverageOfBuckets(final Supplier<Double> alpha) {
-    this.alpha = alpha;
-  }
 
   @Override
   public Bucket update(

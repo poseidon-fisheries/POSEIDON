@@ -38,7 +38,7 @@ import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link RandomPoisson}, built
- * via {@link Factories#randomPoisson}. Its mean is read on each draw.
+ * via {@link Factories#randomPoisson}.
  *
  * @param <S> the scope type
  * @param <C> the context type of the draw
