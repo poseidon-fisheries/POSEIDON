@@ -60,7 +60,11 @@ import uk.ac.ox.poseidon.core.utils.Literals;
  * <p>
  * The scope parameter must be {@link Scope} or a type variable bounded by
  * {@code Scope} itself. A factory whose build needs a narrower scope
- * declares its level with a level base class.
+ * declares its level with a level base class. A factory that only needs an
+ * input resolvable in a narrower scope, such as the simulation's random
+ * number generator, stays derived: its helper method bounds the type variable
+ * and supplies that input, which then keeps the derived level at least that
+ * narrow.
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
