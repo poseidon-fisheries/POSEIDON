@@ -60,7 +60,7 @@ final class BiomassGridsFactoryTest {
   private final Allocator allocator = Map.of(FIRST, 4.0, SECOND, 9.0)::get;
 
   @BeforeEach
-  void setUpStore() {
+  void giveTheSimulationComponents() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
   }
 

@@ -51,9 +51,9 @@ class VesselEventListenerFactoryTest {
 
   private static Vessel newVessel() {
     final EventManager eventManager = new SimpleEventManager();
-    final Components store = new Components();
+    final Components components = new Components();
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getFactoryComponents()).thenReturn(store);
+    when(vessel.getFactoryComponents()).thenReturn(components);
     when(vessel.getEventManager()).thenReturn(eventManager);
     return vessel;
   }

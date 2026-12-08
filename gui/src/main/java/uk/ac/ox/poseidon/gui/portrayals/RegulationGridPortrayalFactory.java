@@ -260,11 +260,11 @@ public class RegulationGridPortrayalFactory
       // neither exposes a model lookup nor builds gear during portrayal.
       final Object component;
       try {
-        final Map<?, ?> storedComponents = (Map<?, ?>) COMPONENTS.get(
+        final Map<?, ?> componentsByFactory = (Map<?, ?>) COMPONENTS.get(
           vessel.getFactoryComponents()
         );
         final ComponentSource<?, ?> source = gear;
-        final Object entry = storedComponents.get(source);
+        final Object entry = componentsByFactory.get(source);
         component =
           source instanceof ComponentSelector<?, ?> &&
           entry instanceof final Supplier<?> selection

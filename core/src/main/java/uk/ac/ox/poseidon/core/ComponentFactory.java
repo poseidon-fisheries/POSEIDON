@@ -74,7 +74,7 @@ public abstract class ComponentFactory<
   // Transient, so that it is not a property: SnakeYAML doesn't write it,
   // equality ignores it, and, being final and initialised, it is not a
   // builder parameter, so a copy made through toBuilder() starts empty.
-  private final transient Components globalStore = new Components();
+  private final transient Components globalComponents = new Components();
 
   /**
    * Returns the product held for {@code scope}'s owner at this factory's
@@ -106,7 +106,7 @@ public abstract class ComponentFactory<
     final C product;
     if (level == Scope.class) {
       synchronized (this) {
-        product = getFrom(globalStore, widened);
+        product = getFrom(globalComponents, widened);
       }
     } else {
       product = getFrom(
@@ -125,13 +125,13 @@ public abstract class ComponentFactory<
   }
 
   // Looked up, built and then stored, not filled in one call: the build asks
-  // for its inputs, which may be stored in the same store.
-  private C getFrom(final Components store, final Scope scope) {
-    if (!store.contains(this)) {
+  // for its inputs, which may be kept in the same components.
+  private C getFrom(final Components components, final Scope scope) {
+    if (!components.contains(this)) {
       final var enclosingBuild = CURRENT_BUILD_FACTORY_CLASS.get();
       CURRENT_BUILD_FACTORY_CLASS.set(getClass());
       try {
-        store.put(this, newInstance(buildScope(scope)));
+        components.put(this, newInstance(buildScope(scope)));
       } finally {
         if (enclosingBuild == null) {
           CURRENT_BUILD_FACTORY_CLASS.remove();
@@ -140,7 +140,7 @@ public abstract class ComponentFactory<
         }
       }
     }
-    return store.get(this);
+    return components.get(this);
   }
 
   /**

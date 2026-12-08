@@ -36,9 +36,9 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
- * A store ends with its owner, running its teardowns in reverse order, and an
- * ended store refuses every later use; a
- * finished simulation, with the products in its store, goes once nothing
+ * Components end with their owner, running its teardowns in reverse order, and ended
+ * components refuse every later use; a
+ * finished simulation, with the products in its components, goes once nothing
  * references it, even though its scenario lives on.
  */
 class ComponentsTest {
@@ -47,37 +47,39 @@ class ComponentsTest {
 
   @Test
   void anEndedStoreRefusesEveryUse() {
-    final Components store = new Components();
-    store.put(factory, new Product(null));
-    store.end();
+    final Components components = new Components();
+    components.put(factory, new Product(null));
+    components.end();
 
-    assertThatThrownBy(() -> store.contains(factory)).isInstanceOf(
+    assertThatThrownBy(() -> components.contains(factory)).isInstanceOf(
       IllegalStateException.class
     );
-    assertThatThrownBy(() -> store.get(factory)).isInstanceOf(
+    assertThatThrownBy(() -> components.get(factory)).isInstanceOf(
       IllegalStateException.class
     );
     assertThatThrownBy(() ->
-      store.put(factory, new Product(null))
+      components.put(factory, new Product(null))
     ).isInstanceOf(IllegalStateException.class);
-    assertThatThrownBy(() -> store.addTeardown(() -> {})).isInstanceOf(
+    assertThatThrownBy(() -> components.addTeardown(() -> {})).isInstanceOf(
       IllegalStateException.class
     );
-    assertThatThrownBy(store::end).isInstanceOf(IllegalStateException.class);
+    assertThatThrownBy(components::end).isInstanceOf(
+      IllegalStateException.class
+    );
   }
 
   @Test
-  void endingAStoreRunsItsTeardownsInReverseOrderBeforeDroppingItsProducts() {
-    final Components store = new Components();
+  void endingComponentsRunsTheirTeardownsInReverseOrderBeforeDroppingTheirProducts() {
+    final Components components = new Components();
     final List<String> run = new ArrayList<>();
-    store.put(factory, new Product(null));
-    store.addTeardown(() -> run.add("first"));
-    store.addTeardown(() -> {
+    components.put(factory, new Product(null));
+    components.addTeardown(() -> run.add("first"));
+    components.addTeardown(() -> {
       run.add("second");
-      assertThat(store.contains(factory)).isTrue();
+      assertThat(components.contains(factory)).isTrue();
     });
-    store.addTeardown(() -> run.add("third"));
-    store.end();
+    components.addTeardown(() -> run.add("third"));
+    components.end();
 
     assertThat(run).containsExactly("third", "second", "first");
   }
@@ -130,7 +132,7 @@ class ComponentsTest {
     return reference.get() == null;
   }
 
-  /** Holds its simulation, which goes only with the store keeping it. */
+  /** Holds its simulation, which goes only with the components keeping it. */
   @Value
   static final class Product {
 

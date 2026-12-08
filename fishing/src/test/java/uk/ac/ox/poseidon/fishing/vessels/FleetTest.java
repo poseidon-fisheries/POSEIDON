@@ -79,12 +79,12 @@ class FleetTest {
   private final AgentRegistry<Vessel, String> endRecorder = (vessel, item) ->
     () ->
       events.add("end " + item);
-  /** Built into the vessel's own store by the first build that reaches it. */
+  /** Built into the vessel's own components by the first build that reaches it. */
   private final AgentLevelFactory<Vessel, Object> vesselMemory =
     new AgentLevelFactory<>() {
       @Override
       protected Object newInstance(final AgentScope<Vessel> scope) {
-        scope.register(endRecorder, "vessel store");
+        scope.register(endRecorder, "vessel memory");
         return new Object();
       }
     };
@@ -173,7 +173,7 @@ class FleetTest {
     assertThat(events).containsExactly(
       "end hold",
       "end gear",
-      "end vessel store",
+      "end vessel memory",
       "end behaviour",
       "off the field",
       "exit V1"

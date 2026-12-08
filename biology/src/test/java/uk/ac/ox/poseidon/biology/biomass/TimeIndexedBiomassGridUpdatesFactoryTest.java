@@ -54,9 +54,9 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
     new Envelope(0, 1, 0, 1)
   );
 
-  private final Simulation simulation = simulationWithAStore();
+  private final Simulation simulation = simulationWithComponents();
 
-  private static Simulation simulationWithAStore() {
+  private static Simulation simulationWithComponents() {
     final Simulation simulation = mock(Simulation.class);
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     return simulation;

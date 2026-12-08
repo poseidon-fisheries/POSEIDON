@@ -82,11 +82,11 @@ public abstract class BiomassHold implements Hold {
   }
 
   /**
-   * Makes the store of {@code scope} refuse to end while {@code hold} holds
+   * Makes the components of {@code scope} refuse to end while {@code hold} holds
    * catch: a component holding catch is never dropped, so it never needs to
    * hand its catch over.
    *
-   * @throws IllegalStateException when the store ends, if {@code hold} is not
+   * @throws IllegalStateException when the components end, if {@code hold} is not
    *                               empty, naming the vessel and the mass
    */
   static void refuseToEndWithCatch(

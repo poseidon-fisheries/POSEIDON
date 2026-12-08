@@ -69,9 +69,9 @@ class GenericAgentLevelFactoryTest {
   );
 
   private static Vessel newVessel() {
-    final Components store = new Components();
+    final Components components = new Components();
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getFactoryComponents()).thenReturn(store);
+    when(vessel.getFactoryComponents()).thenReturn(components);
     when(vessel.getEventManager()).thenReturn(new SimpleEventManager());
     return vessel;
   }

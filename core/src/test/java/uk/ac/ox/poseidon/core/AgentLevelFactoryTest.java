@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * A factory building one component per agent receives the agent's scope, and
- * what its build registers for the agent lasts until the agent's store ends.
+ * what its build registers for the agent lasts until the agent's components end.
  */
 class AgentLevelFactoryTest {
 

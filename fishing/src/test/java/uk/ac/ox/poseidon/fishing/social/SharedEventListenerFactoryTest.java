@@ -76,7 +76,7 @@ class SharedEventListenerFactoryTest {
   }
 
   @BeforeEach
-  void giveTheMocksStoresAndPresence() {
+  void giveTheMocksComponentsAndPresence() {
     when(a.getFactoryComponents()).thenReturn(new Components());
     when(b.getFactoryComponents()).thenReturn(new Components());
     when(a.isPresent()).thenReturn(true);

@@ -60,7 +60,7 @@ class SocialNetworkFactoryTest {
   private final SocialNetworkFactory factory = socialNetwork(globally(fleet));
 
   @BeforeEach
-  void giveTheMocksStores() {
+  void giveTheMocksComponents() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(otherSimulation.getFactoryComponents()).thenReturn(new Components());

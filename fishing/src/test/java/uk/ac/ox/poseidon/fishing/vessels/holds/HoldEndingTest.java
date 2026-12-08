@@ -49,11 +49,11 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
-/** A hold that still holds catch refuses to have its store ended. */
-class HoldStoreTest {
+/** A hold that still holds catch refuses to end with its vessel's components. */
+class HoldEndingTest {
 
   private final Vessel vessel = mock(Vessel.class);
-  private final Components store = new Components();
+  private final Components components = new Components();
   private final AgentScope<Vessel> scope = AgentScope.of(
     mock(SimulationScope.class),
     vessel
@@ -61,7 +61,7 @@ class HoldStoreTest {
 
   @BeforeEach
   void giveTheVesselItsComponents() {
-    when(vessel.getFactoryComponents()).thenReturn(store);
+    when(vessel.getFactoryComponents()).thenReturn(components);
   }
 
   static Stream<Factory<? super AgentScope<Vessel>, ? extends Hold>> holds() {
@@ -92,7 +92,7 @@ class HoldStoreTest {
       )
     );
 
-    assertThatThrownBy(store::end)
+    assertThatThrownBy(components::end)
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("V1")
       .hasMessageContaining("12.5");
@@ -105,6 +105,6 @@ class HoldStoreTest {
   ) {
     resolve(holdFactory, scope).get();
 
-    assertThatCode(store::end).doesNotThrowAnyException();
+    assertThatCode(components::end).doesNotThrowAnyException();
   }
 }

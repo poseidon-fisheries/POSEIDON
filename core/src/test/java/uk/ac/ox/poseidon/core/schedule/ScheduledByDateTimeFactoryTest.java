@@ -46,7 +46,7 @@ class ScheduledByDateTimeFactoryTest {
   private final Simulation simulation = mock(Simulation.class);
 
   @BeforeEach
-  void giveTheMocksStores() {
+  void giveTheMocksComponents() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
   }
 

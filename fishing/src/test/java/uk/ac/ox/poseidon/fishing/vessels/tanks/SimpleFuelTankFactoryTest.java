@@ -44,7 +44,7 @@ class SimpleFuelTankFactoryTest {
   private final Vessel otherVessel = mock(Vessel.class);
 
   @BeforeEach
-  void giveTheMocksStores() {
+  void giveTheMocksComponents() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(otherVessel.getFactoryComponents()).thenReturn(new Components());

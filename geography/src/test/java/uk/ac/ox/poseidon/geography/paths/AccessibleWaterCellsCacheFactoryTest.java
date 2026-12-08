@@ -44,7 +44,7 @@ class AccessibleWaterCellsCacheFactoryTest {
   private final Simulation otherSimulation = mock(Simulation.class);
 
   @BeforeEach
-  void giveTheMocksStores() {
+  void giveTheMocksComponents() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(otherSimulation.getFactoryComponents()).thenReturn(new Components());
   }
