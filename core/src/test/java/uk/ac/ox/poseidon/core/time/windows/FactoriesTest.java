@@ -29,13 +29,17 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.core.time.Factories.monthDay;
 import static uk.ac.ox.poseidon.core.time.Factories.time;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.dailyTimeWindow;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.durationUntilTimeWindowOpens;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.withinTimeWindow;
+import static uk.ac.ox.poseidon.core.time.windows.Factories.yearlyTimeWindow;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.Month;
+import java.time.MonthDay;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -124,5 +128,42 @@ class FactoriesTest {
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining(NOON.toString())
       .hasMessageContaining(ONE_OFF.getClass().getName());
+  }
+
+  @Test
+  void monthDayBuildsAMonthDayFactoryFromANumberOrAMonth() {
+    assertThat(resolve(monthDay(3, 1), GLOBAL_SCOPE).get()).isEqualTo(
+      MonthDay.of(Month.MARCH, 1)
+    );
+    assertThat(
+      resolve(monthDay(Month.APRIL, 30), GLOBAL_SCOPE).get()
+    ).isEqualTo(MonthDay.of(4, 30));
+  }
+
+  @Test
+  void yearlyTimeWindowOverFixedDaysWorksWithTheWindowHelpers() {
+    final var season = yearlyTimeWindow(
+      monthDay(Month.MARCH, 1),
+      monthDay(Month.APRIL, 30)
+    );
+    final ReporterFactory<Scope, Object, Integer, LocalDateTime> docking =
+      globalReporter((context, days) -> LocalDateTime.of(2000, 5, 1, 10, 0));
+
+    final Reporter<Object, Object, Boolean> inSeason = resolve(
+      condition(dateTime, withinTimeWindow(season)),
+      GLOBAL_SCOPE
+    ).get();
+    final Reporter<Object, Integer, Duration> wait = resolve(
+      durationUntilTimeWindowOpens(docking, season),
+      GLOBAL_SCOPE
+    ).get();
+
+    assertThat(inSeason.apply(null, null)).isTrue();
+    assertThat(wait.apply(null, 0)).isEqualTo(
+      Duration.between(
+        LocalDateTime.of(2000, 5, 1, 10, 0),
+        LocalDateTime.of(2001, 3, 1, 0, 0)
+      )
+    );
   }
 }

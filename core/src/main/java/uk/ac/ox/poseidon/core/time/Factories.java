@@ -29,6 +29,7 @@ import static uk.ac.ox.poseidon.core.utils.Preconditions.checkWholeSeconds;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Month;
 import java.time.Period;
 import java.time.temporal.TemporalAmount;
 import uk.ac.ox.poseidon.core.Factory;
@@ -151,6 +152,32 @@ public final class Factories {
     final int second
   ) {
     return new TimeFactory(hour, minute, second);
+  }
+
+  /**
+   * @param month      the month, from 1 (January) to 12
+   * @param dayOfMonth the day of the month
+   * @return a {@link MonthDayFactory} for the given day of the year
+   * @see MonthDayFactory
+   */
+  public static MonthDayFactory monthDay(
+    final int month,
+    final int dayOfMonth
+  ) {
+    return new MonthDayFactory(month, dayOfMonth);
+  }
+
+  /**
+   * @param month      the month
+   * @param dayOfMonth the day of the month
+   * @return a {@link MonthDayFactory} for the given day of the year
+   * @see MonthDayFactory
+   */
+  public static MonthDayFactory monthDay(
+    final Month month,
+    final int dayOfMonth
+  ) {
+    return new MonthDayFactory(month, dayOfMonth);
   }
 
   /**

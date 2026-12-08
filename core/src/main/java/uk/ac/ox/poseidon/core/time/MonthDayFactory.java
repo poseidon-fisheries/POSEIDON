@@ -36,9 +36,10 @@ import uk.ac.ox.poseidon.core.Scope;
  * A {@link GlobalLevelFactory} for a fixed {@link MonthDay} (a
  * month/day-of-month pair with no year, e.g. for recurring yearly dates). No
  * separate plain component class here: the produced value is a bare JDK type,
- * with no wrapper to carry documentation. Not currently reachable via
- * {@code time.Factories} — construct directly, via {@link #parse}, or as a YAML
- * bean.
+ * with no wrapper to carry documentation. Built via
+ * {@link Factories#monthDay(int, int)} or
+ * {@link Factories#monthDay(java.time.Month, int)}, via {@link #parse}, or as a
+ * YAML bean.
  */
 @Getter
 @ToString

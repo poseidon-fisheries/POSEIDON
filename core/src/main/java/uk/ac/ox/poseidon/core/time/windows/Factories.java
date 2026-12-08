@@ -26,9 +26,11 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.MonthDay;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.time.MonthDayFactory;
 import uk.ac.ox.poseidon.core.time.TimeFactory;
 
 /**
@@ -76,6 +78,47 @@ public final class Factories {
     final ReporterFactory<? super S, ? super C, ? super Void, LocalTime> endTime
   ) {
     return new DailyTimeWindowFactory<>(startTime, endTime);
+  }
+
+  /**
+   * @param startDay the day of the year the window opens, inclusive
+   * @param endDay   the day of the year the window closes, inclusive; before
+   *                 the start, the window spans the new year
+   * @return a factory for a {@link YearlyTimeWindow} over fixed days
+   * @see YearlyTimeWindow
+   */
+  public static <S extends Scope, C> YearlyTimeWindowFactory<
+    S,
+    C
+  > yearlyTimeWindow(
+    final MonthDayFactory startDay,
+    final MonthDayFactory endDay
+  ) {
+    return yearlyTimeWindow(constant(startDay), constant(endDay));
+  }
+
+  /**
+   * @param startDay the day of the year the window opens, inclusive, read on
+   *                 every query
+   * @param endDay   the day of the year the window closes, inclusive, read on
+   *                 every query; before the start, the window spans the new
+   *                 year
+   * @return a factory for a {@link YearlyTimeWindow}
+   * @see YearlyTimeWindow
+   */
+  public static <S extends Scope, C> YearlyTimeWindowFactory<
+    S,
+    C
+  > yearlyTimeWindow(
+    final ReporterFactory<
+      ? super S,
+      ? super C,
+      ? super Void,
+      MonthDay
+    > startDay,
+    final ReporterFactory<? super S, ? super C, ? super Void, MonthDay> endDay
+  ) {
+    return new YearlyTimeWindowFactory<>(startDay, endDay);
   }
 
   /**
