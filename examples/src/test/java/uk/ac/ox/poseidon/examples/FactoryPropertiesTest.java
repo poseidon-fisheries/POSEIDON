@@ -39,6 +39,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Literals;
 
@@ -233,7 +234,13 @@ class FactoryPropertiesTest {
   /** A plain bean, neither a factory nor a literal. */
   public static final class Bean {}
 
-  public abstract static class TestFactory implements Factory<Scope, Object> {}
+  public abstract static class TestFactory extends GlobalLevelFactory<Object> {
+
+    @Override
+    protected Object newInstance(final Scope scope) {
+      return new Object();
+    }
+  }
 
   public static final class PlainBeanFactory extends TestFactory {
 

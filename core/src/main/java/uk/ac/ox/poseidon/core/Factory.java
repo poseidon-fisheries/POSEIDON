@@ -23,17 +23,15 @@
 package uk.ac.ox.poseidon.core;
 
 /**
- * The core declarative-configuration-to-runtime-object producer of the
- * Factory/Scenario pattern (see {@code docs/agents/architecture.md}): resolves
- * to a {@code P} given a {@code Scope}. Most simulation components are
- * expressed as a {@link Factory} implementation (typically extending
- * {@link ComponentFactory}) plus a plain value/config class, so scenarios can be
- * built either programmatically or deserialized from YAML. Scenario-building
- * code composes {@code Factory}-returning static helpers only; resolving the
- * graph is the framework's job at simulation-start time, and a build obtains
- * its inputs with {@link Scope#resolve}.
+ * A declarative description of a component, the type scenarios declare their
+ * factory fields and parameters with (see {@code docs/agents/architecture.md}).
+ * Every factory is a {@link ComponentFactory}: core resolves it with
+ * {@link Scope#resolve}, and refuses a factory of any other class. Interfaces
+ * such as {@link ReporterFactory} extend this one to name what a component
+ * factory builds. Scenario-building code composes {@code Factory}-returning
+ * static helpers; a build obtains its inputs with {@link Scope#resolve}.
  *
- * @param <S> the scope this factory resolves against
+ * @param <S> scopes that may resolve this factory
  * @param <P> the type of the product
  */
 public interface Factory<S extends Scope, P> extends ComponentSource<S, P> {}

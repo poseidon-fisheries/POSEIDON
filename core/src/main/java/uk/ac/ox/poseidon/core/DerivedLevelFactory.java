@@ -47,15 +47,16 @@ import uk.ac.ox.poseidon.core.utils.Literals;
 /**
  * A {@link Factory} whose level is derived from its inputs. It takes their
  * narrowest level, or global if it has none. A context-level input, directly
- * or through other derived factories, keeps the asking scope. An input of
- * unknown level also keeps it.
+ * or through other derived factories, keeps the asking scope.
  * <p>
  * Inputs are readable bean properties typed as component sources in the
  * factory's own scope parameter or a parameterised scope, including sources
  * in collections and map values. A source typed on a different,
  * non-parameterised scope class is a held child. Construction rejects
  * property types that can hide sources, such as raw collections, factory
- * map keys and wrappers other than collections or maps.
+ * map keys and wrappers other than collections or maps. Resolving the
+ * factory fails if an input is neither a {@link ComponentFactory} nor a
+ * {@link ComponentSelector}.
  * <p>
  * The scope parameter must be {@link Scope} or a type variable bounded by
  * {@code Scope} itself. A factory whose build needs a narrower scope
@@ -98,11 +99,7 @@ public abstract class DerivedLevelFactory<
       inputs().anyMatch(input ->
         input instanceof final DerivedLevelFactory<?, ?> derived
           ? derived.requiresAskingScope.get()
-          : input instanceof ContextLevelFactory ||
-            !(
-              input instanceof ComponentFactory ||
-              input instanceof ComponentSelector
-            )
+          : input instanceof ContextLevelFactory
       )
     );
 
@@ -154,15 +151,30 @@ public abstract class DerivedLevelFactory<
       case ContextLevelFactory<?, ?> _ -> SimulationScope.class;
       case final ComponentFactory<?, ?, ?> declared -> declared.scopeClass();
       case ComponentSelector<?, ?> _ -> AgentScope.class;
-      default -> null;
+      default -> throw new IllegalStateException(
+        "Unknown component source: " + input.getClass().getName()
+      );
     };
   }
 
   private Stream<Object> inputs() {
     return INPUT_READ_METHODS.get(getClass())
       .stream()
-      .map(this::read)
-      .flatMap(DerivedLevelFactory::factoriesIn);
+      .flatMap(readMethod ->
+        factoriesIn(read(readMethod)).map(input -> checked(readMethod, input))
+      );
+  }
+
+  private Object checked(final Method readMethod, final Object input) {
+    checkState(
+      input instanceof ComponentFactory || input instanceof ComponentSelector,
+      "Property read by %s of %s holds %s, which is neither a " +
+        "ComponentFactory nor a ComponentSelector",
+      readMethod.getName(),
+      getClass().getName(),
+      input.getClass().getName()
+    );
+    return input;
   }
 
   private Object read(final Method readMethod) {

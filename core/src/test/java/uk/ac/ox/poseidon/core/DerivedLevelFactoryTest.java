@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -220,10 +221,9 @@ class DerivedLevelFactoryTest {
     extends DerivedLevelFactory<Scope, Object>
   {
 
-    private final ComponentSource<? super Scope, ?> input = new ComponentSource<
-      Scope,
-      Object
-    >() {};
+    private final ComponentSource<? super Scope, ?> input = globally(
+      new Object()
+    );
 
     public ComponentSource<? super Scope, ?> getInput() {
       return input;
@@ -240,8 +240,9 @@ class DerivedLevelFactoryTest {
     extends DerivedLevelFactory<Scope, Object>
   {
 
-    private final Factory<? super SchedulingScope, ?> childFactory =
-      new Factory<SchedulingScope, Object>() {};
+    private final Factory<? super SchedulingScope, ?> childFactory = globally(
+      new Object()
+    );
 
     public Factory<? super SchedulingScope, ?> getChildFactory() {
       return childFactory;

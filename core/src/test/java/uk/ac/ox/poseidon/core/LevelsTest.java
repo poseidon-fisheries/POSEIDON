@@ -184,7 +184,7 @@ class LevelsTest {
   void aDerivedFactoryIgnoresTheLevelOfAChildItHolds() {
     final DerivedProductFactory<Scope> factory = new DerivedProductFactory<>(
       new GlobalProductFactory(),
-      new Factory<SchedulingScope, Object>() {}
+      new SimulationProductFactory()
     );
 
     assertThat(resolve(factory, firstScope).get()).isSameAs(
@@ -193,16 +193,20 @@ class LevelsTest {
   }
 
   @Test
-  void aDerivedFactoryWithAnInputOfNoReadableLevelTakesTheLevelOfItsScope() {
+  void aDerivedFactoryWithAnInputThatIsNotAComponentFactoryIsRefused() {
     final DerivedProductFactory<SimulationScope<?>> factory =
       new DerivedProductFactory<>(
         new Factory<SimulationScope<?>, Object>() {},
         null
       );
 
-    assertThat(resolve(factory, firstScope).get()).isNotSameAs(
-      resolve(factory, secondScope).get()
-    );
+    assertThatThrownBy(() -> resolve(factory, firstScope))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining("getInput")
+      .hasMessageContaining(DerivedProductFactory.class.getName())
+      .hasMessageContaining(
+        "neither a ComponentFactory nor a ComponentSelector"
+      );
   }
 
   @Test
@@ -316,7 +320,7 @@ class LevelsTest {
 
     @Override
     protected Product newInstance(final S scope) {
-      if (input instanceof ComponentFactory) {
+      if (input != null) {
         resolve(input, scope).get();
       }
       return new Product(scope.getClass());

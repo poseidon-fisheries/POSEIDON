@@ -30,6 +30,8 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapEntry;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import java.io.IOException;
@@ -63,14 +65,16 @@ class FactoryLiteralChecksTest {
     }
   }
 
-  private static final Factory<Scope, Object> A_FACTORY = new Factory<>() {};
+  private static final Factory<Scope, Object> A_FACTORY = globally(
+    new Object()
+  );
 
-  private static <S extends Scope> Factory<S, Map<Object, Object>> aMap() {
-    return new Factory<>() {};
+  private static Factory<Scope, Map<Object, Object>> aMap() {
+    return globally(Map.of());
   }
 
   private static ReporterFactory<Scope, Object, Object, Object> aKey() {
-    return new ReporterFactory<>() {};
+    return globalReporter((context, input) -> input);
   }
 
   private static Stream<Object> literals() {
