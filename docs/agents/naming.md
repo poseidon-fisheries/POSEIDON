@@ -90,20 +90,25 @@ Name a field after its full domain type in lower camel case (`OptionValues` →
 when two fields of a class have the same type. A random number generator is
 `rng` everywhere: fields, parameters, local variables and factory helpers.
 
-## Reporter and function fields
+## Reporter and function names
+
+These rules cover every name that holds a reporter or function: fields,
+parameters, factory fields, helper parameters and scenario variables.
 
 - A bare noun of the result is fine when the reporter or function reads it off
   its context (`hourlyCost`: vessel → its hourly cost, like `mortalityRate` and
   `referenceDateTime`).
-- When it computes a result from an input, a bare noun misleads (`getRoute()`
-  suggests one `Route`): use a light role name (`routeFunction`, following
-  `actionFunction`) or the domain concept's name (`routeCosts`).
+- When its result depends on an input, a bare noun misleads: it reads as one
+  value (`getRoute()` suggests one `Route`). Name the input the result depends
+  on (`travelTimeToCell`), or use the domain concept's name (`routeCosts`) or a
+  light role name (`routeFunction`, following `actionFunction`).
 - Don't mark a name as a function: the type and `.apply(...)` show it. When a
   component holds both a function and the result it got from it, the result
   takes the plain name and the function takes `…Source` (`TravelAlongPath`:
   `destinationSource` and `destination`). Factory fields and helper parameters,
-  which only hold the function, keep the plain name. First, avoid holding the
-  result at all when it need not be read before use.
+  which only hold the function, take its name without `…Source`, with the input
+  still named. First, avoid holding the result at all when it need not be read
+  before use.
 - Keep similar concepts visibly distinct (the trip cost paid, the travel cost in
   the valuation, the route cost).
 
