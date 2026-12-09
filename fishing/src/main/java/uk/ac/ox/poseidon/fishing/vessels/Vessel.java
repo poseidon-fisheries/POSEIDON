@@ -761,9 +761,8 @@ public class Vessel implements Oriented2D, Agent {
   }
 
   /**
-   * Ends the current trip, charging {@code tripCosts} to it (see
-   * {@link Trip#endTrip}), and folds its account into the vessel's own. Only
-   * a {@link TripBlock} closes a trip.
+   * Lets the current trip charge its costs and settle with the vessel, then
+   * clears it. Only a {@link TripBlock} closes a trip.
    *
    * @param trip        the trip to end, which must be the current trip
    * @param endDateTime when the trip ends
@@ -781,7 +780,6 @@ public class Vessel implements Oriented2D, Agent {
       id
     );
     currentTrip.endTrip(endDateTime, tripCosts);
-    this.account.add(currentTrip.getAccount());
     this.currentTrip = null;
   }
 }

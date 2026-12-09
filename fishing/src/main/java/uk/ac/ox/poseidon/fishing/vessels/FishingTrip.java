@@ -32,6 +32,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import lombok.NonNull;
+import org.joda.money.CurrencyUnit;
+import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
@@ -82,12 +84,14 @@ public class FishingTrip extends Trip {
   }
 
   @Override
-  FishingTripEndEvent newEndEvent() {
+  FishingTripEndEvent newEndEvent(
+    final ImmutableMap<CurrencyUnit, Money> profitByCurrency
+  ) {
     return new FishingTripEndEvent(
       getVessel(),
       getEndDateTime(),
       ImmutableList.copyOf(getDestinations()),
-      ImmutableMap.copyOf(getAccount().getBalances()),
+      profitByCurrency,
       getTotalTimeAtSea()
     );
   }

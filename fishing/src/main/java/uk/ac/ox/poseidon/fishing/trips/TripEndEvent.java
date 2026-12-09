@@ -52,8 +52,7 @@ public class TripEndEvent implements TripEvent {
   ImmutableList<Destination> destinations;
 
   /**
-   * The balances of the trip's account, one per currency, once the trip's
-   * costs were charged.
+   * The trip's profit in each currency, as defined by {@link Trip}.
    */
   ImmutableMap<CurrencyUnit, Money> balances;
 

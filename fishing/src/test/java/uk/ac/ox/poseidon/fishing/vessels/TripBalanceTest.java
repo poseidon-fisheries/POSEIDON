@@ -56,6 +56,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
@@ -74,6 +75,7 @@ import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
+import uk.ac.ox.poseidon.fishing.choices.ProfitPerHour;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStation;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
 import uk.ac.ox.poseidon.fishing.market.MarketGrid;
@@ -88,6 +90,7 @@ import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPath;
 import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
+import uk.ac.ox.poseidon.fishing.vessels.accounts.FixedCostCollector;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHold;
@@ -259,14 +262,21 @@ class TripBalanceTest {
       )
     );
     final var tree = new BehaviorTree<>(tripBlock, vessel);
+    final Fleet fleet = mock(Fleet.class);
+    when(fleet.getVessels()).thenReturn(Set.of(vessel));
+    final var fixedCostCollector = new FixedCostCollector(fleet, (_, _) ->
+      Money.of(CurrencyUnit.EUR, 30)
+    );
 
     tree.step();
+    assertThat(vessel.isAtSea()).isTrue();
+    fixedCostCollector.step(simulation);
     for (int step = 0; step < 10 && tree.getStatus() == RUNNING; step++) {
       final Duration elapsed = nextStepDuration.getAndSet(null);
       assertThat(elapsed).isNotNull();
       assertThat(vessel.getAccount().getBalances()).containsEntry(
         CurrencyUnit.EUR,
-        Money.of(CurrencyUnit.EUR, 1000)
+        Money.of(CurrencyUnit.EUR, 970)
       );
       now.updateAndGet(time -> time.plus(elapsed));
       tree.step();
@@ -329,11 +339,15 @@ class TripBalanceTest {
       });
     assertThat(tank.getCurrentFuelInLitres()).isEqualTo(100.0);
     final Money profit = Money.of(CurrencyUnit.EUR, fishAvailable ? 100 : -100);
-    assertThat(trip.getAccount().getBalances()).containsOnly(
+    final var tripEndEvent = completed.getFirst();
+    assertThat(tripEndEvent.getBalances()).containsOnly(
       Map.entry(CurrencyUnit.EUR, profit)
     );
+    assertThat(new ProfitPerHour().apply(null, tripEndEvent)).isEqualTo(
+      fishAvailable ? 25.0 : -25.0
+    );
     assertThat(vessel.getAccount().getBalances()).containsOnly(
-      Map.entry(CurrencyUnit.EUR, Money.of(CurrencyUnit.EUR, 1000).plus(profit))
+      Map.entry(CurrencyUnit.EUR, Money.of(CurrencyUnit.EUR, 970).plus(profit))
     );
     assertThat(trip.getTotalTimeAtSea()).isEqualTo(Duration.ofHours(4));
     assertThat(trip.getEndDateTime()).isEqualTo(

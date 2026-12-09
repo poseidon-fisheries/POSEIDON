@@ -37,9 +37,7 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStation;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
-import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.accounts.Account;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class RefuelTest {
@@ -72,8 +70,6 @@ class RefuelTest {
 
   private static Vessel vesselDockedAt(final Port port) {
     final Vessel vessel = vesselCruisingAtTenKph();
-    final Trip trip = vessel.getCurrentTrip();
-    when(trip.getAccount()).thenReturn(mock(Account.class));
     when(vessel.isDocked()).thenReturn(true);
     when(vessel.getPortDockedAt()).thenReturn(port);
     return vessel;

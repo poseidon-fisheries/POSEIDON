@@ -214,9 +214,9 @@ class TripBlockTest {
 
     treeOver(tripBlock).step();
 
-    assertThat(
-      task.tripsSeen.getFirst().getAccount().getBalances()
-    ).containsExactly(entry(CurrencyUnit.EUR, Money.of(CurrencyUnit.EUR, -7)));
+    assertThat(vessel.getAccount().getBalances()).containsExactly(
+      entry(CurrencyUnit.EUR, Money.of(CurrencyUnit.EUR, -7))
+    );
   }
 
   @Test

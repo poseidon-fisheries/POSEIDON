@@ -50,6 +50,7 @@ import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripEvent;
+import uk.ac.ox.poseidon.fishing.vessels.accounts.Account;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -68,6 +69,7 @@ class TripRecordingTest {
     when(vessel.getVesselField()).thenReturn(field);
     when(field.getModelGrid()).thenReturn(grid);
     when(vessel.getEventManager()).thenReturn(new SimpleEventManager());
+    when(vessel.getAccount()).thenReturn(new Account());
     when(vessel.isDocked()).thenReturn(true);
     return new FishingTrip(vessel, port, cellDestination ? CELL : port, START);
   }
@@ -170,7 +172,7 @@ class TripRecordingTest {
   @Test
   void profitUsesTheFinalAccountAndTimeAtSea() {
     final FishingTrip trip = trip(true);
-    trip.getAccount().add(Money.of(CurrencyUnit.EUR, 120));
+    trip.recordRevenue(Money.of(CurrencyUnit.EUR, 120));
     final List<Double> profits = new ArrayList<>();
     trip
       .getEventManager()
@@ -227,8 +229,8 @@ class TripRecordingTest {
   @Test
   void multipleCurrenciesFail() {
     final FishingTrip trip = trip(true);
-    trip.getAccount().add(Money.of(CurrencyUnit.EUR, 10));
-    trip.getAccount().add(Money.of(CurrencyUnit.USD, 20));
+    trip.recordRevenue(Money.of(CurrencyUnit.EUR, 10));
+    trip.recordRevenue(Money.of(CurrencyUnit.USD, 20));
     final List<TripEndEvent> ends = endEventsOf(trip);
     dock(trip, START.plusHours(1));
     trip.endTrip(START.plusHours(2), List.of());
@@ -240,12 +242,12 @@ class TripRecordingTest {
   @Test
   void anEndEventKeepsWhatTheTripWasAtItsEnd() {
     final FishingTrip trip = trip(true);
-    trip.getAccount().add(Money.of(CurrencyUnit.EUR, 10));
+    trip.recordRevenue(Money.of(CurrencyUnit.EUR, 10));
     final List<TripEndEvent> ends = endEventsOf(trip);
     dock(trip, START.plusHours(1));
     trip.endTrip(START.plusHours(2), List.of());
 
-    trip.getAccount().add(Money.of(CurrencyUnit.EUR, 5));
+    trip.recordRevenue(Money.of(CurrencyUnit.EUR, 5));
     trip.setDestinationToTripOrigin();
 
     final TripEndEvent end = ends.getFirst();

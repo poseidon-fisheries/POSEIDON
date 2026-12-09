@@ -60,7 +60,7 @@ public class Refuel extends ExtendedTripTask {
       fuelTank.get()
     );
     duration = purchase.getDuration();
-    getTrip().getAccount().subtract(purchase.getPrice());
+    getTrip().recordCost(purchase.getPrice());
   }
 
   /**

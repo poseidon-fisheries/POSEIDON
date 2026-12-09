@@ -44,6 +44,7 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingOutcome;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripEvent;
+import uk.ac.ox.poseidon.fishing.vessels.accounts.Account;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -68,6 +69,7 @@ class FishingTripTest {
     when(vesselField.getModelGrid()).thenReturn(modelGrid);
     when(vessel.getCell()).thenReturn(cell);
     when(vessel.getEventManager()).thenReturn(vesselEventManager);
+    when(vessel.getAccount()).thenReturn(new Account());
     return vessel;
   }
 

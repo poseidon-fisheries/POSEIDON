@@ -58,7 +58,6 @@ import uk.ac.ox.poseidon.fishing.market.Price;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.accounts.Account;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHold;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -103,7 +102,6 @@ class LandCatchesTest {
     when(homePortMarket.sellAll(any(), any(), any())).thenReturn(sale);
     when(otherPortMarket.sellAll(any(), any(), any())).thenReturn(sale);
     when(vessel.getHomePort()).thenReturn(Optional.of(homePort));
-    when(trip.getAccount()).thenReturn(mock(Account.class));
     when(vessel.isDocked()).thenReturn(true);
     when(vessel.getPortDockedAt()).thenReturn(homePort);
     setTaskObject(landCatches, vessel);
@@ -187,7 +185,7 @@ class LandCatchesTest {
     assertThatThrownBy(landCatches::complete)
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContainingAll("MARKET", "S2", "4.0 kg", DATE_TIME.toString());
-    verifyNoInteractions(eventManager, trip.getAccount());
+    verifyNoInteractions(eventManager, trip);
     assertThat(hold.getContent()).isEqualTo(content);
   }
 

@@ -82,7 +82,7 @@ public class LandCatches extends ExtendedTripTask {
       clock.now()
     );
     vesselHold.extractContent();
-    sale.summary().values().forEach(getTrip().getAccount()::add);
+    sale.summary().values().forEach(getTrip()::recordRevenue);
     return SUCCEEDED;
   }
 }

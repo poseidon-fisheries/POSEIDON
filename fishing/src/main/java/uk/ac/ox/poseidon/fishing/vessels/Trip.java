@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import lombok.Getter;
 import lombok.NonNull;
+import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.ForwardingEventManager;
@@ -72,6 +73,10 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * {@linkplain #getTotalDuration() total duration} runs from its start to its
  * end, so it also counts the time spent in port at the end, e.g. landing the
  * catch.
+ * <p>
+ * The trip earns sale proceeds and pays for fuel and its own trip costs.
+ * Their net in each currency is the trip's profit. Fixed costs go directly
+ * to the vessel's account because it pays them whether or not it goes out.
  */
 @Getter
 public class Trip implements HasVessel {
@@ -80,6 +85,8 @@ public class Trip implements HasVessel {
   private final @NonNull EventManager eventManager;
   private final @NonNull Port origin;
   private final @NonNull LocalDateTime startDateTime;
+
+  @Getter(NONE)
   private final Account account = new Account();
 
   private @NonNull Destination destination;
@@ -145,15 +152,30 @@ public class Trip implements HasVessel {
     return new TripStartEvent(vessel, origin, startDateTime);
   }
 
-  /** @return the event announcing this trip's end, of its kind's class */
-  TripEndEvent newEndEvent() {
+  /**
+   * @param profitByCurrency the trip's profit, once all trip costs are charged
+   * @return the event announcing this trip's end, of its kind's class
+   */
+  TripEndEvent newEndEvent(
+    final ImmutableMap<CurrencyUnit, Money> profitByCurrency
+  ) {
     return new TripEndEvent(
       vessel,
       endDateTime,
       ImmutableList.copyOf(destinations),
-      ImmutableMap.copyOf(account.getBalances()),
+      profitByCurrency,
       getTotalTimeAtSea()
     );
+  }
+
+  /** Credits revenue earned on this trip in its currency. */
+  public void recordRevenue(final Money revenue) {
+    account.add(revenue);
+  }
+
+  /** Charges a cost incurred on this trip in its currency. */
+  public void recordCost(final Money cost) {
+    account.subtract(cost);
   }
 
   /**
@@ -251,8 +273,9 @@ public class Trip implements HasVessel {
 
   /**
    * Ends the trip, making the vessel's open docking its arrival in port,
-   * charges each of {@code tripCosts} to its account, then broadcasts a
-   * {@link TripEndEvent}, so that the event carries the final balances.
+   * charges each of {@code tripCosts}, and broadcasts a {@link TripEndEvent}
+   * carrying the final profit by currency. Once listeners have received the
+   * event, the trip adds its balances to the vessel's account.
    *
    * @param endDateTime when the trip ends
    * @param tripCosts   the costs of this finished trip, each worked out when
@@ -270,8 +293,10 @@ public class Trip implements HasVessel {
     );
     this.endDateTime = endDateTime;
     this.portArrivalDateTime = openDocking.getDateTime();
-    tripCosts.forEach(tripCost -> account.subtract(tripCost.get()));
-    this.eventManager.broadcast(newEndEvent());
+    tripCosts.forEach(tripCost -> recordCost(tripCost.get()));
+    final var profitByCurrency = ImmutableMap.copyOf(account.getBalances());
+    eventManager.broadcast(newEndEvent(profitByCurrency));
+    vessel.getAccount().add(account);
   }
 
   /** Redirects the trip back towards the port it started from. */
