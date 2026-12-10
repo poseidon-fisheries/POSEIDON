@@ -109,6 +109,10 @@ parameters, factory fields, helper parameters and scenario variables.
   value (`getRoute()` suggests one `Route`). Name the input the result depends
   on (`travelTimeToCell`), or use the domain concept's name (`routeCosts`) or a
   light role name (`routeFunction`, following `actionFunction`).
+- A named input claims the result depends on it: derive the value from its
+  definition and name only the inputs it truly depends on. A name gathering
+  qualifiers signals a wrong decomposition: find the intermediate value that
+  holds some of them fixed, and name that.
 - Don't mark a name as a function: the type and `.apply(...)` show it. When a
   component holds both a function and the result it got from it, the result
   takes the plain name and the function takes `…Source` (`TravelAlongPath`:
