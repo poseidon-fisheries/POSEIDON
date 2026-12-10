@@ -9,8 +9,8 @@ wrongly.
 Names read like proper English: code reads as sentences. Put verbs first for
 tasks and actions (`startPurseSeinerTrip`, not `purseSeinerStartTrip`;
 `chooseNextPurseSeinerDestination`), and keep noun phrases grammatical for
-things (`purseSeinerFishingLocationAtSeaChecker`). Tests read as statements
-whose subject is the thing tested, never what it is tested against: left unsaid
+things (`purseSeineDiscardRatioBySpecies`). Tests read as statements whose
+subject is the thing tested, never what it is tested against: left unsaid
 (`lessThan(threshold)`, `withinTimeWindow(timeWindow)`) or named
 (`dateTimeIsBefore(referenceDateTime)`, `vesselIsDockedAt(port)`,
 `cellWasFishedThisTrip()`). Read the call with the thing tested in front: "a
@@ -19,6 +19,13 @@ sentence must be true exactly when the test is. Then check that the call site
 reads naturally, for example `not(cellWasFishedThisTrip())`.
 [architecture.md](architecture.md) says why tests are built without their
 subject.
+
+A parameter or field that takes a test is a request: a noun naming what the
+component asks for (`predicate` in `not(predicate)`, `optionEligibilityCriteria`
+in `greedyPicker`). What answers it, a helper, a class or a scenario variable
+holding a test, is the test itself and reads as its statement
+(`vesselIsDockedAt(port)`, `hasStartedFishingTripToday`), so the call reads as a
+request answered: `not(hasStartedFishingTripToday)`.
 
 ## Name the thing, not an adjective
 
