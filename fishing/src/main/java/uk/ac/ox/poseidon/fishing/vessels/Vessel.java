@@ -73,10 +73,11 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * and the rest), as its
  * {@link VesselSpecification} says. Its behaviour is the root
  * task of a gdx-ai behaviour tree, which the vessel runs: it repeatedly steps
- * the tree, rescheduling itself either after the running task's
- * {@link #taskDuration} (while the behaviour is running) or on the very next
- * tick (once it isn't). It steps its behaviour only while it is
- * {@link #isPresent() present}.
+ * the tree. Once the behaviour finishes, the vessel applies its queued
+ * statements and, if it is {@link #isPresent() present}, starts the tree afresh
+ * in that same step, never waiting for a later tick. If it is present, it then
+ * reschedules itself after the running task's {@link #taskDuration}; an absent
+ * vessel is not rescheduled.
  * <p>
  * What a source states about it, an update of its attributes or home port, or
  * its exit, joins
