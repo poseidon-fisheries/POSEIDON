@@ -29,27 +29,30 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link MultiStringKeyFromRow},
+ * A {@link DerivedLevelFactory} counterpart of {@link MultiStringKeyFromRow},
  * built via {@link Factories#multiStringKeyFromRow(String...)}.
+ *
+ * @param <S> the scope
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MultiStringKeyFromRowFactory
-  extends GlobalLevelFactory<MultiStringKeyFromRow>
-{
+public class MultiStringKeyFromRowFactory<S extends Scope> extends DerivedLevelFactory<
+  S,
+  MultiStringKeyFromRow
+> {
 
   @Singular
   final ImmutableList<String> keyColumnNames;
 
   @Override
-  protected MultiStringKeyFromRow newInstance(final Scope scope) {
+  protected MultiStringKeyFromRow newInstance(final S scope) {
     return new MultiStringKeyFromRow(keyColumnNames);
   }
 }

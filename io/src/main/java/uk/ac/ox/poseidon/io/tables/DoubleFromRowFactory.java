@@ -27,24 +27,29 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link DoubleFromRow}, built via
+ * A {@link DerivedLevelFactory} counterpart of {@link DoubleFromRow}, built via
  * {@link Factories#doubleFromRow(String)}.
+ *
+ * @param <S> the scope
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DoubleFromRowFactory extends GlobalLevelFactory<DoubleFromRow> {
+public class DoubleFromRowFactory<S extends Scope> extends DerivedLevelFactory<
+  S,
+  DoubleFromRow
+> {
 
   private final String columnName;
 
   @Override
-  protected DoubleFromRow newInstance(final Scope scope) {
+  protected DoubleFromRow newInstance(final S scope) {
     return new DoubleFromRow(columnName);
   }
 }

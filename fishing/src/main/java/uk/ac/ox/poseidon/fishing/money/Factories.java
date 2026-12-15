@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.money;
 
 import lombok.NonNull;
+import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * Factories for {@link org.joda.money.Money} amounts: a fixed amount, or one
@@ -45,14 +46,14 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MoneyFromRow}
    * @see MoneyFromRowFactory
    */
-  public static MoneyFromRowFactory moneyFromRow(
+  public static <S extends Scope> MoneyFromRowFactory<S> moneyFromRow(
     final String currencyColumnName,
     final String amountColumnName
   ) {
-    return new MoneyFromRowFactory(currencyColumnName, amountColumnName);
+    return new MoneyFromRowFactory<>(currencyColumnName, amountColumnName);
   }
 }

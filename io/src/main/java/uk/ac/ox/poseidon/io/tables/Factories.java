@@ -239,26 +239,40 @@ public final class Factories {
   /**
    * @param keyColumnNames the non-empty list of columns whose values are joined
    *                       into the key
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MultiStringKeyFromRow} over the given columns
    * @see MultiStringKeyFromRow
    */
-  public static MultiStringKeyFromRowFactory multiStringKeyFromRow(
+  public static <S extends Scope> MultiStringKeyFromRowFactory<S> multiStringKeyFromRow(
     final String... keyColumnNames
   ) {
-    return new MultiStringKeyFromRowFactory(
+    return new MultiStringKeyFromRowFactory<>(
       ImmutableList.copyOf(keyColumnNames)
     );
   }
 
   /**
    * @param columnName the column to read as a {@code double}
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DoubleFromRow} over {@code columnName}
    * @see DoubleFromRow
    */
-  public static DoubleFromRowFactory doubleFromRow(final String columnName) {
-    return new DoubleFromRowFactory(columnName);
+  public static <S extends Scope> DoubleFromRowFactory<S> doubleFromRow(
+    final String columnName
+  ) {
+    return new DoubleFromRowFactory<>(columnName);
+  }
+
+  /**
+   * @param columnName the column to read as a {@link String}
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link StringFromRow} over {@code columnName}
+   * @see StringFromRow
+   */
+  public static <S extends Scope> StringFromRowFactory<S> stringFromRow(
+    final String columnName
+  ) {
+    return new StringFromRowFactory<>(columnName);
   }
 
   /**

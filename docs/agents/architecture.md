@@ -277,21 +277,28 @@ combinator (`condition`, `allOf`, `anyOf`, `not`, `combinedDuration`…) has one
 signature, which takes reporters with or without input, so a helper returning a
 reporter matches it without declaring anything more.
 
-A block with a yes/no result is a _test_: it is built without the thing it
-tests, and takes only what it tests it against (`lessThan(threshold)`,
-`withinTimeWindow(timeWindow)`, `vesselIsDockedAt(port)`). Whatever uses the
-test supplies the thing tested: `condition(subject, predicate)` gives it the
-result of a reporter, a regulation the action it judges, a filter each
-candidate, and a test of the vessel reads the vessel the call is for. Tests take
-this shape because they are combined over one subject (`allOf`, `anyOf`, `not`)
-and handed to callers that already hold it. [naming.md](naming.md) says how to
-name a test.
+A block is one of two shapes, told apart by whether an argument stands for the
+block's subject, the thing it works on.
 
-Every other block takes its input as its first argument, so a call reads in the
-order data flows: `mapLookup(key, map)`,
-`dateTimeAfter(referenceDateTime, amount)`, `durationBetween(start, end)`. There
-is no generic composition: a computation of one's own becomes a block that takes
-its input, so each call names what it computes.
+A _test_ (a block with a yes/no result), a _row reader_ and a _collector_ work
+on their subject directly, and whatever applies them hands the subject over, so
+no argument stands for it and they take only what configures them:
+`lessThan(threshold)`, `withinTimeWindow(timeWindow)`, `vesselIsDockedAt(port)`,
+`stringFromRow("habitat")`, `toSet()`. `condition(subject, predicate)` gives a
+test the result of a reporter, a regulation gives it the action it judges, a
+filter each candidate, a test of the vessel reads the vessel the call is for,
+`mapFromTable` and a collector apply a row reader to each row, and `collect`
+applies a collector to its elements. Tests take this shape because they are
+combined over one subject (`allOf`, `anyOf`, `not`) and handed to callers that
+already hold it; collectors combine the same way within their own family
+(`groupingBy`, `mapping`). [naming.md](naming.md) says how to name a test.
+
+Every other block takes all its operands as arguments, the operand its
+computation starts from first, so a call reads in the order data flows:
+`condition(subject, lessThan(threshold))`, `mapLookup(key, map)`,
+`dateTimeAfter(referenceDateTime, amount)`, `durationBetween(start, end)`,
+`collect(elements, collector)`. A computation of one's own becomes a block that
+takes its operands, so each call names what it computes.
 
 The package's `Factories` class offers the live version plus an overload taking
 a plain value that it wraps in `constant(...)`:
@@ -346,13 +353,24 @@ the value was captured. Failing loudly and early is no reason to resolve early.
 ## Reading input tables
 
 A scenario reads a CSV input with the `io` module's table helpers
-(`uk.ac.ox.poseidon.io.tables.Factories`): `tableFromCsvFile` loads it;
-`mapFromTable` turns it into a map, and `tableLookup` looks a key up in it, each
-built from a key reader (`multiStringKeyFromRow`) and a value reader
-(`doubleFromRow`, or `moneyFromRow` in `fishing.money`). A parameter read per
-vessel is a `tableLookup` keyed by a reporter of the vessel, such as one of its
-attributes. Look here before writing a new reader: a value that needs one is a
-new `…FromRow` helper beside these.
+(`uk.ac.ox.poseidon.io.tables.Factories`): `tableFromCsvFile` loads it. To turn
+it into a value:
+
+- `mapFromTable` makes a map with one entry per row, and `tableLookup` looks a
+  key up in it, each built from a key reader (`multiStringKeyFromRow`) and a
+  value reader (`doubleFromRow`, `stringFromRow`, or `moneyFromRow` in
+  `fishing.money`). A parameter read per vessel is a `tableLookup` keyed by a
+  reporter of the vessel, such as one of its attributes;
+- `collect(table, collector)` (`core.collectors`) applies a collector to the
+  rows. Grouping rows by key is
+  `collect(table, groupingBy(stringFromRow("key"), mapping(stringFromRow("value"), toSet())))`.
+  The collectors are `groupingBy`, `mapping` and `toSet`, and mirror Java's
+  `Collectors`; each gives an immutable result in arrival order.
+
+A reader or collector reads values from the rows and keeps no row: tablesaw
+hands out one `Row` object moved from row to row, so a kept row would be left on
+the last one, with no error. Look here before writing a new reader: a value that
+needs one is a new `…FromRow` helper beside these.
 
 ## Model time precision
 
@@ -399,9 +417,10 @@ depends on identity hash codes:
   hash collection that is only looked up, never iterated, is fine;
 - Guava graphs: set `incidentEdgeOrder(ElementOrder.stable())`, since the
   default order of a node's neighbours is unordered (`SocialNetwork`);
-- `Collectors.toMap`, `toSet` and `groupingBy` build hash collections: use
-  Guava's `toImmutableMap`/`toImmutableSet` or pass an ordered supplier when the
-  result is iterated.
+- `java.util.stream.Collectors.toMap`, `toSet` and `groupingBy` build hash
+  collections: use Guava's `toImmutableMap`/`toImmutableSet` or pass an ordered
+  supplier when the result is iterated. The collectors in `core.collectors` keep
+  a stated order.
 
 Keys with value equality (`String`, `Species`, `Cell`, records, `@Value`
 classes, enums) iterate in the same order in every run, so they keep runs

@@ -27,25 +27,30 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalLevelFactory} for a {@link MoneyFromRow}. Built via
+ * A {@link DerivedLevelFactory} for a {@link MoneyFromRow}. Built via
  * {@link Factories#moneyFromRow}.
+ *
+ * @param <S> the scope
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MoneyFromRowFactory extends GlobalLevelFactory<MoneyFromRow> {
+public class MoneyFromRowFactory<S extends Scope> extends DerivedLevelFactory<
+  S,
+  MoneyFromRow
+> {
 
   private final String currencyColumnName;
   private final String amountColumnName;
 
   @Override
-  protected MoneyFromRow newInstance(final Scope scope) {
+  protected MoneyFromRow newInstance(final S scope) {
     return new MoneyFromRow(currencyColumnName, amountColumnName);
   }
 }
