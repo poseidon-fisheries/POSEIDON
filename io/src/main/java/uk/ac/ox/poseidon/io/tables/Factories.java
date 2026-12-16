@@ -349,6 +349,28 @@ public final class Factories {
   }
 
   /**
+   * @param columnName the column to read as a time of day
+   * @return a {@link DerivedLevelFactory} for a {@link TimeOfDayFromRow}
+   * @see TimeOfDayFromRow
+   */
+  public static <S extends Scope> TimeOfDayFromRowFactory<S> timeOfDayFromRow(
+    final String columnName
+  ) {
+    return new TimeOfDayFromRowFactory<>(columnName);
+  }
+
+  /**
+   * @param columnName the text column to read as a month-day
+   * @return a {@link DerivedLevelFactory} for a {@link MonthDayFromRow}
+   * @see MonthDayFromRow
+   */
+  public static <S extends Scope> MonthDayFromRowFactory<S> monthDayFromRow(
+    final String columnName
+  ) {
+    return new MonthDayFromRowFactory<>(columnName);
+  }
+
+  /**
    * @param columnName the column to read as a {@link String}
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link StringFromRow} over {@code columnName}
