@@ -29,13 +29,22 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.some;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.epsilonGreedyPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fallbackPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.memoryBasedOptionValues;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.nearbyCellPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.numbersByCell;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.randomPicker;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentCell;
+import static uk.ac.ox.poseidon.geography.bathymetry.Factories.uniformBathymetricGrid;
+import static uk.ac.ox.poseidon.geography.distance.Factories.cartesianDistanceCalculator;
+import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
+import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
+import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
 
 import ec.util.MersenneTwisterFast;
 import java.time.LocalDateTime;
@@ -50,7 +59,9 @@ import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.paths.DefaultPathFinderFactory;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -122,5 +133,59 @@ class PickerContractsFactoryTest {
     final String yaml = new ScenarioWriter().write(scenario);
     final Scenario loaded = new ScenarioLoader().load(yaml);
     assertThat(new ScenarioWriter().write(loaded)).isEqualTo(yaml);
+  }
+
+  @Test
+  void nearbyCellPickerWithoutABoundFindsAnEligibleCellAtTheGridEdge() {
+    final Cell edgeCell = new Cell(1, 6);
+    when(vessel.getCell()).thenReturn(new Cell(1, 1));
+    final var picker = nearbyCellPicker(
+      rectangularWaterGridPathFinder(),
+      globalReporter((final Vessel vessel, final Cell cell) ->
+        cell.equals(edgeCell)
+      ),
+      constant(0),
+      some(currentCell())
+    );
+
+    assertThat(resolve(picker, scope).get().apply(vessel, null)).contains(
+      edgeCell
+    );
+  }
+
+  @Test
+  void nearbyCellPickerKeepsMaximumWideningAbsentThroughYamlRoundTrip() {
+    final var picker = nearbyCellPicker(
+      rectangularWaterGridPathFinder(),
+      constant(true),
+      constant(0),
+      some(currentCell())
+    );
+    final Scenario scenario = scenarioHolding(picker);
+
+    final String yaml = new ScenarioWriter().write(scenario);
+    final Scenario loaded = new ScenarioLoader().load(yaml);
+    final var specification = (VesselSpecificationFactory) loaded
+      .getComponents()
+      .get("specification");
+    final Object loadedPicker = specification
+      .getAdditionalComponents()
+      .getFirst();
+
+    assertThat(picker.getMaximumWidening()).isNull();
+    assertThat(
+      ((NearbyCellPickerFactory<?>) loadedPicker).getMaximumWidening()
+    ).isNull();
+  }
+
+  private static DefaultPathFinderFactory rectangularWaterGridPathFinder() {
+    final var grid = modelGrid(1, 0, 3, 0, 7);
+    final var bathymetry = uniformBathymetricGrid(grid, 1);
+    final var distance = cartesianDistanceCalculator(grid, 1);
+    return pathFinder(
+      bathymetry,
+      portGrid(object(List.of()), bathymetry, distance),
+      distance
+    );
   }
 }

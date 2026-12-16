@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static java.lang.Math.max;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
@@ -74,6 +75,11 @@ public class NearbyCellPickerFactory<A>
     ? super Void,
     Integer
   > searchRadius;
+  /**
+   * Maximum additional radius in cells. When absent, widening has no bound
+   * and the picker can search to the grid's edge. A scenario can set a bound
+   * to limit the work of finding an eligible cell on a large grid.
+   */
   private final ReporterFactory<
     ? super AgentScope<A>,
     ? super A,
@@ -95,11 +101,17 @@ public class NearbyCellPickerFactory<A>
   protected Reporter<Object, Object, Optional<Cell>> newInstance(
     final AgentScope<A> scope
   ) {
+    final var gridPathFinder = resolve(pathFinder, scope).get();
     return new NearbyCellPicker(
-      resolve(pathFinder, scope).get(),
+      gridPathFinder,
       contextualised(scope, cellEligibilityCriteria),
       toSupplier(contextualised(scope, searchRadius)),
-      toSupplier(contextualised(scope, maximumWidening)),
+      maximumWidening == null
+        ? () -> {
+            final var modelGrid = gridPathFinder.getModelGrid();
+            return max(modelGrid.getGridWidth(), modelGrid.getGridHeight());
+          }
+        : toSupplier(contextualised(scope, maximumWidening)),
       toSupplier(contextualised(scope, searchCentre)),
       resolve(rng, scope).get()
     );

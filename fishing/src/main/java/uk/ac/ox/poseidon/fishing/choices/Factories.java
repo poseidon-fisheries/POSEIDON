@@ -540,6 +540,49 @@ public final class Factories {
   }
 
   /**
+   * Omitting the maximum widening leaves the search unbounded up to the
+   * grid's edge. A scenario can supply a bound to limit the work of finding
+   * an eligible cell on a large grid.
+   *
+   * @param pathFinder              supplies accessible water neighbours
+   * @param cellEligibilityCriteria which cells may be selected
+   * @param searchRadius            the live radius in cells, read once per pick
+   * @param searchCentre            gives the centre once, if any
+   * @param <A>                     the type of the agents it builds for
+   * @return an agent-level factory for nearby-cell exploration
+   * @see NearbyCellPicker
+   */
+  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Cell,
+      Boolean
+    > cellEligibilityCriteria,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      Integer
+    > searchRadius,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      ? extends Optional<Cell>
+    > searchCentre
+  ) {
+    return nearbyCellPicker(
+      pathFinder,
+      cellEligibilityCriteria,
+      searchRadius,
+      null,
+      searchCentre
+    );
+  }
+
+  /**
    * @param epsilon the live exploration probability, in [0, 1]
    * @param explorer the exploration picker
    * @param exploiter the exploitation picker
