@@ -23,30 +23,50 @@
 package uk.ac.ox.poseidon.fishing.money;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.DoubleColumn;
+import tech.tablesaw.api.IntColumn;
 import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 
 final class MoneyFromRowTest {
 
   @Test
-  void readsTheCurrencyAndAmountFromTheNamedColumns() {
+  void readsTheAmountAndCurrencyFromTheNamedColumns() {
     final Table table = Table.create(
-      StringColumn.create("unit", "EUR", "USD"),
-      DoubleColumn.create("value", 2.5, 4.0)
+      DoubleColumn.create("value", 2.5, 4.0),
+      StringColumn.create("unit", "EUR", "USD")
     );
 
-    final MoneyFromRow money = new MoneyFromRow("unit", "value");
+    final MoneyFromRow money = new MoneyFromRow("value", "unit");
 
     assertThat(money.apply(table.row(0))).isEqualTo(
       Money.of(CurrencyUnit.EUR, 2.5)
     );
     assertThat(money.apply(table.row(1))).isEqualTo(
       Money.of(CurrencyUnit.USD, 4.0)
+    );
+  }
+
+  @Test
+  void readsAnIntegerAmount() {
+    final Table table = Table.create(
+      IntColumn.create("price", 4, 7),
+      StringColumn.create("currency", "EUR", "USD")
+    );
+
+    final var money = resolve(
+      Factories.moneyFromRow("price", "currency"),
+      GLOBAL_SCOPE
+    ).get();
+
+    assertThat(money.apply(table.row(0))).isEqualTo(
+      Money.of(CurrencyUnit.EUR, 4)
     );
   }
 }

@@ -358,9 +358,12 @@ it into a value:
 
 - `mapFromTable` makes a map with one entry per row, and `tableLookup` looks a
   key up in it, each built from a key reader (`multiStringKeyFromRow`) and a
-  value reader (`doubleFromRow`, `stringFromRow`, or `moneyFromRow` in
-  `fishing.money`). A parameter read per vessel is a `tableLookup` keyed by a
-  reporter of the vessel, such as one of its attributes;
+  value reader (`doubleFromRow`, `stringFromRow`, `quantityFromRow` with its
+  `massFromRow` and `speedFromRow`, `durationFromRow` with its `hoursFromRow`,
+  or `moneyFromRow` in `fishing.money`). Every reader takes the column of the
+  value before the unit or currency. A parameter read per vessel is a
+  `tableLookup` keyed by a reporter of the vessel, such as one of its
+  attributes;
 - `collect(table, collector)` (`core.collectors`) applies a collector to the
   rows. Grouping rows by key is
   `collect(table, groupingBy(stringFromRow("key"), mapping(stringFromRow("value"), toSet())))`.
@@ -374,13 +377,16 @@ needs one is a new `…FromRow` helper beside these.
 
 ## Model time precision
 
-Model date-times, times of day and durations have whole-second precision.
-Produce whole-second temporal values at their source. Reject supplied temporal
-values with a nonzero nanosecond part rather than silently truncating or
-rounding them. Validate fixed temporal arguments at construction and the
-temporal results of reporters on every read, since a reporter's result can
-become invalid after construction. This rule applies to model time; MASON's
-internal scheduler time remains an internal representation.
+Model date-times, times of day and durations have whole-second precision. When
+converting a number to a temporal value, round to a whole second at the
+conversion, in the direction the converter documents. Travel and pumping times
+and drawn durations round up. `durationFromRow` rounds to the nearest second.
+
+Reject temporal values passed between model components if they have a nonzero
+nanosecond part. Validate fixed temporal arguments at construction and temporal
+results of reporters on every read, since a reporter's result can become invalid
+after construction. This rule applies to model time. MASON's internal scheduler
+time remains an internal representation.
 
 ## Sharing data across simulations
 

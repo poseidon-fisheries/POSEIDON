@@ -46,11 +46,11 @@ public class MoneyFromRowFactory<S extends Scope> extends DerivedLevelFactory<
   MoneyFromRow
 > {
 
-  private final String currencyColumnName;
   private final String amountColumnName;
+  private final String currencyColumnName;
 
   @Override
   protected MoneyFromRow newInstance(final S scope) {
-    return new MoneyFromRow(currencyColumnName, amountColumnName);
+    return new MoneyFromRow(amountColumnName, currencyColumnName);
   }
 }

@@ -26,12 +26,18 @@ import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
 
 import com.google.common.collect.ImmutableList;
 import java.nio.file.Path;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import javax.measure.Quantity;
+import javax.measure.Unit;
+import javax.measure.quantity.Mass;
+import javax.measure.quantity.Speed;
 import tech.tablesaw.api.Row;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -261,6 +267,85 @@ public final class Factories {
     final String columnName
   ) {
     return new DoubleFromRowFactory<>(columnName);
+  }
+
+  /**
+   * @param quantityClass the kind of quantity to read
+   * @param columnName    the numeric column to read
+   * @param unit          the unit of the column's values
+   * @return a {@link DerivedLevelFactory} for a {@link QuantityFromRow} in the
+   *         given unit
+   * @see QuantityFromRow
+   */
+  public static <S extends Scope, Q extends Quantity<Q>> QuantityFromRowFactory<
+    S,
+    Q
+  > quantityFromRow(
+    final Class<Q> quantityClass,
+    final String columnName,
+    final Unit<Q> unit
+  ) {
+    return QuantityFromRowFactory.<S, Q>builder()
+      .columnName(columnName)
+      .unitString(unit.toString())
+      .quantityClassName(quantityClass.getName())
+      .build();
+  }
+
+  /**
+   * @param columnName the numeric column to read
+   * @param unit       the mass unit of the column's values
+   * @return a {@link DerivedLevelFactory} for a {@link QuantityFromRow} of mass
+   * @see QuantityFromRow
+   */
+  public static <S extends Scope> QuantityFromRowFactory<S, Mass> massFromRow(
+    final String columnName,
+    final Unit<Mass> unit
+  ) {
+    return quantityFromRow(Mass.class, columnName, unit);
+  }
+
+  /**
+   * @param columnName the numeric column to read
+   * @param unit       the speed unit of the column's values
+   * @return a {@link DerivedLevelFactory} for a {@link QuantityFromRow} of
+   *         speed
+   * @see QuantityFromRow
+   */
+  public static <S extends Scope> QuantityFromRowFactory<S, Speed> speedFromRow(
+    final String columnName,
+    final Unit<Speed> unit
+  ) {
+    return quantityFromRow(Speed.class, columnName, unit);
+  }
+
+  /**
+   * @param columnName the numeric column to read
+   * @param timeUnit   the unit of the column's values
+   * @return a {@link DerivedLevelFactory} for a {@link DurationFromRow} in the
+   *         given time unit
+   * @see DurationFromRow
+   */
+  public static <S extends Scope> DurationFromRowFactory<S> durationFromRow(
+    final String columnName,
+    final ChronoUnit timeUnit
+  ) {
+    return DurationFromRowFactory.<S>builder()
+      .columnName(columnName)
+      .timeUnit(timeUnit)
+      .build();
+  }
+
+  /**
+   * @param columnName the numeric column to read as hours
+   * @return a {@link DerivedLevelFactory} for a {@link DurationFromRow} in
+   *         hours
+   * @see DurationFromRow
+   */
+  public static <S extends Scope> DurationFromRowFactory<S> hoursFromRow(
+    final String columnName
+  ) {
+    return durationFromRow(columnName, ChronoUnit.HOURS);
   }
 
   /**

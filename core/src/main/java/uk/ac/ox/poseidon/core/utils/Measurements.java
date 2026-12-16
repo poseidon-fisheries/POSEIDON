@@ -58,7 +58,9 @@ public final class Measurements {
     final Dimension dimension
   ) {
     final Unit<?> unit = SimpleUnitFormat.getInstance().parse(unitString);
-    return unit.getDimension() == dimension ? unit.asType(quantityClass) : null;
+    return unit.getDimension().equals(dimension)
+      ? unit.asType(quantityClass)
+      : null;
   }
 
   /**

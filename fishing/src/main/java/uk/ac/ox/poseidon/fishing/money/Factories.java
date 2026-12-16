@@ -46,14 +46,16 @@ public final class Factories {
   }
 
   /**
+   * @param amountColumnName   the column containing the amount
+   * @param currencyColumnName the column containing the currency code
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MoneyFromRow}
-   * @see MoneyFromRowFactory
+   * @see MoneyFromRow
    */
   public static <S extends Scope> MoneyFromRowFactory<S> moneyFromRow(
-    final String currencyColumnName,
-    final String amountColumnName
+    final String amountColumnName,
+    final String currencyColumnName
   ) {
-    return new MoneyFromRowFactory<>(currencyColumnName, amountColumnName);
+    return new MoneyFromRowFactory<>(amountColumnName, currencyColumnName);
   }
 }

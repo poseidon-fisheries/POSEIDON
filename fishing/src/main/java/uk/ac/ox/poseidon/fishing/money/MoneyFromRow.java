@@ -30,20 +30,22 @@ import org.joda.money.Money;
 import tech.tablesaw.api.Row;
 
 /**
- * Reads a {@link Money} amount off a table {@link Row}, from a currency column
- * and an amount column.
+ * Reads a {@link Money} amount off a table {@link Row}, from an amount column
+ * and a currency column.
  */
 @RequiredArgsConstructor
 public class MoneyFromRow implements Function<Row, Money> {
 
-  private final String currencyColumnName;
   private final String amountColumnName;
+  private final String currencyColumnName;
 
   @Override
   public Money apply(final Row row) {
+    // Reads any numeric column type.
+    final double amount = row.getNumber(amountColumnName);
     return Money.of(
       CurrencyUnit.of(row.getString(currencyColumnName)),
-      row.getDouble(amountColumnName),
+      amount,
       RoundingMode.HALF_EVEN
     );
   }

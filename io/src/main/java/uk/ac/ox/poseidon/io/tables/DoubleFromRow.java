@@ -39,6 +39,7 @@ public class DoubleFromRow implements Function<Row, Double> {
 
   @Override
   public Double apply(final Row row) {
-    return row.getDouble(columnName);
+    // Reads any numeric column type.
+    return row.getNumber(columnName);
   }
 }

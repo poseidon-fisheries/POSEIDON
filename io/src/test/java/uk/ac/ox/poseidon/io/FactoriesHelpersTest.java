@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.io;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -32,6 +33,14 @@ final class FactoriesHelpersTest {
 
   @TestFactory
   Stream<DynamicTest> everyHelperBuildsItsResult() throws IOException {
-    return FactoriesHelpers.everyHelperBuildsItsResult("uk.ac.ox.poseidon.io");
+    // These parse their unit and class arguments when built: QuantityFromRowTest
+    // covers them
+    return FactoriesHelpers.everyHelperBuildsItsResult(
+      "uk.ac.ox.poseidon.io",
+      method ->
+        List.of("quantityFromRow", "massFromRow", "speedFromRow").contains(
+          method.getName()
+        )
+    );
   }
 }
