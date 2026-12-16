@@ -24,7 +24,10 @@
  * {@link uk.ac.ox.poseidon.fishing.tasks.destinations.ChooseNextDestination}:
  * draws a destination for the vessel, from a chooser such as
  * {@link uk.ac.ox.poseidon.fishing.choices.Factories#epsilonGreedyPicker},
- * and redirects the current trip to it. See
+ * and redirects the current trip to it.
+ * {@link uk.ac.ox.poseidon.fishing.tasks.destinations.PlanTrip} asks a
+ * {@link uk.ac.ox.poseidon.fishing.trips.TripPlanner} to plan the next trip
+ * before departure. See
  * {@link uk.ac.ox.poseidon.fishing.tasks.destinations.Factories} for the entry
  * points.
  */

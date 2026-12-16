@@ -22,7 +22,17 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
-/** Factories for predicates about a vessel's trips. */
+import java.time.LocalDateTime;
+import java.util.Optional;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.geography.Destination;
+
+/** Factories for trip planning and reporters about trips and their plans. */
 public final class Factories {
 
   private Factories() {}
@@ -34,5 +44,74 @@ public final class Factories {
    */
   public static CellWasFishedThisTripFactory cellWasFishedThisTrip() {
     return new CellWasFishedThisTripFactory();
+  }
+
+  /**
+   * @param initialDestination              the picker for the initial destination
+   * @param departureDateTimeForDestination the departure rule for the chosen
+   *                                        destination
+   * @param <A>                             the agent type
+   * @param <D>                             the destination type
+   * @return an {@link AgentLevelFactory} for a {@link BasicTripPlanner}
+   * @see BasicTripPlanner
+   */
+  public static <A, D extends Destination> BasicTripPlannerFactory<
+    A,
+    D
+  > basicTripPlanner(
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      ? extends Optional<? extends D>
+    > initialDestination,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super D,
+      LocalDateTime
+    > departureDateTimeForDestination
+  ) {
+    return new BasicTripPlannerFactory<>(
+      initialDestination,
+      departureDateTimeForDestination
+    );
+  }
+
+  /**
+   * @param tripPlanner the planner whose held plan the reporter reads
+   * @param <S>         the scope type
+   * @param <C>         the context type
+   * @param <D>         the destination type
+   * @return a {@link DerivedLevelFactory} for a {@link PlannedInitialDestination}
+   * @see PlannedInitialDestination
+   */
+  public static <
+    S extends Scope,
+    C,
+    D extends Destination
+  > PlannedInitialDestinationFactory<S, C, D> plannedInitialDestination(
+    final ComponentSource<
+      ? super S,
+      ? extends TripPlanner<? extends TripPlan<? extends D>>
+    > tripPlanner
+  ) {
+    return new PlannedInitialDestinationFactory<>(tripPlanner);
+  }
+
+  /**
+   * @param tripPlanner the planner whose held plan the reporter reads
+   * @param <S>         the scope type
+   * @param <C>         the context type
+   * @return a {@link DerivedLevelFactory} for a {@link PlannedDepartureDateTime}
+   * @see PlannedDepartureDateTime
+   */
+  public static <S extends Scope, C> PlannedDepartureDateTimeFactory<
+    S,
+    C
+  > plannedDepartureDateTime(
+    final ComponentSource<? super S, ? extends TripPlanner<?>> tripPlanner
+  ) {
+    return new PlannedDepartureDateTimeFactory<>(tripPlanner);
   }
 }

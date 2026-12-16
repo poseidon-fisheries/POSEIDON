@@ -192,9 +192,15 @@ plausibly usable, in more than one composition. Don't split a part into internal
 pieces that only one class uses, or that only forward; keep such a piece inside
 the part, as a field or a private method.
 
-Type parameters keep one meaning throughout: `S` the scope, `P` a factory's
-product, `C` the context of a reporter, `T` its input (or, outside reporters,
-the main type a class is about), `R` a result.
+Use these usual letters for type parameters. A type may reuse a letter where its
+declaration makes the meaning clear.
+
+- `S` for a scope
+- `P` for a factory's product
+- `C` for a reporter's context
+- `T` for a reporter's input, or the main type a class is about
+- `R` for a result
+- `A` for an agent
 
 Not every field on a factory needs to be `Factory`-typed. Wrap a field in
 `Factory<? super S, ? extends X>` only when its value must be _resolved against

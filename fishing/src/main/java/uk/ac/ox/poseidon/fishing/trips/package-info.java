@@ -28,5 +28,11 @@
  * {@link uk.ac.ox.poseidon.fishing.trips.Factories}
  * builds predicates about a vessel's trips, such as
  * {@link uk.ac.ox.poseidon.fishing.trips.CellWasFishedThisTrip}.
+ *
+ * <p>A {@link uk.ac.ox.poseidon.fishing.trips.TripPlanner} holds a
+ * {@link uk.ac.ox.poseidon.fishing.trips.TripPlan}, an initial destination
+ * and a departure date-time decided together before the vessel leaves;
+ * {@link uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestination} and
+ * {@link uk.ac.ox.poseidon.fishing.trips.PlannedDepartureDateTime} read it.
  */
 package uk.ac.ox.poseidon.fishing.trips;

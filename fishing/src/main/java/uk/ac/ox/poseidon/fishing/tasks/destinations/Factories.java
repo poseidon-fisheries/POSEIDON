@@ -23,12 +23,15 @@
 package uk.ac.ox.poseidon.fishing.tasks.destinations;
 
 import java.util.Optional;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.fishing.trips.TripPlanner;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
-/** Factories for tasks that pick a destination and redirect the current trip to it. */
+/** Factories for tasks that plan trips or redirect them to new destinations. */
 public final class Factories {
 
   private Factories() {}
@@ -48,5 +51,19 @@ public final class Factories {
     > destination
   ) {
     return new ChooseNextDestinationFactory(destination);
+  }
+
+  /**
+   * @param tripPlanner the planner whose held plan the task updates
+   * @return an {@link AgentLevelFactory} for a {@link PlanTrip}
+   * @see PlanTrip
+   */
+  public static PlanTripFactory planTrip(
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends TripPlanner<?>
+    > tripPlanner
+  ) {
+    return new PlanTripFactory(tripPlanner);
   }
 }
