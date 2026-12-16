@@ -82,10 +82,10 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * What a source states about it, an update of its attributes or home port, or
  * its exit, joins
  * its queue of statements and takes effect at the start of its next step in
- * which the behaviour is not running, never during a run of the behaviour and
- * never inside the call that made the statement: so a vessel doesn't exit at
- * sea, and a change takes effect in port. A statement queued on a vessel with
- * no step pending schedules one, at once. Once the queue is applied, every
+ * which the behaviour is not running, never during a cycle of the behaviour
+ * and never inside the call that made the statement: so a vessel doesn't exit
+ * at sea, and a change takes effect in port. A statement queued on a vessel
+ * with no step pending schedules one, at once. Once the queue is applied, every
  * varying component follows the vessel's new attributes, whether the vessel
  * is present or absent. The first selection of a factory builds its component.
  * Subsequent selections reuse it. An exit ends the queue and releases the
@@ -152,7 +152,7 @@ public class Vessel implements Oriented2D, Agent {
 
   /**
    * The tree over the vessel's selected behaviour task, renewed when that
-   * selection changes between runs. It is {@code null} when there is no
+   * selection changes between cycles. It is {@code null} when there is no
    * selected behaviour.
    * It has this vessel as its object only during a step, so a task
    * reading its vessel between steps fails at once.
@@ -288,12 +288,11 @@ public class Vessel implements Oriented2D, Agent {
    * present, starts the tree afresh, in this same step. Then, if the vessel is
    * present, schedules the next step after {@link #taskDuration}.
    *
-   * @param dateTime the date-time of the step, which goes only in the events
-   *                 this vessel broadcasts
+   * @param dateTime the date-time of the step
    * @throws IllegalStateException if the vessel is present without a behaviour
-   *                               tree, or if the tree, started afresh,
-   *                               finishes without starting a task: restarting
-   *                               it would never move time on
+   *                               tree, or if the tree starts afresh at
+   *                               {@code dateTime} and finishes without any
+   *                               task taking time
    */
   private void step(final LocalDateTime dateTime) {
     if (isBehaviourRunning()) {
@@ -310,7 +309,8 @@ public class Vessel implements Oriented2D, Agent {
         stepBehaviour();
         checkState(
           isBehaviourRunning(),
-          "Vessel %s's behaviour finished without starting a task.",
+          "At %s, vessel %s's behaviour finished without any task taking time.",
+          dateTime,
           this
         );
       }
@@ -456,9 +456,16 @@ public class Vessel implements Oriented2D, Agent {
    * task at a time, so only one task may set it in a step.
    *
    * @param taskDuration how long until the running task is executed again
+   * @throws IllegalArgumentException if the duration is zero or negative
    * @throws IllegalStateException if a task already set it this step
    */
   public void setTaskDuration(final Duration taskDuration) {
+    checkArgument(
+      taskDuration.isPositive(),
+      "Vessel %s's task duration must be positive (was %s).",
+      this,
+      taskDuration
+    );
     checkState(
       this.taskDuration == null,
       "Vessel %s's task duration was already set this step.",

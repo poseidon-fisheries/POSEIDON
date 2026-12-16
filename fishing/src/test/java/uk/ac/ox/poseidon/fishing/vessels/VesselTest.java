@@ -35,6 +35,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.Task;
+import com.badlogic.gdx.ai.btree.branch.Sequence;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import java.time.Duration;
@@ -45,6 +46,8 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import sim.engine.SimState;
 import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -58,6 +61,7 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.regulations.actions.InstantFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
+import uk.ac.ox.poseidon.fishing.tasks.general.WaitFor;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.HomePortUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -183,7 +187,7 @@ class VesselTest {
   }
 
   @Test
-  void aBehaviourThatFinishesItsTaskRestartsInTheSameStep() {
+  void aBehaviourRestartsWithAPositiveDurationTaskInTheStepItFinishes() {
     vessel.scheduleFirstStep();
     stepFor(ofSeconds(3));
     assertThat(behaviour.stepDateTimes).containsExactly(
@@ -196,7 +200,7 @@ class VesselTest {
   }
 
   @Test
-  void aBehaviourThatFinishesWithoutStartingATaskFails() {
+  void aBehaviourThatFinishesWithoutAnyTaskTakingTimeFails() {
     final class FinishesAtOnceTask extends VesselTask {
 
       @Override
@@ -204,10 +208,65 @@ class VesselTest {
         return Status.SUCCEEDED;
       }
     }
-    vesselWithItsBehaviour(new FinishesAtOnceTask()).scheduleFirstStep();
-    assertThatThrownBy(() -> stepFor(ofSeconds(1)))
+    final Vessel finishingVessel = vesselWithItsBehaviour(
+      new FinishesAtOnceTask()
+    );
+    finishingVessel.scheduleFirstStep();
+
+    assertThatThrownBy(() -> schedule.step(simState))
       .isInstanceOf(IllegalStateException.class)
-      .hasMessageContaining("finished without starting a task");
+      .hasMessageContaining(finishingVessel.getId())
+      .hasMessageContaining(START.toString())
+      .hasMessageContaining("finished without any task taking time");
+  }
+
+  @Test
+  void aBehaviourThatOnlyWaitsForZeroDurationFails() {
+    final Vessel waitingVessel = vesselWithItsBehaviour(
+      new WaitFor((_, _) -> Duration.ZERO)
+    );
+    waitingVessel.scheduleFirstStep();
+
+    assertThatThrownBy(() -> schedule.step(simState))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining(waitingVessel.getId())
+      .hasMessageContaining(START.toString())
+      .hasMessageContaining("finished without any task taking time");
+  }
+
+  @Test
+  void aZeroDurationWaitCompletesAndTheNextTaskStartsInTheSameStep() {
+    final WaitFor wait = new WaitFor((_, _) -> Duration.ZERO);
+    final Sequence<Vessel> sequence = new Sequence<>();
+    sequence.addChild(wait);
+    sequence.addChild(behaviour);
+    vesselWithItsBehaviour(sequence).scheduleFirstStep();
+
+    schedule.step(simState);
+
+    assertThat(wait.getStatus()).isEqualTo(Task.Status.SUCCEEDED);
+    assertThat(behaviour.stepDateTimes).containsExactly(START);
+  }
+
+  @Test
+  void aNegativeDurationWaitIsRejected() {
+    vesselWithItsBehaviour(
+      new WaitFor((_, _) -> ofSeconds(-1))
+    ).scheduleFirstStep();
+
+    assertThatThrownBy(() -> schedule.step(simState))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("task duration must be positive");
+  }
+
+  @ParameterizedTest
+  @ValueSource(longs = { 0, -1 })
+  void aVesselRejectsANonPositiveTaskDuration(final long seconds) {
+    final Duration duration = ofSeconds(seconds);
+
+    assertThatThrownBy(() -> vessel.setTaskDuration(duration))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("task duration must be positive");
   }
 
   @Test

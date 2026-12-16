@@ -28,22 +28,30 @@ import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 
 /**
- * An {@link VesselTask} that runs over more than one step: on first execution it
- * sets the vessel's task duration to {@link #getDuration()} and reports
- * {@code RUNNING}; once that duration has elapsed and the task is executed
- * again, it reports the outcome of {@link #complete()}.
+ * A {@link VesselTask} that runs over the steps its duration spans. For a
+ * positive duration it reports {@code RUNNING} until the duration has
+ * elapsed. A zero duration spans no steps, so the task completes in the
+ * step it starts.
  */
 @RequiredArgsConstructor
 public abstract class ExtendedTask extends VesselTask {
 
   /**
-   * @return {@link #complete()}'s outcome if already {@code RUNNING} (the
-   *         task's duration has elapsed), otherwise sets the vessel's task
-   *         duration to {@link #getDuration()} and returns {@code RUNNING}
+   * @return {@link #complete()}'s outcome if the duration is zero or has
+   *         elapsed, or {@code RUNNING} after setting the vessel's task
+   *         duration on first execution
+   * @throws IllegalArgumentException if the duration is negative
    */
   @Override
   public Status execute() {
-    return getStatus() == RUNNING ? complete() : runFor(getDuration());
+    final Status outcome;
+    if (getStatus() == RUNNING) {
+      outcome = complete();
+    } else {
+      final Duration duration = getDuration();
+      outcome = duration.isZero() ? complete() : runFor(duration);
+    }
+    return outcome;
   }
 
   /**
