@@ -22,29 +22,35 @@
 
 package uk.ac.ox.poseidon.fishing.catches;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link CatchCategory}, built via
- * {@link Factories#catchCategory}.
+ * A {@link DerivedLevelFactory} counterpart of {@link CatchCategory}, built via
+ * {@link Factories Factories.catchCategory(...)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CatchCategoryFactory extends GlobalLevelFactory<CatchCategory> {
+public class CatchCategoryFactory<S extends Scope> extends DerivedLevelFactory<
+  S,
+  CatchCategory
+> {
 
-  private final String code;
+  private final Factory<? super S, ? extends String> code;
 
   @Override
-  protected CatchCategory newInstance(final Scope scope) {
-    return new CatchCategory(code);
+  protected CatchCategory newInstance(final S scope) {
+    return new CatchCategory(resolve(code, scope).get());
   }
 }

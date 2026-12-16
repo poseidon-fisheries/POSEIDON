@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.holds;
 
 import static java.lang.Double.POSITIVE_INFINITY;
 
+import java.util.function.Supplier;
 import lombok.Getter;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 
@@ -34,8 +35,13 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 @Getter
 public class InfiniteBiomassHold extends BiomassHold {
 
-  /** @param catchCategoriser sorts uncategorised content added to the hold */
-  public InfiniteBiomassHold(final CatchCategoriser catchCategoriser) {
+  /**
+   * @param catchCategoriser supplies the categoriser for uncategorised
+   *                         content
+   */
+  public InfiniteBiomassHold(
+    final Supplier<? extends CatchCategoriser> catchCategoriser
+  ) {
     super(catchCategoriser);
   }
 

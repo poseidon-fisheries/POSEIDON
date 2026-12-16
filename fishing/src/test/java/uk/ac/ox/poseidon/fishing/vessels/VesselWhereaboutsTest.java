@@ -713,7 +713,7 @@ class VesselWhereaboutsTest {
     final Factory<? super AgentScope<Vessel>, Hold> hold =
       vesselComponentFactory(_ ->
         new StandardBiomassHold(
-          bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
+          () -> bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
           10.0
         )
       );

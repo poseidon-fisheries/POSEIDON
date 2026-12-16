@@ -50,7 +50,7 @@ class OverflowSortedToCapacityTest {
   ).get();
 
   private final StandardBiomassHold hold = new StandardBiomassHold(
-    bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
+    () -> bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
     60_000.0
   );
 

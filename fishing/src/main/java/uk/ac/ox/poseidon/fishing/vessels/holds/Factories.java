@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.holds;
 import javax.measure.Quantity;
 import javax.measure.quantity.Mass;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -37,12 +38,12 @@ public final class Factories {
   /**
    * @param catchCategoriser sorts uncategorised content added to the hold
    * @return a
-   *         {@link uk.ac.ox.poseidon.fishing.vessels.AgentLevelFactory}
+   *         {@link uk.ac.ox.poseidon.core.AgentLevelFactory}
    *         for an {@link InfiniteBiomassHold}
    * @see InfiniteBiomassHold
    */
   public static InfiniteBiomassHoldFactory infiniteBiomassHold(
-    final Factory<
+    final ComponentSource<
       ? super AgentScope<Vessel>,
       ? extends CatchCategoriser
     > catchCategoriser
@@ -54,7 +55,7 @@ public final class Factories {
    * @param capacity         the hold's total capacity
    * @param catchCategoriser sorts uncategorised content added to the hold
    * @return a
-   *         {@link uk.ac.ox.poseidon.fishing.vessels.AgentLevelFactory}
+   *         {@link uk.ac.ox.poseidon.core.AgentLevelFactory}
    *         for a {@link StandardBiomassHold}
    * @see StandardBiomassHold
    */
@@ -63,7 +64,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? extends Quantity<Mass>
     > capacity,
-    final Factory<
+    final ComponentSource<
       ? super AgentScope<Vessel>,
       ? extends CatchCategoriser
     > catchCategoriser

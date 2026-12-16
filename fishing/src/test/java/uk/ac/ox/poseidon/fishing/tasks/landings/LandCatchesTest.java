@@ -74,7 +74,8 @@ class LandCatchesTest {
 
   private final Simulation simulation = mock(Simulation.class);
   private final Hold hold = new StandardBiomassHold(
-    bucket -> new CategorisedCatch(Map.of(CatchCategory.UNCATEGORISED, bucket)),
+    () -> bucket ->
+      new CategorisedCatch(Map.of(CatchCategory.UNCATEGORISED, bucket)),
     100
   );
   private final Port homePort = mock(Port.class);

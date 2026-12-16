@@ -26,11 +26,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.fishing.catches.CatchCategory.UNCATEGORISED;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.fishing.catches.UniformCatchCategoriser;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.holds.InfiniteBiomassHold;
@@ -63,7 +65,10 @@ class ComponentPropertyFactoryTest {
     final Hold hold = mock(Hold.class);
     when(hold.getAvailableCapacityInKg()).thenReturn(1.0);
     final var component = componentGiving(vessel, hold);
-    component.giveTo(otherVessel, new InfiniteBiomassHold(null));
+    component.giveTo(
+      otherVessel,
+      new InfiniteBiomassHold(() -> new UniformCatchCategoriser(UNCATEGORISED))
+    );
 
     final var factory = componentProperty(component, "availableCapacityInKg");
     final var property = resolve(factory, scopeOf(vessel)).get();

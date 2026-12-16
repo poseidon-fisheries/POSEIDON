@@ -38,14 +38,15 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * {@link CatchCategoriser} and priced by {@link Market#quote}, in the market's
  * currency. Species without a price count as zero. The home port is read, and
  * so the market selected, when a comparison begins; a change of home port or
- * of prices shows at the next comparison.
+ * of prices shows at the next comparison. The categoriser is read when each
+ * catch is valued.
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class HomePortCatchValuation implements Valuation<Bucket> {
 
   // The vessel's home port, read when a comparison begins.
   private final Supplier<? extends Port> homePort;
-  private final CatchCategoriser catchCategoriser;
+  private final Supplier<? extends CatchCategoriser> catchCategoriser;
   private final MarketGrid marketGrid;
 
   /**
@@ -59,6 +60,6 @@ public class HomePortCatchValuation implements Valuation<Bucket> {
   public ToDoubleFunction<Bucket> forCurrentCircumstances() {
     final Market market = marketGrid.getMarket(homePort.get());
     return bucket ->
-      market.quote(bucket, catchCategoriser).getAmount().doubleValue();
+      market.quote(bucket, catchCategoriser.get()).getAmount().doubleValue();
   }
 }

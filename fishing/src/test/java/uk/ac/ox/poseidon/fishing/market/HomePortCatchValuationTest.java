@@ -22,13 +22,21 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.fishing.catches.Factories.catchCategory;
+import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategoriser;
+import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.MarketGridTest.market;
 import static uk.ac.ox.poseidon.fishing.market.MarketGridTest.marketGrid;
+import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -62,6 +70,7 @@ class HomePortCatchValuationTest {
   };
   private final Port homePort = mock(Port.class);
   private final Vessel vessel = mock(Vessel.class);
+  private final Vessel otherVessel = mock(Vessel.class);
   private LocalDateTime now = LocalDateTime.of(2026, 1, 1, 0, 0);
   private final BiomassMarket market = new BiomassMarket(
     homePort,
@@ -196,7 +205,6 @@ class HomePortCatchValuationTest {
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     otherMarket.setPrice(category, pricedSpecies, eurosPerKg(3.0), now);
     valuation = valuationOver(market, otherMarket);
-    final Vessel otherVessel = mock(Vessel.class);
     when(otherVessel.getHomePort()).thenReturn(Optional.of(otherPort));
     final HomePortCatchValuation otherValuation = valuationOver(
       otherVessel,
@@ -210,6 +218,45 @@ class HomePortCatchValuationTest {
     ).isEqualTo(20.0);
     assertThat(
       otherValuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(30.0);
+  }
+
+  @Test
+  void valuesCatchUsingEachVesselsCurrentGearCategory() {
+    final var trawlCategory = new CatchCategory("Fresh");
+    final var seineCategory = new CatchCategory("Bait");
+    market.setPrice(trawlCategory, pricedSpecies, eurosPerKg(2.0), now);
+    market.setPrice(seineCategory, pricedSpecies, eurosPerKg(3.0), now);
+    when(otherVessel.getHomePort()).thenReturn(Optional.of(homePort));
+    when(vessel.getAttributes()).thenReturn(Map.of("main_fishing_gear", "OTB"));
+    when(otherVessel.getAttributes()).thenReturn(
+      Map.of("main_fishing_gear", "PS")
+    );
+    final var factory = homePortCatchValuation(
+      selectedBy(
+        "main_fishing_gear",
+        entry("OTB", uniformCatchCategoriser(catchCategory("Fresh"))),
+        entry("PS", uniformCatchCategoriser(catchCategory("Bait")))
+      ),
+      globally(marketGrid(market))
+    );
+    final var scope = scopeOf(vessel);
+    final var trawlValuation = resolve(factory, scope).get();
+    final var seineValuation = resolve(factory, scopeOf(otherVessel)).get();
+    final Bucket bucket = Bucket.of(pricedSpecies, 10.0);
+
+    assertThat(
+      trawlValuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(20.0);
+    assertThat(
+      seineValuation.forCurrentCircumstances().applyAsDouble(bucket)
+    ).isEqualTo(30.0);
+
+    when(vessel.getAttributes()).thenReturn(Map.of("main_fishing_gear", "PS"));
+    scope.reselectComponents();
+
+    assertThat(
+      trawlValuation.forCurrentCircumstances().applyAsDouble(bucket)
     ).isEqualTo(30.0);
   }
 
@@ -273,7 +320,7 @@ class HomePortCatchValuationTest {
   ) {
     return new HomePortCatchValuation(
       () -> new HomePort().apply(sellingVessel, null),
-      catchCategoriser,
+      () -> catchCategoriser,
       marketGrid(markets)
     );
   }

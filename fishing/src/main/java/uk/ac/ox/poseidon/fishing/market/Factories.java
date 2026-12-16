@@ -29,6 +29,7 @@ import java.util.List;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
@@ -78,7 +79,7 @@ public final class Factories {
 
   /**
    * @param catchCategoriser sorts the catch before pricing; give it the same
-   *                         factory as the vessel's hold, so that both sort the
+   *                         source as the vessel's hold, so that both sort the
    *                         catch the same way
    * @param marketGrid       the markets whose prices value the catch, by port
    * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
@@ -86,7 +87,7 @@ public final class Factories {
    * @see HomePortCatchValuation
    */
   public static HomePortCatchValuationFactory homePortCatchValuation(
-    final Factory<
+    final ComponentSource<
       ? super AgentScope<Vessel>,
       ? extends CatchCategoriser
     > catchCategoriser,

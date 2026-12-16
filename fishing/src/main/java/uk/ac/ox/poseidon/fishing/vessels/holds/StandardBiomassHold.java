@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.holds;
 
+import java.util.function.Supplier;
 import lombok.Getter;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 
@@ -32,11 +33,11 @@ public class StandardBiomassHold extends BiomassHold {
   private final double totalCapacityInKg;
 
   /**
-   * @param catchCategoriser  sorts uncategorised content added to the hold
+   * @param catchCategoriser  supplies the categoriser for uncategorised content
    * @param totalCapacityInKg the hold's total capacity, in kilograms
    */
   public StandardBiomassHold(
-    final CatchCategoriser catchCategoriser,
+    final Supplier<? extends CatchCategoriser> catchCategoriser,
     final double totalCapacityInKg
   ) {
     super(catchCategoriser);

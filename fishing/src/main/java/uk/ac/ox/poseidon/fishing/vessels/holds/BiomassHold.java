@@ -24,6 +24,8 @@ package uk.ac.ox.poseidon.fishing.vessels.holds;
 
 import static com.google.common.base.Preconditions.checkState;
 
+import java.util.function.Supplier;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
@@ -34,7 +36,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link Hold} base that sorts uncategorised content via
- * {@link #catchCategoriser} and keeps the running content in {@link #content}.
+ * {@link #getCatchCategoriser()} and keeps the content in {@link #content}.
  * Subclasses supply {@link #getTotalCapacityInKg()}; additions exceeding it
  * beyond {@link #FULLNESS_TOLERANCE} are rejected without changing the content.
  */
@@ -42,18 +44,24 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @RequiredArgsConstructor
 public abstract class BiomassHold implements Hold {
 
-  private final CatchCategoriser catchCategoriser;
+  @Getter(AccessLevel.NONE)
+  private final Supplier<? extends CatchCategoriser> catchCategoriser;
 
   /** The hold's current content. */
   protected CategorisedCatch content = CategorisedCatch.empty();
 
+  /** @return the current categoriser for uncategorised content */
+  public CatchCategoriser getCatchCategoriser() {
+    return catchCategoriser.get();
+  }
+
   /**
-   * Sorts {@code uncategorisedCatch} via {@link #catchCategoriser}, then adds
-   * it.
+   * Sorts {@code uncategorisedCatch} via {@link #getCatchCategoriser()}, then
+   * adds it.
    */
   @Override
   public void addContent(final Bucket uncategorisedCatch) {
-    addContent(catchCategoriser.apply(uncategorisedCatch));
+    addContent(getCatchCategoriser().apply(uncategorisedCatch));
   }
 
   /**

@@ -22,28 +22,105 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.holds;
 
+import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static tech.units.indriya.quantity.Quantities.getQuantity;
+import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.fishing.catches.Factories.catchCategory;
+import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategoriser;
+import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
+import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.infiniteBiomassHold;
+import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
 
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSelector;
+import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 final class StandardBiomassHoldTest {
 
   private static final CatchCategory CATEGORY = new CatchCategory("C");
   private static final Species SPECIES = new Species("S", null, null);
 
+  private final Vessel trawler = mock(Vessel.class);
+  private final Vessel seiner = mock(Vessel.class);
   private final StandardBiomassHold hold = new StandardBiomassHold(
-    bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
+    () -> bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
     10.0
   );
 
   private static CategorisedCatch kg(final double kg) {
     return new CategorisedCatch(Map.of(CATEGORY, Bucket.of(SPECIES, kg)));
+  }
+
+  static Stream<
+    Factory<? super AgentScope<Vessel>, ? extends BiomassHold>
+  > holdFactoriesWithGearCategoriser() {
+    final ComponentSelector<Vessel, CatchCategoriser> catchCategoriser =
+      selectedBy(
+        "main_fishing_gear",
+        entry("OTB", uniformCatchCategoriser(catchCategory("Fresh"))),
+        entry("PS", uniformCatchCategoriser(catchCategory("Bait")))
+      );
+    return Stream.of(
+      infiniteBiomassHold(catchCategoriser),
+      standardBiomassHold(globally(getQuantity(10, KILOGRAM)), catchCategoriser)
+    );
+  }
+
+  @ParameterizedTest
+  @MethodSource("holdFactoriesWithGearCategoriser")
+  void sortsCatchUsingEachVesselsCurrentGearCategory(
+    final Factory<? super AgentScope<Vessel>, ? extends BiomassHold> factory
+  ) {
+    when(trawler.getAttributes()).thenReturn(
+      Map.of("main_fishing_gear", "OTB")
+    );
+    when(seiner.getAttributes()).thenReturn(Map.of("main_fishing_gear", "PS"));
+    final var trawlerScope = scopeOf(trawler);
+    final var trawlerHold = resolve(factory, trawlerScope).get();
+    final var seinerHold = resolve(factory, scopeOf(seiner)).get();
+    final Bucket bucket = Bucket.of(SPECIES, 2);
+    final var freshCategory = new CatchCategory("Fresh");
+    final var baitCategory = new CatchCategory("Bait");
+
+    trawlerHold.addContent(bucket);
+    seinerHold.addContent(bucket);
+
+    assertThat(trawlerHold.getContent().getBuckets()).containsExactly(
+      entry(freshCategory, bucket)
+    );
+    assertThat(seinerHold.getContent().getBuckets()).containsExactly(
+      entry(baitCategory, bucket)
+    );
+
+    when(trawler.getAttributes()).thenReturn(Map.of("main_fishing_gear", "PS"));
+    trawlerScope.reselectComponents();
+    trawlerHold.addContent(bucket);
+
+    assertThat(trawlerHold.getContent().getBuckets()).containsOnly(
+      entry(freshCategory, bucket),
+      entry(baitCategory, bucket)
+    );
+    assertThat(
+      trawlerHold.getCatchCategoriser().apply(bucket).getBuckets()
+    ).containsExactly(entry(baitCategory, bucket));
   }
 
   @Test
@@ -80,7 +157,7 @@ final class StandardBiomassHoldTest {
   @Test
   void aZeroCapacityHoldRejectsAnyPositiveCatch() {
     final Hold emptyHold = new StandardBiomassHold(
-      bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
+      () -> bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
       0
     );
 
@@ -92,8 +169,8 @@ final class StandardBiomassHoldTest {
 
   @Test
   void anInfiniteHoldAcceptsCatchWithoutAFiniteLimit() {
-    final Hold infiniteHold = new InfiniteBiomassHold(bucket ->
-      new CategorisedCatch(Map.of(CATEGORY, bucket))
+    final Hold infiniteHold = new InfiniteBiomassHold(
+      () -> bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket))
     );
 
     infiniteHold.addContent(kg(1e100));

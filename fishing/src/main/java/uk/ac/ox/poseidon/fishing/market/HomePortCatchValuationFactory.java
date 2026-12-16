@@ -33,6 +33,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -50,7 +51,7 @@ public class HomePortCatchValuationFactory
   extends AgentLevelFactory<Vessel, HomePortCatchValuation>
 {
 
-  private final Factory<
+  private final ComponentSource<
     ? super AgentScope<Vessel>,
     ? extends CatchCategoriser
   > catchCategoriser;
@@ -63,7 +64,7 @@ public class HomePortCatchValuationFactory
   protected HomePortCatchValuation newInstance(final AgentScope<Vessel> scope) {
     return new HomePortCatchValuation(
       toSupplier(contextualised(scope, homePort())),
-      resolve(catchCategoriser, scope).get(),
+      resolve(catchCategoriser, scope),
       resolve(marketGrid, scope).get()
     );
   }

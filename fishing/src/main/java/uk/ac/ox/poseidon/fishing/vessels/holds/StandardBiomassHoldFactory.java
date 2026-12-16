@@ -34,6 +34,7 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -56,7 +57,7 @@ public class StandardBiomassHoldFactory
     ? super AgentScope<Vessel>,
     ? extends Quantity<Mass>
   > capacity;
-  private final Factory<
+  private final ComponentSource<
     ? super AgentScope<Vessel>,
     ? extends CatchCategoriser
   > catchCategoriser;
@@ -64,7 +65,7 @@ public class StandardBiomassHoldFactory
   @Override
   protected StandardBiomassHold newInstance(final AgentScope<Vessel> scope) {
     final StandardBiomassHold hold = new StandardBiomassHold(
-      resolve(catchCategoriser, scope).get(),
+      resolve(catchCategoriser, scope),
       resolve(capacity, scope).get().to(KILOGRAM).getValue().doubleValue()
     );
     BiomassHold.refuseToEndWithCatch(scope, hold);

@@ -153,7 +153,7 @@ class TripBalanceTest {
       scope
     ).get();
     final var hold = new StandardBiomassHold(
-      bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
+      () -> bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
       40
     );
     final var tank = new SimpleFuelTank(100, 100);

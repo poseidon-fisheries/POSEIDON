@@ -22,6 +22,9 @@
 
 package uk.ac.ox.poseidon.fishing.catches;
 
+import static uk.ac.ox.poseidon.core.utils.Factories.object;
+
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 
@@ -35,12 +38,23 @@ public final class Factories {
 
   /**
    * @param code the category's code
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
-   *         {@link CatchCategory}
+   * @return a {@link DerivedLevelFactory} for a {@link CatchCategory}
    * @see CatchCategory
    */
-  public static CatchCategoryFactory catchCategory(final String code) {
-    return new CatchCategoryFactory(code);
+  public static CatchCategoryFactory<Scope> catchCategory(final String code) {
+    return catchCategory(object(code));
+  }
+
+  /**
+   * @param code factory for the category's code
+   * @param <S>  the scope in which the code is resolved
+   * @return a {@link DerivedLevelFactory} for a {@link CatchCategory}
+   * @see CatchCategory
+   */
+  public static <S extends Scope> CatchCategoryFactory<S> catchCategory(
+    final Factory<? super S, ? extends String> code
+  ) {
+    return new CatchCategoryFactory<>(code);
   }
 
   /**
