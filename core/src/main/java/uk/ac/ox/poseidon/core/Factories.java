@@ -49,9 +49,27 @@ public final class Factories {
       ? extends ComponentSource<? super AgentScope<A>, ? extends C>
     >... entries
   ) {
-    return new ComponentSelector<>(
-      attribute,
-      ImmutableMap.copyOf(Arrays.asList(entries))
-    );
+    return selectedBy(attribute, Arrays.asList(entries));
+  }
+
+  /**
+   * @param attribute the attribute whose value chooses an entry
+   * @param entries   the sources for the listed values
+   * @param <A>       the type of agent selecting a component
+   * @param <C>       the type of component selected
+   * @return a selector over the given entries
+   * @throws IllegalArgumentException if a value is listed twice
+   * @see ComponentSelector
+   */
+  public static <A, C> ComponentSelector<A, C> selectedBy(
+    final String attribute,
+    final Iterable<
+      ? extends Map.Entry<
+        String,
+        ? extends ComponentSource<? super AgentScope<A>, ? extends C>
+      >
+    > entries
+  ) {
+    return new ComponentSelector<>(attribute, ImmutableMap.copyOf(entries));
   }
 }
