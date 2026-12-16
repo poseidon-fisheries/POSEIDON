@@ -30,6 +30,7 @@ import uk.ac.ox.poseidon.core.Reporter;
  * A yes/no reporter that is true iff at least one of its component reporters is
  * true of the thing tested, under the same context (false for zero predicates).
  * Built via {@link Factories Factories.anyOf(...)} in this package.
+ * The reporters are tested in order, stopping at the first true result.
  *
  * @param <C> the type of the context
  * @param <T> the type of the thing tested

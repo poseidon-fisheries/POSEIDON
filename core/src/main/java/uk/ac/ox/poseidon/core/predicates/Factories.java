@@ -57,6 +57,28 @@ public final class Factories {
   }
 
   /**
+   * @param value the constant value to look for in the input collection
+   * @return a {@link ReporterFactory} for a {@link Contains} predicate
+   * @see Contains
+   */
+  public static <S extends Scope> ContainsFactory<S, Object, String> contains(
+    final String value
+  ) {
+    return contains(constant(value));
+  }
+
+  /**
+   * @param value factory for the value to look for in the input collection
+   * @return a {@link ReporterFactory} for a {@link Contains} predicate
+   * @see Contains
+   */
+  public static <S extends Scope, C, T> ContainsFactory<S, C, T> contains(
+    final ReporterFactory<? super S, ? super C, ? super Void, ? extends T> value
+  ) {
+    return new ContainsFactory<>(value);
+  }
+
+  /**
    * @param reference the reference the resulting predicate tests against
    * @return a {@link ReporterFactory} for an {@link Equal} predicate over the
    *         given literal reference

@@ -40,8 +40,8 @@ public final class Factories {
 
   /**
    * @param predicates factories for the component reporters
-   * @return a {@link ReporterFactory} for an {@link AllOf} over the resolved
-   *         predicates
+   * @return a {@link ReporterFactory} for an {@link AllOf} that tests the resolved
+   *         predicates in order, stopping at the first false result
    * @see AllOf
    */
   @SafeVarargs
@@ -58,8 +58,8 @@ public final class Factories {
 
   /**
    * @param predicates factories for the component reporters
-   * @return a {@link ReporterFactory} for an {@link AnyOf} over the resolved
-   *         predicates
+   * @return a {@link ReporterFactory} for an {@link AnyOf} that tests the resolved
+   *         predicates in order, stopping at the first true result
    * @see AnyOf
    */
   @SafeVarargs

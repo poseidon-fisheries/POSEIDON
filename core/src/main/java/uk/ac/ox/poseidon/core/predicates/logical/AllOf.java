@@ -31,6 +31,7 @@ import uk.ac.ox.poseidon.core.Reporter;
  * true of the thing tested, under the same context (vacuously true for zero
  * components). Built via {@link Factories Factories.allOf(...)} in this
  * package.
+ * The reporters are tested in order, stopping at the first false result.
  *
  * @param <C> the type of the context
  * @param <T> the type of the thing tested
