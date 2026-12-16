@@ -33,20 +33,20 @@ import uk.ac.ox.poseidon.core.Reporter;
  * {@link Factories Factories.contains(...)} in this package.
  *
  * @param <C> the type of the context
- * @param <T> the type of the collection's elements
+ * @param <E> the type of the collection's elements
  */
 @RequiredArgsConstructor
 public class Contains<
   C,
-  T
-> implements Reporter<C, Collection<? extends T>, Boolean> {
+  E
+> implements Reporter<C, Collection<? extends E>, Boolean> {
 
-  private final @NonNull Reporter<? super C, ? super Void, ? extends T> value;
+  private final @NonNull Reporter<? super C, ? super Void, ? extends E> value;
 
   @Override
   public Boolean apply(
     final C context,
-    final Collection<? extends T> collection
+    final Collection<? extends E> collection
   ) {
     return collection.contains(value.apply(context, null));
   }

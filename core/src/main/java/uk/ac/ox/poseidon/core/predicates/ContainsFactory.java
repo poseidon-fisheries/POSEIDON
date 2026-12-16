@@ -44,20 +44,20 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ContainsFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, Collection<? extends T>, Boolean>>
-  implements ReporterFactory<S, C, Collection<? extends T>, Boolean>
+public class ContainsFactory<S extends Scope, C, E>
+  extends DerivedLevelFactory<S, Reporter<C, Collection<? extends E>, Boolean>>
+  implements ReporterFactory<S, C, Collection<? extends E>, Boolean>
 {
 
   private final ReporterFactory<
     ? super S,
     ? super C,
     ? super Void,
-    ? extends T
+    ? extends E
   > value;
 
   @Override
-  protected Reporter<C, Collection<? extends T>, Boolean> newInstance(
+  protected Reporter<C, Collection<? extends E>, Boolean> newInstance(
     final S scope
   ) {
     return new Contains<>(resolve(value, scope).get());

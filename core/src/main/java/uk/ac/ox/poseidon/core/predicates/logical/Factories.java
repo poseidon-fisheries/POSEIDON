@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.predicates.logical;
 
 import com.google.common.collect.ImmutableList;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
@@ -40,8 +41,8 @@ public final class Factories {
 
   /**
    * @param predicates factories for the component reporters
-   * @return a {@link ReporterFactory} for an {@link AllOf} that tests the resolved
-   *         predicates in order, stopping at the first false result
+   * @return a {@link DerivedLevelFactory} for an {@link AllOf} that
+   *         short-circuits in the given predicate order
    * @see AllOf
    */
   @SafeVarargs
@@ -58,8 +59,8 @@ public final class Factories {
 
   /**
    * @param predicates factories for the component reporters
-   * @return a {@link ReporterFactory} for an {@link AnyOf} that tests the resolved
-   *         predicates in order, stopping at the first true result
+   * @return a {@link DerivedLevelFactory} for an {@link AnyOf} that
+   *         short-circuits in the given predicate order
    * @see AnyOf
    */
   @SafeVarargs

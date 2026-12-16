@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core.predicates;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.util.Collection;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -58,7 +59,7 @@ public final class Factories {
 
   /**
    * @param value the constant value to look for in the input collection
-   * @return a {@link ReporterFactory} for a {@link Contains} predicate
+   * @return a {@link DerivedLevelFactory} for a {@link Contains} predicate
    * @see Contains
    */
   public static <S extends Scope> ContainsFactory<S, Object, String> contains(
@@ -69,11 +70,11 @@ public final class Factories {
 
   /**
    * @param value factory for the value to look for in the input collection
-   * @return a {@link ReporterFactory} for a {@link Contains} predicate
+   * @return a {@link DerivedLevelFactory} for a {@link Contains} predicate
    * @see Contains
    */
-  public static <S extends Scope, C, T> ContainsFactory<S, C, T> contains(
-    final ReporterFactory<? super S, ? super C, ? super Void, ? extends T> value
+  public static <S extends Scope, C, E> ContainsFactory<S, C, E> contains(
+    final ReporterFactory<? super S, ? super C, ? super Void, ? extends E> value
   ) {
     return new ContainsFactory<>(value);
   }
