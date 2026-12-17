@@ -35,7 +35,7 @@ level base classes' is a pointer, not prose:
   Name the level factory the class's ancestry is rooted in
   (`GlobalLevelFactory`, `SimulationLevelFactory`, `AgentLevelFactory`,
   `DerivedLevelFactory` in `core`), walking past any intermediate template base
-  that is not itself one (`RelativeDateTimeFactory`, `AbstractQuantityFactory`).
+  that is not itself one (`AbstractQuantityFactory`).
   The "built via" half is a real `{@link}`, not `{@code}`, and depends on what
   builds the component:
   - **One method, however many overloads** (the common case, so check it first):
