@@ -43,6 +43,7 @@ dependencies {
     testFixturesImplementation(libs.guava)
     testFixturesImplementation(libs.mockito)
     testFixturesImplementation(libs.assertj)
+    testFixturesImplementation(libs.commons.beanutils)
 }
 
 pitest {

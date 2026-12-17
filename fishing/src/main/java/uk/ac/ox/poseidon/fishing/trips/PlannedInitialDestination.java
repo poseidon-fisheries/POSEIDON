@@ -48,10 +48,6 @@ public class PlannedInitialDestination<
   /** @throws IllegalStateException if no plan is held */
   @Override
   public D apply(final C context, final Object argument) {
-    final var plan = tripPlanner
-      .get()
-      .getPlan()
-      .orElseThrow(() -> new IllegalStateException("No trip plan is held."));
-    return plan.getInitialDestination();
+    return tripPlanner.get().requirePlan().getInitialDestination();
   }
 }

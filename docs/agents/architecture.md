@@ -201,6 +201,7 @@ declaration makes the meaning clear.
 - `T` for a reporter's input, or the main type a class is about
 - `R` for a result
 - `A` for an agent
+- `D` for a destination
 
 Not every field on a factory needs to be `Factory`-typed. Wrap a field in
 `Factory<? super S, ? extends X>` only when its value must be _resolved against

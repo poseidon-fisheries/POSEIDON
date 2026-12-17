@@ -48,8 +48,8 @@ public class TimeOfDayFromRow implements Function<Row, LocalTime> {
   public LocalTime apply(final Row row) {
     final Object columnValue = row.getObject(columnName);
     final LocalTime timeOfDay = switch (columnValue) {
-      case LocalTime time -> time;
-      case String text -> parseTimeOfDay(text);
+      case final LocalTime time -> time;
+      case final String text -> parseTimeOfDay(text);
       case null -> throw new IllegalArgumentException(
         "Missing time of day in column '%s'".formatted(columnName)
       );

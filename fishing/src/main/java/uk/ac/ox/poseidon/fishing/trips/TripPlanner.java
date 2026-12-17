@@ -38,4 +38,15 @@ public interface TripPlanner<P extends TripPlan<?>> {
    *         before the first call or when the latest call found no plan
    */
   Optional<P> getPlan();
+
+  /**
+   * @return the plan from the latest call to {@link #planTrip()}
+   * @throws IllegalStateException before the first call or when the latest
+   *                               call found no plan
+   */
+  default P requirePlan() {
+    return getPlan().orElseThrow(() ->
+      new IllegalStateException("No trip plan is held.")
+    );
+  }
 }

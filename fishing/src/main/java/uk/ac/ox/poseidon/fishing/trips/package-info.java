@@ -21,18 +21,13 @@
  */
 
 /**
- * The {@link uk.ac.ox.poseidon.fishing.trips.TripEvent}s a
- * {@link uk.ac.ox.poseidon.fishing.vessels.Trip} broadcasts. Trips are opened
+ * A vessel's trips: the {@link uk.ac.ox.poseidon.fishing.trips.TripEvent}s a
+ * {@link uk.ac.ox.poseidon.fishing.vessels.Trip} broadcasts, predicates about
+ * the trips a vessel makes, and trip planning, which decides a trip's initial
+ * destination and departure date-time together before the vessel leaves, as a
+ * {@link uk.ac.ox.poseidon.fishing.trips.TripPlanner} does. Trips are opened
  * and closed only by a {@link uk.ac.ox.poseidon.fishing.vessels.TripBlock}, so
- * {@code Trip} lives with it in the vessels package;
- * {@link uk.ac.ox.poseidon.fishing.trips.Factories}
- * builds predicates about a vessel's trips, such as
- * {@link uk.ac.ox.poseidon.fishing.trips.CellWasFishedThisTrip}.
- *
- * <p>A {@link uk.ac.ox.poseidon.fishing.trips.TripPlanner} holds a
- * {@link uk.ac.ox.poseidon.fishing.trips.TripPlan}, an initial destination
- * and a departure date-time decided together before the vessel leaves;
- * {@link uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestination} and
- * {@link uk.ac.ox.poseidon.fishing.trips.PlannedDepartureDateTime} read it.
+ * {@code Trip} lives with it in the vessels package. See
+ * {@link uk.ac.ox.poseidon.fishing.trips.Factories} for the entry points.
  */
 package uk.ac.ox.poseidon.fishing.trips;

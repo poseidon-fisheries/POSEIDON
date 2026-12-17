@@ -44,7 +44,7 @@ public class MonthDayFromRow implements Function<Row, MonthDay> {
   @Override
   public MonthDay apply(final Row row) {
     final Object columnValue = row.getObject(columnName);
-    if (!(columnValue instanceof String text)) {
+    if (!(columnValue instanceof final String text)) {
       throw new IllegalArgumentException(
         "Expected month-day text in column '%s'".formatted(columnName)
       );

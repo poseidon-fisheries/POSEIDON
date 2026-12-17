@@ -43,10 +43,6 @@ public class PlannedDepartureDateTime<C> implements
   /** @throws IllegalStateException if no plan is held */
   @Override
   public LocalDateTime apply(final C context, final Object argument) {
-    final var plan = tripPlanner
-      .get()
-      .getPlan()
-      .orElseThrow(() -> new IllegalStateException("No trip plan is held."));
-    return plan.getDepartureDateTime();
+    return tripPlanner.get().requirePlan().getDepartureDateTime();
   }
 }
