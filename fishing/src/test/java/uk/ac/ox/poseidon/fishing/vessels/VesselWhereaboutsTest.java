@@ -195,7 +195,7 @@ class VesselWhereaboutsTest {
     schedule.stepFor(simState, ofSeconds(1));
   }
 
-  /** Steps an hour, past the next point the behaviour is between runs. */
+  /** Steps an hour, past the next boundary between behaviour cycles. */
   private void stepToTheNextBoundary() {
     schedule.stepFor(simState, ofHours(1));
   }

@@ -82,7 +82,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * What a source states about it, an update of its attributes or home port, or
  * its exit, joins
  * its queue of statements and takes effect at the start of its next step in
- * which the behaviour is not running, never during a cycle of the behaviour
+ * which the behaviour is not running, never during a behaviour cycle
  * and never inside the call that made the statement: so a vessel doesn't exit
  * at sea, and a change takes effect in port. A statement queued on a vessel
  * with no step pending schedules one, at once. Once the queue is applied, every
@@ -152,8 +152,8 @@ public class Vessel implements Oriented2D, Agent {
 
   /**
    * The tree over the vessel's selected behaviour task, renewed when that
-   * selection changes between cycles. It is {@code null} when there is no
-   * selected behaviour.
+   * selection changes between behaviour cycles. It is {@code null} when there
+   * is no selected behaviour.
    * It has this vessel as its object only during a step, so a task
    * reading its vessel between steps fails at once.
    */

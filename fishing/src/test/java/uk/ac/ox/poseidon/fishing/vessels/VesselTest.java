@@ -80,8 +80,8 @@ class VesselTest {
   private final Vessel vessel = vesselWithItsBehaviour(behaviour);
 
   /**
-   * A behaviour that records when it is run. Each run alternates between
-   * starting a task of {@link #taskDuration} and finishing it.
+   * A behaviour that records when it is stepped. Each behaviour cycle starts
+   * a task of {@link #taskDuration} on one step and finishes it on the next.
    */
   private final class RecordingTask extends VesselTask {
 

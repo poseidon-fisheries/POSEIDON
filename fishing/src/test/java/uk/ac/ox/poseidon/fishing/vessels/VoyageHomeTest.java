@@ -59,7 +59,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 /**
  * A home port changed while a vessel travels home, on a behaviour of NW Med's
  * shape: at its home port, the vessel departs on a trip; elsewhere, it travels
- * home, in a run of its own.
+ * home in a behaviour cycle of its own.
  */
 class VoyageHomeTest {
 

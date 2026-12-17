@@ -280,7 +280,7 @@ class ComponentSelectionTest {
   }
 
   @Test
-  void psThenOtbThenLlsWithinOneRunOfTheBehaviourBuildsOnlyLls() {
+  void vesselBuildsGearAndBehaviourForOnlyTheLastGearChangeWithinOneBehaviourCycle() {
     startSimulation(
       behaviourByGear(10),
       gearByGear(),
