@@ -68,13 +68,17 @@ a local callback, which has two abstract methods, use
 Scenario classes (such as `PeterSnapperScenario`, or `NorthwesternMedScenario`
 in SURIMI-POSEIDON) are the exception: they stay readable for people new to
 Java, with no method references or other clever tricks; safety nets belong in
-tests, not in call-site syntax. Their locals are declared `final var`, so a
-scenario reads as a list of named parts, not a list of types. If a `var` does
-not compile because Java cannot infer a type, the fault lies in the factory
-helper, not the scenario: a helper whose type parameter appears only in its
-return type leaves it unbound. Fix the helper so its arguments or its name fix
-the type (as `exponentialMovingAverageCellValues` does), never by giving the
-scenario local an explicit type.
+tests, not in call-site syntax. Every local is declared `final var`, so a
+scenario reads as a list of named parts, not a list of types. Checkstyle fails
+the build on any other local in a scenario class (a `*Scenario` class other than
+`Scenario`).
+
+A local with an explicit type, such as
+`final ComponentPropertyFactory<Duration> x = componentProperty(…)`, is a helper
+fault. `var` fails or infers `Object` when a helper's type parameter appears
+only in its return type, which leaves it unbound. Fix the helper so its
+arguments or its name fix the type (as `exponentialMovingAverageCellValues`
+does), then declare the local `final var`.
 
 Mechanism (wrapping, scoping, readers) belongs in factories and framework code,
 never on the scenario author. Judge a factory helper by how its call site reads

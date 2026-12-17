@@ -193,7 +193,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
   /** @return a freshly built Peter Snapper {@link Scenario} */
   @Override
   public Scenario get() {
-    final Scenario.ScenarioBuilder builder = Scenario.builder();
+    final var builder = Scenario.builder();
 
     final var inputPath = path(INPUT_PATH);
     final var startingDateTime = startOf(LocalDate.of(1, 1, 1));

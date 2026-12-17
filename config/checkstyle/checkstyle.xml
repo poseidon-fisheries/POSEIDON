@@ -68,5 +68,12 @@
       <property name="query" value="//QUESTION[ancestor::QUESTION]"/>
       <message key="matchxpath.match" value="Nested ternaries are not allowed."/>
     </module>
+    <!-- Scenario classes declare every local final var; see code-style.md -->
+    <module name="MatchXpath">
+      <property name="query"
+                value="//CLASS_DEF[ends-with(IDENT/@text, 'Scenario') and IDENT/@text != 'Scenario']//SLIST//VARIABLE_DEF[TYPE/IDENT[@text != 'var']]"/>
+      <message key="matchxpath.match"
+               value="Scenario locals are declared final var; fix the helper instead of typing the local."/>
+    </module>
   </module>
 </module>
