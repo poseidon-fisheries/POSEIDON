@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.gears;
 
+import static uk.ac.ox.poseidon.core.utils.Preconditions.checkWholeSeconds;
+
 import java.time.Duration;
 import java.util.function.Supplier;
 import lombok.NonNull;
@@ -30,7 +32,7 @@ import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * Reads the currently selected gear's expected duration of one fishing event.
- * Each gear keeps the expectation it was built with.
+ * POSEIDON's gear implementations keep the expectation they were built with.
  */
 @RequiredArgsConstructor
 public class ExpectedFishingEventDuration
@@ -39,8 +41,9 @@ public class ExpectedFishingEventDuration
 
   private final @NonNull Supplier<? extends Gear> gear;
 
+  /** @throws IllegalArgumentException for a fractional-second duration */
   @Override
   public Duration apply(final Object context, final Object argument) {
-    return gear.get().getExpectedFishingEventDuration();
+    return checkWholeSeconds(gear.get().getExpectedFishingEventDuration());
   }
 }

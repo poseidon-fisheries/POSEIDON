@@ -24,6 +24,6 @@
  * A vessel's fishing {@link uk.ac.ox.poseidon.fishing.vessels.gears.Gear}
  * governs catch, event duration and fuel use. See
  * {@link uk.ac.ox.poseidon.fishing.vessels.gears.Factories} to construct gear
- * and read its properties in a scenario.
+ * and read its properties in a {@link uk.ac.ox.poseidon.core.Scenario}.
  */
 package uk.ac.ox.poseidon.fishing.vessels.gears;

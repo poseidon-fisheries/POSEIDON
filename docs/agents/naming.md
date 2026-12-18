@@ -130,7 +130,7 @@ explicitly agreed plain-function product may use the name of its role. When a
 factory starts building something else, rename it to match.
 
 Name a `Factories` helper after the class its factory builds, in lowerCamelCase
-(`GreedyPicker` → `greedyPicker`), and return that class, so that tests can
+(`GreedyPicker` → `greedyPicker`). Return the concrete factory type so tests can
 reach its getters and `toBuilder()`. A helper may deviate only for a stated
 reason, such as `epsilonGreedyDestination`, a specialised helper that spares
 scenarios type witnesses; deviations are the exception, not the rule. A helper
