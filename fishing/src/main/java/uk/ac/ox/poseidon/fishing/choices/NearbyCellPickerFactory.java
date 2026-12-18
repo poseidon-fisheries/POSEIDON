@@ -74,7 +74,7 @@ public class NearbyCellPickerFactory<A>
     ? super A,
     ? super Void,
     Integer
-  > searchRadius;
+  > searchRadiusSupplier;
   /**
    * Maximum additional radius in cells. When absent, widening has no bound
    * and the picker can search to the grid's edge. A scenario can set a bound
@@ -91,7 +91,7 @@ public class NearbyCellPickerFactory<A>
     ? super A,
     ? super Void,
     ? extends Optional<Cell>
-  > searchCentre;
+  > searchCentreSupplier;
   private final Factory<
     ? super AgentScope<A>,
     ? extends MersenneTwisterFast
@@ -105,14 +105,14 @@ public class NearbyCellPickerFactory<A>
     return new NearbyCellPicker(
       gridPathFinder,
       contextualised(scope, cellEligibilityCriteria),
-      toSupplier(contextualised(scope, searchRadius)),
+      toSupplier(contextualised(scope, searchRadiusSupplier)),
       maximumWidening == null
         ? () -> {
             final var modelGrid = gridPathFinder.getModelGrid();
             return max(modelGrid.getGridWidth(), modelGrid.getGridHeight());
           }
         : toSupplier(contextualised(scope, maximumWidening)),
-      toSupplier(contextualised(scope, searchCentre)),
+      toSupplier(contextualised(scope, searchCentreSupplier)),
       resolve(rng, scope).get()
     );
   }

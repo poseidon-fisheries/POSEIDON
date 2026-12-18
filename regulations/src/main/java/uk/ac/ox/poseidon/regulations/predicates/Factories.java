@@ -37,9 +37,8 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param actionFunction the reporter building, from the agent, the action to
-   *                       judge
-   * @param regulations    the rule judging it
+   * @param action      supplies the action to judge for the agent
+   * @param regulations the rule judging it
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for an
    *         {@link IsPermittedPredicate}
    * @see IsPermittedPredicateFactory
@@ -54,9 +53,9 @@ public final class Factories {
       ? super G,
       ? super Void,
       ? extends A
-    > actionFunction,
+    > action,
     final Factory<? super S, ? extends Regulations<? super A>> regulations
   ) {
-    return new IsPermittedPredicateFactory<>(actionFunction, regulations);
+    return new IsPermittedPredicateFactory<>(action, regulations);
   }
 }

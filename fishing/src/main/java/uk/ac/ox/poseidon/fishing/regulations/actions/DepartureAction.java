@@ -30,14 +30,14 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
  * An {@link InstantFishingAction} standing for a vessel departing immediately,
  * at its current cell, with its current gear.
  */
-public class DepartNow extends InstantFishingAction {
+public class DepartureAction extends InstantFishingAction {
 
   /**
    * @param vessel   the vessel departing
    * @param dateTime the current date-time, when the vessel would depart
    * @param gear     the vessel's current gear
    */
-  public DepartNow(
+  public DepartureAction(
     final Vessel vessel,
     final LocalDateTime dateTime,
     final Gear gear

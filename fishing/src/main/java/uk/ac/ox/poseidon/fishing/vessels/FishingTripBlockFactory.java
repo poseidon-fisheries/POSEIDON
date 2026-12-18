@@ -49,11 +49,13 @@ public class FishingTripBlockFactory
 {
 
   /**
-   * @param initialDestination gives the trip's first destination for the
-   *                           vessel, or none if it should not leave
-   * @param tripCosts          give the costs of the finished trip, charged in
-   *                           order; possibly none
-   * @param children           the tasks run in sequence during the trip
+   * @param initialDestinationSupplier gives the trip's first destination for
+   *                                   the vessel, or none if it should not
+   *                                   leave
+   * @param tripCosts                  give the costs of the finished trip,
+   *                                   charged in order; possibly none
+   * @param children                   the tasks run in sequence during the
+   *                                   trip
    */
   public FishingTripBlockFactory(
     final ReporterFactory<
@@ -61,7 +63,7 @@ public class FishingTripBlockFactory
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
-    > initialDestination,
+    > initialDestinationSupplier,
     final ImmutableList<
       ? extends ReporterFactory<
         ? super AgentScope<Vessel>,
@@ -74,7 +76,7 @@ public class FishingTripBlockFactory
       ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
     > children
   ) {
-    super(initialDestination, tripCosts, children);
+    super(initialDestinationSupplier, tripCosts, children);
   }
 
   @Override

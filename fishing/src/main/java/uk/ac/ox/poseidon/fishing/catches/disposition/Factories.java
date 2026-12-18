@@ -41,7 +41,7 @@ public final class Factories {
 
   /**
    * @param species      the species to index rates over
-   * @param rateFunction the proportion of retained catch to discard, per
+   * @param rateBySpecies the proportion of retained catch to discard, per
    *                     species for the context of the build; evaluated once
    * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for an
    *         {@link IndexedDiscardRates}
@@ -57,9 +57,9 @@ public final class Factories {
       ? super X,
       ? super Species,
       Double
-    > rateFunction
+    > rateBySpecies
   ) {
-    return new IndexedDiscardRatesFactory<>(species, rateFunction);
+    return new IndexedDiscardRatesFactory<>(species, rateBySpecies);
   }
 
   /**
@@ -80,7 +80,7 @@ public final class Factories {
 
   /**
    * @param species      the species to index rates over
-   * @param rateFunction the discard mortality rate, per species; evaluated
+   * @param rateBySpecies the discard mortality rate, per species; evaluated
    *                     once when built, so later input changes are not seen
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link IndexedDiscardMortality}
@@ -96,9 +96,9 @@ public final class Factories {
       ? super Void,
       ? super Species,
       Double
-    > rateFunction
+    > rateBySpecies
   ) {
-    return new IndexedDiscardMortalityFactory(species, rateFunction);
+    return new IndexedDiscardMortalityFactory(species, rateBySpecies);
   }
 
   /**

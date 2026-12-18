@@ -45,7 +45,7 @@ public class FixedBiomassProportionGear implements Gear {
 
   private final double proportion;
   private final double minimumCatchThresholdInKg;
-  private final Supplier<Duration> durationSupplier;
+  private final Supplier<Duration> fishingEventDurationSupplier;
   private final Duration expectedFishingEventDuration;
   private final double litresOfFuelConsumedPerHourOfFishing;
 
@@ -57,9 +57,9 @@ public class FixedBiomassProportionGear implements Gear {
    *                                             biomass caught per species, in
    *                                             {@code [0, 1]}
    * @param minimumCatchThresholdInKg            per-species catch below this,
-   *                                             in kilograms, is discarded down
-   *                                             to zero
-   * @param durationSupplier                     supplies how long one fishing
+   *                                             in kilograms, is discarded
+   *                                             down to zero
+   * @param fishingEventDurationSupplier         supplies how long one fishing
    *                                             event takes
    * @param expectedFishingEventDuration         how long one fishing event is
    *                                             expected to take
@@ -69,7 +69,7 @@ public class FixedBiomassProportionGear implements Gear {
   FixedBiomassProportionGear(
     final double proportion,
     final double minimumCatchThresholdInKg,
-    @NonNull final Supplier<Duration> durationSupplier,
+    @NonNull final Supplier<Duration> fishingEventDurationSupplier,
     @NonNull final Duration expectedFishingEventDuration,
     final double litresOfFuelConsumedPerHourOfFishing
   ) {
@@ -78,7 +78,7 @@ public class FixedBiomassProportionGear implements Gear {
       minimumCatchThresholdInKg,
       "minimumCatchThresholdInKg"
     );
-    this.durationSupplier = durationSupplier;
+    this.fishingEventDurationSupplier = fishingEventDurationSupplier;
     this.expectedFishingEventDuration = expectedFishingEventDuration;
     this.litresOfFuelConsumedPerHourOfFishing =
       litresOfFuelConsumedPerHourOfFishing;

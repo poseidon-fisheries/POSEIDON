@@ -60,7 +60,7 @@ public class ProportionOfCarryingCapacityAllocatorFactory
     ? super Void,
     ? super Void,
     Double
-  > proportion;
+  > proportionSupplier;
 
   @Override
   protected ProportionOfCarryingCapacityAllocator newInstance(
@@ -68,7 +68,7 @@ public class ProportionOfCarryingCapacityAllocatorFactory
   ) {
     return new ProportionOfCarryingCapacityAllocator(
       resolve(carryingCapacityGrid, scope).get(),
-      toSupplier(contextualised(scope, proportion))
+      toSupplier(contextualised(scope, proportionSupplier))
     );
   }
 }

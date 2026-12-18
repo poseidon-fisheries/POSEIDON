@@ -40,7 +40,7 @@ public final class Factories {
 
   /**
    * @param carryingCapacityGrid factory for the grid to weigh cells by
-   * @param proportion           the proportion (in {@code [0, 1]}) to weigh
+   * @param proportionSupplier   the proportion (in {@code [0, 1]}) to weigh
    *                             each cell by, asked with no context
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ProportionOfCarryingCapacityAllocator}
@@ -56,11 +56,11 @@ public final class Factories {
       ? super Void,
       ? super Void,
       Double
-    > proportion
+    > proportionSupplier
   ) {
     return new ProportionOfCarryingCapacityAllocatorFactory(
       carryingCapacityGrid,
-      proportion
+      proportionSupplier
     );
   }
 

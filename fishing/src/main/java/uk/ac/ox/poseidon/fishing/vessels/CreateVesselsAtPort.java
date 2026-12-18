@@ -34,13 +34,13 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 /**
  * A scheduled {@link Steppable} that, when run, creates
  * {@link #numberOfVessels} vessels from a {@link VesselSpecification}, each
- * with a new id, given by {@link #vesselIds} for {@link #port}, and with
+ * with a new id, given by {@link #vesselIdGenerator} for {@link #port}, and with
  * {@link #port} as its home port.
  */
 public class CreateVesselsAtPort implements Steppable {
 
   private final VesselSpecification specification;
-  private final Function<Port, String> vesselIds;
+  private final Function<Port, String> vesselIdGenerator;
   private final Port port;
   private final int numberOfVessels;
 
@@ -51,7 +51,7 @@ public class CreateVesselsAtPort implements Steppable {
    */
   public CreateVesselsAtPort(
     final VesselSpecification specification,
-    final Function<Port, String> vesselIds,
+    final Function<Port, String> vesselIdGenerator,
     final Port port,
     final int numberOfVessels
   ) {
@@ -66,7 +66,7 @@ public class CreateVesselsAtPort implements Steppable {
       port.getCode()
     );
     this.specification = specification;
-    this.vesselIds = vesselIds;
+    this.vesselIdGenerator = vesselIdGenerator;
     this.port = port;
     this.numberOfVessels = numberOfVessels;
   }
@@ -75,7 +75,7 @@ public class CreateVesselsAtPort implements Steppable {
   public void step(final SimState simState) {
     for (int i = 0; i < numberOfVessels; i++) {
       specification.create(
-        vesselIds.apply(port),
+        vesselIdGenerator.apply(port),
         Optional.of(port.getCode()),
         Map.of()
       );

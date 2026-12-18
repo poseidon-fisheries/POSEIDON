@@ -63,7 +63,7 @@ public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactor
     ? super X,
     ? super Void,
     Duration
-  > duration;
+  > fishingEventDurationSupplier;
   private final Factory<
     ? super SimulationScope<X>,
     ? extends Duration
@@ -78,7 +78,7 @@ public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactor
     ? super X,
     ? super Species,
     Double
-  > proportionFunction;
+  > proportionBySpecies;
   private final Factory<
     ? super SimulationScope<X>,
     ? extends Quantity<Mass>
@@ -88,7 +88,7 @@ public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactor
   protected IndexedBiomassCatchabilityGear newInstance(
     final SimulationScope<X> scope
   ) {
-    final var function = contextualised(scope, proportionFunction);
+    final var function = contextualised(scope, proportionBySpecies);
     return new IndexedBiomassCatchabilityGear(
       SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(s ->
         checkUnitRange(function.apply(s), "proportion")
@@ -98,7 +98,7 @@ public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactor
         .to(KILOGRAM)
         .getValue()
         .doubleValue(),
-      toSupplier(contextualised(scope, duration)),
+      toSupplier(contextualised(scope, fishingEventDurationSupplier)),
       resolve(expectedFishingEventDuration, scope).get()
     );
   }

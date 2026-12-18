@@ -37,12 +37,12 @@ public final class Factories {
   /**
    * @param gear the gear the vessel departs with
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
-   *         {@link DepartNowActionFunction}
-   * @see DepartNow
+   *         {@link DepartureNow}
+   * @see DepartureAction
    */
-  public static DepartNowActionFunctionFactory departNow(
+  public static DepartureNowFactory departureNow(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear
   ) {
-    return new DepartNowActionFunctionFactory(gear);
+    return new DepartureNowFactory(gear);
   }
 }

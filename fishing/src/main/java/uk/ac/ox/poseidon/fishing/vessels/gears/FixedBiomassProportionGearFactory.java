@@ -69,7 +69,7 @@ public class FixedBiomassProportionGearFactory<X> extends ContextLevelFactory<
     ? super X,
     ? super Void,
     Duration
-  > duration;
+  > fishingEventDurationSupplier;
   private final Factory<
     ? super SimulationScope<X>,
     ? extends Duration
@@ -95,7 +95,7 @@ public class FixedBiomassProportionGearFactory<X> extends ContextLevelFactory<
         .to(KILOGRAM)
         .getValue()
         .doubleValue(),
-      toSupplier(contextualised(scope, duration)),
+      toSupplier(contextualised(scope, fishingEventDurationSupplier)),
       resolve(expectedFishingEventDuration, scope).get(),
       fuelPerHour
     );

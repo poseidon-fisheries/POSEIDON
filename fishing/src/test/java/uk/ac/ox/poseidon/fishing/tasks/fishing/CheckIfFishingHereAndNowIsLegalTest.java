@@ -114,7 +114,7 @@ class CheckIfFishingHereAndNowIsLegalTest {
         );
       });
     verify(gear, never()).fish(any());
-    verify(gear, never()).getDurationSupplier();
+    verify(gear, never()).getFishingEventDurationSupplier();
   }
 
   @Test

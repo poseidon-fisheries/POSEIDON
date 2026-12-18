@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
  * Redirects the vessel's current trip to whatever destination
- * {@code destination}, contextualised for the vessel, gives; fails, leaving the trip's
+ * {@code destinationSupplier}, contextualised for the vessel, gives; fails, leaving the trip's
  * destination unchanged, if it gives none. The mid-trip counterpart of a
  * {@link uk.ac.ox.poseidon.fishing.vessels.TripBlock}'s initial destination:
  * within a trip, a failure ends a loop of fishing operations.
@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @RequiredArgsConstructor
 public class ChooseNextDestination extends VesselTask {
 
-  private final @NonNull Supplier<Optional<Cell>> destination;
+  private final @NonNull Supplier<Optional<Cell>> destinationSupplier;
 
   /**
    * @return {@link Status#SUCCEEDED} if a destination was found and the trip
@@ -59,7 +59,7 @@ public class ChooseNextDestination extends VesselTask {
       "Vessel %s is not on a trip.",
       getVessel().getId()
     );
-    return destination
+    return destinationSupplier
       .get()
       .map(nextDestination -> {
         currentTrip.setDestination(nextDestination);

@@ -61,13 +61,13 @@ public class IndexedDiscardRatesFactory<X> extends ContextLevelFactory<
     ? super X,
     ? super Species,
     Double
-  > rateFunction;
+  > rateBySpecies;
 
   @Override
   protected IndexedDiscardRates newInstance(final SimulationScope<X> scope) {
     return new IndexedDiscardRates(
       SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(
-        contextualised(scope, rateFunction)
+        contextualised(scope, rateBySpecies)
       )
     );
   }

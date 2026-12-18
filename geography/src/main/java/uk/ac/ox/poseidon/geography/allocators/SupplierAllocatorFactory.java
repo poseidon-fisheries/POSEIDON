@@ -51,10 +51,12 @@ public class SupplierAllocatorFactory
     ? super Void,
     ? super Void,
     Double
-  > weight;
+  > weightSupplier;
 
   @Override
   protected SupplierAllocator newInstance(final SimulationScope<Void> scope) {
-    return new SupplierAllocator(toSupplier(contextualised(scope, weight)));
+    return new SupplierAllocator(
+      toSupplier(contextualised(scope, weightSupplier))
+    );
   }
 }

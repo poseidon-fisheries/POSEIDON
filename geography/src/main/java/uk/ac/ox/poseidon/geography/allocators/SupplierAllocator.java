@@ -37,10 +37,10 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 public class SupplierAllocator implements Allocator {
 
   @NonNull
-  private final Supplier<Double> supplier;
+  private final Supplier<Double> weightSupplier;
 
   @Override
   public double applyAsDouble(final Cell cell) {
-    return supplier.get();
+    return weightSupplier.get();
   }
 }

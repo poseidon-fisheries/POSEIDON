@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
-final class DepartNowActionFunctionTest {
+final class DepartureNowTest {
 
   private static final LocalDateTime NOW = LocalDateTime.of(2026, 1, 1, 7, 0);
 
@@ -48,7 +48,7 @@ final class DepartNowActionFunctionTest {
     final Gear gear = mock(Gear.class);
     final Supplier<Gear> gearComponent = () -> gear;
 
-    final DepartNow action = new DepartNowActionFunction(
+    final DepartureAction action = new DepartureNow(
       gearComponent,
       () -> NOW
     ).apply(vessel, null);

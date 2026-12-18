@@ -47,7 +47,8 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestination              the picker for the initial destination
+   * @param initialDestinationSupplier      supplies the initial destination
+   *                                        for a new trip
    * @param departureDateTimeForDestination the departure rule for the chosen
    *                                        destination
    * @param <A>                             the agent type
@@ -64,7 +65,7 @@ public final class Factories {
       ? super A,
       ? super Void,
       ? extends Optional<? extends D>
-    > initialDestination,
+    > initialDestinationSupplier,
     final ReporterFactory<
       ? super AgentScope<A>,
       ? super A,
@@ -73,7 +74,7 @@ public final class Factories {
     > departureDateTimeForDestination
   ) {
     return new BasicTripPlannerFactory<>(
-      initialDestination,
+      initialDestinationSupplier,
       departureDateTimeForDestination
     );
   }

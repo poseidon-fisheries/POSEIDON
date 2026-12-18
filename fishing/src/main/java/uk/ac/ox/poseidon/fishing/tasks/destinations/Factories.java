@@ -37,7 +37,8 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param destination chooses the trip's next destination for the vessel
+   * @param destinationSupplier supplies the trip's next destination for the
+   *                            vessel
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link ChooseNextDestination}
    * @see ChooseNextDestination
@@ -48,9 +49,9 @@ public final class Factories {
       ? super Vessel,
       ? super Void,
       Optional<Cell>
-    > destination
+    > destinationSupplier
   ) {
-    return new ChooseNextDestinationFactory(destination);
+    return new ChooseNextDestinationFactory(destinationSupplier);
   }
 
   /**

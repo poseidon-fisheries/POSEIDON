@@ -54,12 +54,12 @@ public class ChooseNextDestinationFactory
     ? super Vessel,
     ? super Void,
     Optional<Cell>
-  > destination;
+  > destinationSupplier;
 
   @Override
   protected ChooseNextDestination newInstance(final AgentScope<Vessel> scope) {
     return new ChooseNextDestination(
-      toSupplier(contextualised(scope, destination))
+      toSupplier(contextualised(scope, destinationSupplier))
     );
   }
 }

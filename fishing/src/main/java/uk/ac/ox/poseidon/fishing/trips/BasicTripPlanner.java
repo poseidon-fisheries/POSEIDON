@@ -47,7 +47,7 @@ public class BasicTripPlanner<D extends Destination> implements
 
   private final @NonNull Supplier<
     ? extends Optional<? extends D>
-  > initialDestination;
+  > initialDestinationSupplier;
   private final @NonNull Function<
     ? super D,
     LocalDateTime
@@ -58,7 +58,7 @@ public class BasicTripPlanner<D extends Destination> implements
 
   @Override
   public void planTrip() {
-    plan = initialDestination
+    plan = initialDestinationSupplier
       .get()
       .map(destination ->
         new BasicTripPlan<>(

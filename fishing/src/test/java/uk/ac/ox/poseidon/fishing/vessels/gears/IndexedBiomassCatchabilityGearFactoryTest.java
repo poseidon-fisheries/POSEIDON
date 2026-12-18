@@ -93,7 +93,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
     assertThat(gear.getExpectedFishingEventDuration()).isEqualTo(
       Duration.ofHours(3)
     );
-    assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
+    assertThat(gear.getFishingEventDurationSupplier().get()).isEqualTo(
+      Duration.ofHours(3)
+    );
   }
 
   @Test

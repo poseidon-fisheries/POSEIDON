@@ -49,7 +49,7 @@ public class IndexedBiomassCatchabilityGear implements Gear {
   private final double minimumCatchThresholdInKg;
 
   @NonNull
-  private final Supplier<Duration> durationSupplier;
+  private final Supplier<Duration> fishingEventDurationSupplier;
 
   @NonNull
   private final Duration expectedFishingEventDuration;
@@ -59,11 +59,11 @@ public class IndexedBiomassCatchabilityGear implements Gear {
 
   /**
    * @param proportions                  the fraction of available biomass
-   *                                     caught, per species, each in {@code [0,
-   *                                     1]}
+   *                                     caught, per species, each in {@code
+   *                                     [0, 1]}
    * @param minimumCatchThresholdInKg    per-species catch below this, in
    *                                     kilograms, is discarded down to zero
-   * @param durationSupplier             supplies how long one fishing event
+   * @param fishingEventDurationSupplier supplies how long one fishing event
    *                                     takes
    * @param expectedFishingEventDuration how long one fishing event is expected
    *                                     to take
@@ -71,7 +71,7 @@ public class IndexedBiomassCatchabilityGear implements Gear {
   public IndexedBiomassCatchabilityGear(
     @NonNull final SpeciesIndexedDoubleArray proportions,
     final double minimumCatchThresholdInKg,
-    @NonNull final Supplier<Duration> durationSupplier,
+    @NonNull final Supplier<Duration> fishingEventDurationSupplier,
     @NonNull final Duration expectedFishingEventDuration
   ) {
     proportions.forEachValue(value -> checkUnitRange(value, "proportion"));
@@ -80,7 +80,7 @@ public class IndexedBiomassCatchabilityGear implements Gear {
       minimumCatchThresholdInKg,
       "minimumCatchThresholdInKg"
     );
-    this.durationSupplier = durationSupplier;
+    this.fishingEventDurationSupplier = fishingEventDurationSupplier;
     this.expectedFishingEventDuration = expectedFishingEventDuration;
   }
 

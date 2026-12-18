@@ -30,19 +30,17 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
- * Builds a {@link DepartNow} action for a given vessel, with its current
- * gear.
+ * Builds a {@link DepartureAction departure action} for the vessel's current
+ * gear at the current time.
  */
 @RequiredArgsConstructor
-public class DepartNowActionFunction
-  implements Reporter<Vessel, Object, DepartNow>
-{
+public class DepartureNow implements Reporter<Vessel, Object, DepartureAction> {
 
   private final Supplier<? extends Gear> gear;
   private final Clock clock;
 
   @Override
-  public DepartNow apply(final Vessel vessel, final Object argument) {
-    return new DepartNow(vessel, clock.now(), gear.get());
+  public DepartureAction apply(final Vessel vessel, final Object argument) {
+    return new DepartureAction(vessel, clock.now(), gear.get());
   }
 }

@@ -61,7 +61,7 @@ public class IndexedDiscardMortalityFactory
     ? super Void,
     ? super Species,
     Double
-  > rateFunction;
+  > rateBySpecies;
 
   @Override
   protected IndexedDiscardMortality newInstance(
@@ -69,7 +69,7 @@ public class IndexedDiscardMortalityFactory
   ) {
     return new IndexedDiscardMortality(
       SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(
-        contextualised(scope, rateFunction)
+        contextualised(scope, rateBySpecies)
       )
     );
   }

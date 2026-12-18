@@ -102,24 +102,28 @@ when two fields of a class have the same type. A random number generator is
 These rules cover every name that holds a reporter or function: fields,
 parameters, factory fields, helper parameters and scenario variables.
 
-- A bare noun of the result is fine when the reporter or function reads it off
-  its context (`hourlyCost`: vessel → its hourly cost, like `mortalityRate` and
-  `referenceDateTime`).
-- When its result depends on an input, a bare noun misleads: it reads as one
-  value (`getRoute()` suggests one `Route`). Name the input the result depends
-  on (`travelTimeToCell`), or use the domain concept's name (`routeCosts`) or a
-  light role name (`routeFunction`, following `actionFunction`).
+- Name a read of a current value for the value it reads, such as `hourlyCost`.
+  When an explicit input determines the answer, name the relationship, such as
+  `rateBySpecies`.
 - A named input claims the result depends on it: derive the value from its
   definition and name only the inputs it truly depends on. A name gathering
   qualifiers signals a wrong decomposition: find the intermediate value that
   holds some of them fixed, and name that.
-- Don't mark a name as a function: the type and `.apply(...)` show it. When a
-  component holds both a function and the result it got from it, the result
-  takes the plain name and the function takes `…Source` (`TravelAlongPath`:
-  `destinationSource` and `destination`). Factory fields and helper parameters,
-  which only hold the function, take its name without `…Source`, with the input
-  still named. First, avoid holding the result at all when it need not be read
-  before use.
+- Make a fresh draw or selection visible in the name wherever it is used. Use
+  `Sampler` for a draw from a distribution and `Picker` for selection among
+  options. Use `Generator` for stateful minting, as in `vesselIdGenerator`.
+- Use `Supplier` when a component asks for a value anew for an operation and
+  leaves how it is obtained open. A nearby-cell picker requests
+  `searchRadiusSupplier` for each search and reads `maximumWidening` as a
+  current setting. Choose a suffix for the role it conveys.
+- Match role suffixes in the factory fields and reporter-taking parameters that
+  configure them, as in `fishingEventDurationSupplier`. Parameters on
+  plain-value overloads name the quantity, as in `fishingEventDuration`.
+- Resolve results at the point of use where possible. When a component holds
+  both a callable and its result, give them distinct names, as in
+  `destinationSource` and `destination` in `TravelAlongPath`. When `Source` only
+  distinguishes two fields within a component, keep the quantity name in the
+  factory field and helper parameter, as in `destination`.
 - Keep similar concepts visibly distinct (the trip cost paid, the travel cost in
   the valuation, the route cost).
 

@@ -41,12 +41,12 @@ public interface Gear {
   }
 
   /** @return supplies how long one fishing event with this gear takes */
-  Supplier<Duration> getDurationSupplier();
+  Supplier<Duration> getFishingEventDurationSupplier();
 
   /**
    * @return how long one fishing event with this gear is expected to take:
    *         what a vessel can know before fishing, when the duration
-   *         {@link #getDurationSupplier()} supplies may vary from one event to
+   *         {@link #getFishingEventDurationSupplier()} supplies may vary from one event to
    *         the next
    */
   Duration getExpectedFishingEventDuration();

@@ -66,7 +66,7 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends TaskFacto
     ? super Vessel,
     ? super Void,
     ? extends Optional<? extends Destination>
-  > initialDestination;
+  > initialDestinationSupplier;
 
   /** Give the costs of the finished trip, charged in order; possibly none. */
   @Singular
@@ -87,7 +87,7 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends TaskFacto
   @Override
   protected TripBlock<T> newInstance(final AgentScope<Vessel> scope) {
     return new TripBlock<>(
-      toSupplier(contextualised(scope, initialDestination)),
+      toSupplier(contextualised(scope, initialDestinationSupplier)),
       resolve(clock(), scope).get(),
       tripConstructor(),
       tripCosts

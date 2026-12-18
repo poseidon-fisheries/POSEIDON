@@ -44,7 +44,7 @@ components:
             subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
               grid: *id003
         delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.SupplierAllocatorFactory
-          weight: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+          weightSupplier: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
               value: 1.0
             }
@@ -57,7 +57,7 @@ components:
   biomassGrid: &id005 !!uk.ac.ox.poseidon.biology.biomass.BiomassGridFactory
     biomassAllocator: !!uk.ac.ox.poseidon.biology.allocators.ProportionOfCarryingCapacityAllocatorFactory
       carryingCapacityGrid: *id004
-      proportion: !!uk.ac.ox.poseidon.core.providers.random.RandomDoubleFactory
+      proportionSupplier: !!uk.ac.ox.poseidon.core.providers.random.RandomDoubleFactory
         maximum: 0.8
         minimum: 0.7
         rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
@@ -293,14 +293,14 @@ components:
                     fisheableGrid: *id005
                   fuelTank: *id016
                   gear: !!uk.ac.ox.poseidon.fishing.vessels.gears.FixedBiomassProportionGearFactory
-                    duration: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                      object: &id017 !!uk.ac.ox.poseidon.core.time.DurationFactory {
-                        days: 0,
-                        hours: 1,
-                        minutes: 0,
-                        seconds: 0
-                      }
-                    expectedFishingEventDuration: *id017
+                    expectedFishingEventDuration: &id017 !!uk.ac.ox.poseidon.core.time.DurationFactory {
+                      days: 0,
+                      hours: 1,
+                      minutes: 0,
+                      seconds: 0
+                    }
+                    fishingEventDurationSupplier: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                      object: *id017
                     fuelConsumptionRate: !!uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory {
                       unitString: l/h,
                       value: 70.0
@@ -369,7 +369,7 @@ components:
                   pumpRateInLitresPerMinute: 200.0
                 portGrid: *id006
               fuelTank: *id016
-            initialDestination: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
+            initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
               epsilon: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                 object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                   value: 0.2
@@ -397,7 +397,7 @@ components:
                 pathFinder: *id024
                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                   }
-                searchCentre: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
+                searchCentreSupplier: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
                   pickers:
                   - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
                     optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
@@ -413,7 +413,7 @@ components:
                     optionEligibilityCriteria: *id023
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
-                searchRadius: !!uk.ac.ox.poseidon.core.providers.constant.FrozenFactory
+                searchRadiusSupplier: !!uk.ac.ox.poseidon.core.providers.constant.FrozenFactory
                   reporter: !!uk.ac.ox.poseidon.core.providers.random.RandomIntFactory
                     maximum: 10
                     minimum: 1
@@ -439,14 +439,14 @@ components:
       - !!uk.ac.ox.poseidon.fishing.vessels.CreateVesselsAtPortFactory
         numberOfVessels: 25
         port: *id027
-        vesselIds: &id030 !!uk.ac.ox.poseidon.core.utils.PrefixedIdFactory {
+        vesselIdGenerator: &id030 !!uk.ac.ox.poseidon.core.utils.PrefixedIdFactory {
           prefix: V
         }
         vesselSpecification: *id028
       - !!uk.ac.ox.poseidon.fishing.vessels.CreateVesselsAtPortFactory
         numberOfVessels: 50
         port: *id029
-        vesselIds: *id030
+        vesselIdGenerator: *id030
         vesselSpecification: *id028
 startingDateTime: !!uk.ac.ox.poseidon.core.time.DateTimeFactory {
   day: 1,

@@ -64,7 +64,8 @@ public final class Factories {
   }
 
   /**
-   * @param weight the reporter of every cell's weight, asked with no context
+   * @param weightSupplier the reporter of every cell's weight, asked with no
+   *                       context
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link SupplierAllocator}
    * @see SupplierAllocator
@@ -75,9 +76,9 @@ public final class Factories {
       ? super Void,
       ? super Void,
       Double
-    > weight
+    > weightSupplier
   ) {
-    return new SupplierAllocatorFactory(weight);
+    return new SupplierAllocatorFactory(weightSupplier);
   }
 
   /**

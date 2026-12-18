@@ -79,9 +79,13 @@ class FixedBiomassProportionGearFactoryTest {
     assertThat(gear.getExpectedFishingEventDuration()).isEqualTo(
       Duration.ofHours(2)
     );
-    assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(1));
+    assertThat(gear.getFishingEventDurationSupplier().get()).isEqualTo(
+      Duration.ofHours(1)
+    );
     when(vessel.getAttributes()).thenReturn(Map.of("set_hours", 3L));
-    assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
+    assertThat(gear.getFishingEventDurationSupplier().get()).isEqualTo(
+      Duration.ofHours(3)
+    );
   }
 
   @Test
@@ -98,7 +102,9 @@ class FixedBiomassProportionGearFactoryTest {
     assertThat(gear.getExpectedFishingEventDuration()).isEqualTo(
       Duration.ofHours(3)
     );
-    assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
+    assertThat(gear.getFishingEventDurationSupplier().get()).isEqualTo(
+      Duration.ofHours(3)
+    );
   }
 
   @Test

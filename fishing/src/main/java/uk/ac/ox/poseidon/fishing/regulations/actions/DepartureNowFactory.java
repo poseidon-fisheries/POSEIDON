@@ -39,18 +39,23 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
- * A {@link AgentLevelFactory} counterpart of {@link DepartNowActionFunction},
- * built via {@link Factories#departNow}.
+ * A {@link AgentLevelFactory} counterpart of {@link DepartureNow},
+ * built via {@link Factories#departureNow}.
  */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @AllArgsConstructor
 @SuperBuilder(toBuilder = true)
-public class DepartNowActionFunctionFactory
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, DepartNow>>
+public class DepartureNowFactory
+  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, DepartureAction>>
   implements
-    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, DepartNow>
+    ReporterFactory<
+      AgentScope<? extends Vessel>,
+      Vessel,
+      Object,
+      DepartureAction
+    >
 {
 
   private final ComponentSource<
@@ -59,10 +64,10 @@ public class DepartNowActionFunctionFactory
   > gear;
 
   @Override
-  protected Reporter<Vessel, Object, DepartNow> newInstance(
+  protected Reporter<Vessel, Object, DepartureAction> newInstance(
     final AgentScope<Vessel> scope
   ) {
-    return new DepartNowActionFunction(
+    return new DepartureNow(
       resolve(gear, scope),
       resolve(clock(), scope).get()
     );

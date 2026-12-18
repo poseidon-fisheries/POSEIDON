@@ -94,8 +94,8 @@ public final class Factories {
 
   /**
    * @param vesselSpecification what the vessels are made of
-   * @param vesselIds           gives each new vessel's id, from the port it
-   *                            is created at; called once per vessel
+   * @param vesselIdGenerator   gives each new vessel's id, from the port it is
+   *                            created at; called once per vessel
    * @param port                the vessels' home port
    * @param numberOfVessels     how many vessels to create
    * @return a {@link SimulationLevelFactory} for a
@@ -113,13 +113,13 @@ public final class Factories {
       ? super Void,
       ? super Port,
       ? extends String
-    > vesselIds,
+    > vesselIdGenerator,
     final Factory<? super SimulationScope<Void>, ? extends Port> port,
     final int numberOfVessels
   ) {
     return new CreateVesselsAtPortFactory(
       vesselSpecification,
-      vesselIds,
+      vesselIdGenerator,
       port,
       numberOfVessels
     );
@@ -187,13 +187,15 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestination gives the trip's first destination for the
-   *                           vessel, or none if it should not leave; for a
-   *                           destination that always exists, such as the
-   *                           vessel's home port, wrap it in
-   *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
-   *                           some(...)}
-   * @param children           the tasks run in sequence during the trip
+   * @param initialDestinationSupplier gives the trip's first destination for
+   *                                   the vessel, or none if it should not
+   *                                   leave; for a destination that always
+   *                                   exists, such as the vessel's home port,
+   *                                   wrap it in {@link
+   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
+   *                                   some(...)}
+   * @param children                   the tasks run in sequence during the
+   *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
    *         runs {@code children} and closes the trip, charging no cost
    * @see TripBlockFactory
@@ -205,29 +207,31 @@ public final class Factories {
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
-    > initialDestination,
+    > initialDestinationSupplier,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
     return new TripBlockFactory(
-      initialDestination,
+      initialDestinationSupplier,
       ImmutableList.of(),
       ImmutableList.copyOf(children)
     );
   }
 
   /**
-   * @param initialDestination gives the trip's first destination for the
-   *                           vessel, or none if it should not leave; for a
-   *                           destination that always exists, such as the
-   *                           vessel's home port, wrap it in
-   *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
-   *                           some(...)}
-   * @param tripCost           gives the cost of the finished trip, charged as
-   *                           the block closes it
-   * @param children           the tasks run in sequence during the trip
+   * @param initialDestinationSupplier gives the trip's first destination for
+   *                                   the vessel, or none if it should not
+   *                                   leave; for a destination that always
+   *                                   exists, such as the vessel's home port,
+   *                                   wrap it in {@link
+   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
+   *                                   some(...)}
+   * @param tripCost                   gives the cost of the finished trip,
+   *                                   charged as the block closes it
+   * @param children                   the tasks run in sequence during the
+   *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
    *         runs {@code children} and closes the trip, charging
    *         {@code tripCost}
@@ -240,7 +244,7 @@ public final class Factories {
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
-    > initialDestination,
+    > initialDestinationSupplier,
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -253,22 +257,24 @@ public final class Factories {
     >... children
   ) {
     return new TripBlockFactory(
-      initialDestination,
+      initialDestinationSupplier,
       ImmutableList.of(tripCost),
       ImmutableList.copyOf(children)
     );
   }
 
   /**
-   * @param initialDestination gives the trip's first destination for the
-   *                           vessel, or none if it should not leave; for a
-   *                           destination that always exists, such as the
-   *                           vessel's home port, wrap it in
-   *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
-   *                           some(...)}
-   * @param tripCosts          give the costs of the finished trip, charged in
-   *                           order as the block closes it
-   * @param children           the tasks run in sequence during the trip
+   * @param initialDestinationSupplier gives the trip's first destination for
+   *                                   the vessel, or none if it should not
+   *                                   leave; for a destination that always
+   *                                   exists, such as the vessel's home port,
+   *                                   wrap it in {@link
+   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
+   *                                   some(...)}
+   * @param tripCosts                  give the costs of the finished trip,
+   *                                   charged in order as the block closes it
+   * @param children                   the tasks run in sequence during the
+   *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock} of {@link Trip}s,
    *         which opens a trip, runs {@code children} and closes the trip,
    *         charging {@code tripCosts}
@@ -281,7 +287,7 @@ public final class Factories {
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
-    > initialDestination,
+    > initialDestinationSupplier,
     final List<
       ? extends ReporterFactory<
         ? super AgentScope<Vessel>,
@@ -296,20 +302,22 @@ public final class Factories {
     >... children
   ) {
     return new TripBlockFactory(
-      initialDestination,
+      initialDestinationSupplier,
       ImmutableList.copyOf(tripCosts),
       ImmutableList.copyOf(children)
     );
   }
 
   /**
-   * @param initialDestination gives the trip's first destination for the
-   *                           vessel, or none if it should not leave; for a
-   *                           destination that always exists, such as the
-   *                           vessel's home port, wrap it in
-   *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
-   *                           some(...)}
-   * @param children           the tasks run in sequence during the trip
+   * @param initialDestinationSupplier gives the trip's first destination for
+   *                                   the vessel, or none if it should not
+   *                                   leave; for a destination that always
+   *                                   exists, such as the vessel's home port,
+   *                                   wrap it in {@link
+   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
+   *                                   some(...)}
+   * @param children                   the tasks run in sequence during the
+   *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock} of
    *         {@link FishingTrip}s, which opens a fishing trip, runs {@code children} and closes the trip, charging
    *         no cost
@@ -322,29 +330,31 @@ public final class Factories {
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
-    > initialDestination,
+    > initialDestinationSupplier,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
     return new FishingTripBlockFactory(
-      initialDestination,
+      initialDestinationSupplier,
       ImmutableList.of(),
       ImmutableList.copyOf(children)
     );
   }
 
   /**
-   * @param initialDestination gives the trip's first destination for the
-   *                           vessel, or none if it should not leave; for a
-   *                           destination that always exists, such as the
-   *                           vessel's home port, wrap it in
-   *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
-   *                           some(...)}
-   * @param tripCost           gives the cost of the finished trip, charged as
-   *                           the block closes it
-   * @param children           the tasks run in sequence during the trip
+   * @param initialDestinationSupplier gives the trip's first destination for
+   *                                   the vessel, or none if it should not
+   *                                   leave; for a destination that always
+   *                                   exists, such as the vessel's home port,
+   *                                   wrap it in {@link
+   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
+   *                                   some(...)}
+   * @param tripCost                   gives the cost of the finished trip,
+   *                                   charged as the block closes it
+   * @param children                   the tasks run in sequence during the
+   *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock} of
    *         {@link FishingTrip}s, which opens a fishing trip, runs {@code children} and closes the trip, charging
    *         {@code tripCost}
@@ -357,7 +367,7 @@ public final class Factories {
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
-    > initialDestination,
+    > initialDestinationSupplier,
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -370,22 +380,24 @@ public final class Factories {
     >... children
   ) {
     return new FishingTripBlockFactory(
-      initialDestination,
+      initialDestinationSupplier,
       ImmutableList.of(tripCost),
       ImmutableList.copyOf(children)
     );
   }
 
   /**
-   * @param initialDestination gives the trip's first destination for the
-   *                           vessel, or none if it should not leave; for a
-   *                           destination that always exists, such as the
-   *                           vessel's home port, wrap it in
-   *                           {@link uk.ac.ox.poseidon.core.functions.Factories#some
-   *                           some(...)}
-   * @param tripCosts          give the costs of the finished trip, charged in
-   *                           order as the block closes it
-   * @param children           the tasks run in sequence during the trip
+   * @param initialDestinationSupplier gives the trip's first destination for
+   *                                   the vessel, or none if it should not
+   *                                   leave; for a destination that always
+   *                                   exists, such as the vessel's home port,
+   *                                   wrap it in {@link
+   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
+   *                                   some(...)}
+   * @param tripCosts                  give the costs of the finished trip,
+   *                                   charged in order as the block closes it
+   * @param children                   the tasks run in sequence during the
+   *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock} of {@link FishingTrip}s,
    *         which opens a trip, runs {@code children} and closes the trip,
    *         charging {@code tripCosts}
@@ -398,7 +410,7 @@ public final class Factories {
       ? super Vessel,
       ? super Void,
       ? extends Optional<? extends Destination>
-    > initialDestination,
+    > initialDestinationSupplier,
     final List<
       ? extends ReporterFactory<
         ? super AgentScope<Vessel>,
@@ -413,7 +425,7 @@ public final class Factories {
     >... children
   ) {
     return new FishingTripBlockFactory(
-      initialDestination,
+      initialDestinationSupplier,
       ImmutableList.copyOf(tripCosts),
       ImmutableList.copyOf(children)
     );

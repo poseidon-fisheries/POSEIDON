@@ -51,8 +51,8 @@ public final class Factories {
    *                                     biomass caught per species
    * @param minimumCatchThreshold        per-species catch below this is
    *                                     discarded down to zero
-   * @param duration                     how long one fishing event takes, asked
-   *                                     with the context of the build
+   * @param fishingEventDurationSupplier how long one fishing event takes,
+   *                                     asked with the context of the build
    * @param expectedFishingEventDuration how long one fishing event is expected
    *                                     to take
    * @param fuelConsumptionRate          fuel burned per hour of fishing
@@ -71,7 +71,7 @@ public final class Factories {
       ? super X,
       ? super Void,
       Duration
-    > duration,
+    > fishingEventDurationSupplier,
     final Factory<
       ? super SimulationScope<X>,
       ? extends Duration
@@ -84,7 +84,7 @@ public final class Factories {
     return new FixedBiomassProportionGearFactory<>(
       proportion,
       minimumCatchThreshold,
-      duration,
+      fishingEventDurationSupplier,
       expectedFishingEventDuration,
       fuelConsumptionRate
     );
@@ -95,8 +95,8 @@ public final class Factories {
    *                                     caught per species
    * @param minimumCatchThreshold        per-species catch below this is
    *                                     discarded down to zero
-   * @param duration                     how long one fishing event takes, asked
-   *                                     with the context of the build
+   * @param fishingEventDurationSupplier how long one fishing event takes,
+   *                                     asked with the context of the build
    * @param expectedFishingEventDuration how long one fishing event is expected
    *                                     to take
    * @param fuelConsumptionRate          fuel burned per hour of fishing
@@ -115,7 +115,7 @@ public final class Factories {
       ? super X,
       ? super Void,
       Duration
-    > duration,
+    > fishingEventDurationSupplier,
     final Factory<
       ? super SimulationScope<X>,
       ? extends Duration
@@ -128,19 +128,19 @@ public final class Factories {
     return fixedBiomassProportionGear(
       object(proportion),
       minimumCatchThreshold,
-      duration,
+      fishingEventDurationSupplier,
       expectedFishingEventDuration,
       fuelConsumptionRate
     );
   }
 
   /**
-   * @param duration                     how long one fishing event takes, read
+   * @param fishingEventDurationSupplier how long one fishing event takes, read
    *                                     for the context of the build
    * @param expectedFishingEventDuration how long one fishing event is expected
    *                                     to take
    * @param species                      the species to index proportions over
-   * @param proportionFunction           the fraction of available biomass
+   * @param proportionBySpecies          the fraction of available biomass
    *                                     caught, per species
    * @param minimumCatchThreshold        per-species catch below this is
    *                                     discarded down to zero
@@ -154,7 +154,7 @@ public final class Factories {
       ? super X,
       ? super Void,
       Duration
-    > duration,
+    > fishingEventDurationSupplier,
     final Factory<
       ? super SimulationScope<X>,
       ? extends Duration
@@ -168,31 +168,32 @@ public final class Factories {
       ? super X,
       ? super Species,
       Double
-    > proportionFunction,
+    > proportionBySpecies,
     final Factory<
       ? super SimulationScope<X>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold
   ) {
     return new IndexedBiomassCatchabilityGearFactory<>(
-      duration,
+      fishingEventDurationSupplier,
       expectedFishingEventDuration,
       species,
-      proportionFunction,
+      proportionBySpecies,
       minimumCatchThreshold
     );
   }
 
   /**
-   * @param proportion            factory for the fraction of available
-   *                              biomass caught per species
-   * @param minimumCatchThreshold per-species catch below this is discarded down
-   *                              to zero
-   * @param duration              how long every fishing event takes, and so
-   *                              is expected to take
+   * @param proportion            factory for the fraction of available biomass
+   *                              caught per species
+   * @param minimumCatchThreshold per-species catch below this is discarded
+   *                              down to zero
+   * @param fishingEventDuration  how long every fishing event takes, and so is
+   *                              expected to take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return the same as the overload taking a {@link ReporterFactory} duration,
-   *         with a constant {@code duration} that is also the expected one
+   * @return the same as the overload with a {@code fishingEventDurationSupplier}
+   *         that supplies the constant {@code fishingEventDuration}, also
+   *         used as the expected duration
    */
   public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
     final Factory<? super SimulationScope<X>, ? extends Double> proportion,
@@ -200,7 +201,10 @@ public final class Factories {
       ? super SimulationScope<X>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
-    final Factory<? super SimulationScope<X>, ? extends Duration> duration,
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Duration
+    > fishingEventDuration,
     final Factory<
       ? super SimulationScope<X>,
       ? extends Quantity<VolumetricFlowRate>
@@ -209,8 +213,8 @@ public final class Factories {
     return fixedBiomassProportionGear(
       proportion,
       minimumCatchThreshold,
-      constant(duration),
-      duration,
+      constant(fishingEventDuration),
+      fishingEventDuration,
       fuelConsumptionRate
     );
   }
@@ -218,13 +222,14 @@ public final class Factories {
   /**
    * @param proportion            the fraction of available biomass caught per
    *                              species
-   * @param minimumCatchThreshold per-species catch below this is discarded down
-   *                              to zero
-   * @param duration              how long every fishing event takes, and so
-   *                              is expected to take
+   * @param minimumCatchThreshold per-species catch below this is discarded
+   *                              down to zero
+   * @param fishingEventDuration  how long every fishing event takes, and so is
+   *                              expected to take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return the same as the overload taking a {@link ReporterFactory} duration,
-   *         with a constant {@code duration} that is also the expected one
+   * @return the same as the overload with a {@code fishingEventDurationSupplier}
+   *         that supplies the constant {@code fishingEventDuration}, also
+   *         used as the expected duration
    */
   public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
     final double proportion,
@@ -232,7 +237,10 @@ public final class Factories {
       ? super SimulationScope<X>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
-    final Factory<? super SimulationScope<X>, ? extends Duration> duration,
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Duration
+    > fishingEventDuration,
     final Factory<
       ? super SimulationScope<X>,
       ? extends Quantity<VolumetricFlowRate>
@@ -241,25 +249,29 @@ public final class Factories {
     return fixedBiomassProportionGear(
       proportion,
       minimumCatchThreshold,
-      constant(duration),
-      duration,
+      constant(fishingEventDuration),
+      fishingEventDuration,
       fuelConsumptionRate
     );
   }
 
   /**
-   * @param duration              how long every fishing event takes, and so
-   *                              is expected to take
+   * @param fishingEventDuration  how long every fishing event takes, and so is
+   *                              expected to take
    * @param species               the species to index proportions over
-   * @param proportionFunction    the fraction of available biomass caught, per
+   * @param proportionBySpecies   the fraction of available biomass caught, per
    *                              species
-   * @param minimumCatchThreshold per-species catch below this is discarded down
-   *                              to zero
-   * @return the same as the overload taking a {@link ReporterFactory} duration,
-   *         with a constant {@code duration} that is also the expected one
+   * @param minimumCatchThreshold per-species catch below this is discarded
+   *                              down to zero
+   * @return the same as the overload with a {@code fishingEventDurationSupplier}
+   *         that supplies the constant {@code fishingEventDuration}, also
+   *         used as the expected duration
    */
   public static <X> IndexedBiomassCatchabilityGearFactory<X> indexedBiomassCatchabilityGear(
-    final Factory<? super SimulationScope<X>, ? extends Duration> duration,
+    final Factory<
+      ? super SimulationScope<X>,
+      ? extends Duration
+    > fishingEventDuration,
     final Factory<
       ? super SimulationScope<X>,
       ? extends Collection<? extends Species>
@@ -269,17 +281,17 @@ public final class Factories {
       ? super X,
       ? super Species,
       Double
-    > proportionFunction,
+    > proportionBySpecies,
     final Factory<
       ? super SimulationScope<X>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold
   ) {
     return indexedBiomassCatchabilityGear(
-      constant(duration),
-      duration,
+      constant(fishingEventDuration),
+      fishingEventDuration,
       species,
-      proportionFunction,
+      proportionBySpecies,
       minimumCatchThreshold
     );
   }

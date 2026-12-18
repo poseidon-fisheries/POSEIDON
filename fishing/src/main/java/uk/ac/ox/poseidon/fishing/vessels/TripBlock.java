@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * its kind, which it charges as it closes the trip, before the trip's end is
  * broadcast.
  *
- * <p>When it starts running, it asks {@code initialDestination} for the
+ * <p>When it starts running, it asks {@code initialDestinationSupplier} for the
  * trip's first destination and fails, without opening a trip, if there is
  * none. Once the trip is open, the block may not end any other way than by
  * closing it: a child that fails, or a cancellation of the block, throws, as
@@ -77,7 +77,7 @@ public class TripBlock<T extends Trip> extends Sequence<Vessel> {
 
   private final Supplier<
     ? extends Optional<? extends Destination>
-  > initialDestination;
+  > initialDestinationSupplier;
   private final Clock clock;
   private final TripConstructor<T> tripConstructor;
   private final List<? extends Function<? super T, ? extends Money>> tripCosts;
@@ -86,27 +86,28 @@ public class TripBlock<T extends Trip> extends Sequence<Vessel> {
   private T trip;
 
   /**
-   * @param initialDestination gives the trip's first destination for the
-   *                           vessel, contextualised for it, or none if it
-   *                           should not leave
-   * @param clock              dates the trip's start and end
-   * @param tripConstructor    opens the block's kind of trip
-   * @param tripCosts          the costs of the finished trip, charged in
-   *                           order; possibly none
-   * @param children           the tasks run in sequence during the trip
+   * @param initialDestinationSupplier gives the trip's first destination for
+   *                                   the vessel, contextualised for it, or
+   *                                   none if it should not leave
+   * @param clock                      dates the trip's start and end
+   * @param tripConstructor            opens the block's kind of trip
+   * @param tripCosts                  the costs of the finished trip, charged
+   *                                   in order; possibly none
+   * @param children                   the tasks run in sequence during the
+   *                                   trip
    * @throws IllegalArgumentException if {@code children} is empty
    */
   TripBlock(
     final Supplier<
       ? extends Optional<? extends Destination>
-    > initialDestination,
+    > initialDestinationSupplier,
     final Clock clock,
     final TripConstructor<T> tripConstructor,
     final List<? extends Function<? super T, ? extends Money>> tripCosts,
     final List<? extends Task<Vessel>> children
   ) {
     checkArgument(!children.isEmpty(), "A trip needs at least one task.");
-    this.initialDestination = initialDestination;
+    this.initialDestinationSupplier = initialDestinationSupplier;
     this.clock = clock;
     this.tripConstructor = tripConstructor;
     this.tripCosts = List.copyOf(tripCosts);
@@ -126,7 +127,9 @@ public class TripBlock<T extends Trip> extends Sequence<Vessel> {
   @Override
   public void run() {
     if (trip == null) {
-      initialDestination.get().ifPresentOrElse(this::openTrip, this::fail);
+      initialDestinationSupplier
+        .get()
+        .ifPresentOrElse(this::openTrip, this::fail);
     }
     if (trip != null) {
       super.run();

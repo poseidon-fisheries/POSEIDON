@@ -59,7 +59,7 @@ public class BasicTripPlannerFactory<
     ? super A,
     ? super Void,
     ? extends Optional<? extends D>
-  > initialDestination;
+  > initialDestinationSupplier;
   private final @NonNull ReporterFactory<
     ? super AgentScope<A>,
     ? super A,
@@ -70,7 +70,7 @@ public class BasicTripPlannerFactory<
   @Override
   protected BasicTripPlanner<D> newInstance(final AgentScope<A> scope) {
     return new BasicTripPlanner<>(
-      toSupplier(contextualised(scope, initialDestination)),
+      toSupplier(contextualised(scope, initialDestinationSupplier)),
       contextualised(scope, departureDateTimeForDestination)
     );
   }

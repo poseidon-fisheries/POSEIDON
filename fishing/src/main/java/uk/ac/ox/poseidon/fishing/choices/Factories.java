@@ -451,103 +451,14 @@ public final class Factories {
   }
 
   /**
-   * @param pathFinder supplies accessible water neighbours
-   * @param cellEligibilityCriteria which cells may be selected
-   * @param searchRadius the live radius in cells, read once per pick
-   * @param maximumWidening the live maximum additional radius in cells, read
-   *                        on each pick
-   * @param searchCentre gives the centre once; absence means no exploration
-   * @param <A> the type of the agents it builds for
-   * @return an agent-level factory for nearby-cell exploration
-   * @see NearbyCellPicker
-   */
-  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
-    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Cell,
-      Boolean
-    > cellEligibilityCriteria,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      Integer
-    > searchRadius,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      Integer
-    > maximumWidening,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<Cell>
-    > searchCentre
-  ) {
-    return new NearbyCellPickerFactory<>(
-      pathFinder,
-      cellEligibilityCriteria,
-      searchRadius,
-      maximumWidening,
-      searchCentre,
-      rng()
-    );
-  }
-
-  /**
-   * @param pathFinder supplies accessible water neighbours
-   * @param cellEligibilityCriteria which cells may be selected
-   * @param searchRadius the live radius in cells, read once per pick
-   * @param maximumWidening the maximum additional radius in cells
-   * @param searchCentre gives the centre once; absence means no exploration
-   * @param <A> the type of the agents it builds for
-   * @return an agent-level factory for nearby-cell exploration
-   * @see NearbyCellPicker
-   */
-  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
-    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Cell,
-      Boolean
-    > cellEligibilityCriteria,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      Integer
-    > searchRadius,
-    final int maximumWidening,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<Cell>
-    > searchCentre
-  ) {
-    return nearbyCellPicker(
-      pathFinder,
-      cellEligibilityCriteria,
-      searchRadius,
-      constant(maximumWidening),
-      searchCentre
-    );
-  }
-
-  /**
-   * Omitting the maximum widening leaves the search unbounded up to the
-   * grid's edge. A scenario can supply a bound to limit the work of finding
-   * an eligible cell on a large grid.
-   *
    * @param pathFinder              supplies accessible water neighbours
    * @param cellEligibilityCriteria which cells may be selected
-   * @param searchRadius            the live radius in cells, read once per pick
-   * @param searchCentre            gives the centre once, if any
+   * @param searchRadiusSupplier    supplies the starting radius in cells for
+   *                                each search
+   * @param maximumWidening         the live maximum additional radius in
+   *                                cells, read on each pick
+   * @param searchCentreSupplier    supplies the centre for each pick; absence
+   *                                means no exploration
    * @param <A>                     the type of the agents it builds for
    * @return an agent-level factory for nearby-cell exploration
    * @see NearbyCellPicker
@@ -565,20 +476,114 @@ public final class Factories {
       ? super A,
       ? super Void,
       Integer
-    > searchRadius,
+    > searchRadiusSupplier,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      Integer
+    > maximumWidening,
     final ReporterFactory<
       ? super AgentScope<A>,
       ? super A,
       ? super Void,
       ? extends Optional<Cell>
-    > searchCentre
+    > searchCentreSupplier
+  ) {
+    return new NearbyCellPickerFactory<>(
+      pathFinder,
+      cellEligibilityCriteria,
+      searchRadiusSupplier,
+      maximumWidening,
+      searchCentreSupplier,
+      rng()
+    );
+  }
+
+  /**
+   * @param pathFinder              supplies accessible water neighbours
+   * @param cellEligibilityCriteria which cells may be selected
+   * @param searchRadiusSupplier    supplies the starting radius in cells for
+   *                                each search
+   * @param maximumWidening         the maximum additional radius in cells
+   * @param searchCentreSupplier    supplies the centre for each pick; absence
+   *                                means no exploration
+   * @param <A>                     the type of the agents it builds for
+   * @return an agent-level factory for nearby-cell exploration
+   * @see NearbyCellPicker
+   */
+  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Cell,
+      Boolean
+    > cellEligibilityCriteria,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      Integer
+    > searchRadiusSupplier,
+    final int maximumWidening,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      ? extends Optional<Cell>
+    > searchCentreSupplier
   ) {
     return nearbyCellPicker(
       pathFinder,
       cellEligibilityCriteria,
-      searchRadius,
+      searchRadiusSupplier,
+      constant(maximumWidening),
+      searchCentreSupplier
+    );
+  }
+
+  /**
+   * Omitting the maximum widening leaves the search unbounded up to the
+   * grid's edge. A scenario can supply a bound to limit the work of finding
+   * an eligible cell on a large grid.
+   *
+   * @param pathFinder              supplies accessible water neighbours
+   * @param cellEligibilityCriteria which cells may be selected
+   * @param searchRadiusSupplier    supplies the starting radius in cells for
+   *                                each search
+   * @param searchCentreSupplier    supplies the centre for each pick, if any
+   * @param <A>                     the type of the agents it builds for
+   * @return an agent-level factory for nearby-cell exploration
+   * @see NearbyCellPicker
+   */
+  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Cell,
+      Boolean
+    > cellEligibilityCriteria,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      Integer
+    > searchRadiusSupplier,
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      ? extends Optional<Cell>
+    > searchCentreSupplier
+  ) {
+    return nearbyCellPicker(
+      pathFinder,
+      cellEligibilityCriteria,
+      searchRadiusSupplier,
       null,
-      searchCentre
+      searchCentreSupplier
     );
   }
 

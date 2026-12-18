@@ -401,7 +401,7 @@ class VesselSelectionTest {
     private int operations;
 
     @Override
-    public Supplier<Duration> getDurationSupplier() {
+    public Supplier<Duration> getFishingEventDurationSupplier() {
       return () -> Duration.ZERO;
     }
 

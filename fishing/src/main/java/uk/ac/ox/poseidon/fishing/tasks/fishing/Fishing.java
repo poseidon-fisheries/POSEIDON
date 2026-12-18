@@ -46,8 +46,8 @@ import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 
 /**
  * An {@link ExtendedTripTask} that fishes a single {@link Fisheable} using the
- * vessel's gear: runs for a duration drawn from the gear's duration supplier
- * (the actual duration, which may differ from the gear's expected one), then
+ * vessel's gear. It asks the gear's fishing-event duration supplier how long
+ * to fish, which may differ from the gear's expected duration. It then
  * sorts the catch via {@code catchSorting}, adds the retained portion to
  * the hold, releases what's discarded alive back to the fisheable, broadcasts a
  * {@link FishingActionEvent}, and takes the fuel the gear burns per hour of
@@ -82,7 +82,7 @@ public class Fishing extends ExtendedTripTask {
 
   /**
    * Starts a new {@link ExtendedFishingAction} for the current vessel, cell and
-   * gear, lasting a duration drawn from the gear's duration supplier.
+   * gear, asking the gear's fishing-event duration supplier how long to fish.
    *
    * @throws IllegalStateException if the vessel is not on a
    *                               {@link FishingTrip}, which records the
@@ -100,7 +100,7 @@ public class Fishing extends ExtendedTripTask {
     action = new ExtendedFishingAction(
       getVessel(),
       clock.now(),
-      gear.getDurationSupplier().get(),
+      gear.getFishingEventDurationSupplier().get(),
       getVessel()
         .getVesselField()
         .getModelGrid()

@@ -58,7 +58,7 @@ public class CreateVesselsAtPortFactory
     ? super Void,
     ? super Port,
     ? extends String
-  > vesselIds;
+  > vesselIdGenerator;
   private final Factory<? super SimulationScope<Void>, ? extends Port> port;
   private final int numberOfVessels;
 
@@ -66,7 +66,7 @@ public class CreateVesselsAtPortFactory
   protected CreateVesselsAtPort newInstance(final SimulationScope<Void> scope) {
     return new CreateVesselsAtPort(
       resolve(vesselSpecification, scope).get(),
-      contextualised(scope, vesselIds),
+      contextualised(scope, vesselIdGenerator),
       resolve(port, scope).get(),
       numberOfVessels
     );

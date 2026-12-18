@@ -60,7 +60,7 @@ public class IsPermittedPredicateFactory<
     ? super G,
     ? super Void,
     ? extends A
-  > actionFunction;
+  > action;
   private final Factory<
     ? super S,
     ? extends Regulations<? super A>
@@ -69,7 +69,7 @@ public class IsPermittedPredicateFactory<
   @Override
   protected Reporter<G, Object, Boolean> newInstance(final S scope) {
     return new IsPermittedPredicate<>(
-      resolve(actionFunction, scope).get(),
+      resolve(action, scope).get(),
       resolve(regulations, scope).get()
     );
   }

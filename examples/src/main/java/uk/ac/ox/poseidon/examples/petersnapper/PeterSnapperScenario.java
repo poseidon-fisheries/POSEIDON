@@ -362,7 +362,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       gridReading(carryingCapacityGrid),
       greaterThan(0)
     );
-    final var destination = epsilonGreedyPicker(
+    final var initialDestinationPicker = epsilonGreedyPicker(
       EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
@@ -406,7 +406,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
         ),
         succeedOrWait(
           fishingTrip(
-            destination,
+            initialDestinationPicker,
             travelToTripDestination,
             untilFail(
               sequenceTask(
@@ -448,11 +448,11 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     );
 
     // Benoa's vessels are created first, then Kupang's
-    final var vesselIds = prefixedId("V");
+    final var vesselIdGenerator = prefixedId("V");
     final var vesselCreation = scheduledOnceAtStart(
       steppableSequence(
-        createVesselsAtPort(vesselSpecification, vesselIds, benoa, 25),
-        createVesselsAtPort(vesselSpecification, vesselIds, kupang, 50)
+        createVesselsAtPort(vesselSpecification, vesselIdGenerator, benoa, 25),
+        createVesselsAtPort(vesselSpecification, vesselIdGenerator, kupang, 50)
       ),
       0
     );

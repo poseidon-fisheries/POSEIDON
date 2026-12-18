@@ -57,9 +57,9 @@ public class NearbyCellPicker
 
   private final GridPathFinder pathFinder;
   private final Function<? super Cell, Boolean> optionEligibilityCriteria;
-  private final Supplier<Integer> searchRadius;
+  private final Supplier<Integer> searchRadiusSupplier;
   private final Supplier<Integer> maximumWidening;
-  private final Supplier<? extends Optional<Cell>> searchCentre;
+  private final Supplier<? extends Optional<Cell>> searchCentreSupplier;
   private final MersenneTwisterFast rng;
 
   /**
@@ -70,7 +70,7 @@ public class NearbyCellPicker
    */
   @Override
   public Optional<Cell> apply(final Object context, final Object argument) {
-    return searchCentre.get().flatMap(this::pickAround);
+    return searchCentreSupplier.get().flatMap(this::pickAround);
   }
 
   /**
@@ -79,7 +79,7 @@ public class NearbyCellPicker
    *         that has any
    */
   private Optional<Cell> pickAround(final Cell centre) {
-    final int initialSearchRadius = searchRadius.get();
+    final int initialSearchRadius = searchRadiusSupplier.get();
     final int widening = maximumWidening.get();
     checkArgument(
       initialSearchRadius >= 0,
