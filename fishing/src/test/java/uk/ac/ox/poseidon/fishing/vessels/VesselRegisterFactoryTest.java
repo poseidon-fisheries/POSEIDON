@@ -277,8 +277,8 @@ class VesselRegisterFactoryTest {
     );
     stepUntil(START.plusDays(2));
 
-    // The change due on the day the first behaviour cycle ends waits for the
-    // step after it
+    // The change due on the day the first behaviour cycle ends takes effect
+    // in the same step, before the next behaviour cycle starts.
     assertThat(attributesSeen.get("V1")).containsExactly(
       Map.of(
         "name_of_vessel",

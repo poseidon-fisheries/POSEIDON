@@ -280,7 +280,7 @@ class ComponentSelectionTest {
   }
 
   @Test
-  void vesselBuildsGearAndBehaviourForOnlyTheLastGearChangeWithinOneBehaviourCycle() {
+  void vesselBuildsGearAndBehaviourOnlyForTheLastChangeQueuedDuringABehaviourCycle() {
     startSimulation(
       behaviourByGear(10),
       gearByGear(),

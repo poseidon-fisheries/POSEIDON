@@ -80,14 +80,14 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * vessel is not rescheduled.
  * <p>
  * What a source states about it, an update of its attributes or home port, or
- * its exit, joins
- * its queue of statements and takes effect at the start of its next step in
- * which the behaviour is not running, never during a behaviour cycle
- * and never inside the call that made the statement: so a vessel doesn't exit
- * at sea, and a change takes effect in port. A statement queued on a vessel
- * with no step pending schedules one, at once. Once the queue is applied, every
- * varying component follows the vessel's new attributes, whether the vessel
- * is present or absent. The first selection of a factory builds its component.
+ * its exit, joins its queue of statements. The vessel applies the queue as soon
+ * as a step reaches a point when no behaviour is running, never during a
+ * behaviour cycle or inside the call that made the statement. A vessel doesn't
+ * exit at sea, and a change takes effect in port. A statement queued on a
+ * vessel with no step pending schedules one at once. Once the queue is applied,
+ * every varying component follows the vessel's new attributes, whether the
+ * vessel is present or absent. The first selection of a factory builds its
+ * component.
  * Subsequent selections reuse it. An exit ends the queue and releases the
  * vessel's components before it leaves the fleet. Its current
  * state (cell, heading, whereabouts, trips) is changed by the
@@ -486,10 +486,10 @@ public class Vessel implements Oriented2D, Agent {
   }
 
   /**
-   * Queues {@code statement}, to be applied at the start of this vessel's next
-   * step in which the behaviour is not running. If no step is pending, one is
-   * scheduled at the current instant; a statement made during this vessel's own
-   * step waits for the step to schedule the next one.
+   * Queues {@code statement} to apply when a step next reaches a point with no
+   * behaviour running. If no step is pending, one is scheduled at the current
+   * instant; a statement made during this vessel's own step waits for the step
+   * to schedule the next one.
    */
   void queue(final VesselStatement statement) {
     statements.add(statement);
