@@ -300,7 +300,7 @@ components:
                         minutes: 0,
                         seconds: 0
                       }
-                    expectedDuration: *id017
+                    expectedFishingEventDuration: *id017
                     fuelConsumptionRate: !!uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory {
                       unitString: l/h,
                       value: 70.0
@@ -390,7 +390,10 @@ components:
                   }
               explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
                 cellEligibilityCriteria: *id023
-                maximumWidening: 3
+                maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                  object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
+                    value: 3
+                  }
                 pathFinder: *id024
                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                   }

@@ -46,7 +46,7 @@ public class FixedBiomassProportionGear implements Gear {
   private final double proportion;
   private final double minimumCatchThresholdInKg;
   private final Supplier<Duration> durationSupplier;
-  private final Duration expectedDuration;
+  private final Duration expectedFishingEventDuration;
   private final double litresOfFuelConsumedPerHourOfFishing;
 
   @Setter
@@ -61,7 +61,7 @@ public class FixedBiomassProportionGear implements Gear {
    *                                             to zero
    * @param durationSupplier                     supplies how long one fishing
    *                                             event takes
-   * @param expectedDuration                     how long one fishing event is
+   * @param expectedFishingEventDuration         how long one fishing event is
    *                                             expected to take
    * @param litresOfFuelConsumedPerHourOfFishing fuel burned per hour of
    *                                             fishing, in litres
@@ -70,7 +70,7 @@ public class FixedBiomassProportionGear implements Gear {
     final double proportion,
     final double minimumCatchThresholdInKg,
     @NonNull final Supplier<Duration> durationSupplier,
-    @NonNull final Duration expectedDuration,
+    @NonNull final Duration expectedFishingEventDuration,
     final double litresOfFuelConsumedPerHourOfFishing
   ) {
     this.proportion = checkUnitRange(proportion, "proportion");
@@ -79,7 +79,7 @@ public class FixedBiomassProportionGear implements Gear {
       "minimumCatchThresholdInKg"
     );
     this.durationSupplier = durationSupplier;
-    this.expectedDuration = expectedDuration;
+    this.expectedFishingEventDuration = expectedFishingEventDuration;
     this.litresOfFuelConsumedPerHourOfFishing =
       litresOfFuelConsumedPerHourOfFishing;
   }

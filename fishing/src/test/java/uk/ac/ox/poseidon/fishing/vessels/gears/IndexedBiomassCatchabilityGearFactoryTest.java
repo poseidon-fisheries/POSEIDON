@@ -71,7 +71,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
     final var gear = resolve(factory, SimulationScope.of(simulation)).get();
 
-    assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(2));
+    assertThat(gear.getExpectedFishingEventDuration()).isEqualTo(
+      Duration.ofHours(2)
+    );
   }
 
   @Test
@@ -88,7 +90,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
     final var gear = resolve(factory, SimulationScope.of(simulation)).get();
 
-    assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(3));
+    assertThat(gear.getExpectedFishingEventDuration()).isEqualTo(
+      Duration.ofHours(3)
+    );
     assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
   }
 

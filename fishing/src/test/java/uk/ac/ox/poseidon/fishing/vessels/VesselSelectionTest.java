@@ -406,7 +406,7 @@ class VesselSelectionTest {
     }
 
     @Override
-    public Duration getExpectedDuration() {
+    public Duration getExpectedFishingEventDuration() {
       return Duration.ZERO;
     }
 

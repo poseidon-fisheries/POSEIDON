@@ -129,6 +129,18 @@ A factory is named after its product: `Product` is built by `ProductFactory`. An
 explicitly agreed plain-function product may use the name of its role. When a
 factory starts building something else, rename it to match.
 
+Name a `Factories` helper after the class its factory builds, in lowerCamelCase
+(`GreedyPicker` → `greedyPicker`), and return that class, so that tests can
+reach its getters and `toBuilder()`. A helper may deviate only for a stated
+reason, such as `epsilonGreedyDestination`, a specialised helper that spares
+scenarios type witnesses; deviations are the exception, not the rule. A helper
+named after a role rather than its class (`neighbourhoodGridExplorer` building a
+`NeighbourhoodCellPicker`) is a mismatch to fix.
+
+A helper that reads one property of a component takes the property's name,
+without `get` (`getExpectedFishingEventDuration` →
+`expectedFishingEventDuration`), and so does the class its factory builds.
+
 A name says what its product is used for, as a guideline rather than a rule. A
 product used for what it gives back (a grid, a price, a vessel function) takes a
 noun naming that thing. A product called only for its side effects, such as a

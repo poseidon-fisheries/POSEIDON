@@ -67,7 +67,7 @@ public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactor
   private final Factory<
     ? super SimulationScope<X>,
     ? extends Duration
-  > expectedDuration;
+  > expectedFishingEventDuration;
   private final Factory<
     ? super SimulationScope<X>,
     ? extends Collection<? extends Species>
@@ -99,7 +99,7 @@ public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactor
         .getValue()
         .doubleValue(),
       toSupplier(contextualised(scope, duration)),
-      resolve(expectedDuration, scope).get()
+      resolve(expectedFishingEventDuration, scope).get()
     );
   }
 }

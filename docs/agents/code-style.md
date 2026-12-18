@@ -106,16 +106,6 @@ result, the shape the predicate combinators (`condition`, `allOf`, `anyOf`,
 [architecture.md](architecture.md#live-parameters-with-a-plain-value-overload)
 for contextualising it.
 
-## `Factories` helper names
-
-Name a `Factories` helper after the class its factory builds, in lowerCamelCase
-(`GreedyPicker` → `greedyPicker`), and return that class, so that tests can
-reach its getters and `toBuilder()`. A helper may deviate only for a stated
-reason, such as `epsilonGreedyDestination`, a specialised helper that spares
-scenarios type witnesses; deviations are the exception, not the rule. A helper
-named after a role rather than its class (`neighbourhoodGridExplorer` building a
-`NeighbourhoodCellPicker`) is a mismatch to fix.
-
 ## Streams
 
 Lean towards streams rather than loops and Guava's collection views

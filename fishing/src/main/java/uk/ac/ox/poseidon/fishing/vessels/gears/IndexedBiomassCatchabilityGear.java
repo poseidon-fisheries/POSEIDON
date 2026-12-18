@@ -52,25 +52,27 @@ public class IndexedBiomassCatchabilityGear implements Gear {
   private final Supplier<Duration> durationSupplier;
 
   @NonNull
-  private final Duration expectedDuration;
+  private final Duration expectedFishingEventDuration;
 
   @Setter
   private boolean active = true;
 
   /**
-   * @param proportions               the fraction of available biomass caught,
-   *                                  per species, each in {@code [0, 1]}
-   * @param minimumCatchThresholdInKg per-species catch below this, in
-   *                                  kilograms, is discarded down to zero
-   * @param durationSupplier          supplies how long one fishing event takes
-   * @param expectedDuration          how long one fishing event is expected to
-   *                                  take
+   * @param proportions                  the fraction of available biomass
+   *                                     caught, per species, each in {@code [0,
+   *                                     1]}
+   * @param minimumCatchThresholdInKg    per-species catch below this, in
+   *                                     kilograms, is discarded down to zero
+   * @param durationSupplier             supplies how long one fishing event
+   *                                     takes
+   * @param expectedFishingEventDuration how long one fishing event is expected
+   *                                     to take
    */
   public IndexedBiomassCatchabilityGear(
     @NonNull final SpeciesIndexedDoubleArray proportions,
     final double minimumCatchThresholdInKg,
     @NonNull final Supplier<Duration> durationSupplier,
-    @NonNull final Duration expectedDuration
+    @NonNull final Duration expectedFishingEventDuration
   ) {
     proportions.forEachValue(value -> checkUnitRange(value, "proportion"));
     this.proportions = proportions;
@@ -79,7 +81,7 @@ public class IndexedBiomassCatchabilityGear implements Gear {
       "minimumCatchThresholdInKg"
     );
     this.durationSupplier = durationSupplier;
-    this.expectedDuration = expectedDuration;
+    this.expectedFishingEventDuration = expectedFishingEventDuration;
   }
 
   /**

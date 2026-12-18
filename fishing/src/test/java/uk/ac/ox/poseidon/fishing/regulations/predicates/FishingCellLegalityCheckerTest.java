@@ -81,7 +81,7 @@ class FishingCellLegalityCheckerTest {
     when(vesselField.getModelGrid()).thenReturn(MODEL_GRID);
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     when(vessel.getVesselField()).thenReturn(vesselField);
-    when(gear.getExpectedDuration()).thenReturn(EXPECTED_SET);
+    when(gear.getExpectedFishingEventDuration()).thenReturn(EXPECTED_SET);
   }
 
   private FishingCellLegalityChecker checker(
@@ -128,7 +128,9 @@ class FishingCellLegalityCheckerTest {
     final Vessel otherVessel = mock(Vessel.class);
     when(otherVessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     final Gear otherGear = mock(Gear.class);
-    when(otherGear.getExpectedDuration()).thenReturn(Duration.ofHours(3));
+    when(otherGear.getExpectedFishingEventDuration()).thenReturn(
+      Duration.ofHours(3)
+    );
     final VesselField vesselField = mock(VesselField.class);
     when(vesselField.getModelGrid()).thenReturn(MODEL_GRID);
     when(otherVessel.getVesselField()).thenReturn(vesselField);

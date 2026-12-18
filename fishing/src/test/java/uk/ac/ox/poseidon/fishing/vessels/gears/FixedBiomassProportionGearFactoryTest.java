@@ -76,7 +76,9 @@ class FixedBiomassProportionGearFactoryTest {
 
     final var gear = resolve(factory, AgentScope.of(scope, vessel)).get();
 
-    assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(2));
+    assertThat(gear.getExpectedFishingEventDuration()).isEqualTo(
+      Duration.ofHours(2)
+    );
     assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(1));
     when(vessel.getAttributes()).thenReturn(Map.of("set_hours", 3L));
     assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
@@ -93,7 +95,9 @@ class FixedBiomassProportionGearFactoryTest {
 
     final var gear = resolve(factory, scope).get();
 
-    assertThat(gear.getExpectedDuration()).isEqualTo(Duration.ofHours(3));
+    assertThat(gear.getExpectedFishingEventDuration()).isEqualTo(
+      Duration.ofHours(3)
+    );
     assertThat(gear.getDurationSupplier().get()).isEqualTo(Duration.ofHours(3));
   }
 

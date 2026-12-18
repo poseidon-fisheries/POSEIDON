@@ -87,7 +87,7 @@ public class ExtendedFishingAction
    * @param cell          where the action would take place
    * @param gear          the gear the vessel would fish with
    * @return an action lasting {@code gear}'s
-   *         {@linkplain Gear#getExpectedDuration() expected duration}
+   *         {@link Gear#getExpectedFishingEventDuration() expected duration}
    */
   public static ExtendedFishingAction expected(
     final Vessel vessel,
@@ -98,7 +98,7 @@ public class ExtendedFishingAction
     return new ExtendedFishingAction(
       vessel,
       startDateTime,
-      gear.getExpectedDuration(),
+      gear.getExpectedFishingEventDuration(),
       vessel.getVesselField().getModelGrid().toCoordinate(cell),
       gear
     );

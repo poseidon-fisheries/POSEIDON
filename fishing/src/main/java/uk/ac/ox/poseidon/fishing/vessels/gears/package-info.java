@@ -21,10 +21,9 @@
  */
 
 /**
- * A vessel's fishing {@link uk.ac.ox.poseidon.fishing.vessels.gears.Gear}: the
- * contract itself, an inactive placeholder, and implementations that catch a
- * fixed or per-species proportion of available biomass. See
- * {@link uk.ac.ox.poseidon.fishing.vessels.gears.Factories} for the entry
- * points.
+ * A vessel's fishing {@link uk.ac.ox.poseidon.fishing.vessels.gears.Gear}
+ * governs catch, event duration and fuel use. See
+ * {@link uk.ac.ox.poseidon.fishing.vessels.gears.Factories} to construct gear
+ * and read its properties in a scenario.
  */
 package uk.ac.ox.poseidon.fishing.vessels.gears;

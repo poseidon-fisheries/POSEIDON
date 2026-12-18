@@ -49,7 +49,7 @@ public interface Gear {
    *         {@link #getDurationSupplier()} supplies may vary from one event to
    *         the next
    */
-  Duration getExpectedDuration();
+  Duration getExpectedFishingEventDuration();
 
   /**
    * @return what this gear catches from {@code fisheable}, removed from it in

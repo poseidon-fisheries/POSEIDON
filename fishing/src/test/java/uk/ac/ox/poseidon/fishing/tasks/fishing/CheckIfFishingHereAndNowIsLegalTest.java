@@ -72,7 +72,9 @@ class CheckIfFishingHereAndNowIsLegalTest {
     when(vessel.getCell()).thenReturn(new Cell(0, 0));
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     when(vessel.getAttributes()).thenReturn(Map.of("main_fishing_gear", "OTB"));
-    when(gear.getExpectedDuration()).thenReturn(Duration.ofHours(2));
+    when(gear.getExpectedFishingEventDuration()).thenReturn(
+      Duration.ofHours(2)
+    );
   }
 
   @ParameterizedTest
@@ -132,7 +134,9 @@ class CheckIfFishingHereAndNowIsLegalTest {
     tree.step();
 
     final Gear otherGear = mock(Gear.class);
-    when(otherGear.getExpectedDuration()).thenReturn(Duration.ofMinutes(30));
+    when(otherGear.getExpectedFishingEventDuration()).thenReturn(
+      Duration.ofMinutes(30)
+    );
     gearComponent.set(otherGear);
     when(vessel.getCell()).thenReturn(new Cell(1, 0));
     when(vessel.getAttributes()).thenReturn(Map.of("main_fishing_gear", "PS"));
