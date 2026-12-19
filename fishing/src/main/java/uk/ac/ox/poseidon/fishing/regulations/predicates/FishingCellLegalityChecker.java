@@ -37,10 +37,10 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 /**
  * Predicate matching cells the vessel it is given could legally fish at:
  * builds the {@linkplain ExtendedFishingAction#expected expected fishing
- * action} at the candidate cell, starting when {@code expectedFishingStart}
- * says the vessel would start fishing there, and checks it against
- * {@code regulations}. Used to filter fishing-cell candidates before committing
- * to a trip there. How the start comes about (travel, waiting for fishing
+ * action} at the candidate cell, starting when
+ * {@code expectedStartOfFishingAtCell} says the vessel would start fishing
+ * there, and checks it against {@code regulations}. Used to filter
+ * fishing-cell candidates before committing to a trip there. How the start comes about (travel, waiting for fishing
  * hours) is the reporter's business, not this checker's.
  * <p>
  * The action lasts the vessel's gear's expected duration: fishers don't know
@@ -59,7 +59,7 @@ public class FishingCellLegalityChecker
     ? super Vessel,
     ? super Cell,
     ? extends LocalDateTime
-  > expectedFishingStart;
+  > expectedStartOfFishingAtCell;
 
   /**
    * @param vessel      the vessel that would fish
@@ -72,7 +72,7 @@ public class FishingCellLegalityChecker
     return regulations.isPermitted(
       ExtendedFishingAction.expected(
         vessel,
-        expectedFishingStart.apply(vessel, fishingCell),
+        expectedStartOfFishingAtCell.apply(vessel, fishingCell),
         fishingCell,
         gear.get()
       )

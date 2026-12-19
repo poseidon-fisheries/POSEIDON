@@ -72,7 +72,7 @@ public class FishingCellLegalityCheckerFactory
     ? super Vessel,
     ? super Cell,
     ? extends LocalDateTime
-  > expectedFishingStart;
+  > expectedStartOfFishingAtCell;
 
   @Override
   protected Reporter<Vessel, Cell, Boolean> newInstance(
@@ -81,7 +81,7 @@ public class FishingCellLegalityCheckerFactory
     return new FishingCellLegalityChecker(
       resolve(gear, scope),
       resolve(regulations, scope).get(),
-      resolve(expectedFishingStart, scope).get()
+      resolve(expectedStartOfFishingAtCell, scope).get()
     );
   }
 }

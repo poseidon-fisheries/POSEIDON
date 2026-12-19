@@ -42,12 +42,13 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param gear                 the gear the vessel would fish with
-   * @param regulations          the regulations a candidate fishing action must
-   *                             be permitted by
-   * @param expectedFishingStart gives the date-time a vessel would start
-   *                             fishing at a candidate cell, such as its
-   *                             arrival there plus any wait for fishing hours
+   * @param gear                         the gear the vessel would fish with
+   * @param regulations                  the regulations a candidate fishing
+   *                                     action must be permitted by
+   * @param expectedStartOfFishingAtCell gives the date-time a vessel would
+   *                                     start fishing at a candidate cell, such
+   *                                     as its arrival there plus any wait for
+   *                                     fishing hours
    * @return a {@link ReporterFactory} for a {@link FishingCellLegalityChecker}
    * @see FishingCellLegalityCheckerFactory
    */
@@ -62,12 +63,12 @@ public final class Factories {
       ? super Vessel,
       ? super Cell,
       ? extends LocalDateTime
-    > expectedFishingStart
+    > expectedStartOfFishingAtCell
   ) {
     return new FishingCellLegalityCheckerFactory(
       gear,
       regulations,
-      expectedFishingStart
+      expectedStartOfFishingAtCell
     );
   }
 }
