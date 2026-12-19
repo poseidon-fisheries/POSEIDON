@@ -85,8 +85,8 @@ public final class Factories {
    *         given literal reference
    * @see Equal
    */
-  public static <S extends Scope, T> EqualFactory<S, Object, T> equal(
-    final T reference
+  public static <S extends Scope> EqualFactory<S, Object, String> equal(
+    final String reference
   ) {
     return equal(constant(reference));
   }
