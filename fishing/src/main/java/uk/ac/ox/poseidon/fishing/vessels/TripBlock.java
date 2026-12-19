@@ -50,8 +50,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * broadcast.
  *
  * <p>When it starts running, it asks {@code initialDestinationSupplier} for the
- * trip's first destination and fails, without opening a trip, if there is
- * none. Once the trip is open, the block may not end any other way than by
+ * initial destination and fails, without opening a trip, if there is none. Once the trip is open, the block may not end any other way than by
  * closing it: a child that fails, or a cancellation of the block, throws, as
  * a trip left open at sea is a model error. Aborting a trip is modelled
  * inside it, by a task that heads home.
@@ -86,9 +85,9 @@ public class TripBlock<T extends Trip> extends Sequence<Vessel> {
   private T trip;
 
   /**
-   * @param initialDestinationSupplier gives the trip's first destination for
-   *                                   the vessel, contextualised for it, or
-   *                                   none if it should not leave
+   * @param initialDestinationSupplier gives the initial destination for the
+   *                                   vessel, contextualised for it, or none if
+   *                                   it should not leave
    * @param clock                      dates the trip's start and end
    * @param tripConstructor            opens the block's kind of trip
    * @param tripCosts                  the costs of the finished trip, charged

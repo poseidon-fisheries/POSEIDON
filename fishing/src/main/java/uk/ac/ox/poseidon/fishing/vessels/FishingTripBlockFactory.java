@@ -49,9 +49,8 @@ public class FishingTripBlockFactory
 {
 
   /**
-   * @param initialDestinationSupplier gives the trip's first destination for
-   *                                   the vessel, or none if it should not
-   *                                   leave
+   * @param initialDestinationSupplier gives the initial destination for the
+   *                                   vessel, or none if it should not leave
    * @param tripCosts                  give the costs of the finished trip,
    *                                   charged in order; possibly none
    * @param children                   the tasks run in sequence during the

@@ -358,26 +358,26 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
 
     final var cellValues = memoryBasedOptionValues(profitPerHourByCell);
 
-    final var cellEligibilityCriteria = condition(
+    final var cellIsEligibleAsDestination = condition(
       gridReading(carryingCapacityGrid),
       greaterThan(0)
     );
-    final var initialDestinationPicker = epsilonGreedyPicker(
+    final var destinationPicker = epsilonGreedyPicker(
       EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         pathFinder,
-        cellEligibilityCriteria,
+        cellIsEligibleAsDestination,
         frozen(randomInt(1, 10)),
         MAXIMUM_EXPLORATION_WIDENING,
         fallbackPicker(
           greedyPicker(cellValues),
           randomPicker(
             accessibleWaterCells(pathFinder),
-            cellEligibilityCriteria
+            cellIsEligibleAsDestination
           )
         )
       ),
-      greedyPicker(cellValues, cellEligibilityCriteria)
+      greedyPicker(cellValues, cellIsEligibleAsDestination)
     );
 
     final var travelToTripDestination = travelAlongPathTo(
@@ -406,7 +406,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
         ),
         succeedOrWait(
           fishingTrip(
-            initialDestinationPicker,
+            destinationPicker,
             travelToTripDestination,
             untilFail(
               sequenceTask(
