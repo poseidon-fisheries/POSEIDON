@@ -187,13 +187,10 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the trip's first destination for
-   *                                   the vessel, or none if it should not
-   *                                   leave; for a destination that always
-   *                                   exists, such as the vessel's home port,
-   *                                   wrap it in {@link
-   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
-   *                                   some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination,
+   *                                   or none to skip opening the trip. For
+   *                                   a destination that always exists, use
+   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
    * @param children                   the tasks run in sequence during the
    *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
@@ -221,13 +218,10 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the trip's first destination for
-   *                                   the vessel, or none if it should not
-   *                                   leave; for a destination that always
-   *                                   exists, such as the vessel's home port,
-   *                                   wrap it in {@link
-   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
-   *                                   some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination,
+   *                                   or none to skip opening the trip. For
+   *                                   a destination that always exists, use
+   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
    * @param tripCost                   gives the cost of the finished trip,
    *                                   charged as the block closes it
    * @param children                   the tasks run in sequence during the
@@ -264,13 +258,10 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the trip's first destination for
-   *                                   the vessel, or none if it should not
-   *                                   leave; for a destination that always
-   *                                   exists, such as the vessel's home port,
-   *                                   wrap it in {@link
-   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
-   *                                   some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination,
+   *                                   or none to skip opening the trip. For
+   *                                   a destination that always exists, use
+   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
    * @param tripCosts                  give the costs of the finished trip,
    *                                   charged in order as the block closes it
    * @param children                   the tasks run in sequence during the
@@ -309,13 +300,10 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the trip's first destination for
-   *                                   the vessel, or none if it should not
-   *                                   leave; for a destination that always
-   *                                   exists, such as the vessel's home port,
-   *                                   wrap it in {@link
-   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
-   *                                   some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination,
+   *                                   or none to skip opening the trip. For
+   *                                   a destination that always exists, use
+   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
    * @param children                   the tasks run in sequence during the
    *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock} of
@@ -344,13 +332,10 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the trip's first destination for
-   *                                   the vessel, or none if it should not
-   *                                   leave; for a destination that always
-   *                                   exists, such as the vessel's home port,
-   *                                   wrap it in {@link
-   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
-   *                                   some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination,
+   *                                   or none to skip opening the trip. For
+   *                                   a destination that always exists, use
+   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
    * @param tripCost                   gives the cost of the finished trip,
    *                                   charged as the block closes it
    * @param children                   the tasks run in sequence during the
@@ -387,13 +372,10 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the trip's first destination for
-   *                                   the vessel, or none if it should not
-   *                                   leave; for a destination that always
-   *                                   exists, such as the vessel's home port,
-   *                                   wrap it in {@link
-   *                                   uk.ac.ox.poseidon.core.functions.Factories#some
-   *                                   some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination,
+   *                                   or none to skip opening the trip. For
+   *                                   a destination that always exists, use
+   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
    * @param tripCosts                  give the costs of the finished trip,
    *                                   charged in order as the block closes it
    * @param children                   the tasks run in sequence during the

@@ -35,9 +35,9 @@ import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * Redirects the vessel's current trip to whatever destination
- * {@code destinationSupplier}, contextualised for the vessel, gives; fails, leaving the trip's
- * destination unchanged, if it gives none. The mid-trip counterpart of a
+ * Asks {@code destinationSupplier} where to redirect the vessel's current
+ * trip. If the supplier gives no destination, the task fails and the trip
+ * keeps its current destination. The mid-trip counterpart of a
  * {@link uk.ac.ox.poseidon.fishing.vessels.TripBlock}'s initial destination:
  * within a trip, a failure ends a loop of fishing operations.
  */

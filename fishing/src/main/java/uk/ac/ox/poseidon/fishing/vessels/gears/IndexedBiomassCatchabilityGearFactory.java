@@ -88,10 +88,13 @@ public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactor
   protected IndexedBiomassCatchabilityGear newInstance(
     final SimulationScope<X> scope
   ) {
-    final var function = contextualised(scope, proportionBySpecies);
+    final var proportionBySpecies = contextualised(
+      scope,
+      this.proportionBySpecies
+    );
     return new IndexedBiomassCatchabilityGear(
       SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(s ->
-        checkUnitRange(function.apply(s), "proportion")
+        checkUnitRange(proportionBySpecies.apply(s), "proportion")
       ),
       resolve(minimumCatchThreshold, scope)
         .get()

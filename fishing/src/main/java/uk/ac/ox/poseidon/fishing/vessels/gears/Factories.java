@@ -191,9 +191,9 @@ public final class Factories {
    * @param fishingEventDuration  how long every fishing event takes, and so is
    *                              expected to take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return the same as the overload with a {@code fishingEventDurationSupplier}
-   *         that supplies the constant {@code fishingEventDuration}, also
-   *         used as the expected duration
+   * @return the same as the overload whose
+   *         {@code fishingEventDurationSupplier} supplies a constant
+   *         {@code fishingEventDuration}, also used as the expected duration
    */
   public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
     final Factory<? super SimulationScope<X>, ? extends Double> proportion,
@@ -227,9 +227,9 @@ public final class Factories {
    * @param fishingEventDuration  how long every fishing event takes, and so is
    *                              expected to take
    * @param fuelConsumptionRate   fuel burned per hour of fishing
-   * @return the same as the overload with a {@code fishingEventDurationSupplier}
-   *         that supplies the constant {@code fishingEventDuration}, also
-   *         used as the expected duration
+   * @return the same as the overload whose
+   *         {@code fishingEventDurationSupplier} supplies a constant
+   *         {@code fishingEventDuration}, also used as the expected duration
    */
   public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
     final double proportion,
@@ -263,9 +263,9 @@ public final class Factories {
    *                              species
    * @param minimumCatchThreshold per-species catch below this is discarded
    *                              down to zero
-   * @return the same as the overload with a {@code fishingEventDurationSupplier}
-   *         that supplies the constant {@code fishingEventDuration}, also
-   *         used as the expected duration
+   * @return the same as the overload whose
+   *         {@code fishingEventDurationSupplier} supplies a constant
+   *         {@code fishingEventDuration}, also used as the expected duration
    */
   public static <X> IndexedBiomassCatchabilityGearFactory<X> indexedBiomassCatchabilityGear(
     final Factory<

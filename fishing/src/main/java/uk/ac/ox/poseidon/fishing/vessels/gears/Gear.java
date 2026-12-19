@@ -45,9 +45,8 @@ public interface Gear {
 
   /**
    * @return how long one fishing event with this gear is expected to take:
-   *         what a vessel can know before fishing, when the duration
-   *         {@link #getFishingEventDurationSupplier()} supplies may vary from one event to
-   *         the next
+   *         the planning estimate for a vessel. The duration from
+   *         {@link #getFishingEventDurationSupplier()} can vary by event.
    */
   Duration getExpectedFishingEventDuration();
 

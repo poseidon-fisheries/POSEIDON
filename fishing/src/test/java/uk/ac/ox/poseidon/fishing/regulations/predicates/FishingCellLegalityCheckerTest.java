@@ -254,7 +254,7 @@ class FishingCellLegalityCheckerTest {
   }
 
   @Test
-  void drawsNothingFromTheGearsFishingEventDurationSupplier() {
+  void doesNotRequestTheGearsFishingEventDurationSupplier() {
     checker(action -> true, LocalDateTime.of(2013, 1, 19, 20, 30)).apply(
       vessel,
       CANDIDATE

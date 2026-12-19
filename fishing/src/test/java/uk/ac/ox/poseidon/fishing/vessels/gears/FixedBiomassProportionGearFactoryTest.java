@@ -59,7 +59,7 @@ class FixedBiomassProportionGearFactoryTest {
   }
 
   @Test
-  void readsLiveSetDurationForTheVesselBesideItsExpectedDuration() {
+  void readsLiveFishingEventDurationIndependentlyOfItsExpectedDuration() {
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getAttributes()).thenReturn(Map.of("set_hours", 1L));
     final ReporterFactory<Scope, Vessel, Object, Duration> duration =

@@ -39,9 +39,9 @@ public final class Factories {
   /**
    * @param action      supplies the action to judge for the agent
    * @param regulations the rule judging it
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link IsPermittedPredicate}
-   * @see IsPermittedPredicateFactory
+   * @see IsPermittedPredicate
    */
   public static <
     S extends Scope,

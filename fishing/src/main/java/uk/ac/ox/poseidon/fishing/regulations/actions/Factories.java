@@ -28,7 +28,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
- * Factories for {@link FishingAction}s tested against the regulations engine.
+ * Factories for reporters of fishing actions to test against regulations.
  */
 public final class Factories {
 
@@ -36,9 +36,9 @@ public final class Factories {
 
   /**
    * @param gear the gear the vessel departs with
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link DepartureNow}
-   * @see DepartureAction
+   * @see DepartureNow
    */
   public static DepartureNowFactory departureNow(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear
