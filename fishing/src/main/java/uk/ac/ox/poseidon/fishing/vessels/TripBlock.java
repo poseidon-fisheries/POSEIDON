@@ -50,10 +50,11 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * broadcast.
  *
  * <p>When it starts running, it asks {@code initialDestinationSupplier} for the
- * initial destination and fails, without opening a trip, if there is none. Once the trip is open, the block may not end any other way than by
- * closing it: a child that fails, or a cancellation of the block, throws, as
- * a trip left open at sea is a model error. Aborting a trip is modelled
- * inside it, by a task that heads home.
+ * initial destination and fails, without opening a trip, if there is none. Once
+ * the trip is open, the block may not end any other way than by closing it: a
+ * child that fails, or a cancellation of the block, throws, as a trip left open
+ * at sea is a model error. Aborting a trip is modelled inside it, by a task
+ * that heads home.
  *
  * @param <T> the kind of trip the block opens
  */
