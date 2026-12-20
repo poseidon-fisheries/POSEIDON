@@ -35,23 +35,23 @@ class RegulationsTest {
 
   @Test
   void asAPredicateHoldsForPermittedActions() {
-    final Predicate<Action<Object>> permitting = (Regulations<
+    final Predicate<Action<Object>> everyActionIsPermitted = (Regulations<
       Action<Object>
     >) a -> true;
-    final Predicate<Action<Object>> forbidding = (Regulations<
+    final Predicate<Action<Object>> everyActionIsForbidden = (Regulations<
       Action<Object>
     >) a -> false;
 
-    assertThat(permitting.test(action)).isTrue();
-    assertThat(forbidding.test(action)).isFalse();
+    assertThat(everyActionIsPermitted.test(action)).isTrue();
+    assertThat(everyActionIsForbidden.test(action)).isFalse();
   }
 
   @Test
   void isForbiddenIsTheOppositeOfIsPermitted() {
-    final Regulations<Action<Object>> permitting = a -> true;
-    final Regulations<Action<Object>> forbidding = a -> false;
+    final Regulations<Action<Object>> everyActionIsPermitted = a -> true;
+    final Regulations<Action<Object>> everyActionIsForbidden = a -> false;
 
-    assertThat(permitting.isForbidden(action)).isFalse();
-    assertThat(forbidding.isForbidden(action)).isTrue();
+    assertThat(everyActionIsPermitted.isForbidden(action)).isFalse();
+    assertThat(everyActionIsForbidden.isForbidden(action)).isTrue();
   }
 }

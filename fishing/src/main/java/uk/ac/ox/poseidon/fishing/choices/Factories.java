@@ -315,7 +315,7 @@ public final class Factories {
 
   /**
    * @param optionValues the values to compare, the agent's own
-   * @param optionEligibilityCriteria which options may be selected
+   * @param optionEligibilityCriterion which options may be selected
    * @param <A> the type of the agents it builds for
    * @param <O> the option type
    * @return an agent-level factory for a greedy picker
@@ -331,11 +331,11 @@ public final class Factories {
       ? super A,
       ? super O,
       Boolean
-    > optionEligibilityCriteria
+    > optionEligibilityCriterion
   ) {
     return new GreedyPickerFactory<>(
       optionValues,
-      optionEligibilityCriteria,
+      optionEligibilityCriterion,
       rng()
     );
   }
@@ -405,7 +405,7 @@ public final class Factories {
 
   /**
    * @param candidates the stable, distinct candidates, read once per pick
-   * @param optionEligibilityCriteria which options may be selected
+   * @param optionEligibilityCriterion which options may be selected
    * @param <A> the type of the agents it builds for
    * @param <O> the option type
    * @return an agent-level factory for a random picker
@@ -423,11 +423,11 @@ public final class Factories {
       ? super A,
       ? super O,
       Boolean
-    > optionEligibilityCriteria
+    > optionEligibilityCriterion
   ) {
     return new RandomPickerFactory<>(
       candidates,
-      optionEligibilityCriteria,
+      optionEligibilityCriterion,
       rng()
     );
   }
@@ -452,7 +452,7 @@ public final class Factories {
 
   /**
    * @param pathFinder              supplies accessible water neighbours
-   * @param cellEligibilityCriteria which cells may be selected
+   * @param cellEligibilityCriterion which cells may be selected
    * @param searchRadiusSupplier    supplies the starting radius in cells for
    *                                each search
    * @param maximumWidening         the live maximum additional radius in
@@ -470,7 +470,7 @@ public final class Factories {
       ? super A,
       ? super Cell,
       Boolean
-    > cellEligibilityCriteria,
+    > cellEligibilityCriterion,
     final ReporterFactory<
       ? super AgentScope<A>,
       ? super A,
@@ -492,7 +492,7 @@ public final class Factories {
   ) {
     return new NearbyCellPickerFactory<>(
       pathFinder,
-      cellEligibilityCriteria,
+      cellEligibilityCriterion,
       searchRadiusSupplier,
       maximumWidening,
       searchCentreSupplier,
@@ -502,7 +502,7 @@ public final class Factories {
 
   /**
    * @param pathFinder              supplies accessible water neighbours
-   * @param cellEligibilityCriteria which cells may be selected
+   * @param cellEligibilityCriterion which cells may be selected
    * @param searchRadiusSupplier    supplies the starting radius in cells for
    *                                each search
    * @param maximumWidening         the maximum additional radius in cells
@@ -519,7 +519,7 @@ public final class Factories {
       ? super A,
       ? super Cell,
       Boolean
-    > cellEligibilityCriteria,
+    > cellEligibilityCriterion,
     final ReporterFactory<
       ? super AgentScope<A>,
       ? super A,
@@ -536,7 +536,7 @@ public final class Factories {
   ) {
     return nearbyCellPicker(
       pathFinder,
-      cellEligibilityCriteria,
+      cellEligibilityCriterion,
       searchRadiusSupplier,
       constant(maximumWidening),
       searchCentreSupplier
@@ -549,7 +549,7 @@ public final class Factories {
    * an eligible cell on a large grid.
    *
    * @param pathFinder              supplies accessible water neighbours
-   * @param cellEligibilityCriteria which cells may be selected
+   * @param cellEligibilityCriterion which cells may be selected
    * @param searchRadiusSupplier    supplies the starting radius in cells for
    *                                each search
    * @param searchCentreSupplier    supplies the centre for each pick, if any
@@ -564,7 +564,7 @@ public final class Factories {
       ? super A,
       ? super Cell,
       Boolean
-    > cellEligibilityCriteria,
+    > cellEligibilityCriterion,
     final ReporterFactory<
       ? super AgentScope<A>,
       ? super A,
@@ -580,7 +580,7 @@ public final class Factories {
   ) {
     return nearbyCellPicker(
       pathFinder,
-      cellEligibilityCriteria,
+      cellEligibilityCriterion,
       searchRadiusSupplier,
       null,
       searchCentreSupplier

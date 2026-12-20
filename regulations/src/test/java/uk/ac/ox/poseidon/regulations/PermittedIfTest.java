@@ -46,11 +46,11 @@ class PermittedIfTest {
     );
 
     // Define a predicate that always returns true
-    final Predicate<ExtendedAction<Object>> predicate = action -> true;
+    final Predicate<ExtendedAction<Object>> alwaysTrue = action -> true;
 
     // Create an instance of PermittedIf with the predicate
     final PermittedIf<ExtendedAction<Object>> permittedIf = new PermittedIf<>(
-      predicate
+      alwaysTrue
     );
 
     assertThat(permittedIf.isPermitted(mockExtendedAction)).isTrue();
@@ -64,11 +64,11 @@ class PermittedIfTest {
     );
 
     // Define a predicate that always returns false
-    final Predicate<ExtendedAction<Object>> predicate = action -> false;
+    final Predicate<ExtendedAction<Object>> alwaysFalse = action -> false;
 
     // Create an instance of PermittedIf with the predicate
     final PermittedIf<ExtendedAction<Object>> permittedIf = new PermittedIf<>(
-      predicate
+      alwaysFalse
     );
 
     assertThat(permittedIf.isPermitted(mockExtendedAction)).isFalse();
@@ -86,12 +86,12 @@ class PermittedIfTest {
 
     // Define a predicate that permits actions with a duration of exactly 2
     // hours
-    final Predicate<ExtendedAction<Object>> predicate = action ->
+    final Predicate<ExtendedAction<Object>> actionLastsTwoHours = action ->
       action.getDuration().equals(Duration.ofHours(2));
 
     // Create an instance of PermittedIf with the predicate
     final PermittedIf<ExtendedAction<Object>> permittedIf = new PermittedIf<>(
-      predicate
+      actionLastsTwoHours
     );
 
     assertThat(permittedIf.isPermitted(mockExtendedAction)).isTrue();
@@ -109,12 +109,12 @@ class PermittedIfTest {
 
     // Define a predicate that only permits actions with a duration of exactly 2
     // hours
-    final Predicate<ExtendedAction<Object>> predicate = action ->
+    final Predicate<ExtendedAction<Object>> actionLastsTwoHours = action ->
       action.getDuration().equals(Duration.ofHours(2));
 
     // Create an instance of PermittedIf with the predicate
     final PermittedIf<ExtendedAction<Object>> permittedIf = new PermittedIf<>(
-      predicate
+      actionLastsTwoHours
     );
 
     assertThat(permittedIf.isPermitted(mockExtendedAction)).isFalse();

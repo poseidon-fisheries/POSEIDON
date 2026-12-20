@@ -100,23 +100,27 @@ class AllOfRegulationsTest {
     final AllOfRegulationsFactory<
       SimulationScope<?>,
       Action<Object>
-    > permitting = allOf(
+    > permittingAllOfRegulations = allOf(
       permittedIf(constant(true)),
       forbiddenIf(constant(false))
     );
     final AllOfRegulationsFactory<
       SimulationScope<?>,
       Action<Object>
-    > forbidding = allOf(
+    > forbiddingAllOfRegulations = allOf(
       permittedIf(constant(true)),
       forbiddenIf(constant(true))
     );
 
     assertThat(
-      resolve(permitting, simulationScope).get().isPermitted(action)
+      resolve(permittingAllOfRegulations, simulationScope)
+        .get()
+        .isPermitted(action)
     ).isTrue();
     assertThat(
-      resolve(forbidding, simulationScope).get().isPermitted(action)
+      resolve(forbiddingAllOfRegulations, simulationScope)
+        .get()
+        .isPermitted(action)
     ).isFalse();
   }
 }

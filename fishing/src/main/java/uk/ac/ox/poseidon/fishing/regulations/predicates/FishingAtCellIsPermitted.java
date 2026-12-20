@@ -50,7 +50,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
  * actually runs longer than expected is not this checker's concern.
  */
 @RequiredArgsConstructor(access = PACKAGE)
-public class FishingCellLegalityChecker
+public class FishingAtCellIsPermitted
   implements Reporter<Vessel, Cell, Boolean>
 {
 

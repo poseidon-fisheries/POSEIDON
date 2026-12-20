@@ -46,14 +46,14 @@ class ModelGridWithSomeCellsActive extends AbstractModelGrid {
     final int gridWidth,
     final int gridHeight,
     final Envelope envelope,
-    final Predicate<Cell> activePredicate
+    final Predicate<Cell> activeCellCriterion
   ) {
     this(
       gridWidth,
       gridHeight,
       envelope,
       makeAllCellsArray(gridWidth, gridHeight),
-      activePredicate
+      activeCellCriterion
     );
   }
 
@@ -62,14 +62,16 @@ class ModelGridWithSomeCellsActive extends AbstractModelGrid {
     final int gridHeight,
     final Envelope envelope,
     final Cell[] allCells,
-    final Predicate<Cell> activePredicate
+    final Predicate<Cell> activeCellCriterion
   ) {
     this(
       gridWidth,
       gridHeight,
       envelope,
       allCells,
-      Arrays.stream(allCells).filter(activePredicate).collect(toImmutableSet())
+      Arrays.stream(allCells)
+        .filter(activeCellCriterion)
+        .collect(toImmutableSet())
     );
   }
 

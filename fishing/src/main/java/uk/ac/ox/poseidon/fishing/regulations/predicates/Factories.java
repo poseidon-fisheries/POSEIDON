@@ -49,10 +49,10 @@ public final class Factories {
    *                                     start fishing at a candidate cell, such
    *                                     as its arrival there plus any wait for
    *                                     fishing hours
-   * @return a {@link ReporterFactory} for a {@link FishingCellLegalityChecker}
-   * @see FishingCellLegalityCheckerFactory
+   * @return a {@link ReporterFactory} for a {@link FishingAtCellIsPermitted}
+   * @see FishingAtCellIsPermittedFactory
    */
-  public static FishingCellLegalityCheckerFactory fishingCellLegalityChecker(
+  public static FishingAtCellIsPermittedFactory fishingAtCellIsPermitted(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear,
     final Factory<
       ? super AgentScope<Vessel>,
@@ -65,7 +65,7 @@ public final class Factories {
       ? extends LocalDateTime
     > expectedStartOfFishingAtCell
   ) {
-    return new FishingCellLegalityCheckerFactory(
+    return new FishingAtCellIsPermittedFactory(
       gear,
       regulations,
       expectedStartOfFishingAtCell

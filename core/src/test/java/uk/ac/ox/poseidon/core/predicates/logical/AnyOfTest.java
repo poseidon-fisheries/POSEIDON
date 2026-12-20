@@ -33,27 +33,33 @@ import uk.ac.ox.poseidon.core.Reporter;
  */
 class AnyOfTest {
 
-  private static final Reporter<Object, Object, Boolean> YES = (c, t) -> true;
-  private static final Reporter<Object, Object, Boolean> NO = (c, t) -> false;
+  private static final Reporter<Object, Object, Boolean> ALWAYS_TRUE = (c, t) ->
+    true;
+  private static final Reporter<Object, Object, Boolean> ALWAYS_FALSE = (
+    c,
+    t
+  ) -> false;
 
   @Test
   void mappingIsTrueWhenEveryComponentIs() {
     assertThat(
-      new AnyOf<>(ImmutableList.of(YES, YES)).apply(null, "t")
+      new AnyOf<>(ImmutableList.of(ALWAYS_TRUE, ALWAYS_TRUE)).apply(null, "t")
     ).isTrue();
   }
 
   @Test
   void mappingWithOneTrueComponentAmongFalseOnes() {
     assertThat(
-      new AnyOf<>(ImmutableList.of(NO, YES, NO)).apply(null, "t")
+      new AnyOf<>(
+        ImmutableList.of(ALWAYS_FALSE, ALWAYS_TRUE, ALWAYS_FALSE)
+      ).apply(null, "t")
     ).isEqualTo(true);
   }
 
   @Test
   void mappingIsFalseWhenEveryComponentIs() {
     assertThat(
-      new AnyOf<>(ImmutableList.of(NO, NO)).apply(null, "t")
+      new AnyOf<>(ImmutableList.of(ALWAYS_FALSE, ALWAYS_FALSE)).apply(null, "t")
     ).isFalse();
   }
 

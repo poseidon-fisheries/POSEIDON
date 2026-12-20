@@ -38,11 +38,11 @@ class AnyOfFactoryTest {
 
   @Test
   void combiningConstantsGivesTheirDisjunction() {
-    final Reporter<Object, Object, Boolean> mapping = resolve(
+    final Reporter<Object, Object, Boolean> eitherTrueOrFalseHolds = resolve(
       anyOf(constant(true), constant(false)),
       Scope.GLOBAL_SCOPE
     ).get();
-    assertThat(mapping.apply(null, "t")).isEqualTo(true);
+    assertThat(eitherTrueOrFalseHolds.apply(null, "t")).isEqualTo(true);
   }
 
   @Test

@@ -65,12 +65,12 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
  * A {@link SimulationLevelFactory} that overlays a checkered texture on cells
- * where fishing is currently forbidden for every present vessel of a fleet,
- * i.e. cells closed to the whole fleet, recomputed once per
+ * where fishing is currently forbidden for every present vessel passing the
+ * vessel filter, i.e. cells closed to all those vessels, recomputed once per
  * {@link UpdateFrequency#EVERY_DAY day} rather than on every draw. Cells closed
- * to only part of the fleet, e.g. to the vessels of a port under a temporary
- * closure, are not marked. If no vessel of the fleet is present, no cell is
- * marked.
+ * to only some of them, e.g. to the vessels of a port under a temporary
+ * closure, are not marked. If no vessel passing the filter is present, no cell
+ * is marked.
  * <p>
  * The overlay temporarily reads each vessel's built gear by reflection. It
  * needs that gear and the vessel's attributes to evaluate its regulations
@@ -103,7 +103,7 @@ public class RegulationGridPortrayalFactory
     ? super Vessel,
     ? super Void,
     Boolean
-  > fleet;
+  > vesselFilter;
   private final Factory<
     ? super SimulationScope<Void>,
     ? extends BathymetricGrid
@@ -124,7 +124,7 @@ public class RegulationGridPortrayalFactory
       resolve(clock(), scope).get(),
       resolve(regulations, scope).get(),
       resolve(vesselField, scope).get(),
-      resolve(fleet, scope).get(),
+      resolve(vesselFilter, scope).get(),
       resolve(bathymetric, scope).get(),
       EVERY_DAY,
       displayWidth,
@@ -169,7 +169,7 @@ public class RegulationGridPortrayalFactory
     private final Clock clock;
     private final Regulations<? super ExtendedFishingAction> regulations;
     private final VesselField vesselField;
-    private final Reporter<? super Vessel, ? super Void, Boolean> fleet;
+    private final Reporter<? super Vessel, ? super Void, Boolean> vesselFilter;
     private final BathymetricGrid bathymetricGrid;
     private final ObjectGrid2D grid;
     private final UpdateFrequency updateFrequency;
@@ -180,7 +180,7 @@ public class RegulationGridPortrayalFactory
       final Clock clock,
       final Regulations<? super ExtendedFishingAction> regulations,
       final VesselField vesselField,
-      final Reporter<? super Vessel, ? super Void, Boolean> fleet,
+      final Reporter<? super Vessel, ? super Void, Boolean> vesselFilter,
       final BathymetricGrid bathymetricGrid,
       final UpdateFrequency updateFrequency,
       final int displayWidth,
@@ -190,7 +190,7 @@ public class RegulationGridPortrayalFactory
       this.gear = gear;
       this.regulations = regulations;
       this.vesselField = vesselField;
-      this.fleet = fleet;
+      this.vesselFilter = vesselFilter;
       this.bathymetricGrid = bathymetricGrid;
       final int gridWidth = bathymetricGrid.getModelGrid().getGridWidth();
       final int gridHeight = bathymetricGrid.getModelGrid().getGridHeight();
@@ -232,7 +232,7 @@ public class RegulationGridPortrayalFactory
         Vessel.class
       )
         .filter(Vessel::isPresent)
-        .filter(vessel -> fleet.apply(vessel, null))
+        .filter(vessel -> vesselFilter.apply(vessel, null))
         .map(vessel -> Map.entry(vessel, gearOf(vessel)))
         .toList();
       bathymetricGrid.getActiveWaterCells().forEach(cell -> {

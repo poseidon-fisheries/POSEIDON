@@ -21,11 +21,19 @@ reads naturally, for example `not(cellWasFishedThisTrip())`.
 subject.
 
 A parameter or field that takes a test is a request: a noun naming what the
-component asks for (`predicate` in `not(predicate)`, `optionEligibilityCriteria`
-in `greedyPicker`). What answers it, a helper, a class or a scenario variable
-holding a test, is the test itself and reads as its statement
-(`vesselIsDockedAt(port)`, `hasStartedFishingTripToday`), so the call reads as a
-request answered: `not(hasStartedFishingTripToday)`.
+component asks for (`predicate` in `not(predicate)`,
+`optionEligibilityCriterion` in `greedyPicker`). What answers it, a helper, a
+class or a scenario variable holding a test, is the test itself and reads as its
+statement (`vesselIsDockedAt(port)`, `hasStartedFishingTripToday`), so the call
+reads as a request answered: `not(hasStartedFishingTripToday)`.
+
+Three combinators are exceptions to the rule that tests read as statements, and
+keep their prefix names. `condition(subject, predicate)` takes a subject, a noun
+phrase, and a predicate, a verb or adjective phrase, and English has no prefix
+word that turns the pair into a statement. `actionCellPredicate` and
+`actionCoordinatePredicate` lift a predicate onto an action's start or end, and
+no single verb reads cleanly before every shape the inner predicate takes
+(`in(...)`, `condition(...)`, a full statement).
 
 ## Name the thing, not an adjective
 

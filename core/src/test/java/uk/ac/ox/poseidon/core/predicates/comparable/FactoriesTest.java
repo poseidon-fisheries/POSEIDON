@@ -81,52 +81,68 @@ class FactoriesTest {
 
   @Test
   void betweenTwoDoublesIncludesBothBounds() {
-    final Reporter<Object, Comparable<Double>, Boolean> predicate = resolve(
+    final Reporter<
+      Object,
+      Comparable<Double>,
+      Boolean
+    > betweenOneAndTwoInclusive = resolve(
       between(1.0, 2.0),
       GLOBAL_SCOPE
     ).get();
 
-    assertThat(predicate.apply(null, 1.0)).isTrue();
-    assertThat(predicate.apply(null, 2.0)).isTrue();
-    assertThat(predicate.apply(null, 0.9)).isFalse();
-    assertThat(predicate.apply(null, 2.1)).isFalse();
+    assertThat(betweenOneAndTwoInclusive.apply(null, 1.0)).isTrue();
+    assertThat(betweenOneAndTwoInclusive.apply(null, 2.0)).isTrue();
+    assertThat(betweenOneAndTwoInclusive.apply(null, 0.9)).isFalse();
+    assertThat(betweenOneAndTwoInclusive.apply(null, 2.1)).isFalse();
   }
 
   @Test
   void betweenTwoDoublesCanExcludeItsBounds() {
-    final Reporter<Object, Comparable<Double>, Boolean> predicate = resolve(
+    final Reporter<
+      Object,
+      Comparable<Double>,
+      Boolean
+    > betweenOneAndTwoExclusive = resolve(
       between(1.0, 2.0, false, false),
       GLOBAL_SCOPE
     ).get();
 
-    assertThat(predicate.apply(null, 1.0)).isFalse();
-    assertThat(predicate.apply(null, 2.0)).isFalse();
-    assertThat(predicate.apply(null, 1.5)).isTrue();
+    assertThat(betweenOneAndTwoExclusive.apply(null, 1.0)).isFalse();
+    assertThat(betweenOneAndTwoExclusive.apply(null, 2.0)).isFalse();
+    assertThat(betweenOneAndTwoExclusive.apply(null, 1.5)).isTrue();
   }
 
   @Test
   void betweenTwoValueFactoriesIncludesBothBounds() {
-    final Reporter<Object, Comparable<Double>, Boolean> predicate = resolve(
+    final Reporter<
+      Object,
+      Comparable<Double>,
+      Boolean
+    > betweenMinimumAndMaximumInclusive = resolve(
       between(minimum, maximum),
       GLOBAL_SCOPE
     ).get();
 
-    assertThat(predicate.apply(null, 1.0)).isTrue();
-    assertThat(predicate.apply(null, 2.0)).isTrue();
-    assertThat(predicate.apply(null, 0.9)).isFalse();
-    assertThat(predicate.apply(null, 2.1)).isFalse();
+    assertThat(betweenMinimumAndMaximumInclusive.apply(null, 1.0)).isTrue();
+    assertThat(betweenMinimumAndMaximumInclusive.apply(null, 2.0)).isTrue();
+    assertThat(betweenMinimumAndMaximumInclusive.apply(null, 0.9)).isFalse();
+    assertThat(betweenMinimumAndMaximumInclusive.apply(null, 2.1)).isFalse();
   }
 
   @Test
   void betweenTwoValueFactoriesCanExcludeItsBounds() {
-    final Reporter<Object, Comparable<Double>, Boolean> predicate = resolve(
+    final Reporter<
+      Object,
+      Comparable<Double>,
+      Boolean
+    > betweenMinimumAndMaximumExclusive = resolve(
       between(minimum, maximum, false, false),
       GLOBAL_SCOPE
     ).get();
 
-    assertThat(predicate.apply(null, 1.0)).isFalse();
-    assertThat(predicate.apply(null, 2.0)).isFalse();
-    assertThat(predicate.apply(null, 1.5)).isTrue();
+    assertThat(betweenMinimumAndMaximumExclusive.apply(null, 1.0)).isFalse();
+    assertThat(betweenMinimumAndMaximumExclusive.apply(null, 2.0)).isFalse();
+    assertThat(betweenMinimumAndMaximumExclusive.apply(null, 1.5)).isTrue();
   }
 
   private static void assertLessThan(

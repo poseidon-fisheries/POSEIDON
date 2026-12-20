@@ -67,17 +67,17 @@ public final class FactoryProducts {
   private FactoryProducts() {}
 
   /**
-   * @param packagePrefix the package, and its subpackages, whose factories to
-   *                      check
-   * @param scope         the scope to resolve every factory in, which must be
-   *                      at least as narrow as the narrowest factory
-   * @param excluded      the factories to leave out
+   * @param packagePrefix      the package, and its subpackages, whose
+   *                           factories to check
+   * @param scope              the scope to resolve every factory in, which must
+   *                           be at least as narrow as the narrowest factory
+   * @param exclusionCriterion the factories to leave out
    * @return one test per factory with a builder
    */
   public static Stream<DynamicTest> everyFactoryBuildsItsProduct(
     final String packagePrefix,
     final Scope scope,
-    final Predicate<? super Class<?>> excluded
+    final Predicate<? super Class<?>> exclusionCriterion
   ) throws IOException {
     final List<Class<?>> factories = ClassPath.from(
       FactoryProducts.class.getClassLoader()
@@ -88,7 +88,7 @@ public final class FactoryProducts {
       .filter(ComponentFactory.class::isAssignableFrom)
       .filter(clazz -> !Modifier.isAbstract(clazz.getModifiers()))
       .filter(FactoryProducts::hasBuilder)
-      .filter(clazz -> !excluded.test(clazz))
+      .filter(clazz -> !exclusionCriterion.test(clazz))
       .sorted(Comparator.comparing(Class::getName))
       .toList();
     assertThat(factories).isNotEmpty();

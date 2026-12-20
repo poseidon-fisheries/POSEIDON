@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
  * {@code Regulations} instances directly.
  */
 @RequiredArgsConstructor
-public class IsPermittedPredicate<
+public class IsPermitted<
   G,
   A extends Action<G>
 > implements Reporter<G, Object, Boolean> {

@@ -68,7 +68,7 @@ public class NearbyCellPickerFactory<A>
     ? super A,
     ? super Cell,
     Boolean
-  > cellEligibilityCriteria;
+  > cellEligibilityCriterion;
   private final ReporterFactory<
     ? super AgentScope<A>,
     ? super A,
@@ -104,7 +104,7 @@ public class NearbyCellPickerFactory<A>
     final var gridPathFinder = resolve(pathFinder, scope).get();
     return new NearbyCellPicker(
       gridPathFinder,
-      contextualised(scope, cellEligibilityCriteria),
+      contextualised(scope, cellEligibilityCriterion),
       toSupplier(contextualised(scope, searchRadiusSupplier)),
       maximumWidening == null
         ? () -> {

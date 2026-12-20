@@ -75,18 +75,36 @@ class OtherTest {
 
   @Test
   void relatesTheOtherVesselToTheVesselTheCallIsFor() {
-    final Reporter<? super Vessel, ? super Vessel, Boolean> friendship =
-      resolve(
-        allOf(
-          other(vesselIsPresent()),
-          condition(other(homePort()), equal(homePort()))
-        ),
-        scope
-      ).get();
+    final Reporter<
+      ? super Vessel,
+      ? super Vessel,
+      Boolean
+    > vesselSharesHomePortWithPresentOtherVessel = resolve(
+      allOf(
+        other(vesselIsPresent()),
+        condition(other(homePort()), equal(homePort()))
+      ),
+      scope
+    ).get();
     final Vessel vessel = vessel(home, false);
 
-    assertThat(friendship.apply(vessel, vessel(home, true))).isTrue();
-    assertThat(friendship.apply(vessel, vessel(elsewhere, true))).isFalse();
-    assertThat(friendship.apply(vessel, vessel(home, false))).isFalse();
+    assertThat(
+      vesselSharesHomePortWithPresentOtherVessel.apply(
+        vessel,
+        vessel(home, true)
+      )
+    ).isTrue();
+    assertThat(
+      vesselSharesHomePortWithPresentOtherVessel.apply(
+        vessel,
+        vessel(elsewhere, true)
+      )
+    ).isFalse();
+    assertThat(
+      vesselSharesHomePortWithPresentOtherVessel.apply(
+        vessel,
+        vessel(home, false)
+      )
+    ).isFalse();
   }
 }

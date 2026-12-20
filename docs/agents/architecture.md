@@ -239,7 +239,7 @@ captured with an action or event (`HasAttributes`, which `Vessel`,
 component with no agent. Everything else is input: a cell, a route, a
 fishing-action event, a trip, a fuel station. Whatever reads a vessel (a reader
 of its state such as `currentCell()` or `vesselProperty(...)`, a route, a cell
-checker, a time cost, a picker) is asked for it as its context, so one reporter
+test, a time cost, a picker) is asked for it as its context, so one reporter
 serves every vessel. A shared query gets its vessel only from the call; a
 component's operation gets its agent through contextualising, never as an
 argument, so pickers, option values, valuation and cost take no vessel; a task

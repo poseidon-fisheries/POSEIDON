@@ -38,11 +38,11 @@ class NotFactoryTest {
 
   @Test
   void negatingAConstantGivesItsOpposite() {
-    final Reporter<Object, Object, Boolean> mapping = resolve(
+    final Reporter<Object, Object, Boolean> notTrue = resolve(
       not(constant(true)),
       Scope.GLOBAL_SCOPE
     ).get();
-    assertThat(mapping.apply(null, "t")).isFalse();
+    assertThat(notTrue.apply(null, "t")).isFalse();
   }
 
   @Test

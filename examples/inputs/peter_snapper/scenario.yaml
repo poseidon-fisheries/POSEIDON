@@ -375,7 +375,7 @@ components:
                   value: 0.2
                 }
               exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                optionEligibilityCriteria: &id023 !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
+                optionEligibilityCriterion: &id023 !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
                   predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
                     threshold: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                       object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
@@ -389,7 +389,7 @@ components:
                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                   }
               explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                cellEligibilityCriteria: *id023
+                cellEligibilityCriterion: *id023
                 maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                   object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                     value: 3
@@ -400,7 +400,7 @@ components:
                 searchCentreSupplier: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
                   pickers:
                   - !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                    optionEligibilityCriteria: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                    optionEligibilityCriterion: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                       object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                         value: true
                       }
@@ -410,7 +410,7 @@ components:
                   - !!uk.ac.ox.poseidon.fishing.choices.RandomPickerFactory
                     candidates: !!uk.ac.ox.poseidon.fishing.vessels.reporters.AccessibleWaterCellsFactory
                       pathFinder: *id024
-                    optionEligibilityCriteria: *id023
+                    optionEligibilityCriterion: *id023
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
                 searchRadiusSupplier: !!uk.ac.ox.poseidon.core.providers.constant.FrozenFactory

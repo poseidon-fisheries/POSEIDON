@@ -66,7 +66,7 @@ public class GreedyPickerFactory<A, O>
     ? super A,
     ? super O,
     Boolean
-  > optionEligibilityCriteria;
+  > optionEligibilityCriterion;
   private final Factory<
     ? super AgentScope<A>,
     ? extends MersenneTwisterFast
@@ -78,7 +78,7 @@ public class GreedyPickerFactory<A, O>
   ) {
     return new GreedyPicker<>(
       resolve(optionValues, scope).get(),
-      contextualised(scope, optionEligibilityCriteria),
+      contextualised(scope, optionEligibilityCriterion),
       resolve(rng, scope).get()
     );
   }

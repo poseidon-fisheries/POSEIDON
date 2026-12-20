@@ -55,7 +55,7 @@ import uk.ac.ox.poseidon.regulations.predicates.temporal.BetweenDates;
  * expected to last one hour, starting when the start mapping it is given says.
  * A port closure starts on 20 January 2013 at midnight.
  */
-class FishingCellLegalityCheckerTest {
+class FishingAtCellIsPermittedTest {
 
   private static final Cell CANDIDATE = new Cell(2, 0);
   private static final Duration EXPECTED_SET = Duration.ofHours(1);
@@ -84,11 +84,11 @@ class FishingCellLegalityCheckerTest {
     when(gear.getExpectedFishingEventDuration()).thenReturn(EXPECTED_SET);
   }
 
-  private FishingCellLegalityChecker checker(
+  private FishingAtCellIsPermitted checker(
     final Regulations<? super ExtendedFishingAction> regulations,
     final LocalDateTime start
   ) {
-    return new FishingCellLegalityChecker(
+    return new FishingAtCellIsPermitted(
       gearComponent,
       regulations,
       (v, cell) -> start
@@ -144,13 +144,16 @@ class FishingCellLegalityCheckerTest {
       midnight
         .plusHours(startingVessel == vessel ? 0 : 10)
         .plusHours(cell.getX());
-    final FishingCellLegalityChecker checker = new FishingCellLegalityChecker(
+    final FishingAtCellIsPermitted checker = new FishingAtCellIsPermitted(
       gearComponent,
       checked::add,
       start
     );
-    final FishingCellLegalityChecker otherChecker =
-      new FishingCellLegalityChecker(() -> otherGear, checked::add, start);
+    final FishingAtCellIsPermitted otherChecker = new FishingAtCellIsPermitted(
+      () -> otherGear,
+      checked::add,
+      start
+    );
 
     checker.apply(vessel, CANDIDATE);
     otherChecker.apply(otherVessel, otherCell);
@@ -219,7 +222,7 @@ class FishingCellLegalityCheckerTest {
     final LocalDateTime now,
     final Duration wait
   ) {
-    return new FishingCellLegalityChecker(
+    return new FishingAtCellIsPermitted(
       gearComponent,
       CLOSED_FROM_20_JANUARY,
       new DateTimeAfter<Vessel, Cell>((v, cell) -> now, (v, cell) -> wait)

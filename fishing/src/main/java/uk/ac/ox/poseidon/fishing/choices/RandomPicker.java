@@ -45,23 +45,26 @@ import uk.ac.ox.poseidon.core.Reporter;
 public class RandomPicker<O> implements Reporter<Object, Object, Optional<O>> {
 
   private final @NonNull Supplier<? extends List<? extends O>> candidates;
-  private final @NonNull Function<? super O, Boolean> optionEligibilityCriteria;
+  private final @NonNull Function<
+    ? super O,
+    Boolean
+  > optionEligibilityCriterion;
   private final @NonNull MersenneTwisterFast rng;
 
   @Override
   public Optional<O> apply(final Object context, final Object argument) {
-    return pickFrom(candidates.get(), optionEligibilityCriteria, rng);
+    return pickFrom(candidates.get(), optionEligibilityCriterion, rng);
   }
 
   /** Uniform eligible draw; eligibility is tested lazily in random order. */
   static <O> Optional<O> pickFrom(
     final List<? extends O> candidates,
-    final Function<? super O, Boolean> optionEligibilityCriteria,
+    final Function<? super O, Boolean> optionEligibilityCriterion,
     final MersenneTwisterFast rng
   ) {
     return (
       shuffledStream(candidates, rng)
-        .filter(optionEligibilityCriteria::apply)
+        .filter(optionEligibilityCriterion::apply)
         .findFirst()
         // Widens Optional<? extends O> to Optional<O>
         .map(option -> option)

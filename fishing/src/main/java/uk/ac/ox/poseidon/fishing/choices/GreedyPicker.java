@@ -50,7 +50,10 @@ import uk.ac.ox.poseidon.core.Reporter;
 public class GreedyPicker<O> implements Reporter<Object, Object, Optional<O>> {
 
   private final @NonNull OptionValues<O> optionValues;
-  private final @NonNull Function<? super O, Boolean> optionEligibilityCriteria;
+  private final @NonNull Function<
+    ? super O,
+    Boolean
+  > optionEligibilityCriterion;
   private final @NonNull MersenneTwisterFast rng;
 
   @Override
@@ -142,6 +145,6 @@ public class GreedyPicker<O> implements Reporter<Object, Object, Optional<O>> {
   }
 
   private Optional<O> pickAmongTied(final List<O> tied) {
-    return RandomPicker.pickFrom(tied, optionEligibilityCriteria, rng);
+    return RandomPicker.pickFrom(tied, optionEligibilityCriterion, rng);
   }
 }

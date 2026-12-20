@@ -74,7 +74,11 @@ class HasStartedFishingTripTodayFactoryTest {
     final Vessel otherVessel = mock(Vessel.class);
     when(otherVessel.getFactoryComponents()).thenReturn(new Components());
     when(otherVessel.getEventManager()).thenReturn(new SimpleEventManager());
-    final Reporter<Object, Object, Boolean> otherVesselsReporter = resolve(
+    final Reporter<
+      Object,
+      Object,
+      Boolean
+    > otherVesselHasStartedFishingTripToday = resolve(
       factory,
       AgentScope.of(SimulationScope.of(simulation), otherVessel)
     ).get();
@@ -84,10 +88,14 @@ class HasStartedFishingTripTodayFactoryTest {
     );
 
     assertThat(hasStartedFishingTripToday.apply(vessel, null)).isTrue();
-    assertThat(otherVesselsReporter.apply(otherVessel, null)).isFalse();
+    assertThat(
+      otherVesselHasStartedFishingTripToday.apply(otherVessel, null)
+    ).isFalse();
     // Bound to its own vessel, it answers for that vessel whatever context
     // it is asked with.
-    assertThat(otherVesselsReporter.apply(vessel, null)).isFalse();
+    assertThat(
+      otherVesselHasStartedFishingTripToday.apply(vessel, null)
+    ).isFalse();
   }
 
   @Test

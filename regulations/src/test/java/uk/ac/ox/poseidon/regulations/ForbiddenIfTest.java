@@ -87,10 +87,10 @@ class ForbiddenIfTest {
 
   @Test
   void testActionWithExtremelyLongDuration() {
-    final Predicate<ExtendedAction<Object>> predicate = action ->
+    final Predicate<ExtendedAction<Object>> actionLastsOver365Days = action ->
       action.getDuration().compareTo(Duration.ofDays(365)) > 0;
     final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      predicate
+      actionLastsOver365Days
     );
 
     final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
@@ -107,9 +107,9 @@ class ForbiddenIfTest {
 
   @Test
   void testActionIsNotPermittedWhenPredicateReturnsTrue() {
-    final Predicate<ExtendedAction<Object>> predicate = action -> true;
+    final Predicate<ExtendedAction<Object>> alwaysTrue = action -> true;
     final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      predicate
+      alwaysTrue
     );
     final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
       ExtendedAction.class
@@ -138,10 +138,10 @@ class ForbiddenIfTest {
 
   @Test
   void testPredicateChecksDurationGreaterThanThreshold() {
-    final Predicate<ExtendedAction<Object>> predicate = action ->
+    final Predicate<ExtendedAction<Object>> actionLastsOverTwoHours = action ->
       action.getDuration().compareTo(Duration.ofHours(2)) > 0;
     final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      predicate
+      actionLastsOverTwoHours
     );
 
     final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
@@ -158,10 +158,10 @@ class ForbiddenIfTest {
 
   @Test
   void testPredicateChecksDurationLessThanThreshold() {
-    final Predicate<ExtendedAction<Object>> predicate = action ->
+    final Predicate<ExtendedAction<Object>> actionLastsOverTwoHours = action ->
       action.getDuration().compareTo(Duration.ofHours(2)) > 0;
     final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      predicate
+      actionLastsOverTwoHours
     );
 
     final ExtendedAction<Object> mockExtendedAction = Mockito.mock(

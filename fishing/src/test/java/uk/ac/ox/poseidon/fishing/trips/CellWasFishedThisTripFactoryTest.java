@@ -55,7 +55,7 @@ final class CellWasFishedThisTripFactoryTest {
 
   @Test
   void buildsOutsideAnyVesselsScopeAndReadsTheVesselGiven() {
-    final Reporter<Vessel, Cell, Boolean> reporter = resolve(
+    final Reporter<Vessel, Cell, Boolean> cellWasFishedThisTrip = resolve(
       new CellWasFishedThisTripFactory(),
       Scope.GLOBAL_SCOPE
     ).get();
@@ -63,10 +63,16 @@ final class CellWasFishedThisTripFactoryTest {
     when(modelGrid.toCell(COORDINATE)).thenReturn(FISHED_CELL);
 
     assertThat(
-      reporter.apply(vesselOnATripFishingAt(modelGrid, true), FISHED_CELL)
+      cellWasFishedThisTrip.apply(
+        vesselOnATripFishingAt(modelGrid, true),
+        FISHED_CELL
+      )
     ).isTrue();
     assertThat(
-      reporter.apply(vesselOnATripFishingAt(modelGrid, false), FISHED_CELL)
+      cellWasFishedThisTrip.apply(
+        vesselOnATripFishingAt(modelGrid, false),
+        FISHED_CELL
+      )
     ).isFalse();
   }
 

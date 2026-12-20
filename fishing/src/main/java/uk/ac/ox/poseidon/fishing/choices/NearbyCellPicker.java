@@ -56,7 +56,7 @@ public class NearbyCellPicker
 {
 
   private final GridPathFinder pathFinder;
-  private final Function<? super Cell, Boolean> optionEligibilityCriteria;
+  private final Function<? super Cell, Boolean> optionEligibilityCriterion;
   private final Supplier<Integer> searchRadiusSupplier;
   private final Supplier<Integer> maximumWidening;
   private final Supplier<? extends Optional<Cell>> searchCentreSupplier;
@@ -120,7 +120,7 @@ public class NearbyCellPicker
     final List<Cell> candidates = isInitial
       ? neighbours
       : ring(neighbours, centre, searchRadius);
-    return RandomPicker.pickFrom(candidates, optionEligibilityCriteria, rng);
+    return RandomPicker.pickFrom(candidates, optionEligibilityCriterion, rng);
   }
 
   /**

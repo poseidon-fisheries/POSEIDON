@@ -43,11 +43,19 @@ class ConditionFactoryTest {
   void aConditionTestsTheReportedSubject() {
     final ReporterFactory<Scope, String, Double, Double> plusLength =
       globalReporter((context, x) -> x + context.length());
-    final Reporter<String, Double, Boolean> mapping = resolve(
+    final Reporter<
+      String,
+      Double,
+      Boolean
+    > subjectPlusContextLengthIsGreaterThanTwo = resolve(
       condition(plusLength, greaterThan(2)),
       GLOBAL_SCOPE
     ).get();
-    assertThat(mapping.apply("a", 1.5)).isTrue();
-    assertThat(mapping.apply("a", 0.5)).isFalse();
+    assertThat(
+      subjectPlusContextLengthIsGreaterThanTwo.apply("a", 1.5)
+    ).isTrue();
+    assertThat(
+      subjectPlusContextLengthIsGreaterThanTwo.apply("a", 0.5)
+    ).isFalse();
   }
 }

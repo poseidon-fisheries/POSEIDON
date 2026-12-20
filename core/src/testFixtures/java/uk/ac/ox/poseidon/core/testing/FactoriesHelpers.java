@@ -66,11 +66,12 @@ public final class FactoriesHelpers {
   }
 
   /**
-   * @param packagePrefix the package, and its subpackages, whose
-   *                      {@code Factories} classes to check
-   * @param excluded      the helpers to leave out, because they read or parse
-   *                      their arguments, so that none of the default values
-   *                      suits them: a test of their own has to cover them
+   * @param packagePrefix      the package, and its subpackages, whose
+   *                           {@code Factories} classes to check
+   * @param exclusionCriterion the helpers to leave out, because they read or
+   *                           parse their arguments, so that none of the
+   *                           default values suits them: a test of their own
+   *                           has to cover them
    * @return one test per public static helper not excluded, which calls it
    *         with mocks and default values for its arguments
    * @throws AssertionError if there is no helper to check, as when
@@ -78,7 +79,7 @@ public final class FactoriesHelpers {
    */
   public static Stream<DynamicTest> everyHelperBuildsItsResult(
     final String packagePrefix,
-    final Predicate<? super Method> excluded
+    final Predicate<? super Method> exclusionCriterion
   ) throws IOException {
     final List<Method> helpers = ClassPath.from(
       FactoriesHelpers.class.getClassLoader()
@@ -90,7 +91,7 @@ public final class FactoriesHelpers {
       .flatMap(clazz -> Arrays.stream(clazz.getDeclaredMethods()))
       .filter(method -> Modifier.isPublic(method.getModifiers()))
       .filter(method -> Modifier.isStatic(method.getModifiers()))
-      .filter(method -> !excluded.test(method))
+      .filter(method -> !exclusionCriterion.test(method))
       .sorted(
         Comparator.comparing((Method method) ->
           method.getDeclaringClass().getName()

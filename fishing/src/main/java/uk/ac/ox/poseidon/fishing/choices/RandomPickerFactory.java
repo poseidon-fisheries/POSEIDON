@@ -69,7 +69,7 @@ public class RandomPickerFactory<A, O>
     ? super A,
     ? super O,
     Boolean
-  > optionEligibilityCriteria;
+  > optionEligibilityCriterion;
   private final Factory<
     ? super AgentScope<A>,
     ? extends MersenneTwisterFast
@@ -81,7 +81,7 @@ public class RandomPickerFactory<A, O>
   ) {
     return new RandomPicker<>(
       toSupplier(contextualised(scope, candidates)),
-      contextualised(scope, optionEligibilityCriteria),
+      contextualised(scope, optionEligibilityCriterion),
       resolve(rng, scope).get()
     );
   }

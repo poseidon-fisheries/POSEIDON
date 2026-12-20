@@ -40,14 +40,14 @@ public final class Factories {
    * @param action      supplies the action to judge for the agent
    * @param regulations the rule judging it
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
-   *         {@link IsPermittedPredicate}
-   * @see IsPermittedPredicate
+   *         {@link IsPermitted}
+   * @see IsPermitted
    */
-  public static <
-    S extends Scope,
+  public static <S extends Scope, G, A extends Action<G>> IsPermittedFactory<
+    S,
     G,
-    A extends Action<G>
-  > IsPermittedPredicateFactory<S, G, A> isPermitted(
+    A
+  > isPermitted(
     final ReporterFactory<
       ? super S,
       ? super G,
@@ -56,6 +56,6 @@ public final class Factories {
     > action,
     final Factory<? super S, ? extends Regulations<? super A>> regulations
   ) {
-    return new IsPermittedPredicateFactory<>(action, regulations);
+    return new IsPermittedFactory<>(action, regulations);
   }
 }
