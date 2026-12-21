@@ -35,12 +35,9 @@ import com.google.common.collect.ImmutableMap;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Supplier;
-import java.util.stream.IntStream;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -119,42 +116,35 @@ public class TimeIndexedBiomassGridsFromNetCdfFactory<S extends Scope> extends D
         );
 
       final List<LocalDateTime> dateTimes = netCdfGridReader.getDateTimes();
-      final Set<LocalDateTime> seenDateTimes = new HashSet<>();
-
-      return IntStream.range(0, dateTimes.size())
-        .boxed()
+      final Map<
+        String,
+        ImmutableMap<LocalDateTime, double[][]>
+      > gridsByDateTimeBySpeciesKey = configuredSpecies
+        .stream()
         .collect(
-          toImmutableMap(
-            timeIndex -> {
-              final LocalDateTime dateTime = dateTimes.get(timeIndex);
-              checkState(
-                seenDateTimes.add(dateTime),
-                "Duplicate date %s at time index %s",
-                dateTime,
-                timeIndex
-              );
-              return dateTime;
-            },
-            timeIndex ->
-              configuredSpecies
-                .stream()
-                .map(currentSpecies -> {
-                  final String variableName = variableNamesBySpeciesKey.get(
-                    currentSpecies.getKey()
-                  );
-                  final double[][] values = netCdfGridReader.readSlice(
-                    variableName,
-                    timeIndex
-                  );
-                  return new ImmutableBiomassGrid(
-                    modelGrid,
-                    currentSpecies,
-                    values
-                  );
-                })
-                .collect(toImmutableList())
+          toMap(Species::getKey, currentSpecies ->
+            netCdfGridReader.readGridsByDateTime(
+              variableNamesBySpeciesKey.get(currentSpecies.getKey())
+            )
           )
         );
+
+      return dateTimes.stream().collect(
+        toImmutableMap(identity(), dateTime ->
+          configuredSpecies
+            .stream()
+            .map(currentSpecies ->
+              new ImmutableBiomassGrid(
+                modelGrid,
+                currentSpecies,
+                gridsByDateTimeBySpeciesKey
+                  .get(currentSpecies.getKey())
+                  .get(dateTime)
+              )
+            )
+            .collect(toImmutableList())
+        )
+      );
     }
   }
 

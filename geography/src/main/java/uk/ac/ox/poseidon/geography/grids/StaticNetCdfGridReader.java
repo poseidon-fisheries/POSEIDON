@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.nio.file.Path;
 import java.util.List;
 import ucar.nc2.Dimension;
@@ -79,12 +81,20 @@ public final class StaticNetCdfGridReader extends AbstractNetCdfGridReader {
    */
   public double[][] readGrid(final String variableName) {
     final Variable variable = findVariable(variableName);
-    final int latDim = getLatDimensionSize();
-    final int lonDim = getLonDimensionSize();
+    checkState(
+      isLatitudeLongitudeVariable(variable),
+      "Variable %s must have dimensions (%s, %s), but has %s",
+      variable.getFullName(),
+      latitudeDimensionName,
+      longitudeDimensionName,
+      formatDimensionNames(variable)
+    );
+    final int latDimensionSize = getLatDimensionSize();
+    final int lonDimensionSize = getLonDimensionSize();
     return readAndReorient(
       variable,
       new int[] { 0, 0 },
-      new int[] { latDim, lonDim }
+      new int[] { latDimensionSize, lonDimensionSize }
     );
   }
 }

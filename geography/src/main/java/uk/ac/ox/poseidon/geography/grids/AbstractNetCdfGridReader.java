@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.geography.grids;
 
 import static com.google.common.base.Preconditions.checkState;
+import static java.util.stream.Collectors.joining;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -158,9 +159,9 @@ public abstract class AbstractNetCdfGridReader implements AutoCloseable {
     final int[] origin,
     final int[] shape
   ) {
-    final int latDim = getLatDimensionSize();
-    final int lonDim = getLonDimensionSize();
-    final float fillValue = fillValueOf(variable);
+    final int latDimensionSize = getLatDimensionSize();
+    final int lonDimensionSize = getLonDimensionSize();
+    final double fillValue = fillValueOf(variable);
 
     final Array slice;
     try {
@@ -169,11 +170,46 @@ public abstract class AbstractNetCdfGridReader implements AutoCloseable {
       throw new RuntimeException(e);
     }
 
-    final double[][] values = new double[lonDim][latDim];
-    for (int i = 0; i < latDim; i++) {
-      for (int j = 0; j < lonDim; j++) {
-        final float value = slice.getFloat(i * lonDim + j);
-        values[j][i] = value == fillValue ? Double.NaN : value;
+    return reorientGrid(
+      slice,
+      0,
+      fillValue,
+      latDimensionSize,
+      lonDimensionSize
+    );
+  }
+
+  /**
+   * Reorients one {@code (latitude, longitude)} slice starting at
+   * {@code offset} inside {@code array} to
+   * {@code [longitudeIndex][latitudeIndex]} (i.e. {@code ModelGrid}'s
+   * {@code [x][y]} convention), widening NetCDF numeric values losslessly to
+   * {@code double} and converting {@code fillValue} cells to
+   * {@link Double#NaN}.
+   *
+   * @param array            the raw CDM array holding row-major
+   *                         {@code (latitude, longitude)} values
+   * @param offset           the starting flat element index for this grid
+   * @param fillValue        the variable's {@code _FillValue} as a
+   *                         {@code double}
+   * @param latDimensionSize the length of the latitude dimension
+   * @param lonDimensionSize the length of the longitude dimension
+   * @return the reoriented {@code [longitudeIndex][latitudeIndex]} array
+   */
+  protected static double[][] reorientGrid(
+    final Array array,
+    final int offset,
+    final double fillValue,
+    final int latDimensionSize,
+    final int lonDimensionSize
+  ) {
+    final double[][] values = new double[lonDimensionSize][latDimensionSize];
+    for (int latIndex = 0; latIndex < latDimensionSize; latIndex++) {
+      for (int lonIndex = 0; lonIndex < lonDimensionSize; lonIndex++) {
+        final double value = array.getDouble(
+          offset + latIndex * lonDimensionSize + lonIndex
+        );
+        values[lonIndex][latIndex] = value == fillValue ? Double.NaN : value;
       }
     }
     return values;
@@ -194,14 +230,32 @@ public abstract class AbstractNetCdfGridReader implements AutoCloseable {
    * @throws RuntimeException if an I/O error occurs
    */
   protected Array readVariable(final String variableName) {
+    return readVariable(findVariable(variableName));
+  }
+
+  /**
+   * @param variable the variable to read
+   * @return the variable's full raw content
+   * @throws RuntimeException if an I/O error occurs
+   */
+  protected static Array readVariable(final Variable variable) {
     try {
-      return findVariable(variableName).read();
+      return variable.read();
     } catch (final IOException e) {
       throw new RuntimeException(e);
     }
   }
 
-  private static float fillValueOf(final Variable variable) {
+  /**
+   * Returns the variable's {@code _FillValue} attribute widened to
+   * {@code double}.
+   *
+   * @param variable the variable whose {@code _FillValue} attribute to read
+   * @return the {@code _FillValue} as a {@code double}
+   * @throws IllegalStateException if the variable has no {@code _FillValue}
+   *                               attribute
+   */
+  protected static double fillValueOf(final Variable variable) {
     final Attribute attribute = variable.findAttribute(FILL_VALUE_ATTRIBUTE);
     if (attribute == null) {
       throw new IllegalStateException(
@@ -211,7 +265,22 @@ public abstract class AbstractNetCdfGridReader implements AutoCloseable {
         )
       );
     }
-    return attribute.getNumericValue().floatValue();
+    return attribute.getNumericValue().doubleValue();
+  }
+
+  /**
+   * Formats a variable's dimension short names as a parenthesised list for
+   * diagnostic messages.
+   *
+   * @param variable the variable whose dimensions to format
+   * @return the formatted dimension list
+   */
+  protected static String formatDimensionNames(final Variable variable) {
+    return variable
+      .getDimensions()
+      .stream()
+      .map(Dimension::getShortName)
+      .collect(joining(", ", "(", ")"));
   }
 
   private Dimension findDimension(final String name) {

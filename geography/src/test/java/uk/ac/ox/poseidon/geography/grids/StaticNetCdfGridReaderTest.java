@@ -250,4 +250,178 @@ class StaticNetCdfGridReaderTest {
         .withMessageContaining("does not align");
     }
   }
+
+  @Test
+  void readGridReadsSignedByteWithFillValueMinus128() throws IOException {
+    final Path byteFixture = tempDir.resolve("byte.nc");
+    final byte byteFillValue = -128;
+    final NetcdfFormatWriter.Builder writerBuilder =
+      NetcdfFormatWriter.createNewNetcdf3(byteFixture.toString());
+    final Dimension latDim = writerBuilder.addDimension("latitude", 1);
+    final Dimension lonDim = writerBuilder.addDimension("longitude", 3);
+    writerBuilder.addVariable("latitude", DataType.DOUBLE, List.of(latDim));
+    writerBuilder.addVariable("longitude", DataType.DOUBLE, List.of(lonDim));
+    writerBuilder
+      .addVariable("MASK", DataType.BYTE, List.of(latDim, lonDim))
+      .addAttribute(new Attribute("_FillValue", byteFillValue));
+    try (NetcdfFormatWriter writer = writerBuilder.build()) {
+      writer.write("latitude", Array.makeFromJavaArray(new double[] { 1.0 }));
+      writer.write(
+        "longitude",
+        Array.makeFromJavaArray(new double[] { 1.0, 2.0, 3.0 })
+      );
+      writer.write(
+        "MASK",
+        Array.makeFromJavaArray(new byte[][] { { 0, 1, byteFillValue } })
+      );
+    } catch (final ucar.ma2.InvalidRangeException e) {
+      throw new RuntimeException(e);
+    }
+
+    try (
+      StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
+        byteFixture,
+        "latitude",
+        "longitude"
+      )
+    ) {
+      final double[][] grid = reader.readGrid("MASK");
+      assertThat(grid[0][0]).isEqualTo(0.0);
+      assertThat(grid[1][0]).isEqualTo(1.0);
+      assertThat(grid[2][0]).isNaN();
+    }
+  }
+
+  @Test
+  void readGridReadsIntValuesWithoutFloatRounding() throws IOException {
+    final Path intFixture = tempDir.resolve("int.nc");
+    final int intFillValue = -2_147_483_647;
+    final int aboveFloatPrecision = 16_777_217;
+    final int belowFillValue = -2_147_483_648;
+    final NetcdfFormatWriter.Builder writerBuilder =
+      NetcdfFormatWriter.createNewNetcdf3(intFixture.toString());
+    final Dimension latDim = writerBuilder.addDimension("latitude", 2);
+    final Dimension lonDim = writerBuilder.addDimension("longitude", 2);
+    writerBuilder.addVariable("latitude", DataType.DOUBLE, List.of(latDim));
+    writerBuilder.addVariable("longitude", DataType.DOUBLE, List.of(lonDim));
+    writerBuilder
+      .addVariable("COUNTS", DataType.INT, List.of(latDim, lonDim))
+      .addAttribute(new Attribute("_FillValue", intFillValue));
+    try (NetcdfFormatWriter writer = writerBuilder.build()) {
+      writer.write(
+        "latitude",
+        Array.makeFromJavaArray(new double[] { 2.0, 1.0 })
+      );
+      writer.write(
+        "longitude",
+        Array.makeFromJavaArray(new double[] { 1.0, 2.0 })
+      );
+      writer.write(
+        "COUNTS",
+        Array.makeFromJavaArray(new int[][] {
+          { aboveFloatPrecision, intFillValue },
+          { belowFillValue, intFillValue + 1 }
+        })
+      );
+    } catch (final ucar.ma2.InvalidRangeException e) {
+      throw new RuntimeException(e);
+    }
+
+    try (
+      StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
+        intFixture,
+        "latitude",
+        "longitude"
+      )
+    ) {
+      final double[][] grid = reader.readGrid("COUNTS");
+      assertThat(grid[0][0]).isEqualTo(aboveFloatPrecision);
+      assertThat(grid[1][0]).isNaN();
+      assertThat(grid[0][1]).isEqualTo(belowFillValue);
+      assertThat(grid[1][1]).isEqualTo(intFillValue + 1);
+    }
+  }
+
+  @Test
+  void readGridReadsDoubleValuesAndTerraDefaultFillValue() throws IOException {
+    final Path doubleFixture = tempDir.resolve("double.nc");
+    final double doubleFillValue = -Double.MAX_VALUE;
+    final double belowFloatMin = -1e300;
+    final double highPrecision = 1.0000000000000002;
+    final NetcdfFormatWriter.Builder writerBuilder =
+      NetcdfFormatWriter.createNewNetcdf3(doubleFixture.toString());
+    final Dimension latDim = writerBuilder.addDimension("latitude", 1);
+    final Dimension lonDim = writerBuilder.addDimension("longitude", 3);
+    writerBuilder.addVariable("latitude", DataType.DOUBLE, List.of(latDim));
+    writerBuilder.addVariable("longitude", DataType.DOUBLE, List.of(lonDim));
+    writerBuilder
+      .addVariable("VALUES", DataType.DOUBLE, List.of(latDim, lonDim))
+      .addAttribute(new Attribute("_FillValue", doubleFillValue));
+    try (NetcdfFormatWriter writer = writerBuilder.build()) {
+      writer.write("latitude", Array.makeFromJavaArray(new double[] { 1.0 }));
+      writer.write(
+        "longitude",
+        Array.makeFromJavaArray(new double[] { 1.0, 2.0, 3.0 })
+      );
+      writer.write(
+        "VALUES",
+        Array.makeFromJavaArray(new double[][] {
+          { belowFloatMin, highPrecision, doubleFillValue }
+        })
+      );
+    } catch (final ucar.ma2.InvalidRangeException e) {
+      throw new RuntimeException(e);
+    }
+
+    try (
+      StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
+        doubleFixture,
+        "latitude",
+        "longitude"
+      )
+    ) {
+      final double[][] grid = reader.readGrid("VALUES");
+      assertThat(grid[0][0]).isEqualTo(belowFloatMin);
+      assertThat(grid[1][0]).isEqualTo(highPrecision);
+      assertThat(grid[2][0]).isNaN();
+    }
+  }
+
+  @Test
+  void readGridRejectsVariablesWithWrongDimensions() throws IOException {
+    final Path wrongShapeFixture = tempDir.resolve("wrong-shape.nc");
+    final NetcdfFormatWriter.Builder writerBuilder =
+      NetcdfFormatWriter.createNewNetcdf3(wrongShapeFixture.toString());
+    final Dimension timeDim = writerBuilder.addDimension("time", 1);
+    final Dimension latDim = writerBuilder.addDimension("latitude", 2);
+    final Dimension lonDim = writerBuilder.addDimension("longitude", 2);
+    writerBuilder.addVariable("time", DataType.DOUBLE, List.of(timeDim));
+    writerBuilder.addVariable("latitude", DataType.DOUBLE, List.of(latDim));
+    writerBuilder.addVariable("longitude", DataType.DOUBLE, List.of(lonDim));
+    writerBuilder
+      .addVariable("TRANSPOSED", DataType.FLOAT, List.of(lonDim, latDim))
+      .addAttribute(new Attribute("_FillValue", FILL_VALUE));
+    writerBuilder
+      .addVariable("TIMEVAR", DataType.FLOAT, List.of(timeDim, latDim, lonDim))
+      .addAttribute(new Attribute("_FillValue", FILL_VALUE));
+    writerBuilder.build().close();
+
+    try (
+      StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
+        wrongShapeFixture,
+        "latitude",
+        "longitude"
+      )
+    ) {
+      assertThatIllegalStateException()
+        .isThrownBy(() -> reader.readGrid("TRANSPOSED"))
+        .withMessageContaining("TRANSPOSED")
+        .withMessageContaining("longitude")
+        .withMessageContaining("latitude");
+      assertThatIllegalStateException()
+        .isThrownBy(() -> reader.readGrid("TIMEVAR"))
+        .withMessageContaining("TIMEVAR")
+        .withMessageContaining("time");
+    }
+  }
 }

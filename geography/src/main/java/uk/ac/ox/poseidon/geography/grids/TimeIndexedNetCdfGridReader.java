@@ -22,9 +22,16 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.collect.ImmutableMap.toImmutableMap;
+
+import com.google.common.collect.ImmutableMap;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 import ucar.ma2.Array;
 import ucar.nc2.Dimension;
@@ -99,31 +106,100 @@ public final class TimeIndexedNetCdfGridReader
    * resolves elapsed time to whole seconds, so rounding here loses nothing
    * usable downstream while still preserving any sub-day precision the source
    * data actually carries.
+   *
+   * @throws IllegalStateException if the {@code time} coordinate contains
+   *                               duplicate date-times
    */
   public List<LocalDateTime> getDateTimes() {
     final Array array = readVariable(timeDimensionName);
-    return IntStream.range(0, (int) array.getSize())
-      .mapToObj(i ->
-        EPOCH_DATE_TIME.plusSeconds(
-          Math.round(array.getDouble(i) * SECONDS_PER_DAY)
+    final int timeDimensionSize = (int) array.getSize();
+    final Set<LocalDateTime> seenDateTimes = new HashSet<>();
+    final List<LocalDateTime> dateTimes = new ArrayList<>(timeDimensionSize);
+    for (int timeIndex = 0; timeIndex < timeDimensionSize; timeIndex++) {
+      final LocalDateTime dateTime = EPOCH_DATE_TIME.plusSeconds(
+        Math.round(array.getDouble(timeIndex) * SECONDS_PER_DAY)
+      );
+      checkState(
+        seenDateTimes.add(dateTime),
+        "Duplicate date %s at time index %s",
+        dateTime,
+        timeIndex
+      );
+      dateTimes.add(dateTime);
+    }
+    return List.copyOf(dateTimes);
+  }
+
+  /**
+   * Reads the entire {@code (time, latitude, longitude)} variable in a single
+   * read, returning each time step reoriented to
+   * {@code [longitudeIndex][latitudeIndex]} with {@code _FillValue} cells
+   * converted to {@link Double#NaN}, in file time order and keyed by
+   * {@link LocalDateTime}. Reading the whole variable avoids decompressing a
+   * single-chunk deflate-compressed variable once per time step.
+   *
+   * @param variableName the name of the {@code (time, latitude, longitude)}
+   *                     variable to read
+   * @return the grids keyed by date-time in file time order
+   * @throws IllegalStateException if the variable is not shaped
+   *                               {@code (time, latitude, longitude)} or the
+   *                               {@code time} coordinate contains duplicates
+   */
+  public ImmutableMap<LocalDateTime, double[][]> readGridsByDateTime(
+    final String variableName
+  ) {
+    final Variable variable = findVariable(variableName);
+    checkTimeLatitudeLongitudeVariable(variable);
+    final List<LocalDateTime> dateTimes = getDateTimes();
+    final int latDimensionSize = getLatDimensionSize();
+    final int lonDimensionSize = getLonDimensionSize();
+    final int sliceSize = latDimensionSize * lonDimensionSize;
+    final double fillValue = fillValueOf(variable);
+    final Array array = readVariable(variable);
+    return IntStream.range(0, dateTimes.size())
+      .boxed()
+      .collect(
+        toImmutableMap(dateTimes::get, timeIndex ->
+          reorientGrid(
+            array,
+            timeIndex * sliceSize,
+            fillValue,
+            latDimensionSize,
+            lonDimensionSize
+          )
         )
-      )
-      .toList();
+      );
   }
 
   /**
    * Reads one {@code (latitude, longitude)} slice of the named variable at the
    * given time index, reoriented to {@code [longitudeIndex][latitudeIndex]},
    * with {@code _FillValue} cells converted to {@link Double#NaN}.
+   *
+   * @throws IllegalStateException if the variable is not shaped
+   *                               {@code (time, latitude, longitude)}
    */
   public double[][] readSlice(final String variableName, final int timeIndex) {
     final Variable variable = findVariable(variableName);
-    final int latDim = getLatDimensionSize();
-    final int lonDim = getLonDimensionSize();
+    checkTimeLatitudeLongitudeVariable(variable);
+    final int latDimensionSize = getLatDimensionSize();
+    final int lonDimensionSize = getLonDimensionSize();
     return readAndReorient(
       variable,
       new int[] { timeIndex, 0, 0 },
-      new int[] { 1, latDim, lonDim }
+      new int[] { 1, latDimensionSize, lonDimensionSize }
+    );
+  }
+
+  private void checkTimeLatitudeLongitudeVariable(final Variable variable) {
+    checkState(
+      isTimeLatitudeLongitudeVariable(variable),
+      "Variable %s must have dimensions (%s, %s, %s), but has %s",
+      variable.getFullName(),
+      timeDimensionName,
+      latitudeDimensionName,
+      longitudeDimensionName,
+      formatDimensionNames(variable)
     );
   }
 }
