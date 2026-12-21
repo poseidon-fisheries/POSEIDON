@@ -12,12 +12,12 @@ The model is built around a declarative configuration → runtime object pattern
   regulations, vessels, allocators, providers…) are expressed as a `Factory`
   implementation plus a plain value/config class, so that scenarios can be built
   either programmatically or deserialized from YAML.
-- Scenario-building code composes static helpers only — nested calls all the way
-  down. A helper takes all its arguments and returns a finished scenario part,
-  which is a factory; scenario code calls nothing on a helper's result. Never
-  call `.get(scope)`, `.apply(...)`, or `.test(...)` directly in
-  scenario-building code; resolving the graph is the framework's job at
-  simulation-start time, not something scenario code does itself.
+- Scenario-building code composes static helpers only. A helper takes all its
+  arguments and returns a finished scenario part, which is a factory. Scenario
+  code calls nothing on a helper's result. Never call `.get(scope)`,
+  `.apply(...)`, or `.test(...)` directly in scenario-building code; resolving
+  the graph is the framework's job at simulation-start time, not something
+  scenario code does itself.
 - Extend one of the `ComponentFactory` level classes (`GlobalLevelFactory`,
   `SimulationLevelFactory`, `SchedulingFactory`, `AgentLevelFactory`,
   `ContextLevelFactory`, `DerivedLevelFactory`), which fix the scope that may
@@ -144,6 +144,8 @@ The model is built around a declarative configuration → runtime object pattern
     (`.component("name", ...)`);
   - **something outside the scenario needs to reach it**, such as the GUI or a
     calibration (by component name or property path).
+  - **a local name makes the surrounding code easier to read**, for example by
+    naming a long or deeply nested expression in a behaviour tree.
 
 When adding a new simulation component (a new kind of provider, allocator,
 regulation, etc.), follow the existing pattern in the relevant package: a plain
