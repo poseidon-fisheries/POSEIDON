@@ -191,7 +191,7 @@ public final class Factories {
   /**
    * @param listener            the factory giving the vessel's shared listener
    * @param fishingActionSharer the sharer to register the listener with
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.AgentLevelFactory}
+   * @return a {@link uk.ac.ox.poseidon.core.AgentLevelFactory}
    *         that registers the vessel's listener with the sharer and gives it;
    *         make it one of the vessel's components
    * @see SharedEventListenerFactory
@@ -212,7 +212,7 @@ public final class Factories {
   /**
    * @param listener             the factory giving the vessel's shared listener
    * @param fishingTripEndSharer the sharer to register the listener with
-   * @return a {@link uk.ac.ox.poseidon.fishing.vessels.AgentLevelFactory}
+   * @return a {@link uk.ac.ox.poseidon.core.AgentLevelFactory}
    *         that registers the vessel's listener with the sharer and gives it;
    *         make it one of the vessel's components
    * @see SharedEventListenerFactory

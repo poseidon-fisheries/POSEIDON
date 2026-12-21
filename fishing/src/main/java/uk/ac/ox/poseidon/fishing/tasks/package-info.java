@@ -26,7 +26,7 @@
  * {@link uk.ac.ox.poseidon.fishing.tasks.ExtendedTask} for building leaf tasks,
  * and {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for their factories.
  * A vessel's behaviour is the root task of its tree, made a component with
- * {@link uk.ac.ox.poseidon.fishing.vessels.Factories#behaviour}. Concrete
+ * {@link uk.ac.ox.poseidon.fishing.vessels.Factories#vesselSpecification}. Concrete
  * leaves and branch/decorator nodes live in sibling packages
  * ({@link uk.ac.ox.poseidon.fishing.tasks.branches},
  * {@link uk.ac.ox.poseidon.fishing.tasks.decorators},

@@ -113,6 +113,8 @@ listOf("spotlessJava", "spotlessMarkdown").forEach {
 
 tasks.named("check") {
     dependsOn(subprojects.map { it.tasks.named("test") })
+    // Javadoc errors otherwise surface only in CI
+    dependsOn(subprojects.map { it.tasks.named("javadoc") })
 }
 
 allprojects {

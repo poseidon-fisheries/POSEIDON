@@ -20,6 +20,12 @@ Prettier leaves Javadoc as written, so lay it out by hand:
      *         entirely retained
   ```
 
+## Checking
+
+Any Javadoc problem except a missing comment fails the build, links included.
+After editing Javadoc or renaming or moving a class or method it links to, run
+`./gradlew :module:javadoc`. `./gradlew build` runs it for every module.
+
 ## The component/`Factory`/`Factories` triplet
 
 The pattern itself is in `architecture.md`. Each part of the triplet is
