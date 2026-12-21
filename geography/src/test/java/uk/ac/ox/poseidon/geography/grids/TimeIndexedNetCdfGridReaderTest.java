@@ -288,7 +288,7 @@ class TimeIndexedNetCdfGridReaderTest {
 
   @Test
   void readGridsByDateTimeReturnsGridsInFileTimeOrderReorientedWithNaNFill() {
-    try (TimeIndexedNetCdfGridReader reader = openReader()) {
+    try (final TimeIndexedNetCdfGridReader reader = openReader()) {
       final ImmutableMap<LocalDateTime, double[][]> gridsByDateTime =
         reader.readGridsByDateTime("TEMP");
 
@@ -332,7 +332,7 @@ class TimeIndexedNetCdfGridReaderTest {
     writerBuilder
       .addVariable("TEMP", DataType.FLOAT, List.of(timeDim, latDim, lonDim))
       .addAttribute(new Attribute("_FillValue", FILL_VALUE));
-    try (NetcdfFormatWriter writer = writerBuilder.build()) {
+    try (final NetcdfFormatWriter writer = writerBuilder.build()) {
       writer.write("time", Array.makeFromJavaArray(new double[] { 0, 0 }));
       writer.write("latitude", Array.makeFromJavaArray(new double[] { 1.0 }));
       writer.write("longitude", Array.makeFromJavaArray(new double[] { 2.0 }));
@@ -345,12 +345,13 @@ class TimeIndexedNetCdfGridReaderTest {
     }
 
     try (
-      TimeIndexedNetCdfGridReader reader = new TimeIndexedNetCdfGridReader(
-        duplicateFixture,
-        "time",
-        "latitude",
-        "longitude"
-      )
+      final TimeIndexedNetCdfGridReader reader =
+        new TimeIndexedNetCdfGridReader(
+          duplicateFixture,
+          "time",
+          "latitude",
+          "longitude"
+        )
     ) {
       assertThatIllegalStateException()
         .isThrownBy(reader::getDateTimes)
@@ -391,12 +392,13 @@ class TimeIndexedNetCdfGridReaderTest {
     writerBuilder.build().close();
 
     try (
-      TimeIndexedNetCdfGridReader reader = new TimeIndexedNetCdfGridReader(
-        wrongShapeFixture,
-        "time",
-        "latitude",
-        "longitude"
-      )
+      final TimeIndexedNetCdfGridReader reader =
+        new TimeIndexedNetCdfGridReader(
+          wrongShapeFixture,
+          "time",
+          "latitude",
+          "longitude"
+        )
     ) {
       assertThatIllegalStateException()
         .isThrownBy(() -> reader.readGridsByDateTime("STATIC"))

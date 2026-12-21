@@ -51,8 +51,11 @@ public abstract class AbstractNetCdfGridReader implements AutoCloseable {
   private static final String FILL_VALUE_ATTRIBUTE = "_FillValue";
   private static final double COORDINATE_EPSILON = 1e-6;
 
+  /** The opened NetCDF file backing this reader. */
   protected final NetcdfFile netcdfFile;
+  /** The name of the latitude dimension and coordinate variable. */
   protected final String latitudeDimensionName;
+  /** The name of the longitude dimension and coordinate variable. */
   protected final String longitudeDimensionName;
 
   /**
@@ -293,6 +296,13 @@ public abstract class AbstractNetCdfGridReader implements AutoCloseable {
     return dimension;
   }
 
+  /**
+   * Finds the named variable in the NetCDF file.
+   *
+   * @param name the name of the variable to find
+   * @return the matching variable
+   * @throws IllegalStateException if no variable with that name exists
+   */
   protected Variable findVariable(final String name) {
     final Variable variable = netcdfFile.findVariable(name);
     if (variable == null) {

@@ -264,7 +264,7 @@ class StaticNetCdfGridReaderTest {
     writerBuilder
       .addVariable("MASK", DataType.BYTE, List.of(latDim, lonDim))
       .addAttribute(new Attribute("_FillValue", byteFillValue));
-    try (NetcdfFormatWriter writer = writerBuilder.build()) {
+    try (final NetcdfFormatWriter writer = writerBuilder.build()) {
       writer.write("latitude", Array.makeFromJavaArray(new double[] { 1.0 }));
       writer.write(
         "longitude",
@@ -279,7 +279,7 @@ class StaticNetCdfGridReaderTest {
     }
 
     try (
-      StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
+      final StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
         byteFixture,
         "latitude",
         "longitude"
@@ -296,8 +296,8 @@ class StaticNetCdfGridReaderTest {
   void readGridReadsIntValuesWithoutFloatRounding() throws IOException {
     final Path intFixture = tempDir.resolve("int.nc");
     final int intFillValue = -2_147_483_647;
-    final int aboveFloatPrecision = 16_777_217;
-    final int belowFillValue = -2_147_483_648;
+    final int valueAboveFloatPrecision = 16_777_217;
+    final int valueBelowFillValue = -2_147_483_648;
     final NetcdfFormatWriter.Builder writerBuilder =
       NetcdfFormatWriter.createNewNetcdf3(intFixture.toString());
     final Dimension latDim = writerBuilder.addDimension("latitude", 2);
@@ -307,7 +307,7 @@ class StaticNetCdfGridReaderTest {
     writerBuilder
       .addVariable("COUNTS", DataType.INT, List.of(latDim, lonDim))
       .addAttribute(new Attribute("_FillValue", intFillValue));
-    try (NetcdfFormatWriter writer = writerBuilder.build()) {
+    try (final NetcdfFormatWriter writer = writerBuilder.build()) {
       writer.write(
         "latitude",
         Array.makeFromJavaArray(new double[] { 2.0, 1.0 })
@@ -319,8 +319,8 @@ class StaticNetCdfGridReaderTest {
       writer.write(
         "COUNTS",
         Array.makeFromJavaArray(new int[][] {
-          { aboveFloatPrecision, intFillValue },
-          { belowFillValue, intFillValue + 1 }
+          { valueAboveFloatPrecision, intFillValue },
+          { valueBelowFillValue, intFillValue + 1 }
         })
       );
     } catch (final ucar.ma2.InvalidRangeException e) {
@@ -328,16 +328,16 @@ class StaticNetCdfGridReaderTest {
     }
 
     try (
-      StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
+      final StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
         intFixture,
         "latitude",
         "longitude"
       )
     ) {
       final double[][] grid = reader.readGrid("COUNTS");
-      assertThat(grid[0][0]).isEqualTo(aboveFloatPrecision);
+      assertThat(grid[0][0]).isEqualTo(valueAboveFloatPrecision);
       assertThat(grid[1][0]).isNaN();
-      assertThat(grid[0][1]).isEqualTo(belowFillValue);
+      assertThat(grid[0][1]).isEqualTo(valueBelowFillValue);
       assertThat(grid[1][1]).isEqualTo(intFillValue + 1);
     }
   }
@@ -346,8 +346,8 @@ class StaticNetCdfGridReaderTest {
   void readGridReadsDoubleValuesAndTerraDefaultFillValue() throws IOException {
     final Path doubleFixture = tempDir.resolve("double.nc");
     final double doubleFillValue = -Double.MAX_VALUE;
-    final double belowFloatMin = -1e300;
-    final double highPrecision = 1.0000000000000002;
+    final double valueBelowFloatMin = -1e300;
+    final double highPrecisionValue = 1.0000000000000002;
     final NetcdfFormatWriter.Builder writerBuilder =
       NetcdfFormatWriter.createNewNetcdf3(doubleFixture.toString());
     final Dimension latDim = writerBuilder.addDimension("latitude", 1);
@@ -357,7 +357,7 @@ class StaticNetCdfGridReaderTest {
     writerBuilder
       .addVariable("VALUES", DataType.DOUBLE, List.of(latDim, lonDim))
       .addAttribute(new Attribute("_FillValue", doubleFillValue));
-    try (NetcdfFormatWriter writer = writerBuilder.build()) {
+    try (final NetcdfFormatWriter writer = writerBuilder.build()) {
       writer.write("latitude", Array.makeFromJavaArray(new double[] { 1.0 }));
       writer.write(
         "longitude",
@@ -366,7 +366,7 @@ class StaticNetCdfGridReaderTest {
       writer.write(
         "VALUES",
         Array.makeFromJavaArray(new double[][] {
-          { belowFloatMin, highPrecision, doubleFillValue }
+          { valueBelowFloatMin, highPrecisionValue, doubleFillValue }
         })
       );
     } catch (final ucar.ma2.InvalidRangeException e) {
@@ -374,15 +374,15 @@ class StaticNetCdfGridReaderTest {
     }
 
     try (
-      StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
+      final StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
         doubleFixture,
         "latitude",
         "longitude"
       )
     ) {
       final double[][] grid = reader.readGrid("VALUES");
-      assertThat(grid[0][0]).isEqualTo(belowFloatMin);
-      assertThat(grid[1][0]).isEqualTo(highPrecision);
+      assertThat(grid[0][0]).isEqualTo(valueBelowFloatMin);
+      assertThat(grid[1][0]).isEqualTo(highPrecisionValue);
       assertThat(grid[2][0]).isNaN();
     }
   }
@@ -407,7 +407,7 @@ class StaticNetCdfGridReaderTest {
     writerBuilder.build().close();
 
     try (
-      StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
+      final StaticNetCdfGridReader reader = new StaticNetCdfGridReader(
         wrongShapeFixture,
         "latitude",
         "longitude"

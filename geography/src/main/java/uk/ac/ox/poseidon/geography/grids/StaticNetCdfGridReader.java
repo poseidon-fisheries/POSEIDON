@@ -78,6 +78,9 @@ public final class StaticNetCdfGridReader extends AbstractNetCdfGridReader {
    * Reads the named variable's {@code (latitude, longitude)} raster, reoriented
    * to {@code [longitudeIndex][latitudeIndex]}, with {@code _FillValue} cells
    * converted to {@link Double#NaN}.
+   *
+   * @throws IllegalStateException if the variable is not shaped
+   *                               {@code (latitude, longitude)}
    */
   public double[][] readGrid(final String variableName) {
     final Variable variable = findVariable(variableName);
