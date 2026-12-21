@@ -164,9 +164,14 @@ class TripRecordingTest {
     assertThat(((HasDateTime) events.getLast()).getDateTime()).isEqualTo(
       START.plusHours(3)
     );
-    assertThat(new DockingEvent(vessel, port, START).getVessel()).isSameAs(
-      vessel
-    );
+    assertThat(new DockingEvent(vessel, port, START))
+      .isInstanceOf(HasVessel.class)
+      .extracting(DockingEvent::getVessel)
+      .isSameAs(vessel);
+    assertThat(new UndockingEvent(vessel, port, START))
+      .isInstanceOf(HasVessel.class)
+      .extracting(UndockingEvent::getVessel)
+      .isSameAs(vessel);
   }
 
   @Test

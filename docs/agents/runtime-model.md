@@ -229,8 +229,7 @@ result. Both events carry the vessel, the date and the port, go on the vessel's
 own event manager (which forwards to the fleet's), and are distinct from docking
 events, so trip and effort listeners never read them as departures or arrivals.
 The date is the step's, which `StepScheduler` passes to the vessel; the vessel
-holds no clock. Both `DockingEvent` and `BecamePresentEvent` are a
-`PortStayStartEvent`.
+holds no clock.
 
 A stay at port starts when the vessel docks, at the docking's date, when it
 becomes present, at the step's date, or, for a vessel placed docked at creation,

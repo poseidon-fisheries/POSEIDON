@@ -33,7 +33,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * undocking starts a trip.
  */
 @Value
-public class UndockingEvent {
+public class UndockingEvent implements HasVessel {
 
   /** The vessel that undocked. */
   Vessel vessel;

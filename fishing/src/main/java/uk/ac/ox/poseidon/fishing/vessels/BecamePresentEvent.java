@@ -34,7 +34,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * listeners never read it as an arrival or a departure.
  */
 @Value
-public class BecamePresentEvent implements PortStayStartEvent {
+public class BecamePresentEvent implements HasVessel {
 
   /** The vessel that became present. */
   Vessel vessel;

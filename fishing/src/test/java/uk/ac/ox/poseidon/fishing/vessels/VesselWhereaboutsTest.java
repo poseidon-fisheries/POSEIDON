@@ -808,6 +808,7 @@ class VesselWhereaboutsTest {
   void anExitAtSeaIsAnError() {
     final Vessel vessel = createdAtHomePort();
     vessel.undock(START);
+    heard.clear();
 
     vessel.queue(new Exit());
 
