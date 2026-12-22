@@ -21,13 +21,8 @@
  */
 
 /**
- * General-purpose behavior-tree leaves not tied to a specific domain task:
- * predicate checks
- * ({@link uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTask}),
- * fixed-duration waits
- * ({@link uk.ac.ox.poseidon.fishing.tasks.general.WaitFor}), and a try-then-wait
- * retry combinator
- * ({@link uk.ac.ox.poseidon.fishing.tasks.general.SucceedOrWaitFactory}). See
+ * General-purpose behaviour-tree leaves not tied to a specific domain task,
+ * such as a wait ({@link uk.ac.ox.poseidon.fishing.tasks.general.WaitFor}). See
  * {@link uk.ac.ox.poseidon.fishing.tasks.general.Factories} for the entry
  * points.
  */

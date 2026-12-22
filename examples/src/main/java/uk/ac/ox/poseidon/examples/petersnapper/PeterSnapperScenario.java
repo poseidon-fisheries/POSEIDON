@@ -68,7 +68,6 @@ import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFail;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
-import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.succeedOrWait;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.*;
@@ -83,7 +82,6 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentTimeA
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentTripDestination;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentTripEventManager;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
-import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselIsDockedAt;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselIsPresent;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fullTank;
 import static uk.ac.ox.poseidon.geography.Factories.coordinate;
@@ -397,47 +395,44 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       hours(12)
     );
 
-    final var behaviour = sequenceTask(
-      checkThat(vesselIsDockedAt(homePort())),
-      fallbackTask(
-        sequenceTask(
-          checkThat(condition(now(), dateTimeIsBefore(departureDateTime))),
-          waitFor(durationBetween(now(), departureDateTime))
-        ),
-        succeedOrWait(
-          fishingTrip(
-            destinationPicker,
-            travelToTripDestination,
-            untilFail(
-              sequenceTask(
-                fishing(
-                  gear,
-                  hold,
-                  fuelTank,
-                  currentCellFisheable(biomassGrid),
-                  proportionallyLimitingBiomassToHold(),
-                  uniformDiscardMortality(1)
-                ),
-                checkThat(
-                  allOf(
-                    condition(
-                      componentProperty(hold, "availableCapacityInKg"),
-                      greaterThan(1)
-                    ),
-                    condition(currentTimeAtSea(), lessThan(days(10)))
-                  )
-                )
-              )
+    // In order of priority: each of these may rely on the ones above it not
+    // having applied.
+    final var behaviour = fallbackTask(
+      sequenceTask(
+        checkThat(condition(now(), dateTimeIsBefore(departureDateTime))),
+        waitFor(durationBetween(now(), departureDateTime))
+      ),
+      fishingTrip(
+        destinationPicker,
+        travelToTripDestination,
+        untilFail(
+          sequenceTask(
+            fishing(
+              gear,
+              hold,
+              fuelTank,
+              currentCellFisheable(biomassGrid),
+              proportionallyLimitingBiomassToHold(),
+              uniformDiscardMortality(1)
             ),
-            setDestinationToOrigin(),
-            travelToTripDestination,
-            dockAtDestination(),
-            landCatches(hold, hours(1), marketGrid),
-            refuel(fuelTank, fuelStationGrid)
-          ),
-          waitFor(hours(1))
-        )
-      )
+            checkThat(
+              allOf(
+                condition(
+                  componentProperty(hold, "availableCapacityInKg"),
+                  greaterThan(1)
+                ),
+                condition(currentTimeAtSea(), lessThan(days(10)))
+              )
+            )
+          )
+        ),
+        setDestinationToOrigin(),
+        travelToTripDestination,
+        dockAtDestination(),
+        landCatches(hold, hours(1), marketGrid),
+        refuel(fuelTank, fuelStationGrid)
+      ),
+      waitFor(hours(1))
     );
 
     final var vesselSpecification = vesselSpecification(

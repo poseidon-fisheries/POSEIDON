@@ -58,8 +58,8 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
  * A home port changed while a vessel travels home, on a behaviour of NW Med's
- * shape: at its home port, the vessel departs on a trip; elsewhere, it travels
- * home in a behaviour cycle of its own.
+ * shape: away from its home port, the vessel travels home in a behaviour cycle
+ * of its own; otherwise, it departs on a trip.
  */
 class VoyageHomeTest {
 
@@ -84,15 +84,15 @@ class VoyageHomeTest {
     schedule,
     fallbackTask(
       sequenceTask(
-        vesselComponentFactory(scope -> new IsDockedAtHomePort()),
-        vesselComponentFactory(scope -> new Departure())
+        vesselComponentFactory(scope -> new IsNotDockedAtHomePort()),
+        vesselComponentFactory(scope -> new VoyageHome())
       ),
-      vesselComponentFactory(scope -> new VoyageHome())
+      vesselComponentFactory(scope -> new Departure())
     ),
     ImmutableList.of()
   );
 
-  private static final class IsDockedAtHomePort extends VesselTask {
+  private static final class IsNotDockedAtHomePort extends VesselTask {
 
     private final VesselIsDockedAt dockedAtHomePort = new VesselIsDockedAt(
       new HomePort()
@@ -101,8 +101,8 @@ class VoyageHomeTest {
     @Override
     public Status execute() {
       return dockedAtHomePort.apply(getVessel(), null)
-        ? Status.SUCCEEDED
-        : Status.FAILED;
+        ? Status.FAILED
+        : Status.SUCCEEDED;
     }
   }
 

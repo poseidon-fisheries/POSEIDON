@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.tasks.general;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import com.badlogic.gdx.ai.btree.Task;
 import java.time.Duration;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
@@ -33,8 +32,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * Factories for general-purpose vessel behavior-tree leaves: checks, waits, and
- * retry glue.
+ * Factories for general-purpose vessel behaviour-tree leaves: checks and waits.
  */
 @SuppressWarnings("overloads")
 public final class Factories {
@@ -111,21 +109,5 @@ public final class Factories {
     final Factory<? super AgentScope<Vessel>, ? extends Duration> duration
   ) {
     return waitFor(constant(duration));
-  }
-
-  /**
-   * @param mainTask the task to try first
-   * @param waitTask the task to fall back to, every step, until
-   *                 {@code mainTask} succeeds
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
-   *         {@link com.badlogic.gdx.ai.btree.branch.Selector} combining the
-   *         two, see {@link SucceedOrWaitFactory} for the exact semantics
-   * @see SucceedOrWaitFactory
-   */
-  public static SucceedOrWaitFactory succeedOrWait(
-    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> mainTask,
-    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> waitTask
-  ) {
-    return new SucceedOrWaitFactory(mainTask, waitTask);
   }
 }

@@ -36,7 +36,6 @@ import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilSuccess;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
-import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.succeedOrWait;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
@@ -68,9 +67,8 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
  * A vessel that sets for an hour at a time and fishes only within a night
- * window (20:00 to 06:00), on a behaviour of the shape the scenarios compose:
- * before each set, it waits until the window opens, checking the window again
- * on waking, and then sets.
+ * window (20:00 to 06:00): before each set, it waits until the window opens,
+ * checking the window again on waking, and then sets.
  */
 class FishingHoursTest {
 
@@ -137,9 +135,9 @@ class FishingHoursTest {
       fallbackTask(
         sequenceTask(
           untilSuccess(
-            succeedOrWait(
-              checkThat(now(), withinTimeWindow(nightHours)),
-              waitFor(durationUntilTimeWindowOpens(now(), nightHours))
+            sequenceTask(
+              waitFor(durationUntilTimeWindowOpens(now(), nightHours)),
+              checkThat(now(), withinTimeWindow(nightHours))
             )
           ),
           vesselComponentFactory(scope -> new FishingSet())
