@@ -49,6 +49,10 @@ import uk.ac.ox.poseidon.core.utils.Literals;
  * narrowest level, or global if it has none. A context-level input, directly
  * or through other derived factories, keeps the asking scope.
  * <p>
+ * Use it for a product that is nobody's in the world being modelled: a value, a
+ * calculation or a fixed description of the world. What is an agent's or a
+ * run's declares that level, even when it is stateless.
+ * <p>
  * Inputs are readable bean properties typed as component sources in the
  * factory's own scope parameter or a parameterised scope, including sources
  * in collections and map values. A source typed on a different,

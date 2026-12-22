@@ -30,7 +30,9 @@ import lombok.experimental.SuperBuilder;
  * regardless of the scope it's resolved against — so one instance is shared
  * across every simulation that reaches this factory object.
  * <p>
- * Use it for a product built from plain values only, with no state of its own.
+ * Use it for a product that is nobody's in the world being modelled, neither an
+ * agent's nor a run's, and is built from plain values only: a value, a
+ * calculation or a fixed description of the world, with no state of its own.
  * A factory with {@link Factory}-typed inputs is a {@link DerivedLevelFactory}
  * instead, which is global when its inputs are and narrower when one is not.
  */

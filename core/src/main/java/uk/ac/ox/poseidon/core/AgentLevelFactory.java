@@ -42,11 +42,15 @@ import uk.ac.ox.poseidon.core.events.Listener;
  * the rest of the agent's lifetime, whether or not the agent is present
  * meanwhile.
  * <p>
- * Declare this level only when the component needs one instance per agent: it
- * holds mutable state of its own, its build registers for the agent, or its
- * build has side effects on what its inputs give it. A stateless component
- * that only reads an agent's state is a {@link DerivedLevelFactory}, per agent
- * when an input is, or, when it contextualises, a {@link ContextLevelFactory}.
+ * Declare this level when the component's type is a kind of thing that is an
+ * agent's in the world being modelled: it would go with the agent if the agent
+ * left for good, as a vessel's gear, engine or memory would. That holds even
+ * when the component is stateless or identical for every agent: two vessels
+ * with the same model of engine have two engines. A component that holds
+ * mutable state for an agent, or whose build registers for it, is the agent's
+ * too. A value or calculation that is nobody's is a
+ * {@link DerivedLevelFactory}, per agent when an input is, or, when it
+ * contextualises, a {@link ContextLevelFactory}.
  * <p>
  * It accepts the scope of any agent of type {@code A} or narrower, and its
  * build receives that scope as an {@code AgentScope<A>}: a factory generic in

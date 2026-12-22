@@ -33,11 +33,13 @@ import uk.ac.ox.poseidon.core.events.Listener;
  * {@link Components} — one instance per simulation run, shared by every resolution within
  * that run, but never shared across different runs.
  * <p>
- * Declare this level only when the product needs it: it holds mutable state of
- * its own, its build registers through the scope, or its build has side effects
- * on what its inputs give it. A product that only uses the simulation's
- * services (its random number generator, its clock, its event manager) takes
- * them as inputs of a {@link DerivedLevelFactory}, which is then
+ * Declare this level when the product's type is a kind of thing that is the
+ * run's: it is no agent's and would start afresh in a new run, such as a market
+ * whose prices move, or the records of what happened. A product that holds
+ * mutable state for the run, or whose build registers with the simulation or
+ * changes what its inputs give it, is the run's too. A value or calculation that is nobody's and only uses
+ * the simulation's services (its random number generator, its clock, its event
+ * manager) takes them as inputs of a {@link DerivedLevelFactory}, which is then
  * simulation-level anyway.
  */
 @SuperBuilder(toBuilder = true)

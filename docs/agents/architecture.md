@@ -31,9 +31,40 @@ The model is built around a declarative configuration → runtime object pattern
   a selector's supplier refuses during a build. `ComponentFactory.get(scope)` is
   package-private, called only by core; tests and other code outside core
   resolve with `resolve(factory, scope).get()` too.
-- **`DerivedLevelFactory` is the default level for every factory, and a fixed
-  level (`GlobalLevelFactory`, `SimulationLevelFactory`, `AgentLevelFactory`)
-  needs a reason tying the product to it.** There are three:
+- **Each kind of thing is an agent's, the run's or nobody's, and every factory
+  that builds that kind takes the matching level.** The kind is the type the
+  factory's consumers ask for, such as `Gear`, and that type's Javadoc says
+  whose it is ("A vessel's fishing gear"):
+  - **an agent's**: an `AgentLevelFactory`, even when the product is stateless
+    or identical across the fleet: two vessels with the same model of engine
+    have two engines;
+  - **the run's**: a `SimulationLevelFactory`, or a `SchedulingFactory` if its
+    build schedules steps;
+  - **nobody's**: a `DerivedLevelFactory`, which takes the level of its inputs,
+    or a `GlobalLevelFactory` if it has no factory inputs.
+
+  When the type's Javadoc does not say whose the kind is, ask in this order:
+  1. If this agent left for good, as when a vessel leaves the fishery, would
+     this go with it? Then it is the agent's: a vessel's gear, its memory, its
+     way of sorting a catch.
+  2. Would it start afresh in a new run? Then it is the run's: a market whose
+     prices move, a social network, the records of what happened.
+  3. Otherwise it is nobody's: a speed, a unit conversion, a price table, a
+     bathymetric grid.
+
+  Propose the answer to a person, and once they confirm it, write it in the
+  type's Javadoc. When two factories of one kind seem to call for different
+  answers, there are two kinds under one type: stop and ask.
+
+  A general type, such as a number, a date or a list, is no kind of its own. Its
+  factories take the level of their inputs.
+
+  Whether sharing the product would do any harm is a different question, and its
+  answer does not say whose the product is.
+
+  Then check the answer. Each of these ties a product to an owner, so a product
+  that seems to be nobody's and has one of them is either misunderstood or two
+  things in one:
   - **the product holds mutable state** of its own (a memory, a network, an
     accumulator). A derived factory whose inputs are all global would be global
     too, and would share that state across simulations. A product that only
@@ -46,7 +77,8 @@ The model is built around a declarative configuration → runtime object pattern
     scenario gets a new cache, and the cache must be safe to use from several
     threads, since the simulations sharing it may run in parallel. A shared
     cache lives as long as its factory. A cache that is only fast from one
-    thread, such as a fastutil map, keeps a fixed simulation level
+    thread, such as a fastutil map, is nobody's too, but takes a fixed
+    simulation level so that no two threads share it
     (`PathLengthCalculatorFactory`);
   - **`newInstance` uses the scope itself**: it registers its product (a
     listener, `scope.register`, a final process). A derived factory with global
@@ -61,21 +93,23 @@ The model is built around a declarative configuration → runtime object pattern
     times the side effect runs, so it shouldn't depend on what the inputs happen
     to resolve at.
 
-  A fourth reason fixes a level from the consumer's side: **a consumer that
-  applies a reporter to vessels other than its owner takes it at simulation
-  level.** `other(...)`, the fixed-cost collector and the friendship dynamics
-  are simulation-level and accept only reporters resolvable in
+  One level is fixed from the consumer's side: **a consumer that applies a
+  reporter to vessels other than its owner takes it at simulation level.**
+  `other(...)`, the fixed-cost collector and the friendship dynamics are
+  simulation-level and accept only reporters resolvable in
   `SimulationScope<Void>`, so a reporter holding a vessel's state, or reading a
   vessel's component, does not compile there, instead of silently answering with
   the builder's state: a vessel-level input is refused.
 
-  A factory that only contextualises its reporters, with no state or
-  registration of its own, and whose inputs are all context-level or global, is
-  a `ContextLevelFactory`, generic in its context, so one helper serves a
-  component with no agent and an agent's component; it is built and held in the
-  scope it is asked in. One with an agent-level input is an `AgentLevelFactory`:
-  a `ContextLevelFactory` builds in a simulation scope, which cannot resolve
-  that input.
+  Contextualising a reporter does not decide the level either. A product that is
+  an agent's or the run's contextualises through its owner's level class: a gear
+  binds its fishing duration to its vessel. Only a product that is nobody's,
+  such as an allocator that filters cells, gets a `ContextLevelFactory` when it
+  contextualises. That class is generic in its context, so one helper serves a
+  component with no agent and an agent's component, and its product is built and
+  held in the scope it is asked in. With an agent-level input it is an
+  `AgentLevelFactory` instead: a `ContextLevelFactory` builds in a simulation
+  scope, which cannot resolve that input.
 
   A derived factory takes the narrowest level of its inputs, global if it has
   none. A context-level input keeps the asking scope through derived factories.

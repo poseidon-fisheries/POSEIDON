@@ -30,6 +30,10 @@ import lombok.experimental.SuperBuilder;
  * Builds one component per context of the asking scope. The build receives
  * that same scope, and the component is held in the {@link Components} of
  * that scope's owner.
+ * <p>
+ * Use it for a product that is nobody's in the world being modelled and
+ * contextualises a reporter, such as an allocator that filters cells. What is
+ * an agent's or a run's declares that level and contextualises there.
  *
  * @param <X> the context used by the build
  * @param <C> the type of the component
