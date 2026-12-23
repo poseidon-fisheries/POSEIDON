@@ -30,7 +30,8 @@ import uk.ac.ox.poseidon.geography.grids.ObjectGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
- * A grid of {@link FuelStation}s, keyed by each station's {@code getCode()}.
+ * The run's {@link FuelStation}s, placed on a grid and keyed by each station's
+ * {@code getCode()}.
  */
 public class FuelStationGrid extends ObjectGrid<FuelStation> {
 

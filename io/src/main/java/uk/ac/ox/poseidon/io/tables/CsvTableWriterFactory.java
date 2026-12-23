@@ -32,12 +32,12 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import tech.tablesaw.api.Table;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link CsvTableWriter}, built
+ * A {@link SimulationLevelFactory} counterpart of {@link CsvTableWriter}, built
  * via {@link Factories#csvTableWriter(Factory, Factory, boolean, boolean)}.
  */
 @Getter
@@ -45,18 +45,20 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CsvTableWriterFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  CsvTableWriter
-> {
+public class CsvTableWriterFactory
+  extends SimulationLevelFactory<CsvTableWriter>
+{
 
-  private final Factory<? super S, ? extends Supplier<Table>> tableSupplier;
-  private final Factory<? super S, ? extends Path> path;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends Supplier<Table>
+  > tableSupplier;
+  private final Factory<? super SimulationScope<Void>, ? extends Path> path;
   private final boolean append;
   private final boolean clearAfterWriting;
 
   @Override
-  protected CsvTableWriter newInstance(final S scope) {
+  protected CsvTableWriter newInstance(final SimulationScope<Void> scope) {
     return new CsvTableWriter(
       resolve(tableSupplier, scope).get(),
       resolve(path, scope).get(),

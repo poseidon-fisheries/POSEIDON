@@ -28,7 +28,7 @@ import sim.engine.SimState;
 import sim.engine.Steppable;
 
 /**
- * A biomass grower that operates on each cell independently.
+ * The run's biomass grower that operates on each cell independently.
  */
 @Data
 public class IndependentBiomassGrower implements Steppable {

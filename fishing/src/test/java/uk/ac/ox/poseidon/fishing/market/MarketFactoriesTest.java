@@ -130,7 +130,7 @@ final class MarketFactoriesTest {
     final Market marketB = MarketGridTest.market(portB);
 
     final MarketGrid grid = resolve(
-      new MarketGridFactory<SimulationScope<?>>(
+      new MarketGridFactory(
         globally(portGrid),
         globally(List.of(marketA, marketB))
       ),

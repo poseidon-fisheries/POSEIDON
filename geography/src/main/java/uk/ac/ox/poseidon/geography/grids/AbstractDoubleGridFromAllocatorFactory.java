@@ -26,7 +26,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static java.lang.Double.isNaN;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
-import com.google.common.util.concurrent.AtomicDouble;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -38,14 +37,14 @@ import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.allocators.Allocator;
 
 /**
- * A {@link DerivedLevelFactory} base for building a {@link DoubleGrid} from a
- * resolved {@link Allocator}: applies the allocator to every cell (skipping the
- * running sum for {@link Double#NaN}, i.e. excluded cells) and hands the
- * resulting per-cell values, plus their sum, to {@link #postProcess} before
- * building the grid via {@link #makeGrid}. Subclasses fix the concrete
- * {@link DoubleGrid} type ({@link BaseDoubleGrid} or {@link MutableDoubleGrid})
- * and whether to normalise the values (see
- * {@link AbstractNormalisedDoubleGridFromAllocatorFactory}).
+ * A {@link DerivedLevelFactory} base for building an immutable
+ * {@link DoubleGrid} from a resolved {@link Allocator}: applies the allocator
+ * to every cell and hands the resulting per-cell values to
+ * {@link #postProcess} before building the grid via {@link #makeGrid}.
+ * Subclasses fix the concrete {@link DoubleGrid} type and whether to normalise
+ * the values (see {@link AbstractNormalisedDoubleGridFromAllocatorFactory}).
+ * Mutable grids are the run's, so their factories don't extend this one and
+ * share only the calculation of the values.
  */
 @Getter
 @ToString
@@ -61,6 +60,31 @@ abstract class AbstractDoubleGridFromAllocatorFactory<
   private final Factory<? super S, ? extends Allocator> allocator;
 
   /**
+   * @param modelGrid the grid whose cells to give a value
+   * @param allocator gives each cell's value; {@link Double#NaN} excludes the
+   *                  cell
+   * @return the per-cell values, indexed {@code [x][y]}
+   * @throws IllegalArgumentException if the allocator returns a negative,
+   *                                  non-NaN value
+   */
+  static double[][] valuesFromAllocator(
+    final ModelGrid modelGrid,
+    final Allocator allocator
+  ) {
+    final double[][] values = modelGrid.makeDoubleArray();
+    modelGrid.getAllCells().forEach(cell -> {
+      final double value = allocator.applyAsDouble(cell);
+      checkArgument(
+        isNaN(value) || value >= 0,
+        "Allocator returned negative value at %s",
+        cell
+      );
+      values[cell.getX()][cell.getY()] = value;
+    });
+    return values;
+  }
+
+  /**
    * @throws IllegalArgumentException if the allocator returns a negative,
    *                                  non-NaN value
    */
@@ -68,34 +92,21 @@ abstract class AbstractDoubleGridFromAllocatorFactory<
   protected G newInstance(final S scope) {
     final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
     final Allocator allocator = resolve(this.allocator, scope).get();
-    final double[][] values = modelGrid.makeDoubleArray();
-    final AtomicDouble sum = new AtomicDouble(0);
-    modelGrid.getAllCells().forEach(cell -> {
-      final double value = allocator.applyAsDouble(cell);
-      if (!isNaN(value)) {
-        checkArgument(
-          value >= 0,
-          "Allocator returned negative value at %s",
-          cell
-        );
-        sum.addAndGet(value);
-      }
-      values[cell.getX()][cell.getY()] = value;
-    });
-    return makeGrid(modelGrid, postProcess(scope, values, sum.doubleValue()));
+    final double[][] values = valuesFromAllocator(modelGrid, allocator);
+    return makeGrid(modelGrid, postProcess(scope, modelGrid, values));
   }
 
   /**
-   * @param scope  the scope being resolved against
-   * @param values the raw per-cell allocator values, indexed {@code [x][y]}
-   * @param sum    the sum of the non-{@code NaN} values
+   * @param scope     the scope being resolved against
+   * @param modelGrid the resolved grid to build over
+   * @param values    the raw per-cell allocator values, indexed {@code [x][y]}
    * @return the values to actually build the grid from; the base implementation
    *         returns {@code values} unchanged
    */
   protected double[][] postProcess(
     final S scope,
-    final double[][] values,
-    final double sum
+    final ModelGrid modelGrid,
+    final double[][] values
   ) {
     return values;
   }

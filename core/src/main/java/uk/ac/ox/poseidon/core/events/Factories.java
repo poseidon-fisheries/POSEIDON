@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.core.events;
 
 import uk.ac.ox.poseidon.core.EventPublisherFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for the simulation's event manager, and for scheduling
@@ -45,13 +45,16 @@ public final class Factories {
 
   /**
    * @param eventAccumulator factory for the accumulator to periodically clear
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
    *         {@link EventClearer} over the resolved accumulator
    * @see EventClearer
    */
-  public static <S extends Scope> EventClearerFactory<S> eventClearer(
-    final Factory<? super S, ? extends EventAccumulator<?>> eventAccumulator
+  public static EventClearerFactory eventClearer(
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends EventAccumulator<?>
+    > eventAccumulator
   ) {
-    return new EventClearerFactory<>(eventAccumulator);
+    return new EventClearerFactory(eventAccumulator);
   }
 }

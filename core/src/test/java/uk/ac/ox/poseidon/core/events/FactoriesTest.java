@@ -68,9 +68,7 @@ class FactoriesTest {
       String.class
     );
     accumulator.receive("a");
-    final EventClearerFactory<SimulationScope<?>> factory = eventClearer(
-      globally(accumulator)
-    );
+    final EventClearerFactory factory = eventClearer(globally(accumulator));
 
     resolve(factory, scope).get().step(simulation);
 

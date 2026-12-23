@@ -29,36 +29,40 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} for an {@link IndependentBiomassGrower}. Built
- * via {@link Factories#independentBiomassGrower}.
+ * A {@link SimulationLevelFactory} for an {@link IndependentBiomassGrower}.
+ * Built via {@link Factories#independentBiomassGrower}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IndependentBiomassGrowerFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  IndependentBiomassGrower
-> {
+public class IndependentBiomassGrowerFactory
+  extends SimulationLevelFactory<IndependentBiomassGrower>
+{
 
-  private final Factory<? super S, ? extends BiomassGrid> biomassGrid;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
+    ? extends BiomassGrid
+  > biomassGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? extends BiomassGrowthRule
   > biomassGrowthRule;
 
   @Override
-  protected IndependentBiomassGrower newInstance(final S scope) {
+  protected IndependentBiomassGrower newInstance(
+    final SimulationScope<Void> scope
+  ) {
     return new IndependentBiomassGrower(
       resolve(biomassGrid, scope).get(),
       resolve(carryingCapacityGrid, scope).get(),

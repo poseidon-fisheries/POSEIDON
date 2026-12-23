@@ -27,11 +27,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of
+ * An {@link AgentLevelFactory} counterpart of
  * {@link ProportionallyLimitingBiomassToHold}, built via
  * {@link Factories#proportionallyLimitingBiomassToHold()}.
  */
@@ -41,11 +42,13 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ProportionallyLimitingBiomassToHoldFactory
-  extends GlobalLevelFactory<ProportionallyLimitingBiomassToHold>
+  extends AgentLevelFactory<Vessel, ProportionallyLimitingBiomassToHold>
 {
 
   @Override
-  protected ProportionallyLimitingBiomassToHold newInstance(final Scope scope) {
+  protected ProportionallyLimitingBiomassToHold newInstance(
+    final AgentScope<Vessel> scope
+  ) {
     return new ProportionallyLimitingBiomassToHold();
   }
 }

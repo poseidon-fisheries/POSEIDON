@@ -24,6 +24,8 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.fisheableBiomassGrids;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
@@ -31,11 +33,14 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -62,10 +67,17 @@ final class FisheableBiomassGridsTest {
     HAD,
     20
   );
-  private final FisheableBiomassGrids grids = resolve(
-    fisheableBiomassGrids(globally(List.of(haddockGrid, codGrid))),
-    Scope.GLOBAL_SCOPE
-  ).get();
+  private final Simulation simulation = mock(Simulation.class);
+  private FisheableBiomassGrids grids;
+
+  @BeforeEach
+  void setUp() {
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+    grids = resolve(
+      fisheableBiomassGrids(globally(List.of(haddockGrid, codGrid))),
+      SimulationScope.of(simulation)
+    ).get();
+  }
 
   @Test
   void extractionCapsEachSpeciesAndUpdatesOnlyTheSelectedCell() {

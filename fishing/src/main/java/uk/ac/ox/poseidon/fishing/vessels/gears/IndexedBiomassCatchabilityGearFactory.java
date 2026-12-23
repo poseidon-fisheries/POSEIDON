@@ -38,13 +38,14 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
-import uk.ac.ox.poseidon.core.ContextLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link ContextLevelFactory} counterpart of
+ * An {@link AgentLevelFactory} counterpart of
  * {@link IndexedBiomassCatchabilityGear}, built via
  * {@link Factories#indexedBiomassCatchabilityGear}.
  */
@@ -53,40 +54,39 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IndexedBiomassCatchabilityGearFactory<X> extends ContextLevelFactory<
-  X,
-  IndexedBiomassCatchabilityGear
-> {
+public class IndexedBiomassCatchabilityGearFactory
+  extends AgentLevelFactory<Vessel, IndexedBiomassCatchabilityGear>
+{
 
   private final ReporterFactory<
-    ? super SimulationScope<X>,
-    ? super X,
+    ? super AgentScope<Vessel>,
+    ? super Vessel,
     ? super Void,
     Duration
   > fishingEventDurationSupplier;
   private final Factory<
-    ? super SimulationScope<X>,
+    ? super AgentScope<Vessel>,
     ? extends Duration
   > expectedFishingEventDuration;
   private final Factory<
-    ? super SimulationScope<X>,
+    ? super AgentScope<Vessel>,
     ? extends Collection<? extends Species>
   > species;
 
   private final ReporterFactory<
-    ? super SimulationScope<X>,
-    ? super X,
+    ? super AgentScope<Vessel>,
+    ? super Vessel,
     ? super Species,
     Double
   > proportionBySpecies;
   private final Factory<
-    ? super SimulationScope<X>,
+    ? super AgentScope<Vessel>,
     ? extends Quantity<Mass>
   > minimumCatchThreshold;
 
   @Override
   protected IndexedBiomassCatchabilityGear newInstance(
-    final SimulationScope<X> scope
+    final AgentScope<Vessel> scope
   ) {
     final var proportionBySpecies = contextualised(
       scope,

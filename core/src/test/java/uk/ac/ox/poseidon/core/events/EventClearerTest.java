@@ -24,15 +24,27 @@ package uk.ac.ox.poseidon.core.events;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
+import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 class EventClearerTest {
+
+  private final Simulation simulation = mock(Simulation.class);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+
+  @BeforeEach
+  void setUp() {
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+  }
 
   @Test
   void stepClearsTheAccumulator() {
@@ -55,10 +67,10 @@ class EventClearerTest {
     );
     accumulator.receive("a");
     final EventClearer clearer = resolve(
-      EventClearerFactory.<Scope>builder()
+      EventClearerFactory.builder()
         .eventAccumulator(new HeldAccumulator<>(accumulator))
         .build(),
-      GLOBAL_SCOPE
+      scope
     ).get();
 
     clearer.step(mock(SimState.class));

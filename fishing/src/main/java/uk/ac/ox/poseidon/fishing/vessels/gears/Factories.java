@@ -31,12 +31,13 @@ import javax.measure.Quantity;
 import javax.measure.quantity.Mass;
 import si.uom.quantity.VolumetricFlowRate;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * Factories for a vessel's {@link Gear} and reporters of its properties.
@@ -52,36 +53,36 @@ public final class Factories {
    * @param minimumCatchThreshold        per-species catch below this is
    *                                     discarded down to zero
    * @param fishingEventDurationSupplier how long one fishing event takes,
-   *                                     asked with the context of the build
+   *                                     asked with the vessel as context
    * @param expectedFishingEventDuration how long one fishing event is expected
    *                                     to take
    * @param fuelConsumptionRate          fuel burned per hour of fishing
-   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for a
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link FixedBiomassProportionGear}
    * @see FixedBiomassProportionGear
    */
-  public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
-    final Factory<? super SimulationScope<X>, ? extends Double> proportion,
+  public static FixedBiomassProportionGearFactory fixedBiomassProportionGear(
+    final Factory<? super AgentScope<Vessel>, ? extends Double> proportion,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
       ? super Void,
       Duration
     > fishingEventDurationSupplier,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Duration
     > expectedFishingEventDuration,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<VolumetricFlowRate>
     > fuelConsumptionRate
   ) {
-    return new FixedBiomassProportionGearFactory<>(
+    return new FixedBiomassProportionGearFactory(
       proportion,
       minimumCatchThreshold,
       fishingEventDurationSupplier,
@@ -96,32 +97,32 @@ public final class Factories {
    * @param minimumCatchThreshold        per-species catch below this is
    *                                     discarded down to zero
    * @param fishingEventDurationSupplier how long one fishing event takes,
-   *                                     asked with the context of the build
+   *                                     asked with the vessel as context
    * @param expectedFishingEventDuration how long one fishing event is expected
    *                                     to take
    * @param fuelConsumptionRate          fuel burned per hour of fishing
-   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for a
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link FixedBiomassProportionGear}, with a fixed proportion
    * @see FixedBiomassProportionGear
    */
-  public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
+  public static FixedBiomassProportionGearFactory fixedBiomassProportionGear(
     final double proportion,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
       ? super Void,
       Duration
     > fishingEventDurationSupplier,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Duration
     > expectedFishingEventDuration,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<VolumetricFlowRate>
     > fuelConsumptionRate
   ) {
@@ -135,8 +136,8 @@ public final class Factories {
   }
 
   /**
-   * @param fishingEventDurationSupplier how long one fishing event takes, read
-   *                                     for the context of the build
+   * @param fishingEventDurationSupplier how long one fishing event takes, asked
+   *                                     with the vessel as context
    * @param expectedFishingEventDuration how long one fishing event is expected
    *                                     to take
    * @param species                      the species to index proportions over
@@ -144,37 +145,37 @@ public final class Factories {
    *                                     caught, per species
    * @param minimumCatchThreshold        per-species catch below this is
    *                                     discarded down to zero
-   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for an
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for an
    *         {@link IndexedBiomassCatchabilityGear}
    * @see IndexedBiomassCatchabilityGear
    */
-  public static <X> IndexedBiomassCatchabilityGearFactory<X> indexedBiomassCatchabilityGear(
+  public static IndexedBiomassCatchabilityGearFactory indexedBiomassCatchabilityGear(
     final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
       ? super Void,
       Duration
     > fishingEventDurationSupplier,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Duration
     > expectedFishingEventDuration,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Collection<? extends Species>
     > species,
     final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
       ? super Species,
       Double
     > proportionBySpecies,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold
   ) {
-    return new IndexedBiomassCatchabilityGearFactory<>(
+    return new IndexedBiomassCatchabilityGearFactory(
       fishingEventDurationSupplier,
       expectedFishingEventDuration,
       species,
@@ -195,18 +196,18 @@ public final class Factories {
    *         {@code fishingEventDurationSupplier} supplies a constant
    *         {@code fishingEventDuration}, also used as the expected duration
    */
-  public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
-    final Factory<? super SimulationScope<X>, ? extends Double> proportion,
+  public static FixedBiomassProportionGearFactory fixedBiomassProportionGear(
+    final Factory<? super AgentScope<Vessel>, ? extends Double> proportion,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Duration
     > fishingEventDuration,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<VolumetricFlowRate>
     > fuelConsumptionRate
   ) {
@@ -231,18 +232,18 @@ public final class Factories {
    *         {@code fishingEventDurationSupplier} supplies a constant
    *         {@code fishingEventDuration}, also used as the expected duration
    */
-  public static <X> FixedBiomassProportionGearFactory<X> fixedBiomassProportionGear(
+  public static FixedBiomassProportionGearFactory fixedBiomassProportionGear(
     final double proportion,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Duration
     > fishingEventDuration,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<VolumetricFlowRate>
     > fuelConsumptionRate
   ) {
@@ -267,23 +268,23 @@ public final class Factories {
    *         {@code fishingEventDurationSupplier} supplies a constant
    *         {@code fishingEventDuration}, also used as the expected duration
    */
-  public static <X> IndexedBiomassCatchabilityGearFactory<X> indexedBiomassCatchabilityGear(
+  public static IndexedBiomassCatchabilityGearFactory indexedBiomassCatchabilityGear(
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Duration
     > fishingEventDuration,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Collection<? extends Species>
     > species,
     final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
       ? super Species,
       Double
     > proportionBySpecies,
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Quantity<Mass>
     > minimumCatchThreshold
   ) {

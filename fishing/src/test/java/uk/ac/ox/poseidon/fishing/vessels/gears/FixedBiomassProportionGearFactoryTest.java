@@ -51,16 +51,19 @@ class FixedBiomassProportionGearFactoryTest {
 
   private final Simulation simulation = mock(Simulation.class);
   private final Vessel vessel = mock(Vessel.class);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final AgentScope<Vessel> scope = AgentScope.of(
+    SimulationScope.of(simulation),
+    vessel
+  );
 
   @BeforeEach
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
   }
 
   @Test
   void readsLiveFishingEventDurationIndependentlyOfItsExpectedDuration() {
-    when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getAttributes()).thenReturn(Map.of("set_hours", 1L));
     final ReporterFactory<Scope, Vessel, Object, Duration> duration =
       globalReporter((vessel, _) ->
@@ -74,7 +77,7 @@ class FixedBiomassProportionGearFactoryTest {
       volumetricFlowRateOf(0.0, LITRE_PER_HOUR)
     );
 
-    final var gear = resolve(factory, AgentScope.of(scope, vessel)).get();
+    final var gear = resolve(factory, scope).get();
 
     assertThat(gear.getExpectedFishingEventDuration()).isEqualTo(
       Duration.ofHours(2)

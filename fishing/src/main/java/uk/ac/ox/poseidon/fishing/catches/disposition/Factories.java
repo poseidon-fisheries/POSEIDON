@@ -26,10 +26,11 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.util.Collection;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * Factories for catch sorting and discard mortality.
@@ -42,24 +43,25 @@ public final class Factories {
   /**
    * @param species       the species to index rates over
    * @param rateBySpecies the proportion of retained catch to discard, per
-   *                     species for the context of the build; evaluated once
-   * @return a {@link uk.ac.ox.poseidon.core.ContextLevelFactory} for a
+   *                     species, asked with the vessel as context;
+   *                     evaluated once when built
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link FixedRateDiscarding}
    * @see FixedRateDiscarding
    */
-  public static <X> FixedRateDiscardingFactory<X> fixedRateDiscarding(
+  public static FixedRateDiscardingFactory fixedRateDiscarding(
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Collection<? extends Species>
     > species,
     final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
+      ? super AgentScope<Vessel>,
+      ? super Vessel,
       ? super Species,
       Double
     > rateBySpecies
   ) {
-    return new FixedRateDiscardingFactory<>(species, rateBySpecies);
+    return new FixedRateDiscardingFactory(species, rateBySpecies);
   }
 
   /**
@@ -68,9 +70,9 @@ public final class Factories {
    * @return the same as {@link #fixedRateDiscarding(Factory, ReporterFactory)},
    *         with a constant {@code rate}
    */
-  public static <X> FixedRateDiscardingFactory<X> fixedRateDiscarding(
+  public static FixedRateDiscardingFactory fixedRateDiscarding(
     final Factory<
-      ? super SimulationScope<X>,
+      ? super AgentScope<Vessel>,
       ? extends Collection<? extends Species>
     > species,
     final double rate
@@ -103,30 +105,30 @@ public final class Factories {
 
   /**
    * @param steps the steps to chain, in order
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link CompositeCatchSorting}
    * @see CompositeCatchSorting
    */
   @SafeVarargs
-  public static <S extends Scope> CompositeCatchSortingFactory<S> compositeCatchSorting(
-    final Factory<? super S, ? extends CatchSorting>... steps
+  public static CompositeCatchSortingFactory compositeCatchSorting(
+    final Factory<? super AgentScope<Vessel>, ? extends CatchSorting>... steps
   ) {
-    return new CompositeCatchSortingFactory<>(steps);
+    return new CompositeCatchSortingFactory(steps);
   }
 
   /**
    * @param selectedSpecies the species allowed to stay retained
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link SelectedSpeciesRetention}
    * @see SelectedSpeciesRetention
    */
-  public static <S extends Scope> SelectedSpeciesRetentionFactory<S> selectedSpeciesRetention(
+  public static SelectedSpeciesRetentionFactory selectedSpeciesRetention(
     final Factory<
-      ? super S,
+      ? super AgentScope<Vessel>,
       ? extends Collection<? extends Species>
     > selectedSpecies
   ) {
-    return new SelectedSpeciesRetentionFactory<>(selectedSpecies);
+    return new SelectedSpeciesRetentionFactory(selectedSpecies);
   }
 
   /**
@@ -144,7 +146,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link ProportionallyLimitingBiomassToHold}
    * @see ProportionallyLimitingBiomassToHold
    */

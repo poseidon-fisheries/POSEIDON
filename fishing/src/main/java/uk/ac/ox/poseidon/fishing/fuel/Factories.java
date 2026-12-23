@@ -29,7 +29,6 @@ import java.util.List;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.money.MoneyFactory;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
@@ -42,16 +41,19 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid} over the
    *         resolved stations
    * @see FuelStationGridFactory
    */
-  public static <S extends Scope> FuelStationGridFactory<S> fuelStationGrid(
-    final Factory<? super S, ? extends PortGrid> portGrid,
-    final Factory<? super S, ? extends List<? extends FuelStation>> fuelStations
+  public static FuelStationGridFactory fuelStationGrid(
+    final Factory<? super SimulationScope<Void>, ? extends PortGrid> portGrid,
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends List<? extends FuelStation>
+    > fuelStations
   ) {
-    return new FuelStationGridFactory<>(portGrid, fuelStations);
+    return new FuelStationGridFactory(portGrid, fuelStations);
   }
 
   /**

@@ -30,26 +30,28 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.portrayal.FieldPortrayal2D;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} that wraps a resolved {@link FieldPortrayal2D}
- * as a {@link NamedPortrayal}.
+ * A {@link SimulationLevelFactory} that wraps a resolved
+ * {@link FieldPortrayal2D} as a {@link NamedPortrayal}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SimpleFieldPortrayalFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  NamedPortrayal
-> {
+public class SimpleFieldPortrayalFactory
+  extends SimulationLevelFactory<NamedPortrayal>
+{
 
   private final String name;
-  private final Factory<? super S, ? extends FieldPortrayal2D> portrayal;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends FieldPortrayal2D
+  > portrayal;
   private final boolean visible;
 
   /**
@@ -57,7 +59,7 @@ public class SimpleFieldPortrayalFactory<S extends Scope> extends DerivedLevelFa
    *         {@link #visible}, wrapped as a {@link NamedPortrayal}
    */
   @Override
-  protected NamedPortrayal newInstance(final S scope) {
+  protected NamedPortrayal newInstance(final SimulationScope<Void> scope) {
     return new NamedPortrayal(name, resolve(portrayal, scope).get(), visible);
   }
 }

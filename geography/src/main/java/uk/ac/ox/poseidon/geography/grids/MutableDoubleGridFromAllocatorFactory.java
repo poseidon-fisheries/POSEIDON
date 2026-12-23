@@ -22,48 +22,57 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.geography.grids.AbstractDoubleGridFromAllocatorFactory.valuesFromAllocator;
+
+import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.allocators.Allocator;
 
 /**
- * An {@link AbstractDoubleGridFromAllocatorFactory} for a
- * {@link MutableDoubleGrid}, with no normalisation: each cell's value is
- * exactly what the resolved {@link Allocator} returned for it, but the grid can
- * be changed afterward via {@link MutableDoubleGrid#setValue} — useful for a
- * grid whose values need to be periodically re-derived from an allocator at
- * runtime, unlike the fixed {@link DoubleGridFromAllocatorFactory}. Built via
+ * A {@link SimulationLevelFactory} for a {@link MutableDoubleGrid}, with no
+ * normalisation: each cell's value is exactly what the resolved
+ * {@link Allocator} returned for it, but the grid can be changed afterward via
+ * {@link MutableDoubleGrid#setValue} — useful for a grid whose values need to
+ * be periodically re-derived from an allocator at runtime, unlike the fixed
+ * {@link DoubleGridFromAllocatorFactory}. Built via
  * {@link Factories#mutableDoubleGridFromAllocator(Factory, Factory)}.
  */
 @Getter
 @ToString
+@AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MutableDoubleGridFromAllocatorFactory<S extends Scope> extends AbstractDoubleGridFromAllocatorFactory<
-  S,
-  MutableDoubleGrid
-> {
+public class MutableDoubleGridFromAllocatorFactory
+  extends SimulationLevelFactory<MutableDoubleGrid>
+{
+
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends ModelGrid
+  > modelGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends Allocator
+  > allocator;
 
   /**
-   * @param modelGrid factory for the grid to build over
-   * @param allocator factory for the allocator assigning each cell's value
+   * @throws IllegalArgumentException if the allocator returns a negative,
+   *                                  non-NaN value
    */
-  public MutableDoubleGridFromAllocatorFactory(
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final Factory<? super S, ? extends Allocator> allocator
-  ) {
-    super(modelGrid, allocator);
-  }
-
   @Override
-  MutableDoubleGrid makeGrid(
-    final ModelGrid modelGrid,
-    final double[][] values
-  ) {
-    return new MutableDoubleGrid(modelGrid, values);
+  protected MutableDoubleGrid newInstance(final SimulationScope<Void> scope) {
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final Allocator allocator = resolve(this.allocator, scope).get();
+    return new MutableDoubleGrid(
+      modelGrid,
+      valuesFromAllocator(modelGrid, allocator)
+    );
   }
 }

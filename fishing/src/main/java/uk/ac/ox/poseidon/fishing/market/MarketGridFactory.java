@@ -32,13 +32,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link ImmutableMarketGrid},
+ * A {@link SimulationLevelFactory} counterpart of {@link ImmutableMarketGrid},
  * placing each resolved {@link Market} at its own port's cell in
  * {@link #portGrid}, built via {@link Factories#marketGrid}.
  */
@@ -47,16 +47,19 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MarketGridFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  MarketGrid
-> {
+public class MarketGridFactory extends SimulationLevelFactory<MarketGrid> {
 
-  private final Factory<? super S, ? extends PortGrid> portGrid;
-  private final Factory<? super S, ? extends List<? extends Market>> markets;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends PortGrid
+  > portGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends List<? extends Market>
+  > markets;
 
   @Override
-  protected MarketGrid newInstance(final S scope) {
+  protected MarketGrid newInstance(final SimulationScope<Void> scope) {
     final PortGrid portGrid = resolve(this.portGrid, scope).get();
     return new ImmutableMarketGrid(
       portGrid.getModelGrid(),

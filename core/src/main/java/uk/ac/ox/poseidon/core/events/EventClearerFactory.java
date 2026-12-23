@@ -29,31 +29,28 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link EventClearer}, built via
- * {@link Factories#eventClearer(Factory)}.
+ * A {@link SimulationLevelFactory} counterpart of {@link EventClearer}, built
+ * via {@link Factories#eventClearer(Factory)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class EventClearerFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  EventClearer
-> {
+public class EventClearerFactory extends SimulationLevelFactory<EventClearer> {
 
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? extends EventAccumulator<?>
   > eventAccumulator;
 
   @Override
-  protected EventClearer newInstance(final S scope) {
+  protected EventClearer newInstance(final SimulationScope<Void> scope) {
     return new EventClearer(resolve(eventAccumulator, scope).get());
   }
 }

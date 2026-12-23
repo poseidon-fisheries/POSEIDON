@@ -23,18 +23,25 @@
 package uk.ac.ox.poseidon.fishing.vessels.holds;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.proportionallyLimitingBiomassToHold;
 
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.DummySpecies;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A set bigger than the hold's free capacity, as {@code Fishing} handles it:
@@ -44,15 +51,24 @@ class OverflowSortedToCapacityTest {
 
   private static final CatchCategory CATEGORY = new CatchCategory("C");
 
-  private final CatchSorting limiter = resolve(
-    proportionallyLimitingBiomassToHold(),
-    Scope.GLOBAL_SCOPE
-  ).get();
+  private final Simulation simulation = mock(Simulation.class);
+  private final Vessel vessel = mock(Vessel.class);
+
+  private CatchSorting limiter;
 
   private final StandardBiomassHold hold = new StandardBiomassHold(
     () -> bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
     60_000.0
   );
+
+  @BeforeEach
+  void setUp() {
+    when(vessel.getFactoryComponents()).thenReturn(new Components());
+    limiter = resolve(
+      proportionallyLimitingBiomassToHold(),
+      AgentScope.of(SimulationScope.of(simulation), vessel)
+    ).get();
+  }
 
   @Test
   void aSetBeyondTheFreeCapacityFillsTheHoldAndDiscardsTheRest() {

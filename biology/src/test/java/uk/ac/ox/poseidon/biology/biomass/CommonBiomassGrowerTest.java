@@ -25,21 +25,33 @@ package uk.ac.ox.poseidon.biology.biomass;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.commonBiomassGrower;
 import static uk.ac.ox.poseidon.biology.biomass.Factories.logisticGrowthRule;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.species.Species;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.BaseDoubleGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 final class CommonBiomassGrowerTest {
+
+  private final Simulation simulation = mock(Simulation.class);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+
+  @BeforeEach
+  void setUp() {
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+  }
 
   private final ModelGrid modelGrid = ModelGrid.create(
     4,
@@ -72,7 +84,7 @@ final class CommonBiomassGrowerTest {
         logisticGrowthRule(0.5),
         globally(allocator)
       ),
-      Scope.GLOBAL_SCOPE
+      scope
     ).get();
 
     grower.step(null);

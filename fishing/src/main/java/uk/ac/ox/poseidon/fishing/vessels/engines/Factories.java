@@ -38,11 +38,11 @@ public final class Factories {
    * @param cruisingSpeed     this engine's cruising speed
    * @param fuelConsumedPerKm this engine's fuel consumption rate, per kilometre
    *                          travelled
-   * @return a derived factory for a {@link SimpleEngine}, at the level of its
-   *         inputs (the vessel level when they are all vessel-level)
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link SimpleEngine}
    * @see SimpleEngine
    */
-  public static SimpleEngineFactory<AgentScope<Vessel>> simpleEngine(
+  public static SimpleEngineFactory simpleEngine(
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Quantity<Speed>
@@ -52,6 +52,6 @@ public final class Factories {
       ? extends Quantity<Volume>
     > fuelConsumedPerKm
   ) {
-    return new SimpleEngineFactory<>(cruisingSpeed, fuelConsumedPerKm);
+    return new SimpleEngineFactory(cruisingSpeed, fuelConsumedPerKm);
   }
 }

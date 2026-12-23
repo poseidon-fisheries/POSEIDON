@@ -34,12 +34,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link SimpleEngine}, built via
+ * An {@link AgentLevelFactory} counterpart of {@link SimpleEngine}, built via
  * {@link Factories#simpleEngine}.
  */
 @Getter
@@ -47,19 +48,19 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SimpleEngineFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  Engine
-> {
+public class SimpleEngineFactory extends AgentLevelFactory<Vessel, Engine> {
 
-  private final Factory<? super S, ? extends Quantity<Speed>> cruisingSpeed;
   private final Factory<
-    ? super S,
+    ? super AgentScope<Vessel>,
+    ? extends Quantity<Speed>
+  > cruisingSpeed;
+  private final Factory<
+    ? super AgentScope<Vessel>,
     ? extends Quantity<Volume>
   > fuelConsumedPerKm;
 
   @Override
-  protected Engine newInstance(final S scope) {
+  protected Engine newInstance(final AgentScope<Vessel> scope) {
     return new SimpleEngine(
       resolve(cruisingSpeed, scope)
         .get()

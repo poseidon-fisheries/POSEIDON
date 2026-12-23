@@ -143,22 +143,18 @@ class TripBalanceTest {
     final Engine engine = mock(Engine.class);
     when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
     when(engine.getLitresOfFuelConsumedPerKm()).thenReturn(2.0);
-    final Gear gear = resolve(
-      fixedBiomassProportionGear(
-        0.5,
-        massOf(0.001, KILOGRAM),
-        hours(2),
-        volumetricFlowRateOf(3, LITRE_PER_HOUR)
-      ),
-      scope
-    ).get();
     final var hold = new StandardBiomassHold(
       () -> bucket -> new CategorisedCatch(Map.of(CATEGORY, bucket)),
       40
     );
     final var tank = new SimpleFuelTank(100, 100);
     final var engineComponent = vesselComponentFactory(_ -> engine);
-    final var gearComponent = vesselComponentFactory(_ -> gear);
+    final var gearComponent = fixedBiomassProportionGear(
+      0.5,
+      massOf(0.001, KILOGRAM),
+      hours(2),
+      volumetricFlowRateOf(3, LITRE_PER_HOUR)
+    );
     final var holdComponent = vesselComponentFactory(_ -> hold);
     final var tankComponent = vesselComponentFactory(_ -> tank);
     final Vessel vessel = spy(
@@ -183,6 +179,8 @@ class TripBalanceTest {
       .setTaskDuration(any());
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     vessel.initialiseComponents();
+    final var vesselScope = AgentScope.of(scope, vessel);
+    final Gear gear = resolve(gearComponent, vesselScope).get();
     vessel.getAccount().add(Money.of(CurrencyUnit.EUR, 1000));
     final var market = resolve(
       biomassMarket(globally(port), "market", "EUR"),
@@ -231,7 +229,7 @@ class TripBalanceTest {
         selectedSpeciesRetention(globally(List.of(TARGET))),
         proportionallyLimitingBiomassToHold()
       ),
-      GLOBAL_SCOPE
+      vesselScope
     ).get();
     final var tripBlock = new TripBlock<>(
       () -> FISHING_CELL,

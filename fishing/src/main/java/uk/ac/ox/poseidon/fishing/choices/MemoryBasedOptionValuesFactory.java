@@ -29,15 +29,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link MemoryBasedOptionValues},
+ * An {@link AgentLevelFactory} counterpart of {@link MemoryBasedOptionValues},
  * built via {@link Factories#memoryBasedOptionValues(Factory, Factory)} or
  * {@link Factories#memoryBasedOptionValues(Factory)} for remembered returns.
- * @param <S> the scope type
+ * @param <A> the type of the agents it builds for
  * @param <O> the option type
  * @param <M> the remembered outcome type
  */
@@ -47,17 +47,25 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MemoryBasedOptionValuesFactory<
-  S extends Scope,
+  A,
   O,
   M
-> extends DerivedLevelFactory<S, MemoryBasedOptionValues<O, M>> {
+> extends AgentLevelFactory<A, MemoryBasedOptionValues<O, M>> {
 
-  private final Factory<? super S, ? extends Memory<?, O, M>> memory;
+  private final Factory<
+    ? super AgentScope<A>,
+    ? extends Memory<?, O, M>
+  > memory;
   // Deliberate absence selects direct reading of remembered Double returns.
-  private final Factory<? super S, ? extends Valuation<? super M>> valuation;
+  private final Factory<
+    ? super AgentScope<A>,
+    ? extends Valuation<? super M>
+  > valuation;
 
   @Override
-  protected MemoryBasedOptionValues<O, M> newInstance(final S scope) {
+  protected MemoryBasedOptionValues<O, M> newInstance(
+    final AgentScope<A> scope
+  ) {
     return new MemoryBasedOptionValues<>(
       resolve(memory, scope).get(),
       valuation == null

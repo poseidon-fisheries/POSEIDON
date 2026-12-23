@@ -22,48 +22,67 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.geography.grids.AbstractDoubleGridFromAllocatorFactory.valuesFromAllocator;
+import static uk.ac.ox.poseidon.geography.grids.AbstractNormalisedDoubleGridFromAllocatorFactory.rescaleToTotal;
+
+import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.allocators.Allocator;
 
 /**
- * An {@link AbstractNormalisedDoubleGridFromAllocatorFactory} for a
- * {@link MutableDoubleGrid}, whose values can be changed afterward via
+ * A {@link SimulationLevelFactory} for a {@link MutableDoubleGrid} whose
+ * starting values are rescaled so that they sum to a fixed {@code totalValue},
+ * preserving each cell's relative share, and can be changed afterward via
  * {@link MutableDoubleGrid#setValue}. Built via
  * {@link Factories#normalisedMutableDoubleGridFromAllocator(Factory, Factory, Factory)}.
  */
 @Getter
 @ToString
+@AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class NormalisedMutableDoubleGridFromAllocatorFactory<S extends Scope> extends AbstractNormalisedDoubleGridFromAllocatorFactory<
-  S,
-  MutableDoubleGrid
-> {
+public class NormalisedMutableDoubleGridFromAllocatorFactory
+  extends SimulationLevelFactory<MutableDoubleGrid>
+{
+
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends ModelGrid
+  > modelGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends Allocator
+  > allocator;
+  private final Factory<
+    ? super SimulationScope<Void>,
+    ? extends Number
+  > totalValue;
 
   /**
-   * @param modelGrid  factory for the grid to build over
-   * @param allocator  factory for the allocator assigning each cell's raw value
-   * @param totalValue factory for the value the grid's values should sum to
-   *                   once normalised
+   * @throws IllegalArgumentException if the allocator returns a negative,
+   *                                  non-NaN value, or if the resolved total
+   *                                  value or the sum of the values isn't
+   *                                  positive
    */
-  public NormalisedMutableDoubleGridFromAllocatorFactory(
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final Factory<? super S, ? extends Allocator> allocator,
-    final Factory<? super S, ? extends Number> totalValue
-  ) {
-    super(modelGrid, allocator, totalValue);
-  }
-
   @Override
-  MutableDoubleGrid makeGrid(
-    final ModelGrid modelGrid,
-    final double[][] values
-  ) {
-    return new MutableDoubleGrid(modelGrid, values);
+  protected MutableDoubleGrid newInstance(final SimulationScope<Void> scope) {
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final Allocator allocator = resolve(this.allocator, scope).get();
+    final double[][] values = valuesFromAllocator(modelGrid, allocator);
+    return new MutableDoubleGrid(
+      modelGrid,
+      rescaleToTotal(
+        modelGrid,
+        values,
+        resolve(totalValue, scope).get().doubleValue()
+      )
+    );
   }
 }

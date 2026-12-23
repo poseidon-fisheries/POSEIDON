@@ -25,15 +25,28 @@ package uk.ac.ox.poseidon.geography.grids;
 import static java.lang.Double.isNaN;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.allocators.FilteredAllocator;
 
 class NormalisedMutableDoubleGridFromAllocatorFactoryTest {
+
+  private final Simulation simulation = mock(Simulation.class);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+
+  @BeforeEach
+  void setUp() {
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+  }
 
   @Test
   void normalisesToTargetTotalAndKeepsNaNs() {
@@ -42,8 +55,8 @@ class NormalisedMutableDoubleGridFromAllocatorFactoryTest {
       2,
       new Envelope(0, 2, 0, 2)
     );
-    final NormalisedMutableDoubleGridFromAllocatorFactory<Scope> factory =
-      new NormalisedMutableDoubleGridFromAllocatorFactory<>(
+    final NormalisedMutableDoubleGridFromAllocatorFactory factory =
+      new NormalisedMutableDoubleGridFromAllocatorFactory(
         globally(modelGrid),
         globally(
           new FilteredAllocator(
@@ -54,7 +67,7 @@ class NormalisedMutableDoubleGridFromAllocatorFactoryTest {
         globally(12.0)
       );
 
-    final MutableDoubleGrid grid = resolve(factory, Scope.GLOBAL_SCOPE).get();
+    final MutableDoubleGrid grid = resolve(factory, scope).get();
     double sum = 0;
     int nanCount = 0;
     for (final Cell cell : modelGrid.getAllCells().toList()) {

@@ -29,14 +29,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link NetOptionValues},
+ * An {@link AgentLevelFactory} counterpart of {@link NetOptionValues},
  * built via {@link Factories#netOptionValues(Factory, Factory)}.
- * @param <S> the scope type
+ * @param <A> the type of the agents it builds for
  * @param <O> the option type
  */
 @Getter
@@ -45,15 +45,18 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NetOptionValuesFactory<
-  S extends Scope,
+  A,
   O
-> extends DerivedLevelFactory<S, NetOptionValues<O>> {
+> extends AgentLevelFactory<A, NetOptionValues<O>> {
 
-  private final Factory<? super S, ? extends OptionValues<O>> optionValues;
-  private final Factory<? super S, ? extends Cost<? super O>> cost;
+  private final Factory<
+    ? super AgentScope<A>,
+    ? extends OptionValues<O>
+  > optionValues;
+  private final Factory<? super AgentScope<A>, ? extends Cost<? super O>> cost;
 
   @Override
-  protected NetOptionValues<O> newInstance(final S scope) {
+  protected NetOptionValues<O> newInstance(final AgentScope<A> scope) {
     return new NetOptionValues<>(
       resolve(optionValues, scope).get(),
       resolve(cost, scope).get()

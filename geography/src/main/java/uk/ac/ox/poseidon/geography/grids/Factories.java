@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.function.Supplier;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.allocators.Allocator;
 import uk.ac.ox.poseidon.geography.utils.LonLatTable;
 
@@ -163,15 +164,15 @@ public final class Factories {
   /**
    * @param modelGrid factory for the grid to build over
    * @param allocator factory for the allocator assigning each cell's value
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link MutableDoubleGrid}
    * @see MutableDoubleGridFromAllocatorFactory
    */
-  public static <S extends Scope> MutableDoubleGridFromAllocatorFactory<S> mutableDoubleGridFromAllocator(
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final Factory<? super S, ? extends Allocator> allocator
+  public static MutableDoubleGridFromAllocatorFactory mutableDoubleGridFromAllocator(
+    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope<Void>, ? extends Allocator> allocator
   ) {
-    return new MutableDoubleGridFromAllocatorFactory<>(modelGrid, allocator);
+    return new MutableDoubleGridFromAllocatorFactory(modelGrid, allocator);
   }
 
   /**
@@ -179,16 +180,16 @@ public final class Factories {
    * @param allocator  factory for the allocator assigning each cell's raw value
    * @param totalValue factory for the value the grid's values should sum to
    *                   once normalised
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         normalised {@link MutableDoubleGrid}
    * @see NormalisedMutableDoubleGridFromAllocatorFactory
    */
-  public static <S extends Scope> NormalisedMutableDoubleGridFromAllocatorFactory<S> normalisedMutableDoubleGridFromAllocator(
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final Factory<? super S, ? extends Allocator> allocator,
-    final Factory<? super S, ? extends Number> totalValue
+  public static NormalisedMutableDoubleGridFromAllocatorFactory normalisedMutableDoubleGridFromAllocator(
+    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope<Void>, ? extends Allocator> allocator,
+    final Factory<? super SimulationScope<Void>, ? extends Number> totalValue
   ) {
-    return new NormalisedMutableDoubleGridFromAllocatorFactory<>(
+    return new NormalisedMutableDoubleGridFromAllocatorFactory(
       modelGrid,
       allocator,
       totalValue

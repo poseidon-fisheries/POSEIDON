@@ -32,12 +32,13 @@ import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of
+ * An {@link AgentLevelFactory} counterpart of
  * {@link CompositeCatchSorting}, built via
  * {@link Factories#compositeCatchSorting}.
  */
@@ -46,19 +47,20 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CompositeCatchSortingFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  CompositeCatchSorting
-> {
+public class CompositeCatchSortingFactory
+  extends AgentLevelFactory<Vessel, CompositeCatchSorting>
+{
 
   @Singular
-  private final ImmutableList<Factory<? super S, ? extends CatchSorting>> steps;
+  private final ImmutableList<
+    Factory<? super AgentScope<Vessel>, ? extends CatchSorting>
+  > steps;
 
   /** @param steps the steps to chain, in order */
   @SafeVarargs
   @SuppressWarnings("varargs")
   public CompositeCatchSortingFactory(
-    final Factory<? super S, ? extends CatchSorting>... steps
+    final Factory<? super AgentScope<Vessel>, ? extends CatchSorting>... steps
   ) {
     this(ImmutableList.copyOf(steps));
   }
@@ -68,7 +70,7 @@ public class CompositeCatchSortingFactory<S extends Scope> extends DerivedLevelF
    *         in order
    */
   @Override
-  protected CompositeCatchSorting newInstance(final S scope) {
+  protected CompositeCatchSorting newInstance(final AgentScope<Vessel> scope) {
     return new CompositeCatchSorting(
       steps
         .stream()

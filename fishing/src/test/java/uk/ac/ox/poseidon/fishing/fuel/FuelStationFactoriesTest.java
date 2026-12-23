@@ -102,7 +102,7 @@ final class FuelStationFactoriesTest {
     when(stationB.getPort()).thenReturn(portB);
 
     final FuelStationGrid grid = resolve(
-      new FuelStationGridFactory<SimulationScope<?>>(
+      new FuelStationGridFactory(
         globally(portGrid),
         globally(List.of(stationA, stationB))
       ),

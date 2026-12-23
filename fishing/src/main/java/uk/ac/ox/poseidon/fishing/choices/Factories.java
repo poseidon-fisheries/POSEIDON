@@ -375,16 +375,20 @@ public final class Factories {
   /**
    * @param memory    the vessel's remembered outcomes
    * @param valuation values an outcome in the receiver's circumstances
-   * @return a derived factory for memory-based option values
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for
+   *         {@link MemoryBasedOptionValues}
    * @see MemoryBasedOptionValues
    */
-  public static <S extends Scope, O, M> MemoryBasedOptionValuesFactory<
-    S,
+  public static <A, O, M> MemoryBasedOptionValuesFactory<
+    A,
     O,
     M
   > memoryBasedOptionValues(
-    final Factory<? super S, ? extends Memory<?, O, M>> memory,
-    final Factory<? super S, ? extends Valuation<? super M>> valuation
+    final Factory<? super AgentScope<A>, ? extends Memory<?, O, M>> memory,
+    final Factory<
+      ? super AgentScope<A>,
+      ? extends Valuation<? super M>
+    > valuation
   ) {
     return new MemoryBasedOptionValuesFactory<>(memory, valuation);
   }
@@ -393,15 +397,16 @@ public final class Factories {
    * Reads remembered numbers that already express the preference and unit
    * being compared; no identity valuation is exposed to scenario code.
    * @param memory the vessel's remembered returns
-   * @return a derived factory for direct reading of remembered worth
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for
+   *         {@link MemoryBasedOptionValues} that read remembered worth directly
    * @see MemoryBasedOptionValues
    */
-  public static <S extends Scope, O> MemoryBasedOptionValuesFactory<
-    S,
+  public static <A, O> MemoryBasedOptionValuesFactory<
+    A,
     O,
     Double
   > memoryBasedOptionValues(
-    final Factory<? super S, ? extends Memory<?, O, Double>> memory
+    final Factory<? super AgentScope<A>, ? extends Memory<?, O, Double>> memory
   ) {
     return new MemoryBasedOptionValuesFactory<>(memory, null);
   }
@@ -409,15 +414,16 @@ public final class Factories {
   /**
    * @param optionValues the values before cost subtraction
    * @param cost the cost in the same unit, subtracted once per visited option
-   * @return a derived factory for net option values
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for
+   *         {@link NetOptionValues}
    * @see NetOptionValues
    */
-  public static <S extends Scope, O> NetOptionValuesFactory<
-    S,
-    O
-  > netOptionValues(
-    final Factory<? super S, ? extends OptionValues<O>> optionValues,
-    final Factory<? super S, ? extends Cost<? super O>> cost
+  public static <A, O> NetOptionValuesFactory<A, O> netOptionValues(
+    final Factory<
+      ? super AgentScope<A>,
+      ? extends OptionValues<O>
+    > optionValues,
+    final Factory<? super AgentScope<A>, ? extends Cost<? super O>> cost
   ) {
     return new NetOptionValuesFactory<>(optionValues, cost);
   }

@@ -115,15 +115,18 @@ public final class Factories {
   /**
    * @param portGrid locates each market's port
    * @param markets  the markets to place
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
    *         {@link ImmutableMarketGrid}
    * @see MarketGridFactory
    */
-  public static <S extends Scope> MarketGridFactory<S> marketGrid(
-    final Factory<? super S, ? extends PortGrid> portGrid,
-    final Factory<? super S, ? extends List<? extends Market>> markets
+  public static MarketGridFactory marketGrid(
+    final Factory<? super SimulationScope<Void>, ? extends PortGrid> portGrid,
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends List<? extends Market>
+    > markets
   ) {
-    return new MarketGridFactory<>(portGrid, markets);
+    return new MarketGridFactory(portGrid, markets);
   }
 
   /**

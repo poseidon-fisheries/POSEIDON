@@ -31,12 +31,13 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of
+ * An {@link AgentLevelFactory} counterpart of
  * {@link SelectedSpeciesRetention}, built via
  * {@link Factories#selectedSpeciesRetention}.
  */
@@ -45,18 +46,19 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SelectedSpeciesRetentionFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  SelectedSpeciesRetention
-> {
+public class SelectedSpeciesRetentionFactory
+  extends AgentLevelFactory<Vessel, SelectedSpeciesRetention>
+{
 
   private final Factory<
-    ? super S,
+    ? super AgentScope<Vessel>,
     ? extends Collection<? extends Species>
   > selectedSpecies;
 
   @Override
-  protected SelectedSpeciesRetention newInstance(final S scope) {
+  protected SelectedSpeciesRetention newInstance(
+    final AgentScope<Vessel> scope
+  ) {
     return new SelectedSpeciesRetention(resolve(selectedSpecies, scope).get());
   }
 }

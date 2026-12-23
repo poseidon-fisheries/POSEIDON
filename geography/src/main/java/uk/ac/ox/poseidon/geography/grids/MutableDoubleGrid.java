@@ -26,7 +26,7 @@ import sim.field.grid.DoubleGrid2D;
 
 /**
  * A {@link BaseDoubleGrid} whose values can be changed after construction, via
- * {@link #setValue}. Built via
+ * {@link #setValue}. It is the run's: each simulation has its own. Built via
  * {@code Factories.mutableDoubleGridFromAllocator(...)}/
  * {@code Factories.normalisedMutableDoubleGridFromAllocator(...)} in this
  * package.

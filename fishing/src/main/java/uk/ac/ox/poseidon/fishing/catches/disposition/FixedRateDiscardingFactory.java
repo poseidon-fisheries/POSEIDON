@@ -32,13 +32,14 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
-import uk.ac.ox.poseidon.core.ContextLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link ContextLevelFactory} counterpart of {@link FixedRateDiscarding},
+ * An {@link AgentLevelFactory} counterpart of {@link FixedRateDiscarding},
  * built via {@link Factories Factories.fixedRateDiscarding(...)}.
  */
 @Getter
@@ -46,25 +47,24 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FixedRateDiscardingFactory<X> extends ContextLevelFactory<
-  X,
-  FixedRateDiscarding
-> {
+public class FixedRateDiscardingFactory
+  extends AgentLevelFactory<Vessel, FixedRateDiscarding>
+{
 
   private final Factory<
-    ? super SimulationScope<X>,
+    ? super AgentScope<Vessel>,
     ? extends Collection<? extends Species>
   > species;
 
   private final ReporterFactory<
-    ? super SimulationScope<X>,
-    ? super X,
+    ? super AgentScope<Vessel>,
+    ? super Vessel,
     ? super Species,
     Double
   > rateBySpecies;
 
   @Override
-  protected FixedRateDiscarding newInstance(final SimulationScope<X> scope) {
+  protected FixedRateDiscarding newInstance(final AgentScope<Vessel> scope) {
     return new FixedRateDiscarding(
       SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(
         contextualised(scope, rateBySpecies)

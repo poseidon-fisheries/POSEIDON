@@ -25,8 +25,10 @@ package uk.ac.ox.poseidon.io.tables;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
@@ -38,6 +40,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -45,11 +48,22 @@ import org.junit.jupiter.params.provider.CsvSource;
 import tech.tablesaw.api.DoubleColumn;
 import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
+import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.io.sources.DataSource;
 
 class CsvTablesTest {
+
+  private final Simulation simulation = mock(Simulation.class);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+
+  @BeforeEach
+  void setUp() {
+    when(simulation.getFactoryComponents()).thenReturn(new Components());
+  }
 
   @TempDir
   Path directory;
@@ -125,7 +139,7 @@ class CsvTablesTest {
         append,
         clearAfterWriting
       ),
-      GLOBAL_SCOPE
+      scope
     ).get();
 
     writer.step(null);
@@ -154,7 +168,7 @@ class CsvTablesTest {
 
     resolve(
       csvTableWriter(globally(() -> table), globally(file), false, false),
-      GLOBAL_SCOPE
+      scope
     )
       .get()
       .step(null);
@@ -177,7 +191,7 @@ class CsvTablesTest {
     final Table table = Table.create(StringColumn.create("name", "unsaved"));
     final var writer = resolve(
       csvTableWriter(globally(() -> table), globally(directory), false, true),
-      GLOBAL_SCOPE
+      scope
     ).get();
 
     assertThatThrownBy(() -> writer.step(null))

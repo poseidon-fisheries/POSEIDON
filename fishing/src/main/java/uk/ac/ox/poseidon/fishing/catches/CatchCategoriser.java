@@ -25,5 +25,10 @@ package uk.ac.ox.poseidon.fishing.catches;
 import java.util.function.Function;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 
-/** Sorts a bucket of caught biomass into a {@link CategorisedCatch}. */
+/**
+ * Says what each part of a catch counts as on the market, giving a
+ * {@link CategorisedCatch}. It is nobody's: a fixed rule, not a crew's
+ * practice. It keeps or discards nothing, which is
+ * {@link uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting}'s part.
+ */
 public interface CatchCategoriser extends Function<Bucket, CategorisedCatch> {}

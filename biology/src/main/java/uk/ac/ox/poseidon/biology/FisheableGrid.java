@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.biology;
 
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
-/** A grid whose cells can be fished from. */
+/** The run's grid whose cells can be fished from: fishing depletes them. */
 public interface FisheableGrid {
   /** @return the fisheable content at {@code cell} */
   Fisheable getFisheableCell(Cell cell);

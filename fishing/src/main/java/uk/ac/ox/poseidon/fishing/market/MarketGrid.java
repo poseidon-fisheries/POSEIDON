@@ -29,7 +29,10 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.grids.ObjectGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
-/** An {@link ObjectGrid} of {@link Market}s, keyed by their code. */
+/**
+ * The run's {@link Market}s, placed on an {@link ObjectGrid} and keyed by their
+ * code. The markets' prices move during the run.
+ */
 public class MarketGrid extends ObjectGrid<Market> {
 
   MarketGrid(final ModelGrid modelGrid) {

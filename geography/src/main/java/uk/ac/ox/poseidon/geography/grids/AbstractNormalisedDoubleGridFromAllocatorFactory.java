@@ -36,8 +36,8 @@ import uk.ac.ox.poseidon.geography.allocators.Allocator;
 
 /**
  * An {@link AbstractDoubleGridFromAllocatorFactory} that rescales every cell's
- * raw allocator value so the grid's total ({@link #postProcess}'s {@code sum})
- * equals a fixed {@code totalValue}, preserving each cell's relative share.
+ * raw allocator value so the grid's total equals a fixed {@code totalValue},
+ * preserving each cell's relative share.
  */
 @Getter
 @ToString
@@ -66,18 +66,26 @@ abstract class AbstractNormalisedDoubleGridFromAllocatorFactory<
   }
 
   /**
-   * @throws IllegalArgumentException if the resolved total value or {@code sum}
-   *                                  isn't positive
+   * @param modelGrid  the grid the values are for
+   * @param values     the raw per-cell values, indexed {@code [x][y]}; rescaled
+   *                   in place
+   * @param totalValue what the values should sum to, leaving out the excluded
+   *                   ({@code NaN}) cells
+   * @return {@code values}, rescaled
+   * @throws IllegalArgumentException if the total value or the sum of the
+   *                                  values isn't positive
    */
-  @Override
-  protected double[][] postProcess(
-    final S scope,
+  static double[][] rescaleToTotal(
+    final ModelGrid modelGrid,
     final double[][] values,
-    final double sum
+    final double totalValue
   ) {
-    final double totalValue = resolve(this.totalValue, scope)
-      .get()
-      .doubleValue();
+    // Added up plainly, in cell order: DoubleStream.sum() may round differently
+    final double sum = modelGrid
+      .getAllCells()
+      .mapToDouble(cell -> values[cell.getX()][cell.getY()])
+      .filter(value -> !isNaN(value))
+      .reduce(0, Double::sum);
     checkArgument(totalValue > 0, "Total value must be positive");
     checkArgument(sum > 0, "Sum of values must be positive");
     final double scale = totalValue / sum;
@@ -89,5 +97,22 @@ abstract class AbstractNormalisedDoubleGridFromAllocatorFactory<
       }
     }
     return values;
+  }
+
+  /**
+   * @throws IllegalArgumentException if the resolved total value or the sum of
+   *                                  the values isn't positive
+   */
+  @Override
+  protected double[][] postProcess(
+    final S scope,
+    final ModelGrid modelGrid,
+    final double[][] values
+  ) {
+    return rescaleToTotal(
+      modelGrid,
+      values,
+      resolve(totalValue, scope).get().doubleValue()
+    );
   }
 }

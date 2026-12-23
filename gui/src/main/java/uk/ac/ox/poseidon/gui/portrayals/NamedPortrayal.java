@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2025, University of Oxford.
+ * Copyright (c) 2025-2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -27,7 +27,7 @@ import sim.portrayal.FieldPortrayal2D;
 
 /**
  * A MASON {@link FieldPortrayal2D}, labelled and with an initial visibility,
- * for a display.
+ * for a display. It is the run's, since it draws one run's state.
  */
 @Data
 public class NamedPortrayal {

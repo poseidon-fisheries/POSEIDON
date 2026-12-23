@@ -103,17 +103,20 @@ public final class Factories {
    *                          overwrite it
    * @param clearAfterWriting whether to clear the table's rows immediately
    *                          after each write
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link CsvTableWriter}
    * @see CsvTableWriter
    */
-  public static <S extends Scope> CsvTableWriterFactory<S> csvTableWriter(
-    final Factory<? super S, ? extends Supplier<Table>> tableSupplier,
-    final Factory<? super S, ? extends Path> path,
+  public static CsvTableWriterFactory csvTableWriter(
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends Supplier<Table>
+    > tableSupplier,
+    final Factory<? super SimulationScope<Void>, ? extends Path> path,
     final boolean append,
     final boolean clearAfterWriting
   ) {
-    return new CsvTableWriterFactory<>(
+    return new CsvTableWriterFactory(
       tableSupplier,
       path,
       append,

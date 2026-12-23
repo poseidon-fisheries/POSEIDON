@@ -78,19 +78,18 @@ list of resolved components; `finalProcesses` run at `finish()`.
 
 ## Vessel components
 
-Whatever is built for a vessel (its gear, engine, fuel tank, hold, behaviour,
-tasks, memory, pickers, option values, learners, recorders) is a component of
-its `AgentLevelFactory`, held in the vessel's `Components` from its creation,
-first resolution or first selection until the vessel exits, whether or not a
-selector currently selects it. There is no component of a different kind and no
-name for one: a consumer is given the factory, as an input, and obtains it in
-its own build with `resolve(factory, scope)`. For example,
-`fishing(gear, hold, fuelTank, ...)` and `refuel(fuelTank, ...)` take factories,
-and `componentProperty(hold, "availableCapacityInKg")` reads its own vessel's
-hold. A reader of a vessel's component is vessel-level and resolves its own
-vessel's; model code has no lookup of another vessel's component. Tasks, holds,
-fuel tanks and listener wrappers that need their own instance per vessel are
-`AgentLevelFactory`s.
+Whatever is built for a vessel (its gear, engine, fuel tank, hold, catch
+sorting, behaviour, tasks, memory, pickers, option values, learners, recorders,
+listener wrappers) is a component of its `AgentLevelFactory`, held in the
+vessel's `Components` from its creation, first resolution or first selection
+until the vessel exits, whether or not a selector currently selects it. There is
+no component of a different kind and no name for one: a consumer is given the
+factory, as an input, and obtains it in its own build with
+`resolve(factory, scope)`. For example, `fishing(gear, hold, fuelTank, ...)` and
+`refuel(fuelTank, ...)` take factories, and
+`componentProperty(hold, "availableCapacityInKg")` reads its own vessel's hold.
+A reader of a vessel's component is vessel-level and resolves its own vessel's;
+model code has no lookup of another vessel's component.
 
 A component's history starts when it is built: at the vessel's creation for what
 the vessel is made of from the start (its additional components and its starting

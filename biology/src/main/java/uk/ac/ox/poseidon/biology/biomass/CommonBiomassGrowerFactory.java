@@ -29,12 +29,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} for a {@link CommonBiomassGrower}. Built via
+ * A {@link SimulationLevelFactory} for a {@link CommonBiomassGrower}. Built via
  * {@link Factories#commonBiomassGrower}.
  */
 @Getter
@@ -42,27 +42,29 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CommonBiomassGrowerFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  CommonBiomassGrower
-> {
+public class CommonBiomassGrowerFactory
+  extends SimulationLevelFactory<CommonBiomassGrower>
+{
 
-  private final Factory<? super S, ? extends BiomassGrid> biomassGrid;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
+    ? extends BiomassGrid
+  > biomassGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? extends BiomassGrowthRule
   > biomassGrowthRule;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
     ? extends BiomassRecruitmentAllocator
   > biomassRecruitmentAllocator;
 
   @Override
-  protected CommonBiomassGrower newInstance(final S scope) {
+  protected CommonBiomassGrower newInstance(final SimulationScope<Void> scope) {
     return new CommonBiomassGrower(
       resolve(biomassGrid, scope).get(),
       resolve(carryingCapacityGrid, scope).get(),

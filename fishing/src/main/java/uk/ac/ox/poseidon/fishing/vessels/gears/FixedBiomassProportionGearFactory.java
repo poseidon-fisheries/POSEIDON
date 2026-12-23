@@ -36,13 +36,14 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import si.uom.quantity.VolumetricFlowRate;
-import uk.ac.ox.poseidon.core.ContextLevelFactory;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link ContextLevelFactory} counterpart of
+ * An {@link AgentLevelFactory} counterpart of
  * {@link FixedBiomassProportionGear}, built via
  * {@link Factories#fixedBiomassProportionGear}.
  */
@@ -51,37 +52,36 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FixedBiomassProportionGearFactory<X> extends ContextLevelFactory<
-  X,
-  FixedBiomassProportionGear
-> {
+public class FixedBiomassProportionGearFactory
+  extends AgentLevelFactory<Vessel, FixedBiomassProportionGear>
+{
 
   private final Factory<
-    ? super SimulationScope<X>,
+    ? super AgentScope<Vessel>,
     ? extends Double
   > proportion;
   private final Factory<
-    ? super SimulationScope<X>,
+    ? super AgentScope<Vessel>,
     ? extends Quantity<Mass>
   > minimumCatchThreshold;
   private final ReporterFactory<
-    ? super SimulationScope<X>,
-    ? super X,
+    ? super AgentScope<Vessel>,
+    ? super Vessel,
     ? super Void,
     Duration
   > fishingEventDurationSupplier;
   private final Factory<
-    ? super SimulationScope<X>,
+    ? super AgentScope<Vessel>,
     ? extends Duration
   > expectedFishingEventDuration;
   private final Factory<
-    ? super SimulationScope<X>,
+    ? super AgentScope<Vessel>,
     ? extends Quantity<VolumetricFlowRate>
   > fuelConsumptionRate;
 
   @Override
   protected FixedBiomassProportionGear newInstance(
-    final SimulationScope<X> scope
+    final AgentScope<Vessel> scope
   ) {
     final double fuelPerHour = resolve(fuelConsumptionRate, scope)
       .get()

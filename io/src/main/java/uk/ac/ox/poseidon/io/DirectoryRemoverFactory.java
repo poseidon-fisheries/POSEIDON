@@ -31,29 +31,27 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.engine.Steppable;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link DirectoryRemover}, built
- * via {@link Factories#directoryRemover(Factory, boolean)}.
+ * A {@link SimulationLevelFactory} counterpart of
+ * {@link DirectoryRemover}, built via
+ * {@link Factories#directoryRemover(Factory, boolean)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DirectoryRemoverFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  Steppable
-> {
+public class DirectoryRemoverFactory extends SimulationLevelFactory<Steppable> {
 
-  private final Factory<? super S, ? extends Path> target;
+  private final Factory<? super SimulationScope<Void>, ? extends Path> target;
   private final boolean ignoreIfAbsent;
 
   @Override
-  protected Steppable newInstance(final S scope) {
+  protected Steppable newInstance(final SimulationScope<Void> scope) {
     return new DirectoryRemover(resolve(target, scope).get(), ignoreIfAbsent);
   }
 }

@@ -32,13 +32,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A {@link DerivedLevelFactory} for an {@link ImmutableFuelStationGrid}
+ * A {@link SimulationLevelFactory} for an {@link ImmutableFuelStationGrid}
  * placing each resolved {@link FuelStation} at its own port's cell in
  * {@code portGrid}. Built via {@link Factories#fuelStationGrid}.
  */
@@ -47,19 +47,21 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FuelStationGridFactory<S extends Scope> extends DerivedLevelFactory<
-  S,
-  FuelStationGrid
-> {
+public class FuelStationGridFactory
+  extends SimulationLevelFactory<FuelStationGrid>
+{
 
-  private final Factory<? super S, ? extends PortGrid> portGrid;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<Void>,
+    ? extends PortGrid
+  > portGrid;
+  private final Factory<
+    ? super SimulationScope<Void>,
     ? extends List<? extends FuelStation>
   > fuelStations;
 
   @Override
-  protected FuelStationGrid newInstance(final S scope) {
+  protected FuelStationGrid newInstance(final SimulationScope<Void> scope) {
     final PortGrid portGrid = resolve(this.portGrid, scope).get();
     return new ImmutableFuelStationGrid(
       portGrid.getModelGrid(),

@@ -93,14 +93,17 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link FisheableBiomassGrids} over the resolved per-species grids
    * @see FisheableBiomassGridsFactory
    */
-  public static <S extends Scope> FisheableBiomassGridsFactory<S> fisheableBiomassGrids(
-    final Factory<? super S, ? extends List<? extends BiomassGrid>> biomassGrids
+  public static FisheableBiomassGridsFactory fisheableBiomassGrids(
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends List<? extends BiomassGrid>
+    > biomassGrids
   ) {
-    return new FisheableBiomassGridsFactory<>(biomassGrids);
+    return new FisheableBiomassGridsFactory(biomassGrids);
   }
 
   /**
@@ -230,23 +233,29 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link CommonBiomassGrower}
    * @see CommonBiomassGrowerFactory
    */
-  public static <S extends Scope> CommonBiomassGrowerFactory<S> commonBiomassGrower(
-    final Factory<? super S, ? extends BiomassGrid> biomassGrid,
+  public static CommonBiomassGrowerFactory commonBiomassGrower(
     final Factory<
-      ? super S,
+      ? super SimulationScope<Void>,
+      ? extends BiomassGrid
+    > biomassGrid,
+    final Factory<
+      ? super SimulationScope<Void>,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
-    final Factory<? super S, ? extends BiomassGrowthRule> biomassGrowthRule,
     final Factory<
-      ? super S,
+      ? super SimulationScope<Void>,
+      ? extends BiomassGrowthRule
+    > biomassGrowthRule,
+    final Factory<
+      ? super SimulationScope<Void>,
       ? extends BiomassRecruitmentAllocator
     > biomassRecruitmentAllocator
   ) {
-    return new CommonBiomassGrowerFactory<>(
+    return new CommonBiomassGrowerFactory(
       biomassGrid,
       carryingCapacityGrid,
       biomassGrowthRule,
@@ -255,19 +264,25 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
    *         {@link IndependentBiomassGrower}
    * @see IndependentBiomassGrowerFactory
    */
-  public static <S extends Scope> IndependentBiomassGrowerFactory<S> independentBiomassGrower(
-    final Factory<? super S, ? extends BiomassGrid> biomassGrid,
+  public static IndependentBiomassGrowerFactory independentBiomassGrower(
     final Factory<
-      ? super S,
+      ? super SimulationScope<Void>,
+      ? extends BiomassGrid
+    > biomassGrid,
+    final Factory<
+      ? super SimulationScope<Void>,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
-    final Factory<? super S, ? extends BiomassGrowthRule> biomassGrowthRule
+    final Factory<
+      ? super SimulationScope<Void>,
+      ? extends BiomassGrowthRule
+    > biomassGrowthRule
   ) {
-    return new IndependentBiomassGrowerFactory<>(
+    return new IndependentBiomassGrowerFactory(
       biomassGrid,
       carryingCapacityGrid,
       biomassGrowthRule

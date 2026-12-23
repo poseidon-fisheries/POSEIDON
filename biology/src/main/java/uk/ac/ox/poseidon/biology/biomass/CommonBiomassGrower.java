@@ -30,7 +30,7 @@ import sim.engine.Steppable;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A biomass grower that operates on the total biomass of the grid.
+ * The run's biomass grower that operates on the total biomass of the grid.
  */
 @Data
 public class CommonBiomassGrower implements Steppable {
