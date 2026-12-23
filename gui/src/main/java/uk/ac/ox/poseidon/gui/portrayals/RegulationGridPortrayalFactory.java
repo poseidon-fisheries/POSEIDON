@@ -30,38 +30,25 @@ import static uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory.Up
 
 import java.awt.*;
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.temporal.TemporalField;
-import java.util.Map;
 import java.util.Objects;
-import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 import lombok.*;
-import lombok.Getter;
-import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.field.grid.ObjectGrid2D;
 import sim.portrayal.DrawInfo2D;
 import sim.portrayal.grid.ObjectGridPortrayal2D;
 import sim.portrayal.simple.ImagePortrayal2D;
-import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
-import uk.ac.ox.poseidon.core.ComponentSelector;
-import uk.ac.ox.poseidon.core.ComponentSource;
-import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
-import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
-import uk.ac.ox.poseidon.regulations.Regulations;
+import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
  * A {@link SimulationLevelFactory} that overlays a checkered texture on cells
@@ -72,10 +59,9 @@ import uk.ac.ox.poseidon.regulations.Regulations;
  * closure, are not marked. If no vessel passing the filter is present, no cell
  * is marked.
  * <p>
- * The overlay temporarily reads each vessel's built gear by reflection. It
- * needs that gear and the vessel's attributes to evaluate its regulations
- * without building components. An overlay design that supplies the vessel's
- * proposed fishing action would replace this lookup.
+ * The legality criterion decides what counts as forbidden. One that judges a
+ * whole expected fishing action starting now also forbids a cell that closes
+ * before the action would end.
  */
 @Getter
 @ToString
@@ -86,14 +72,13 @@ public class RegulationGridPortrayalFactory
   extends SimulationLevelFactory<ObjectGridPortrayal2D>
 {
 
-  private final ComponentSource<
-    ? super AgentScope<Vessel>,
-    ? extends Gear
-  > gear;
-  private final Factory<
+  /** Reports whether the given vessel may fish at the given cell. */
+  private final ReporterFactory<
     ? super SimulationScope<Void>,
-    ? extends Regulations<? super ExtendedFishingAction>
-  > regulations;
+    ? super Vessel,
+    ? super Cell,
+    Boolean
+  > legalityCriterion;
   private final Factory<
     ? super SimulationScope<Void>,
     ? extends VesselField
@@ -120,9 +105,8 @@ public class RegulationGridPortrayalFactory
     final SimulationScope<Void> scope
   ) {
     return new Portrayal(
-      gear,
+      resolve(legalityCriterion, scope).get(),
       resolve(clock(), scope).get(),
-      resolve(regulations, scope).get(),
       resolve(vesselField, scope).get(),
       resolve(vesselFilter, scope).get(),
       resolve(bathymetric, scope).get(),
@@ -141,12 +125,9 @@ public class RegulationGridPortrayalFactory
     private final TemporalField field;
   }
 
-  @Getter
   static class Portrayal extends ObjectGridPortrayal2D {
 
     private static final Image texture;
-
-    private static final Field COMPONENTS = componentsField();
 
     static {
       try {
@@ -162,12 +143,12 @@ public class RegulationGridPortrayalFactory
       }
     }
 
-    private final ComponentSource<
-      ? super AgentScope<Vessel>,
-      ? extends Gear
-    > gear;
+    private final Reporter<
+      ? super Vessel,
+      ? super Cell,
+      Boolean
+    > legalityCriterion;
     private final Clock clock;
-    private final Regulations<? super ExtendedFishingAction> regulations;
     private final VesselField vesselField;
     private final Reporter<? super Vessel, ? super Void, Boolean> vesselFilter;
     private final BathymetricGrid bathymetricGrid;
@@ -176,9 +157,8 @@ public class RegulationGridPortrayalFactory
     private long lastUpdated;
 
     Portrayal(
-      final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear,
+      final Reporter<? super Vessel, ? super Cell, Boolean> legalityCriterion,
       final Clock clock,
-      final Regulations<? super ExtendedFishingAction> regulations,
       final VesselField vesselField,
       final Reporter<? super Vessel, ? super Void, Boolean> vesselFilter,
       final BathymetricGrid bathymetricGrid,
@@ -187,8 +167,7 @@ public class RegulationGridPortrayalFactory
       final int displayHeight
     ) {
       super();
-      this.gear = gear;
-      this.regulations = regulations;
+      this.legalityCriterion = legalityCriterion;
       this.vesselField = vesselField;
       this.vesselFilter = vesselFilter;
       this.bathymetricGrid = bathymetricGrid;
@@ -225,70 +204,22 @@ public class RegulationGridPortrayalFactory
       super.draw(object, graphics, info);
     }
 
-    void updateGrid() {
-      final LocalDateTime dateTime = clock.now();
-      final var gearsByVessel = bagToStream(
+    private void updateGrid() {
+      final var filteredVessels = bagToStream(
         vesselField.getField().allObjects,
         Vessel.class
       )
         .filter(Vessel::isPresent)
         .filter(vessel -> vesselFilter.apply(vessel, null))
-        .map(vessel -> Map.entry(vessel, gearOf(vessel)))
         .toList();
       bathymetricGrid.getActiveWaterCells().forEach(cell -> {
         final boolean forbidden =
-          !gearsByVessel.isEmpty() &&
-          gearsByVessel
+          !filteredVessels.isEmpty() &&
+          filteredVessels
             .stream()
-            .map(entry ->
-              new ExtendedFishingAction(
-                entry.getKey(),
-                dateTime,
-                Duration.ZERO,
-                bathymetricGrid.getModelGrid().toCoordinate(cell),
-                entry.getValue()
-              )
-            )
-            .allMatch(regulations::isForbidden);
+            .noneMatch(vessel -> legalityCriterion.apply(vessel, cell));
         grid.field[cell.getX()][cell.getY()] = forbidden ? "FORBIDDEN" : null;
       });
-    }
-
-    private Gear gearOf(final Vessel vessel) {
-      // Temporary UI workaround until the overlay can obtain the vessel's
-      // proposed fishing action directly. Reading stays in the GUI so it
-      // neither exposes a model lookup nor builds gear during portrayal.
-      final Object component;
-      try {
-        final Map<?, ?> componentsByFactory = (Map<?, ?>) COMPONENTS.get(
-          vessel.getFactoryComponents()
-        );
-        final ComponentSource<?, ?> source = gear;
-        final Object entry = componentsByFactory.get(source);
-        component =
-          source instanceof ComponentSelector<?, ?> &&
-          entry instanceof final Supplier<?> selection
-            ? selection.get()
-            : entry;
-      } catch (final IllegalAccessException exception) {
-        throw new IllegalStateException(exception);
-      }
-      if (!(component instanceof final Gear vesselGear)) {
-        throw new IllegalStateException(
-          "Vessel %s has no gear for %s".formatted(vessel, gear)
-        );
-      }
-      return vesselGear;
-    }
-
-    private static Field componentsField() {
-      try {
-        final Field field = Components.class.getDeclaredField("components");
-        field.setAccessible(true);
-        return field;
-      } catch (final NoSuchFieldException exception) {
-        throw new IllegalStateException(exception);
-      }
     }
   }
 }

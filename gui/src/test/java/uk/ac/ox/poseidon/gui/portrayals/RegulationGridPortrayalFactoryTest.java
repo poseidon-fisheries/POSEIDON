@@ -23,23 +23,31 @@
 package uk.ac.ox.poseidon.gui.portrayals;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory.UpdateFrequency.EVERY_DAY;
+import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
+import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
+import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
+import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import sim.field.continuous.Continuous2D;
-import sim.util.Double2D;
+import sim.field.grid.ObjectGrid2D;
+import sim.portrayal.DrawInfo2D;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
-import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
@@ -47,7 +55,7 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Envelope;
-import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
+import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -55,6 +63,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 
 class RegulationGridPortrayalFactoryTest {
 
+  private static final LocalDateTime NOW = LocalDateTime.of(2013, 1, 2, 0, 0);
   private static final Cell CLOSED_TO_FLEET = new Cell(0, 0);
   private static final Cell CLOSED_TO_ONE_VESSEL = new Cell(1, 0);
   private static final Cell OPEN = new Cell(2, 0);
@@ -64,109 +73,141 @@ class RegulationGridPortrayalFactoryTest {
     1,
     new Envelope(0, 3, 0, 1)
   );
-  private final Vessel seiner1 = vessel();
-  private final Vessel seiner2 = vessel();
-  private final Vessel trawler = vessel();
-
-  private final Simulation simulation = mock(Simulation.class);
+  private final Simulation simulation = new Scenario(
+    NOW,
+    Map.of("vesselField", vesselField(globally(modelGrid)))
+  ).startNewSimulation(1);
+  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final VesselField vesselField = simulation.getComponent(
+    VesselField.class
+  );
+  private final Gear oneHourGear = gear(Duration.ofHours(1));
+  private final Gear twoHourGear = gear(Duration.ofHours(2));
+  private final Vessel firstSeiner = vessel("First seiner", "PS", true);
+  private final Vessel secondSeiner = vessel("Second seiner", "PS", true);
   private final AgentLevelFactory<Vessel, Gear> gear =
     new AgentLevelFactory<>() {
       @Override
       protected Gear newInstance(final AgentScope<Vessel> scope) {
-        return mock(Gear.class);
+        return scope.getAgentLabel().equals(firstSeiner.getLabel())
+          ? oneHourGear
+          : twoHourGear;
       }
     };
 
-  private Gear buildGear(final Vessel vessel) {
-    return resolve(
-      gear,
-      AgentScope.of(SimulationScope.of(simulation), vessel)
-    ).get();
-  }
-
   @Test
-  void identifiesAPresentVesselThatHasNoGearForTheFactory() {
-    final var portrayal = portrayal((vessel, _) -> vessel == seiner1);
-    when(seiner1.toString()).thenReturn("seiner 1");
-
-    assertThatIllegalStateException()
-      .isThrownBy(portrayal::updateGrid)
-      .withMessageContaining("seiner 1")
-      .withMessageContaining(gear.toString());
-  }
-
-  @Test
-  void marksOnlyCellsClosedToEveryVesselOfTheFleet() {
-    final RegulationGridPortrayalFactory.Portrayal portrayal = portrayal(
-      (vessel, _) -> Set.of(seiner1, seiner2).contains(vessel)
+  void marksOnlyCellsWhereAllPresentVesselsPassingTheFilterHaveBannedGear() {
+    final Vessel trawler = vessel("Trawler", "OTB", true);
+    final Vessel absentSeiner = vessel("Absent seiner", "PS", false);
+    Stream.of(firstSeiner, secondSeiner, trawler, absentSeiner).forEach(
+      vessel -> vesselField.setCell(vessel, OPEN)
     );
+    resolve(gear, AgentScope.of(scope, firstSeiner)).get();
+    resolve(gear, AgentScope.of(scope, secondSeiner)).get();
 
-    buildGear(seiner1);
-    buildGear(seiner2);
-    portrayal.updateGrid();
+    final ObjectGrid2D grid = drawGrid(action -> {
+      final Cell cell = modelGrid.toCell(action.getStartCoordinate());
+      final Gear ownGear =
+        action.getAgent() == firstSeiner ? oneHourGear : twoHourGear;
+      // A vessel is allowed the other's gear in the cell closed to both.
+      return !(
+        (cell.equals(CLOSED_TO_FLEET) && action.getGear() == ownGear) ||
+        (cell.equals(CLOSED_TO_ONE_VESSEL) && action.getGear() == oneHourGear)
+      );
+    });
 
-    assertThat(portrayal.getGrid().field[0][0]).isEqualTo("FORBIDDEN");
-    assertThat(portrayal.getGrid().field[1][0]).isNull();
-    assertThat(portrayal.getGrid().field[2][0]).isNull();
+    assertThat(grid.get(0, 0)).isNotNull();
+    assertThat(grid.get(1, 0)).isNull();
+    assertThat(grid.get(2, 0)).isNull();
   }
 
   @Test
   void marksNothingWhenNoVesselOfTheFleetIsActive() {
-    final RegulationGridPortrayalFactory.Portrayal portrayal = portrayal(
-      (_, _) -> false
-    );
+    vesselField.setCell(vessel("Trawler", "OTB", true), OPEN);
 
-    portrayal.updateGrid();
+    final ObjectGrid2D grid = drawGrid(_ -> false);
 
-    assertThat(portrayal.getGrid().field[0][0]).isNull();
+    assertThat(grid.get(0, 0)).isNull();
   }
 
-  /**
-   * The trawler is forbidden everywhere and seiner1 also in
-   * {@link #CLOSED_TO_ONE_VESSEL}, so only {@link #CLOSED_TO_FLEET} is closed
-   * to both seiners.
-   */
-  private RegulationGridPortrayalFactory.Portrayal portrayal(
-    final Reporter<? super Vessel, ? super Void, Boolean> fleet
+  @Test
+  void marksACellThatClosesDuringTheExpectedFishingAction() {
+    vesselField.setCell(firstSeiner, OPEN);
+    resolve(gear, AgentScope.of(scope, firstSeiner)).get();
+    final LocalDateTime closure = NOW.plusMinutes(30);
+
+    final ObjectGrid2D grid = drawGrid(
+      action ->
+        !modelGrid
+          .toCell(action.getStartCoordinate())
+          .equals(CLOSED_TO_FLEET) || !action.getEndDateTime().isAfter(closure)
+    );
+
+    assertThat(grid.get(0, 0)).isNotNull();
+    assertThat(grid.get(2, 0)).isNull();
+  }
+
+  private ObjectGrid2D drawGrid(
+    final Regulations<ExtendedFishingAction> regulations
   ) {
-    final Regulations<ExtendedFishingAction> regulations = action -> {
-      final Cell cell = modelGrid.toCell(action.getStartCoordinate());
-      final Vessel vessel = action.getAgent();
-      return !(
-        vessel == trawler ||
-        cell.equals(CLOSED_TO_FLEET) ||
-        (vessel == seiner1 && cell.equals(CLOSED_TO_ONE_VESSEL))
+    final var portrayal = resolve(
+      RegulationGridPortrayalFactory.builder()
+        .legalityCriterion(
+          fishingAtCellIsPermitted(gear, globally(regulations), now())
+        )
+        .vesselField(globally(vesselField))
+        .vesselFilter(
+          condition(stringAttribute("main_fishing_gear"), equal("PS"))
+        )
+        .bathymetric(
+          globally(
+            new DefaultBathymetricGrid(modelGrid, new double[][] {
+              { -1 },
+              { -1 },
+              { -1 }
+            })
+          )
+        )
+        .displayWidth(30)
+        .displayHeight(10)
+        .build(),
+      scope
+    ).get();
+    final var image = new BufferedImage(30, 10, BufferedImage.TYPE_INT_ARGB);
+    final var graphics = image.createGraphics();
+    try {
+      final var bounds = new Rectangle(0, 0, 30, 10);
+      portrayal.draw(
+        null,
+        graphics,
+        new DrawInfo2D(null, portrayal, bounds, bounds)
       );
-    };
-    final Continuous2D field = new Continuous2D(1, 3, 1);
-    Stream.of(seiner1, seiner2, trawler).forEach(v ->
-      field.setObjectLocation(v, new Double2D())
-    );
-    final VesselField vesselField = mock(VesselField.class);
-    when(vesselField.getField()).thenReturn(field);
-    final BathymetricGrid bathymetricGrid = mock(BathymetricGrid.class);
-    when(bathymetricGrid.getModelGrid()).thenReturn(modelGrid);
-    when(bathymetricGrid.getActiveWaterCells()).thenAnswer(_ ->
-      Stream.of(CLOSED_TO_FLEET, CLOSED_TO_ONE_VESSEL, OPEN)
-    );
-    return new RegulationGridPortrayalFactory.Portrayal(
-      gear,
-      () -> LocalDateTime.of(2013, 1, 2, 0, 0),
-      regulations,
-      vesselField,
-      fleet,
-      bathymetricGrid,
-      EVERY_DAY,
-      30,
-      10
-    );
+    } finally {
+      graphics.dispose();
+    }
+    return (ObjectGrid2D) portrayal.getField();
   }
 
-  private static Vessel vessel() {
+  private Vessel vessel(
+    final String label,
+    final String gearCode,
+    final boolean present
+  ) {
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.isPresent()).thenReturn(true);
+    when(vessel.getLabel()).thenReturn(label);
+    when(vessel.isPresent()).thenReturn(present);
+    when(vessel.getAttributes()).thenReturn(
+      Map.of("main_fishing_gear", gearCode)
+    );
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getVesselField()).thenReturn(vesselField);
     return vessel;
+  }
+
+  private static Gear gear(final Duration expectedDuration) {
+    final Gear gear = mock(Gear.class);
+    when(gear.getExpectedFishingEventDuration()).thenReturn(expectedDuration);
+    return gear;
   }
 }

@@ -152,10 +152,6 @@ simulation-level factory does not compile. Deriving a scenario with
 `Scenario.with`, and the checks that walk it, go through selectors into their
 entries.
 
-The GUI's regulation grid finds the gear's factory in the scenario by its
-address, and reads that factory's entry in each present vessel's `Components` by
-reflection.
-
 ## Vessel creation
 
 The **vessel specification**
