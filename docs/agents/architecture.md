@@ -241,6 +241,7 @@ declaration makes the meaning clear.
 - `R` for a result
 - `A` for an agent
 - `D` for a destination
+- `O` for an option
 
 Not every field on a factory needs to be `Factory`-typed. Wrap a field in
 `Factory<? super S, ? extends X>` only when its value must be _resolved against
