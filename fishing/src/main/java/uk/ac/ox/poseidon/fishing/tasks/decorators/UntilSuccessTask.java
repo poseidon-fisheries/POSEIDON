@@ -41,11 +41,17 @@ public final class UntilSuccessTask<A> extends AbstractLoopTask<A> {
     super(clock, agentLabel);
   }
 
+  /** Stops the loop and reports its success. */
   @Override
   public void childSuccess(final Task<A> task) {
     stopLoopAndSucceed();
   }
 
+  /**
+   * Continues with another iteration.
+   *
+   * @throws IllegalStateException if the completed iteration took no time
+   */
   @Override
   public void childFail(final Task<A> task) {
     continueLoop();

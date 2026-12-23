@@ -24,9 +24,7 @@ package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
 import com.badlogic.gdx.ai.btree.LoopDecorator;
 import com.badlogic.gdx.ai.btree.Task;
-import lombok.AccessLevel;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 
 /**
@@ -37,19 +35,33 @@ import uk.ac.ox.poseidon.core.Clock;
  *
  * @param <A> the type of agent running the loop
  */
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class AbstractLoopTask<A> extends LoopDecorator<A> {
 
-  private final @NonNull Clock clock;
-  private final @NonNull String agentLabel;
+  private final Clock clock;
+  private final String agentLabel;
   private boolean iterationReportedRunning;
 
+  /**
+   * @param clock      the simulation clock used in the diagnostic
+   * @param agentLabel the label of the agent running the loop
+   * @throws NullPointerException if either argument is null
+   */
+  protected AbstractLoopTask(
+    final @NonNull Clock clock,
+    final @NonNull String agentLabel
+  ) {
+    this.clock = clock;
+    this.agentLabel = agentLabel;
+  }
+
+  /** Clears any record of running before the first iteration. */
   @Override
   public void start() {
     iterationReportedRunning = false;
     super.start();
   }
 
+  /** Records that the iteration reported running and propagates that status. */
   @Override
   public void childRunning(
     final Task<A> runningChild,
@@ -59,18 +71,21 @@ public abstract class AbstractLoopTask<A> extends LoopDecorator<A> {
     super.childRunning(runningChild, reportingTask);
   }
 
+  /** Discards the iteration's running state on termination or cancellation. */
   @Override
   public void end() {
     iterationReportedRunning = false;
     super.end();
   }
 
+  /** Clears the iteration's running state before this task is reused. */
   @Override
   public void reset() {
     iterationReportedRunning = false;
     super.reset();
   }
 
+  /** Clears the iteration's running state when resetting the subtree. */
   @Override
   public void resetTask() {
     iterationReportedRunning = false;

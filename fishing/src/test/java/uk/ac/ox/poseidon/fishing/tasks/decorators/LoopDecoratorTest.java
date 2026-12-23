@@ -27,7 +27,9 @@ import static com.badlogic.gdx.ai.btree.Task.Status.FAILED;
 import static com.badlogic.gdx.ai.btree.Task.Status.RUNNING;
 import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.LeafTask;
@@ -104,9 +106,9 @@ final class LoopDecoratorTest {
       )
     );
 
-    assertThatThrownBy(tree::step)
-      .isInstanceOf(IllegalStateException.class)
-      .hasMessage(ZERO_TIME_MESSAGE);
+    assertThatIllegalStateException()
+      .isThrownBy(tree::step)
+      .withMessage(ZERO_TIME_MESSAGE);
   }
 
   @ParameterizedTest
@@ -192,9 +194,9 @@ final class LoopDecoratorTest {
     final var tree = new BehaviorTree<>(loop.around(child));
     tree.step();
 
-    assertThatThrownBy(tree::step)
-      .isInstanceOf(IllegalStateException.class)
-      .hasMessage(ZERO_TIME_MESSAGE);
+    assertThatIllegalStateException()
+      .isThrownBy(tree::step)
+      .withMessage(ZERO_TIME_MESSAGE);
     assertThat(child.outcomes).containsExactly(loop.terminatingOutcome);
   }
 
@@ -208,12 +210,14 @@ final class LoopDecoratorTest {
     );
     final var tree = new BehaviorTree<>(task);
     tree.step();
+
     task.cancel();
 
     assertThat(task.getStatus()).isEqualTo(CANCELLED);
-    assertThatThrownBy(tree::step)
-      .isInstanceOf(IllegalStateException.class)
-      .hasMessage(ZERO_TIME_MESSAGE);
+    // Check the state left by cancel() before the tree calls start().
+    assertThatIllegalStateException()
+      .isThrownBy(task::run)
+      .withMessage(ZERO_TIME_MESSAGE);
   }
 
   @ParameterizedTest
@@ -236,18 +240,20 @@ final class LoopDecoratorTest {
   ) {
     final var tree = treeWithInnerLoop(loop, new ScriptedTask(SUCCEEDED));
 
-    assertThatThrownBy(tree::step)
-      .isInstanceOf(IllegalStateException.class)
-      .hasMessage(ZERO_TIME_MESSAGE);
+    assertThatIllegalStateException()
+      .isThrownBy(tree::step)
+      .withMessage(ZERO_TIME_MESSAGE);
   }
 
   private static BehaviorTree<Object> treeWithInnerLoop(
     final Loop outerLoop,
     final ScriptedTask innerChild
   ) {
-    final var inner = Loop.UNTIL_SUCCESS.around(innerChild);
+    final var innerLoop = Loop.UNTIL_SUCCESS.around(innerChild);
     final var outerChild =
-      outerLoop == Loop.UNTIL_FAILURE ? inner : new Invert<>(inner);
+      outerLoop.continuingOutcome == SUCCEEDED
+        ? innerLoop
+        : new Invert<>(innerLoop);
     return new BehaviorTree<>(outerLoop.around(outerChild));
   }
 
@@ -257,19 +263,19 @@ final class LoopDecoratorTest {
     final var task = loop.newLoop(CLOCK, AGENT_LABEL);
     final var copy = loop.newLoop(CLOCK, AGENT_LABEL);
 
-    assertThatThrownBy(() -> task.copyTo(copy)).isInstanceOf(
-      UnsupportedOperationException.class
+    assertThatExceptionOfType(UnsupportedOperationException.class).isThrownBy(
+      () -> task.copyTo(copy)
     );
   }
 
   @ParameterizedTest
   @EnumSource(Loop.class)
   void aLoopRequiresAClockAndAgentLabel(final Loop loop) {
-    assertThatThrownBy(() -> loop.newLoop(null, AGENT_LABEL)).isInstanceOf(
-      NullPointerException.class
+    assertThatNullPointerException().isThrownBy(() ->
+      loop.newLoop(null, AGENT_LABEL)
     );
-    assertThatThrownBy(() -> loop.newLoop(CLOCK, null)).isInstanceOf(
-      NullPointerException.class
+    assertThatNullPointerException().isThrownBy(() ->
+      loop.newLoop(CLOCK, null)
     );
   }
 }

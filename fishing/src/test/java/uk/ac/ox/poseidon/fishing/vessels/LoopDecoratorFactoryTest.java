@@ -22,8 +22,9 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static java.time.Duration.ofSeconds;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
@@ -36,6 +37,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
 
+import com.badlogic.gdx.ai.btree.Task.Status;
 import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
@@ -43,7 +45,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import sim.engine.SimState;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -60,9 +62,9 @@ final class LoopDecoratorFactoryTest {
   private final Simulation simulation = mock(Simulation.class);
 
   @ParameterizedTest
-  @ValueSource(booleans = { true, false })
+  @EnumSource(names = { "SUCCEEDED", "FAILED" })
   void aZeroTimeContinuingIterationReportsTheCurrentTimeAndVesselLabel(
-    final boolean continueOnSuccess
+    final Status continuingOutcome
   ) {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(simulation.getFactoryComponents()).thenReturn(new Components());
@@ -72,6 +74,7 @@ final class LoopDecoratorFactoryTest {
       mock(VesselField.class),
       portGridWithTheHomePort()
     );
+    final boolean continueOnSuccess = continuingOutcome == SUCCEEDED;
     final var outcomes = new ArrayDeque<>(
       List.of(continueOnSuccess, !continueOnSuccess)
     );
@@ -89,9 +92,9 @@ final class LoopDecoratorFactoryTest {
     specification.create("V1", Optional.of(HOME_PORT_CODE), Map.of());
     final SimState simState = new SimState(0, schedule) {};
 
-    assertThatThrownBy(() -> schedule.stepFor(simState, ofSeconds(2)))
-      .isInstanceOf(IllegalStateException.class)
-      .hasMessage(
+    assertThatIllegalStateException()
+      .isThrownBy(() -> schedule.stepFor(simState, ofSeconds(2)))
+      .withMessage(
         "At 2000-01-01T12:00:01, V1's loop iteration finished without any task taking time."
       );
   }

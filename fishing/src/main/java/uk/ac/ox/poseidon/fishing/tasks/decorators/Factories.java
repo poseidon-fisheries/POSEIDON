@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
 import com.badlogic.gdx.ai.btree.Task;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -34,7 +35,7 @@ public final class Factories {
 
   /**
    * @param child the child task to decorate
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
+   * @return an {@link AgentLevelFactory} for an
    *         {@link UntilFailureTask}
    * @see UntilFailureTask
    */
@@ -46,7 +47,7 @@ public final class Factories {
 
   /**
    * @param child the child task to decorate
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
+   * @return an {@link AgentLevelFactory} for an
    *         {@link UntilSuccessTask}
    * @see UntilSuccessTask
    */
