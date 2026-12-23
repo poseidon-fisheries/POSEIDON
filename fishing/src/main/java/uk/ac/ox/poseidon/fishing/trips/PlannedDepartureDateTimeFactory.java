@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -31,36 +29,38 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Agent;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
-import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SharedReporterFactory;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link PlannedDepartureDateTime},
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link PlannedDepartureDateTime},
  * built via {@link Factories#plannedDepartureDateTime(ComponentSource)}.
  *
- * @param <S> the scope type
- * @param <C> the context type
+ * @param <C> the type of the agent asked about
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PlannedDepartureDateTimeFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, LocalDateTime>>
-  implements ReporterFactory<S, C, Object, LocalDateTime>
-{
+public class PlannedDepartureDateTimeFactory<C extends Agent> extends SharedReporterFactory<
+  C,
+  Object,
+  LocalDateTime
+> {
 
   private final @NonNull ComponentSource<
-    ? super S,
+    ? super AgentScope<C>,
     ? extends TripPlanner<?>
   > tripPlanner;
 
   @Override
-  protected PlannedDepartureDateTime<C> newInstance(final S scope) {
-    return new PlannedDepartureDateTime<>(resolve(tripPlanner, scope));
+  protected PlannedDepartureDateTime<C> newInstance(final Scope scope) {
+    return new PlannedDepartureDateTime<>(componentFromContext(tripPlanner));
   }
 }

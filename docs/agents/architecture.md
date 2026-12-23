@@ -28,9 +28,11 @@ The model is built around a declarative configuration → runtime object pattern
   `resolve(input, scope)`, which gives a `Supplier`. Call `get()` on it when the
   component is used, so that a selector's current selection is followed; read a
   fixed input needed during the build with `resolve(input, scope).get()`, which
-  a selector's supplier refuses during a build. `ComponentFactory.get(scope)` is
-  package-private, called only by core; tests and other code outside core
-  resolve with `resolve(factory, scope).get()` too.
+  a selector's supplier refuses during a build. A reporter that reads an agent's
+  component extends `SharedReporterFactory` instead; see "Vessel components" in
+  `runtime-model.md`. `ComponentFactory.get(scope)` is package-private, called
+  only by core; tests and other code outside core resolve with
+  `resolve(factory, scope).get()` too.
 - **Each kind of thing is an agent's, the run's or nobody's, and every factory
   that builds that kind takes the matching level.** The kind is the type the
   factory's consumers ask for, such as `Gear`, and that type's Javadoc says
@@ -100,9 +102,11 @@ The model is built around a declarative configuration → runtime object pattern
   reporter to vessels other than its owner takes it at simulation level.**
   `other(...)`, the fixed-cost collector and the friendship dynamics are
   simulation-level and accept only reporters resolvable in
-  `SimulationScope<Void>`, so a reporter holding a vessel's state, or reading a
-  vessel's component, does not compile there, instead of silently answering with
-  the builder's state: a vessel-level input is refused.
+  `SimulationScope<Void>`, so a reporter built for one vessel, which would
+  silently answer with that vessel's state, is refused: it does not compile if
+  its factory is typed on an agent's scope, and fails when it is resolved if
+  only its inputs make it an agent's. A reporter that looks a component up on
+  the vessel it is asked about is accepted.
 
   Contextualising a reporter does not decide the level either. A product that is
   an agent's or the run's contextualises through its owner's level class: a gear
@@ -132,9 +136,8 @@ The model is built around a declarative configuration → runtime object pattern
 - A scenario author gives a factory a variable and passes the variable wherever
   the same thing is meant: each owner has one component per factory, so a
   variable given to two inputs shares one component, and two things take two
-  variables. A variable always means its owner's component: a vessel-level
-  factory's component is its vessel's, and there is no lookup of another
-  vessel's component. A value that varies by a vessel attribute is a selector
+  variables. Whose component a variable means is in "Component ownership" in
+  `runtime-model.md`. A value that varies by a vessel attribute is a selector
   over factories, not a reporter: see "Vessel components" in `runtime-model.md`.
 - **Nothing goes on `Vessel` unless every possible model needs it.** State or
   queries that only some models need (a chosen destination, the current fishing
@@ -146,8 +149,10 @@ The model is built around a declarative configuration → runtime object pattern
   `runId()`) as an input, which its helper passes, so scenario code never names
   it. A service with only one meaningful value is not a parameter: a factory
   that needs the present builds the simulation's `Clock` itself, through
-  `clock()`, and its product asks `clock.now()` whenever it acts. Scenario code
-  composes the present as a reporter with `now()`.
+  `clock()`, and its product asks `clock.now()` whenever it acts. A
+  `SharedReporterFactory` takes the clock as an input instead, which its helper
+  passes, because its level comes from its inputs. Scenario code composes the
+  present as a reporter with `now()`.
 - What runs when is said in the scenario, by wrapping a steppable in one of
   core's scheduling wrappers (`scheduledOnce`, `scheduledRepeating`,
   `scheduledByDateTime` and the rest); see "Scheduling" in `runtime-model.md`.
@@ -269,9 +274,10 @@ moment: a constant, the current date-time, a property of the vessel, a
 comparison with a threshold, a cell's value, a property of a route. A consumer
 takes it as `ReporterFactory<? super S, ? super C, ? super T, ? extends R>`. A
 reporter that ignores its context or its input declares `Object` there, so it
-fits wherever any is given, and a consumer that supplies no input accepts
-`? super Void` as the input type, so every reporter without input fits it.
-Numbers are boxed: there are no primitive reporters.
+fits wherever any is given (one that looks up a component reads its context, so
+it declares the agent it is asked about), and a consumer that supplies no input
+accepts `? super Void` as the input type, so every reporter without input fits
+it. Numbers are boxed: there are no primitive reporters.
 
 The context is the agent the code runs for (a vessel today), that agent's state
 captured with an action or event (`HasAttributes`, which `Vessel`,

@@ -24,21 +24,25 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.function.Supplier;
+import java.util.function.Function;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.functions.ObjectProperty;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * Reads a property of a vessel's component, following a dotted path of
- * getters from what the component built for the vessel, e.g.
+ * getters from the component of the vessel asked about, e.g.
  * {@code "availableCapacityInKg"} of its hold.
+ * <p>
+ * The vessel must have the component this was built with. Where its behaviour
+ * may not have built it, list it among the additional components of the
+ * vessel's specification.
  *
  * @param <R> the type of the property; not checked
  */
 public class ComponentProperty<R> implements Reporter<Vessel, Object, R> {
 
-  private final Supplier<?> component;
+  private final Function<? super Vessel, ?> component;
   private final String propertyPath;
 
   // The getters are found on the component's own class, which a choice may
@@ -53,11 +57,11 @@ public class ComponentProperty<R> implements Reporter<Vessel, Object, R> {
     };
 
   /**
-   * @param component    the component to read
+   * @param component    gives the component of a vessel to read
    * @param propertyPath the dotted path of properties to follow from it
    */
   public ComponentProperty(
-    final Supplier<?> component,
+    final Function<? super Vessel, ?> component,
     final String propertyPath
   ) {
     this.component = checkNotNull(component);
@@ -66,7 +70,7 @@ public class ComponentProperty<R> implements Reporter<Vessel, Object, R> {
 
   @Override
   public R apply(final Vessel vessel, final Object argument) {
-    final Object value = component.get();
+    final Object value = component.apply(vessel);
     return properties.get(value.getClass()).apply(null, value);
   }
 }

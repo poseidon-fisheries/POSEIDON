@@ -24,12 +24,14 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -57,6 +59,14 @@ public final class GivenComponents {
     final var source = new GivenComponent<T>();
     source.giveTo(vessel, component);
     return source;
+  }
+
+  /** Builds a vessel's component, as its behaviour or specification would. */
+  public static void build(
+    final Vessel vessel,
+    final ComponentSource<? super AgentScope<Vessel>, ?> source
+  ) {
+    resolve(source, scopeOf(vessel));
   }
 
   /** A source giving the components supplied by a test. */

@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.catches.CatchCategory.UNCATEGORISED;
+import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.build;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
@@ -40,7 +41,7 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.InfiniteBiomassHold;
 class ComponentPropertyFactoryTest {
 
   @Test
-  void readsThePropertyOfTheComponentTheVesselHas() {
+  void readsThePropertyOfTheComponentOfTheVesselItIsAskedAbout() {
     final Vessel vessel = mock(Vessel.class);
     final Vessel otherVessel = mock(Vessel.class);
     final Hold hold = mock(Hold.class);
@@ -50,12 +51,16 @@ class ComponentPropertyFactoryTest {
     final var component = componentGiving(vessel, hold);
     component.giveTo(otherVessel, otherHold);
 
-    final var factory = componentProperty(component, "availableCapacityInKg");
-    final var property = resolve(factory, scopeOf(vessel)).get();
-    final var otherProperty = resolve(factory, scopeOf(otherVessel)).get();
+    build(vessel, component);
+    build(otherVessel, component);
+
+    final var property = resolve(
+      componentProperty(component, "availableCapacityInKg"),
+      scopeOf(vessel)
+    ).get();
 
     assertThat(property.apply(vessel, null)).isEqualTo(1.0);
-    assertThat(otherProperty.apply(otherVessel, null)).isEqualTo(2.0);
+    assertThat(property.apply(otherVessel, null)).isEqualTo(2.0);
   }
 
   @Test
@@ -70,12 +75,16 @@ class ComponentPropertyFactoryTest {
       new InfiniteBiomassHold(() -> new UniformCatchCategoriser(UNCATEGORISED))
     );
 
-    final var factory = componentProperty(component, "availableCapacityInKg");
-    final var property = resolve(factory, scopeOf(vessel)).get();
-    final var otherProperty = resolve(factory, scopeOf(otherVessel)).get();
+    build(vessel, component);
+    build(otherVessel, component);
+
+    final var property = resolve(
+      componentProperty(component, "availableCapacityInKg"),
+      scopeOf(vessel)
+    ).get();
 
     assertThat(property.apply(vessel, null)).isEqualTo(1.0);
-    assertThat(otherProperty.apply(otherVessel, null)).isEqualTo(
+    assertThat(property.apply(otherVessel, null)).isEqualTo(
       Double.POSITIVE_INFINITY
     );
   }

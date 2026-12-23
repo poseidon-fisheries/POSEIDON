@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -56,7 +56,7 @@ class TravelTimeHomeFromCellTest {
   private final DistanceCalculator distanceCalculator = mock(
     DistanceCalculator.class
   );
-  private final Supplier<Engine> engineComponent = () -> engine;
+  private final Function<Vessel, Engine> engineComponent = _ -> engine;
   private final TravelTimeHomeFromCell travelTimeHomeFromCell =
     new TravelTimeHomeFromCell(
       engineComponent,
@@ -119,15 +119,17 @@ class TravelTimeHomeFromCellTest {
     when(otherEngine.getCruisingSpeedInKph()).thenReturn(20.0);
     when(otherVessel.getHomePortCell()).thenReturn(Optional.of(portCell));
 
-    assertThat(travelTimeHomeFromCell.apply(vessel, cell)).isEqualTo(
+    final var travelTime = new TravelTimeHomeFromCell(
+      travellingVessel -> travellingVessel == vessel ? engine : otherEngine,
+      new PathLengthCalculator(pathFinder, distanceCalculator)
+    );
+
+    assertThat(travelTime.apply(vessel, cell)).isEqualTo(
       Duration.ofMinutes(60)
     );
-    assertThat(
-      new TravelTimeHomeFromCell(
-        () -> otherEngine,
-        new PathLengthCalculator(pathFinder, distanceCalculator)
-      ).apply(otherVessel, cell)
-    ).isEqualTo(Duration.ofMinutes(30));
+    assertThat(travelTime.apply(otherVessel, cell)).isEqualTo(
+      Duration.ofMinutes(30)
+    );
   }
 
   @Test

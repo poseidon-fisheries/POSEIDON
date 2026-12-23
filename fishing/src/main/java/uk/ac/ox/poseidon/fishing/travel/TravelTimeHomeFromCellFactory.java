@@ -22,27 +22,28 @@
 
 package uk.ac.ox.poseidon.fishing.travel;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.Duration;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SharedReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 
 /**
- * A {@link AgentLevelFactory} counterpart of {@link TravelTimeHomeFromCell},
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link TravelTimeHomeFromCell},
  * built via {@link Factories#travelTimeHomeFromCell(ComponentSource, Factory)}.
  */
 @Getter
@@ -51,9 +52,7 @@ import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TravelTimeHomeFromCellFactory
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Cell, Duration>>
-  implements
-    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Cell, Duration>
+  extends SharedReporterFactory<Vessel, Cell, Duration>
 {
 
   private final ComponentSource<
@@ -61,16 +60,14 @@ public class TravelTimeHomeFromCellFactory
     ? extends Engine
   > engine;
   private final Factory<
-    ? super AgentScope<Vessel>,
+    ? super SimulationScope<?>,
     ? extends PathLengthCalculator
   > pathLengthCalculator;
 
   @Override
-  protected Reporter<Vessel, Cell, Duration> newInstance(
-    final AgentScope<Vessel> scope
-  ) {
+  protected Reporter<Vessel, Cell, Duration> newInstance(final Scope scope) {
     return new TravelTimeHomeFromCell(
-      resolve(engine, scope),
+      componentFromContext(engine),
       resolve(pathLengthCalculator, scope).get()
     );
   }

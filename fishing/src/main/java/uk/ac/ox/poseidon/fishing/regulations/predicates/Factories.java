@@ -27,6 +27,7 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -42,24 +43,26 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param gear                         the gear the vessel would fish with
+   * @param gear                         the gear the vessel would fish with,
+   *                                     looked up on the vessel asked about
    * @param regulations                  the regulations a candidate fishing
    *                                     action must be permitted by
    * @param expectedStartOfFishingAtCell gives the date-time a vessel would
    *                                     start fishing at a candidate cell, such
    *                                     as its arrival there plus any wait for
    *                                     fishing hours
-   * @return a {@link ReporterFactory} for a {@link FishingAtCellIsPermitted}
-   * @see FishingAtCellIsPermittedFactory
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link FishingAtCellIsPermitted}
+   * @see FishingAtCellIsPermitted
    */
   public static FishingAtCellIsPermittedFactory fishingAtCellIsPermitted(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear,
     final Factory<
-      ? super AgentScope<Vessel>,
+      ? super SimulationScope<?>,
       ? extends Regulations<? super ExtendedFishingAction>
     > regulations,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
+      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Cell,
       ? extends LocalDateTime

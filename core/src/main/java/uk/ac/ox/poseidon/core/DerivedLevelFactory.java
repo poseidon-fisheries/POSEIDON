@@ -56,11 +56,13 @@ import uk.ac.ox.poseidon.core.utils.Literals;
  * Inputs are readable bean properties typed as component sources in the
  * factory's own scope parameter or a parameterised scope, including sources
  * in collections and map values. A source typed on a different,
- * non-parameterised scope class is a held child. Construction rejects
- * property types that can hide sources, such as raw collections, factory
- * map keys and wrappers other than collections or maps. Resolving the
- * factory fails if an input is neither a {@link ComponentFactory} nor a
- * {@link ComponentSelector}.
+ * non-parameterised scope class is a held child. A source typed on an
+ * {@link AgentScope} in a {@link SharedReporterFactory} is not an input either:
+ * the reporter looks its component up on the agent it is asked about.
+ * Construction rejects property types that can hide sources, such as raw
+ * collections, factory map keys and wrappers other than collections or maps.
+ * Resolving the factory fails if an input is neither a
+ * {@link ComponentFactory} nor a {@link ComponentSelector}.
  * <p>
  * The scope parameter must be {@link Scope} or a type variable bounded by
  * {@code Scope} itself. A factory whose build needs a narrower scope
@@ -102,12 +104,12 @@ public abstract class DerivedLevelFactory<
     );
 
   @SuppressWarnings("this-escape")
-  private final transient Supplier<Boolean> requiresAskingScope =
+  private final transient Supplier<Boolean> levelDependsOnAskingScope =
     Suppliers.memoize(() ->
-      inputs().anyMatch(input ->
-        input instanceof final DerivedLevelFactory<?, ?> derived
-          ? derived.requiresAskingScope.get()
-          : input instanceof ContextLevelFactory
+      inputs().anyMatch(
+        input ->
+          input instanceof final ComponentFactory<?, ?, ?> factory &&
+          factory.levelDependsOnAskingScope()
       )
     );
 
@@ -136,9 +138,14 @@ public abstract class DerivedLevelFactory<
       inputLevel.get(),
       Scope.class
     );
-    return requiresAskingScope.get()
+    return levelDependsOnAskingScope.get()
       ? narrower(level, scope.getClass())
       : level;
+  }
+
+  @Override
+  final boolean levelDependsOnAskingScope() {
+    return levelDependsOnAskingScope.get();
   }
 
   /**
@@ -165,7 +172,7 @@ public abstract class DerivedLevelFactory<
     };
   }
 
-  private Stream<Object> inputs() {
+  final Stream<Object> inputs() {
     return INPUT_READ_METHODS.get(getClass())
       .stream()
       .flatMap(readMethod ->
@@ -243,9 +250,9 @@ public abstract class DerivedLevelFactory<
         final Type type = classType
           .resolveType(genericReturnType(property.getReadMethod()))
           .getType();
-        return switch (kindOf(type, scopeVariable)) {
+        return switch (kindOf(type, scopeVariable, factoryClass)) {
           case INPUT -> true;
-          case HELD, NOT_A_FACTORY -> false;
+          case LOOKED_UP, HELD, NOT_A_FACTORY -> false;
           case UNTRAVERSABLE -> throw new IllegalStateException(
             "Property " +
               property.getName() +
@@ -284,25 +291,31 @@ public abstract class DerivedLevelFactory<
 
   private enum Kind {
     INPUT,
+    LOOKED_UP,
     HELD,
     UNTRAVERSABLE,
     NOT_A_FACTORY
   }
 
   @SuppressWarnings({ "rawtypes", "unchecked" })
-  private static Kind kindOf(final Type type, final Type scopeVariable) {
+  private static Kind kindOf(
+    final Type type,
+    final Type scopeVariable,
+    final Class<?> factoryClass
+  ) {
     final TypeToken token = TypeToken.of(type);
     final Class<?> rawType = token.getRawType();
     final Kind kind;
     if (type instanceof final WildcardType wildcard) {
       kind =
         wildcard.getLowerBounds().length == 0
-          ? kindOf(wildcard.getUpperBounds()[0], scopeVariable)
+          ? kindOf(wildcard.getUpperBounds()[0], scopeVariable, factoryClass)
           : Kind.UNTRAVERSABLE;
     } else if (ComponentSource.class.isAssignableFrom(rawType)) {
       kind = scopeArgumentKind(
         token.getSupertype(ComponentSource.class).getType(),
-        scopeVariable
+        scopeVariable,
+        factoryClass
       );
     } else if (type == rawType && rawType.getTypeParameters().length > 0) {
       kind = Kind.UNTRAVERSABLE;
@@ -310,9 +323,16 @@ public abstract class DerivedLevelFactory<
       final Type mapType = token.getSupertype(Map.class).getType();
       kind =
         mapType instanceof final ParameterizedType parameterized &&
-        kindOf(parameterized.getActualTypeArguments()[0], scopeVariable) ==
-          Kind.NOT_A_FACTORY
-          ? kindOf(parameterized.getActualTypeArguments()[1], scopeVariable)
+        kindOf(
+          parameterized.getActualTypeArguments()[0],
+          scopeVariable,
+          factoryClass
+        ) == Kind.NOT_A_FACTORY
+          ? kindOf(
+              parameterized.getActualTypeArguments()[1],
+              scopeVariable,
+              factoryClass
+            )
           : Kind.UNTRAVERSABLE;
     } else if (Collection.class.isAssignableFrom(rawType)) {
       final Type collectionType = token
@@ -320,7 +340,11 @@ public abstract class DerivedLevelFactory<
         .getType();
       kind =
         collectionType instanceof final ParameterizedType parameterized
-          ? kindOf(parameterized.getActualTypeArguments()[0], scopeVariable)
+          ? kindOf(
+              parameterized.getActualTypeArguments()[0],
+              scopeVariable,
+              factoryClass
+            )
           : Kind.UNTRAVERSABLE;
     } else {
       // A generic literal property relies on its factory's literal check.
@@ -336,11 +360,20 @@ public abstract class DerivedLevelFactory<
 
   private static Kind scopeArgumentKind(
     final Type factoryType,
-    final Type scopeVariable
+    final Type scopeVariable,
+    final Class<?> factoryClass
   ) {
     final Type scope = scopeIn(factoryType);
     final Kind kind;
     if (
+      SharedReporterFactory.class.isAssignableFrom(factoryClass) &&
+      scope instanceof final ParameterizedType parameterized &&
+      parameterized.getRawType() == AgentScope.class
+    ) {
+      // A shared reporter looks this up on the agent it is asked about, so it
+      // does not count towards the reporter's level.
+      kind = Kind.LOOKED_UP;
+    } else if (
       scopeVariable.equals(scope) ||
       (scope instanceof final ParameterizedType parameterized &&
         parameterized.getRawType() instanceof final Class<?> rawScopeClass &&

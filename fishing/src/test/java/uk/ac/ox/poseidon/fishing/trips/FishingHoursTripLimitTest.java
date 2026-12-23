@@ -37,6 +37,7 @@ import static uk.ac.ox.poseidon.core.time.windows.Factories.dailyTimeWindow;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.durationUntilTimeWindowOpens;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeHomeFromCell;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
+import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.build;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 
 import com.google.common.collect.ImmutableList;
@@ -111,6 +112,7 @@ class FishingHoursTripLimitTest {
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getCell()).thenReturn(PORT);
     when(vessel.getHomePortCell()).thenReturn(Optional.of(PORT));
+    build(vessel, engine);
   }
 
   private void clockAt(final int hour) {

@@ -22,20 +22,21 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.predicates;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SharedReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -43,8 +44,9 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
- * A {@link AgentLevelFactory} for a {@link FishingAtCellIsPermitted}.
- * Built via {@link Factories#fishingAtCellIsPermitted}.
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link FishingAtCellIsPermitted}, built via
+ * {@link Factories#fishingAtCellIsPermitted}.
  */
 @Getter
 @ToString
@@ -52,9 +54,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FishingAtCellIsPermittedFactory
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Cell, Boolean>>
-  implements
-    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Cell, Boolean>
+  extends SharedReporterFactory<Vessel, Cell, Boolean>
 {
 
   private final ComponentSource<
@@ -63,23 +63,21 @@ public class FishingAtCellIsPermittedFactory
   > gear;
 
   private final Factory<
-    ? super AgentScope<Vessel>,
+    ? super SimulationScope<?>,
     ? extends Regulations<? super ExtendedFishingAction>
   > regulations;
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
+    ? super SimulationScope<?>,
     ? super Vessel,
     ? super Cell,
     ? extends LocalDateTime
   > expectedStartOfFishingAtCell;
 
   @Override
-  protected Reporter<Vessel, Cell, Boolean> newInstance(
-    final AgentScope<Vessel> scope
-  ) {
+  protected Reporter<Vessel, Cell, Boolean> newInstance(final Scope scope) {
     return new FishingAtCellIsPermitted(
-      resolve(gear, scope),
+      componentFromContext(gear),
       resolve(regulations, scope).get(),
       resolve(expectedStartOfFishingAtCell, scope).get()
     );

@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.Duration;
 import org.joda.money.Money;
@@ -31,6 +32,8 @@ import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.trips.LastFishingTripStart;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -134,15 +137,19 @@ public final class Factories {
   }
 
   /**
-   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for
-   *         a {@link HasStartedFishingTripToday}, one per vessel, registered
-   *         on the vessel's event manager as it is built; share one between
-   *         the components that read it, so that a component built later
-   *         reads the same record
+   * @param lastFishingTripStart the record of the vessel's last fishing trip
+   *                             start, looked up on the vessel asked about
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link HasStartedFishingTripToday}
    * @see HasStartedFishingTripToday
    */
-  public static HasStartedFishingTripTodayFactory hasStartedFishingTripToday() {
-    return new HasStartedFishingTripTodayFactory();
+  public static HasStartedFishingTripTodayFactory hasStartedFishingTripToday(
+    final ComponentSource<
+      ? super AgentScope<Vessel>,
+      ? extends LastFishingTripStart
+    > lastFishingTripStart
+  ) {
+    return new HasStartedFishingTripTodayFactory(lastFishingTripStart, clock());
   }
 
   /**
@@ -168,17 +175,17 @@ public final class Factories {
   }
 
   /**
-   * @param hold       the hold to test
+   * @param hold       the hold to test, looked up on the vessel asked about
    * @param proportion the proportion of its capacity, in (0, 1], read for the
    *                   vessel tested, that the hold must have reached
-   * @return a {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link VesselHoldIsFilledTo}
    * @see VesselHoldIsFilledTo
    */
   public static VesselHoldIsFilledToFactory vesselHoldIsFilledTo(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
+      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Void,
       Double
@@ -188,7 +195,7 @@ public final class Factories {
   }
 
   /**
-   * @param hold       the hold to test
+   * @param hold       the hold to test, looked up on the vessel asked about
    * @param proportion the fixed proportion of its capacity, in (0, 1], that
    *                   the hold must have reached
    * @return the same as {@link #vesselHoldIsFilledTo(ComponentSource,
@@ -202,7 +209,7 @@ public final class Factories {
   }
 
   /**
-   * @param hold the hold to test
+   * @param hold the hold to test, looked up on the vessel asked about
    * @return the same as {@link #vesselHoldIsFilledTo(ComponentSource, double)}
    *         at the whole capacity
    */
@@ -330,11 +337,12 @@ public final class Factories {
   }
 
   /**
-   * @param component    the component to read
+   * @param component    the component to read, looked up on the vessel asked
+   *                     about
    * @param propertyPath the dotted path of properties to follow from the
    *                     component, e.g. {@code "availableCapacityInKg"} of a
    *                     hold
-   * @return a {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ComponentProperty} of a vessel
    * @see ComponentPropertyFactory
    */

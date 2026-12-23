@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.regulations.predicates;
 import static lombok.AccessLevel.PACKAGE;
 
 import java.time.LocalDateTime;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
@@ -48,13 +48,17 @@ import uk.ac.ox.poseidon.regulations.Regulations;
  * how long a given set or haul will take, so they plan with the expected one.
  * A fishing action expected to run into a closure is refused here; one that
  * actually runs longer than expected is not this checker's concern.
+ * <p>
+ * The vessel must have the gear this was built with. Where its behaviour may
+ * not have built it, list it among the additional components of the vessel's
+ * specification.
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class FishingAtCellIsPermitted
   implements Reporter<Vessel, Cell, Boolean>
 {
 
-  private final Supplier<? extends Gear> gear;
+  private final Function<? super Vessel, ? extends Gear> gear;
   private final Regulations<? super ExtendedFishingAction> regulations;
   private final Reporter<
     ? super Vessel,
@@ -75,7 +79,7 @@ public class FishingAtCellIsPermitted
         vessel,
         expectedStartOfFishingAtCell.apply(vessel, fishingCell),
         fishingCell,
-        gear.get()
+        gear.apply(vessel)
       )
     );
   }

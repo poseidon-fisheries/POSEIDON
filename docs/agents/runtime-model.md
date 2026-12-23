@@ -12,10 +12,11 @@ or the global factory according to the factory's level, and each holds one
 at once. The same factory object given to several inputs shares its component at
 that level: one hold per vessel, one market grid per simulation. A copy made by
 derivation builds its own, so two things take two variables. A variable given to
-a factory always means its owner's component; there is no lookup of another
-vessel's component. A `Components` keeps one stack of the teardowns registered
-by its owner's builds and runs it in reverse order when its owner ends; nothing
-is dropped earlier, so teardowns are not tracked per component.
+a factory means its owner's component, or, in a reporter, that of the vessel the
+reporter is asked about (see "Vessel components"). A `Components` keeps one
+stack of the teardowns registered by its owner's builds and runs it in reverse
+order when its owner ends; nothing is dropped earlier, so teardowns are not
+tracked per component.
 
 ## Levels and scopes
 
@@ -49,6 +50,14 @@ held per vessel while each entry is held at its own level. A factory holding a
 contextualising input, at any depth, is built in the scope it is asked in, so
 that `filteredAllocator(«nearHome»)` in a vessel's scope needs that vessel even
 when `homePort()` is global.
+
+A `SharedReporterFactory` is a derived factory for a reporter. Its build
+receives a plain `Scope`, and its own `resolve` takes only an input that is
+every run's or one run's, and refuses any other when the reporter is built. A
+property typed on an `AgentScope` is not an input: the reporter looks it up on
+the agent it is asked about (see "Vessel components"), so it does not count
+towards the level: `travelTimeToCell(engine, pathLengthCalculator)` has the
+level of its path-length calculator, though each vessel has its own engine.
 
 Components are obtained through `resolve`; `ComponentFactory.get(scope)` is
 package-private and called only by `Components` and core's scope code.
@@ -84,10 +93,26 @@ until the vessel exits, whether or not a selector currently selects it. There is
 no component of a different kind and no name for one: a consumer is given the
 factory, as an input, and obtains it in its own build with
 `resolve(factory, scope)`. For example, `fishing(gear, hold, fuelTank, ...)` and
-`refuel(fuelTank, ...)` take factories, and
-`componentProperty(hold, "availableCapacityInKg")` reads its own vessel's hold.
-A reader of a vessel's component is vessel-level and resolves its own vessel's;
-model code has no lookup of another vessel's component.
+`refuel(fuelTank, ...)` take factories.
+
+A reporter that reads a vessel's component looks it up on the vessel it is asked
+about, with `componentFromContext(source)`, each time it is asked:
+`componentProperty(hold, "availableCapacityInKg")` reads that vessel's hold, and
+`expectedFishingEventDuration(gear)`, over a selector, reads that vessel's
+current selection. The lookup never builds, so asking gives a vessel nothing. A
+source whose component is not a vessel's own (shared by a run or by every run,
+or at a level that depends on who asks) is refused when the reporter is built. A
+vessel without the component stops the run, with an error naming the vessel and
+the source.
+
+> Every vessel a reporter is asked about must have the components the reporter
+> reads. A vessel absent since its creation, or one that has never selected the
+> behaviour that uses a component, has not built it: list the component among
+> the specification's additional components, or ask only vessels that have it.
+
+For example, only `hasStartedFishingTripToday(lastFishingTripStart)` reads a
+vessel's `lastFishingTripStart()`, so nothing builds it unless the specification
+lists it.
 
 A component's history starts when it is built: at the vessel's creation for what
 the vessel is made of from the start (its additional components and its starting
@@ -106,8 +131,9 @@ level; each selector walks the chain itself, so the order selectors are
 re-selected in does not matter. A value it does not list leaves no selection:
 for the behaviour, the vessel is then absent, so the behaviour's listing states
 which values the model covers; for any other selector, `get()` on its supplier
-throws, naming the vessel, the attribute, its value and the selector. Resolving
-a selector builds the entry its vessel's current attributes match, so its errors
+throws, naming the vessel, the selector, the attribute that no entry matched (a
+nested selector's own, if the chain stops there) and its value. Resolving a
+selector builds the entry its vessel's current attributes match, so its errors
 surface when the vessel is built. The supplier `resolve` returns for a selector
 reads the current selection on each `get()` and never builds.
 
@@ -128,8 +154,7 @@ entries.
 
 The GUI's regulation grid finds the gear's factory in the scenario by its
 address, and reads that factory's entry in each present vessel's `Components` by
-reflection: a documented workaround for an unsettled overlay design, since the
-model has no lookup of another vessel's component.
+reflection.
 
 ## Vessel creation
 

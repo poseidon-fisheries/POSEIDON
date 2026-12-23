@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.fishing.travel;
 
 import java.time.Duration;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -37,11 +37,15 @@ import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 /**
  * How long a vessel takes to travel from its current cell to a cell, at its
  * cruising speed. The vessel's cell and cruising speed are read at each call.
+ * <p>
+ * The vessel must have the engine this was built with. Where its behaviour may
+ * not have built it, list it among the additional components of the vessel's
+ * specification.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class TravelTimeToCell implements Reporter<Vessel, Cell, Duration> {
 
-  private final @NonNull Supplier<? extends Engine> engine;
+  private final @NonNull Function<? super Vessel, ? extends Engine> engine;
   private final @NonNull PathLengthCalculator pathLengthCalculator;
 
   /**
@@ -54,7 +58,7 @@ public class TravelTimeToCell implements Reporter<Vessel, Cell, Duration> {
   public Duration apply(final Vessel vessel, final Cell cell) {
     return DistanceCalculator.travelDuration(
       pathLengthCalculator.lengthInKm(vessel.getCell(), cell),
-      engine.get().getCruisingSpeedInKph()
+      engine.apply(vessel).getCruisingSpeedInKph()
     );
   }
 }

@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import java.util.function.Supplier;
+import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -32,12 +32,16 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 /**
  * Whether a vessel's hold is filled to a proportion of its capacity, read on
  * every call: the proportion is a live parameter of the vessel.
+ * <p>
+ * The vessel must have the hold this was built with. Where its behaviour may
+ * not have built it, list it among the additional components of the vessel's
+ * specification.
  */
 @RequiredArgsConstructor
 public class VesselHoldIsFilledTo implements Reporter<Vessel, Object, Boolean> {
 
   @NonNull
-  private final Supplier<? extends Hold> hold;
+  private final Function<? super Vessel, ? extends Hold> hold;
 
   @NonNull
   private final Reporter<? super Vessel, ? super Void, Double> proportion;
@@ -49,6 +53,6 @@ public class VesselHoldIsFilledTo implements Reporter<Vessel, Object, Boolean> {
    */
   @Override
   public Boolean apply(final Vessel vessel, final Object argument) {
-    return hold.get().isFilledTo(proportion.apply(vessel, null));
+    return hold.apply(vessel).isFilledTo(proportion.apply(vessel, null));
   }
 }

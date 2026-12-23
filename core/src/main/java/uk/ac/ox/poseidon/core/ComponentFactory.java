@@ -153,6 +153,14 @@ public abstract class ComponentFactory<
   }
 
   /**
+   * @return whether this factory's level depends on the scope that asks, so
+   *         that the factory alone does not say whose its product is
+   */
+  boolean levelDependsOnAskingScope() {
+    return false;
+  }
+
+  /**
    * @param scope the scope being resolved against, of exactly this factory's
    *              level
    * @return a freshly built {@code C}, called at most once per owner

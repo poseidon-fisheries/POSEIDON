@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -46,7 +46,7 @@ final class DepartureNowTest {
     when(vessel.getAttributes()).thenReturn(Map.of());
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     final Gear gear = mock(Gear.class);
-    final Supplier<Gear> gearComponent = () -> gear;
+    final Function<Vessel, Gear> gearComponent = _ -> gear;
 
     final DepartureAction action = new DepartureNow(
       gearComponent,

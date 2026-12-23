@@ -34,7 +34,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -73,7 +73,7 @@ class FishingAtCellIsPermittedTest {
 
   private final Vessel vessel = mock(Vessel.class);
   private final Gear gear = mock(Gear.class);
-  private final Supplier<Gear> gearComponent = () -> gear;
+  private final Function<Vessel, Gear> gearComponent = _ -> gear;
 
   @BeforeEach
   void setUp() {
@@ -124,7 +124,7 @@ class FishingAtCellIsPermittedTest {
   }
 
   @Test
-  void readsTheStartForTheVesselAndCellGiven() {
+  void readsTheStartAndTheGearForTheVesselAndCellGiven() {
     final Vessel otherVessel = mock(Vessel.class);
     when(otherVessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     final Gear otherGear = mock(Gear.class);
@@ -145,18 +145,13 @@ class FishingAtCellIsPermittedTest {
         .plusHours(startingVessel == vessel ? 0 : 10)
         .plusHours(cell.getX());
     final FishingAtCellIsPermitted checker = new FishingAtCellIsPermitted(
-      gearComponent,
-      checked::add,
-      start
-    );
-    final FishingAtCellIsPermitted otherChecker = new FishingAtCellIsPermitted(
-      () -> otherGear,
+      fishingVessel -> fishingVessel == vessel ? gear : otherGear,
       checked::add,
       start
     );
 
     checker.apply(vessel, CANDIDATE);
-    otherChecker.apply(otherVessel, otherCell);
+    checker.apply(otherVessel, otherCell);
 
     assertThat(checked)
       .extracting(ExtendedFishingAction::getAgent)

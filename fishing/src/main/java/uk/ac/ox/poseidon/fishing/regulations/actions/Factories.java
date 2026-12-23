@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
+
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -35,14 +37,15 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param gear the gear the vessel departs with
-   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   * @param gear the gear the vessel departs with, looked up on the vessel asked
+   *             about
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DepartureNow}
    * @see DepartureNow
    */
   public static DepartureNowFactory departureNow(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear
   ) {
-    return new DepartureNowFactory(gear);
+    return new DepartureNowFactory(gear, clock());
   }
 }

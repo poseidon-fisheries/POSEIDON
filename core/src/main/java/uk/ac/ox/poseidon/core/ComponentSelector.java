@@ -72,6 +72,18 @@ public final class ComponentSelector<
     return selectedFactory(attributes) != null;
   }
 
+  /**
+   * @param attributes attributes for which {@link #hasEntryFor} is false
+   * @return the attribute without a matching entry: this selector's, or that of
+   *         the innermost selector these attributes reach
+   */
+  String unmatchedAttribute(final Map<String, ?> attributes) {
+    return entries.get(attributes.get(attribute)) instanceof
+      final ComponentSelector<?, ?> nestedSelector
+      ? nestedSelector.unmatchedAttribute(attributes)
+      : attribute;
+  }
+
   ComponentFactory<?, ?, ?> selectedFactory(final Map<String, ?> attributes) {
     return switch (entries.get(attributes.get(attribute))) {
       case null -> null;

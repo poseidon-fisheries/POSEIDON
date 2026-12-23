@@ -22,32 +22,38 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
-import java.util.function.Supplier;
+import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Agent;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /**
- * Reads the held plan's initial destination whether or not its departure
- * has passed. Throws only when no plan is held.
+ * Reads an agent's held plan's initial destination whether or not its departure
+ * has passed. Throws when no plan is held.
+ * <p>
+ * The agent must have the trip planner this was built with. Where its behaviour
+ * may not have built it, list it among the additional components of the agent's
+ * specification.
  *
- * @param <C> the context type
+ * @param <C> the type of the agent asked about
  * @param <D> the destination type
  */
 @RequiredArgsConstructor
 public class PlannedInitialDestination<
-  C,
+  C extends Agent,
   D extends Destination
 > implements Reporter<C, Object, D> {
 
-  private final @NonNull Supplier<
+  private final @NonNull Function<
+    ? super C,
     ? extends TripPlanner<? extends TripPlan<? extends D>>
   > tripPlanner;
 
   /** @throws IllegalStateException if no plan is held */
   @Override
   public D apply(final C context, final Object argument) {
-    return tripPlanner.get().requirePlan().getInitialDestination();
+    return tripPlanner.apply(context).requirePlan().getInitialDestination();
   }
 }

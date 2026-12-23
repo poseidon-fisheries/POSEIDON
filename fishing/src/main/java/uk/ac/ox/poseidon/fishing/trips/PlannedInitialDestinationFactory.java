@@ -22,27 +22,26 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Agent;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
-import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SharedReporterFactory;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link PlannedInitialDestination},
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link PlannedInitialDestination},
  * built via {@link Factories#plannedInitialDestination(ComponentSource)}.
  *
- * @param <S> the scope type
- * @param <C> the context type
+ * @param <C> the type of the agent asked about
  * @param <D> the destination type
  */
 @Getter
@@ -51,21 +50,17 @@ import uk.ac.ox.poseidon.geography.Destination;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PlannedInitialDestinationFactory<
-    S extends Scope,
-    C,
-    D extends Destination
-  >
-  extends DerivedLevelFactory<S, Reporter<C, Object, D>>
-  implements ReporterFactory<S, C, Object, D>
-{
+  C extends Agent,
+  D extends Destination
+> extends SharedReporterFactory<C, Object, D> {
 
   private final @NonNull ComponentSource<
-    ? super S,
+    ? super AgentScope<C>,
     ? extends TripPlanner<? extends TripPlan<? extends D>>
   > tripPlanner;
 
   @Override
-  protected PlannedInitialDestination<C, D> newInstance(final S scope) {
-    return new PlannedInitialDestination<>(resolve(tripPlanner, scope));
+  protected PlannedInitialDestination<C, D> newInstance(final Scope scope) {
+    return new PlannedInitialDestination<>(componentFromContext(tripPlanner));
   }
 }

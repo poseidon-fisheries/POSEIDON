@@ -22,24 +22,25 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SharedReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
- * A {@link AgentLevelFactory} counterpart of {@link DepartureNow},
+ * A {@link DerivedLevelFactory} counterpart of {@link DepartureNow},
  * built via {@link Factories#departureNow}.
  */
 @Getter
@@ -48,14 +49,7 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 @AllArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class DepartureNowFactory
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, DepartureAction>>
-  implements
-    ReporterFactory<
-      AgentScope<? extends Vessel>,
-      Vessel,
-      Object,
-      DepartureAction
-    >
+  extends SharedReporterFactory<Vessel, Object, DepartureAction>
 {
 
   private final ComponentSource<
@@ -63,13 +57,15 @@ public class DepartureNowFactory
     ? extends Gear
   > gear;
 
+  private final Factory<? super SimulationScope<?>, ? extends Clock> clock;
+
   @Override
   protected Reporter<Vessel, Object, DepartureAction> newInstance(
-    final AgentScope<Vessel> scope
+    final Scope scope
   ) {
     return new DepartureNow(
-      resolve(gear, scope),
-      resolve(clock(), scope).get()
+      componentFromContext(gear),
+      resolve(clock, scope).get()
     );
   }
 }

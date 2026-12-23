@@ -199,16 +199,6 @@ public final class Factories {
   }
 
   /**
-   * Runs a reporter for another agent, in a test relating the agent a call is
-   * for to another agent, such as a friendship condition:
-   * {@code condition(other(homePort()), equal(homePort()))} holds when the
-   * other vessel's home port is the vessel's. A reporter used there without it
-   * runs for the agent the call is for.
-   * <p>
-   * The reporter must be buildable in the simulation's scope: one that holds
-   * or reads an agent's state, such as a per-vessel component, does not
-   * compile here.
-   *
    * @param reporter the reporter to run for the other agent
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
    *         {@link Other}

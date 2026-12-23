@@ -205,13 +205,11 @@ class TripPlanningTest {
     );
     assertThat(
       (
-        (PlannedInitialDestinationFactory<?, ?, ?>) components.get(2)
+        (PlannedInitialDestinationFactory<?, ?>) components.get(2)
       ).getTripPlanner()
     ).isSameAs(planner);
     assertThat(
-      (
-        (PlannedDepartureDateTimeFactory<?, ?>) components.get(3)
-      ).getTripPlanner()
+      ((PlannedDepartureDateTimeFactory<?>) components.get(3)).getTripPlanner()
     ).isSameAs(planner);
   }
 

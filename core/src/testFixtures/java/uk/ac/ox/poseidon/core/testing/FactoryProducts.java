@@ -48,7 +48,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.DynamicTest;
+import uk.ac.ox.poseidon.core.Agent;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentFactory;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
@@ -60,7 +64,8 @@ import uk.ac.ox.poseidon.core.Scope;
  * Checks that every concrete factory of a package builds a product rather than
  * null. It builds each factory through its Lombok builder, with a mock for each
  * input (a mocked factory resolves to a mock of what it produces), and resolves
- * it in a scope.
+ * it in a scope. An input typed on an agent's scope is given a source that is
+ * an agent's, since a reporter that looks it up on its agent refuses any other.
  */
 public final class FactoryProducts {
 
@@ -145,7 +150,9 @@ public final class FactoryProducts {
       final Type produced = TypeToken.of(type)
         .resolveType(ComponentSource.class.getTypeParameters()[1])
         .getType();
-      if (raw == ComponentSource.class || raw == Factory.class) {
+      if (raw == ComponentSource.class && isAgentLevel(type)) {
+        argument = new PerAgentFactory<>(argumentOf(produced));
+      } else if (raw == ComponentSource.class || raw == Factory.class) {
         argument = globally(argumentOf(produced));
       } else if (raw == ReporterFactory.class) {
         argument = globalReporter((Reporter<?, ?, ?>) argumentOf(produced));
@@ -170,6 +177,18 @@ public final class FactoryProducts {
     return argument;
   }
 
+  private static boolean isAgentLevel(final Type sourceType) {
+    return (
+      TypeToken.of(sourceType)
+          .resolveType(ComponentSource.class.getTypeParameters()[0])
+          .getType() instanceof
+        final WildcardType scope &&
+      Arrays.stream(scope.getLowerBounds()).anyMatch(
+        bound -> rawClass(bound) == AgentScope.class
+      )
+    );
+  }
+
   private static Class<?> mockable(final Class<?> type) {
     return type.isSealed() ? mockable(type.getPermittedSubclasses()[0]) : type;
   }
@@ -188,5 +207,19 @@ public final class FactoryProducts {
       raw = Object.class;
     }
     return raw;
+  }
+
+  @RequiredArgsConstructor
+  private static final class PerAgentFactory<P> extends AgentLevelFactory<
+    Agent,
+    P
+  > {
+
+    private final P object;
+
+    @Override
+    protected P newInstance(final AgentScope<Agent> scope) {
+      return object;
+    }
   }
 }

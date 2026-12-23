@@ -23,26 +23,34 @@
 package uk.ac.ox.poseidon.fishing.trips;
 
 import java.time.LocalDateTime;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Agent;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * Reads the held plan's departure date-time whether or not its departure
- * has passed. Throws only when no plan is held.
+ * Reads an agent's held plan's departure date-time whether or not its departure
+ * has passed. Throws when no plan is held.
+ * <p>
+ * The agent must have the trip planner this was built with. Where its behaviour
+ * may not have built it, list it among the additional components of the agent's
+ * specification.
  *
- * @param <C> the context type
+ * @param <C> the type of the agent asked about
  */
 @RequiredArgsConstructor
-public class PlannedDepartureDateTime<C> implements
+public class PlannedDepartureDateTime<C extends Agent> implements
   Reporter<C, Object, LocalDateTime> {
 
-  private final @NonNull Supplier<? extends TripPlanner<?>> tripPlanner;
+  private final @NonNull Function<
+    ? super C,
+    ? extends TripPlanner<?>
+  > tripPlanner;
 
   /** @throws IllegalStateException if no plan is held */
   @Override
   public LocalDateTime apply(final C context, final Object argument) {
-    return tripPlanner.get().requirePlan().getDepartureDateTime();
+    return tripPlanner.apply(context).requirePlan().getDepartureDateTime();
   }
 }

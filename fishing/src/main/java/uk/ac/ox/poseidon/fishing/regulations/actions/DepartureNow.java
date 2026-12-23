@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
-import java.util.function.Supplier;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -30,17 +30,21 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
- * Builds a {@link DepartureAction departure action} for the vessel's current
- * gear at the current time.
+ * Builds a {@link DepartureAction departure action} for the current gear of the
+ * vessel asked about at the current time.
+ * <p>
+ * The vessel must have the gear this was built with. Where its behaviour may
+ * not have built it, list it among the additional components of the vessel's
+ * specification.
  */
 @RequiredArgsConstructor
 public class DepartureNow implements Reporter<Vessel, Object, DepartureAction> {
 
-  private final Supplier<? extends Gear> gear;
+  private final Function<? super Vessel, ? extends Gear> gear;
   private final Clock clock;
 
   @Override
   public DepartureAction apply(final Vessel vessel, final Object argument) {
-    return new DepartureAction(vessel, clock.now(), gear.get());
+    return new DepartureAction(vessel, clock.now(), gear.apply(vessel));
   }
 }

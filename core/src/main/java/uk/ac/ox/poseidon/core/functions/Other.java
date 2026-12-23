@@ -31,7 +31,15 @@ import uk.ac.ox.poseidon.core.Reporter;
  * for (the context) to another agent (the input), it runs the given reporter
  * with that other agent as its context, and ignores its own context. A
  * reporter used there without it runs for the agent the call is for, so the
- * other agent is always named. Built via {@link Factories#other}.
+ * other agent is always named:
+ * {@code condition(other(homePort()), equal(homePort()))} holds when the other
+ * agent's home port is the context's. Built via {@link Factories#other}.
+ * <p>
+ * The reporter is built for the simulation, not for an agent. One that is an
+ * agent's would answer with that agent's state when run for another: it does
+ * not compile if its factory is typed on an agent's scope, and is refused when
+ * resolved otherwise. One that looks up a component on the agent it is asked
+ * about reads the other agent's.
  *
  * @param <A> the type of the agents related
  * @param <R> the type of the result

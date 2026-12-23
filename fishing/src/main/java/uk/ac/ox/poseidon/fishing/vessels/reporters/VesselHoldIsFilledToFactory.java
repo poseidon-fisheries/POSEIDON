@@ -22,24 +22,26 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SharedReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 /**
- * A {@link AgentLevelFactory} counterpart of {@link VesselHoldIsFilledTo},
- * built via {@link Factories#vesselHoldIsFilledTo}.
+ * A {@link DerivedLevelFactory} counterpart of {@link VesselHoldIsFilledTo},
+ * built via
+ * {@link Factories Factories.vesselHoldIsFilledTo(...)/Factories.vesselHoldIsFull(...)}.
  */
 @Getter
 @ToString
@@ -47,9 +49,7 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class VesselHoldIsFilledToFactory
-  extends AgentLevelFactory<Vessel, Reporter<Vessel, Object, Boolean>>
-  implements
-    ReporterFactory<AgentScope<? extends Vessel>, Vessel, Object, Boolean>
+  extends SharedReporterFactory<Vessel, Object, Boolean>
 {
 
   private final ComponentSource<
@@ -57,18 +57,16 @@ public class VesselHoldIsFilledToFactory
     ? extends Hold
   > hold;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
+    ? super SimulationScope<?>,
     ? super Vessel,
     ? super Void,
     Double
   > proportion;
 
   @Override
-  protected Reporter<Vessel, Object, Boolean> newInstance(
-    final AgentScope<Vessel> scope
-  ) {
+  protected Reporter<Vessel, Object, Boolean> newInstance(final Scope scope) {
     return new VesselHoldIsFilledTo(
-      resolve(hold, scope),
+      componentFromContext(hold),
       resolve(proportion, scope).get()
     );
   }

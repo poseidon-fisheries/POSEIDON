@@ -33,10 +33,8 @@ import si.uom.quantity.VolumetricFlowRate;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -298,14 +296,15 @@ public final class Factories {
   }
 
   /**
-   * @param gear the gear whose expected fishing-event duration to read
-   * @return a {@link DerivedLevelFactory} for an
+   * @param gear the gear whose expected fishing-event duration to read, looked
+   *             up on the vessel asked about
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link ExpectedFishingEventDuration}
    * @see ExpectedFishingEventDuration
    */
-  public static <S extends Scope> ExpectedFishingEventDurationFactory<S> expectedFishingEventDuration(
-    final ComponentSource<? super S, ? extends Gear> gear
+  public static ExpectedFishingEventDurationFactory expectedFishingEventDuration(
+    final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear
   ) {
-    return new ExpectedFishingEventDurationFactory<>(gear);
+    return new ExpectedFishingEventDurationFactory(gear);
   }
 }

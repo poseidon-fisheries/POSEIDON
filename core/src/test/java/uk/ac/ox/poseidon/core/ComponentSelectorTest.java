@@ -100,9 +100,8 @@ class ComponentSelectorTest {
     assertThatThrownBy(outerFirst::get)
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("test agent")
-      .hasMessageContaining("gear")
-      .hasMessageContaining("trawl")
-      .hasMessageContaining("ComponentSelector");
+      .hasMessageContaining("ComponentSelector(attribute=gear)")
+      .hasMessageContaining("attribute port = C");
   }
 
   @Test

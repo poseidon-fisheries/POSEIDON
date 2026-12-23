@@ -74,6 +74,11 @@ public abstract class ContextLevelFactory<
   }
 
   @Override
+  final boolean levelDependsOnAskingScope() {
+    return true;
+  }
+
+  @Override
   protected final Class<? extends Scope> scopeClass() {
     throw new UnsupportedOperationException(
       "Context-level factories take the level of the asking scope"

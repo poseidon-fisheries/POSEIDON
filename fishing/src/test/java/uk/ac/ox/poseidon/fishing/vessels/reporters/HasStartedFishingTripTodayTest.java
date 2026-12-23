@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
+import uk.ac.ox.poseidon.fishing.trips.LastFishingTripStart;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -39,12 +40,14 @@ class HasStartedFishingTripTodayTest {
   private static final LocalDateTime NOW = LocalDateTime.of(2026, 3, 10, 19, 0);
 
   private final Vessel vessel = mock(Vessel.class);
+  private final LastFishingTripStart lastFishingTripStart =
+    new LastFishingTripStart();
   private final HasStartedFishingTripToday hasStartedFishingTripToday =
-    new HasStartedFishingTripToday(() -> NOW);
+    new HasStartedFishingTripToday(_ -> lastFishingTripStart, () -> NOW);
   private final EventManager eventManager = new SimpleEventManager();
 
   {
-    eventManager.addListener(hasStartedFishingTripToday);
+    eventManager.addListener(lastFishingTripStart);
   }
 
   @Test

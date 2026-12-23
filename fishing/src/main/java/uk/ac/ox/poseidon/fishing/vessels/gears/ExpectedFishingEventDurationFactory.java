@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.gears;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.Duration;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -31,33 +29,34 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
-import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SharedReporterFactory;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of
  * {@link ExpectedFishingEventDuration}, built via
  * {@link Factories#expectedFishingEventDuration(ComponentSource)}.
- *
- * @param <S> the scope type
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ExpectedFishingEventDurationFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, Object, Duration>>
-  implements ReporterFactory<S, Object, Object, Duration>
+public class ExpectedFishingEventDurationFactory
+  extends SharedReporterFactory<Vessel, Object, Duration>
 {
 
-  private final @NonNull ComponentSource<? super S, ? extends Gear> gear;
+  private final @NonNull ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends Gear
+  > gear;
 
   @Override
-  protected ExpectedFishingEventDuration newInstance(final S scope) {
-    return new ExpectedFishingEventDuration(resolve(gear, scope));
+  protected ExpectedFishingEventDuration newInstance(final Scope scope) {
+    return new ExpectedFishingEventDuration(componentFromContext(gear));
   }
 }

@@ -37,11 +37,6 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 /**
  * A {@link SimulationLevelFactory} counterpart of {@link Other}, built via
  * {@link Factories#other(ReporterFactory)}.
- * <p>
- * It takes only a reporter whose factory can be built in the simulation's
- * scope, so the compiler refuses one that holds or reads an agent's state,
- * even inside a composition: built for one agent, such a reporter would answer
- * with that agent's state when run for another.
  *
  * @param <A> the type of the agents related
  * @param <R> the type of the result

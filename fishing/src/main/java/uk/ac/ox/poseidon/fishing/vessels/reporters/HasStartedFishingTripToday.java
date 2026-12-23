@@ -22,51 +22,40 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import java.time.LocalDate;
+import java.util.function.Function;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.events.Listener;
-import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
+import uk.ac.ox.poseidon.fishing.trips.LastFishingTripStart;
+import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * Holds when its vessel has started a fishing trip on the current calendar
- * date. It listens to its vessel's fishing trip starts, keeping the date of the
- * last one, so it must be registered on that vessel's event manager, from
- * before the vessel's first trip. It answers for that vessel alone and ignores
- * its context. Never holds while its vessel has started no fishing trip.
+ * Holds when a vessel has started a fishing trip on the current calendar date.
+ * It reads the vessel's {@link LastFishingTripStart}, so it never holds for a
+ * vessel that has started no fishing trip.
+ * <p>
+ * The vessel must have the last fishing trip start this was built with. List it
+ * among the additional components of the vessel's specification: nothing else
+ * builds it, and it must be there before the vessel's first trip.
  */
 @RequiredArgsConstructor
 public class HasStartedFishingTripToday
-  implements Reporter<Object, Object, Boolean>, Listener<FishingTripStartEvent>
+  implements Reporter<Vessel, Object, Boolean>
 {
 
-  /** The clock, which gives the current date. */
-  @NonNull
-  private final Clock clock;
-
-  /**
-   * The date the vessel's last fishing trip started, or {@code null} if it
-   * has started none.
-   */
-  private LocalDate lastFishingTripStartDate;
+  private final @NonNull Function<
+    ? super Vessel,
+    ? extends LastFishingTripStart
+  > lastFishingTripStart;
+  private final @NonNull Clock clock;
 
   @Override
-  public Class<FishingTripStartEvent> getEventClass() {
-    return FishingTripStartEvent.class;
-  }
-
-  @Override
-  public void receive(final FishingTripStartEvent event) {
-    lastFishingTripStartDate = event.getStartDateTime().toLocalDate();
-  }
-
-  @Override
-  public Boolean apply(final Object context, final Object argument) {
-    return (
-      lastFishingTripStartDate != null &&
-      lastFishingTripStartDate.equals(clock.now().toLocalDate())
-    );
+  public Boolean apply(final Vessel vessel, final Object argument) {
+    return lastFishingTripStart
+      .apply(vessel)
+      .getDate()
+      .filter(date -> date.equals(clock.now().toLocalDate()))
+      .isPresent();
   }
 }

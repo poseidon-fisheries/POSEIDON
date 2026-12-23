@@ -22,29 +22,27 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.ComponentSource;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SharedReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.fishing.trips.LastFishingTripStart;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * An {@link AgentLevelFactory} counterpart of
- * {@link HasStartedFishingTripToday}, which it registers on the vessel's event
- * manager. Each vessel gets one, kept for the vessel's life, so the date of its
- * last fishing trip is retained across behaviour changes, such as
- * its behaviour after a change of gear. A consumer contextualises it in its
- * vessel's scope; it cannot be built for another vessel's, so
- * {@code other(...)} refuses it. Built via
- * {@link Factories#hasStartedFishingTripToday()}.
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link HasStartedFishingTripToday}, built via
+ * {@link Factories#hasStartedFishingTripToday(ComponentSource)}.
  */
 @Getter
 @ToString
@@ -52,18 +50,21 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class HasStartedFishingTripTodayFactory
-  extends AgentLevelFactory<Vessel, Reporter<Object, Object, Boolean>>
-  implements
-    ReporterFactory<AgentScope<? extends Vessel>, Object, Object, Boolean>
+  extends SharedReporterFactory<Vessel, Object, Boolean>
 {
 
+  private final ComponentSource<
+    ? super AgentScope<Vessel>,
+    ? extends LastFishingTripStart
+  > lastFishingTripStart;
+
+  private final Factory<? super SimulationScope<?>, ? extends Clock> clock;
+
   @Override
-  protected Reporter<Object, Object, Boolean> newInstance(
-    final AgentScope<Vessel> scope
-  ) {
-    final HasStartedFishingTripToday hasStartedFishingTripToday =
-      new HasStartedFishingTripToday(resolve(clock(), scope).get());
-    addListener(scope, hasStartedFishingTripToday);
-    return hasStartedFishingTripToday;
+  protected Reporter<Vessel, Object, Boolean> newInstance(final Scope scope) {
+    return new HasStartedFishingTripToday(
+      componentFromContext(lastFishingTripStart),
+      resolve(clock, scope).get()
+    );
   }
 }

@@ -100,6 +100,29 @@ public final class Components {
     return selection;
   }
 
+  /**
+   * Finds the component this owner already has from a source, and builds
+   * nothing.
+   *
+   * @param source the source of the component
+   * @return the component held for a factory, or the one currently selected by
+   *         a selector; {@code null} if this owner has never resolved
+   *         {@code source}
+   * @throws IllegalStateException if this {@code Components} has ended, or if
+   *                               {@code source} is a selector without a
+   *                               current selection
+   */
+  @SuppressWarnings("unchecked")
+  <C> C getCurrentComponent(final ComponentSource<?, ? extends C> source) {
+    checkNotEnded();
+    final Object componentOrSelection = components.get(source);
+    return (C) (
+      source instanceof ComponentSelector && componentOrSelection != null
+        ? ((Selection<?>) componentOrSelection).get()
+        : componentOrSelection
+    );
+  }
+
   void reselect() {
     checkNotEnded();
     // A newly built component may resolve another selector. That selector
@@ -116,17 +139,27 @@ public final class Components {
     private final ComponentSelector<?, ? extends C> selector;
     private final AgentScope<?> scope;
     private C component;
+    // The attribute that no entry matched, and its value
+    private String unmatchedAttributeAndValue;
 
     // AgentScope takes its context type only in argument positions. Every
     // entry in the chain can build for this agent.
     @SuppressWarnings("unchecked")
     private void update() {
+      final Map<String, Object> attributes = scope.getAttributes();
       final var factory = (ComponentFactory<
         Scope,
         ?,
         ? extends C
-      >) selector.selectedFactory(scope.getAttributes());
-      component = factory == null ? null : factory.get(scope);
+      >) selector.selectedFactory(attributes);
+      if (factory == null) {
+        component = null;
+        final String attribute = selector.unmatchedAttribute(attributes);
+        unmatchedAttributeAndValue =
+          attribute + " = " + attributes.get(attribute);
+      } else {
+        component = factory.get(scope);
+      }
     }
 
     @Override
@@ -135,13 +168,11 @@ public final class Components {
       final C selection = component;
       if (selection == null) {
         checkNotEnded();
-        final String attribute = selector.getAttribute();
         throw new IllegalStateException(
-          "%s has no selection for %s with attribute %s = %s".formatted(
+          "%s has no selection for %s with attribute %s".formatted(
             scope.getAgentLabel(),
             selector,
-            attribute,
-            scope.getAttributes().get(attribute)
+            unmatchedAttributeAndValue
           )
         );
       }

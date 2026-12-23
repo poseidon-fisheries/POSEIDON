@@ -23,17 +23,19 @@
 package uk.ac.ox.poseidon.fishing.trips;
 
 import java.time.LocalDateTime;
+import uk.ac.ox.poseidon.core.Agent;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.choices.Picker;
 import uk.ac.ox.poseidon.geography.Destination;
 
-/** Factories for trip planning and reporters about trips and their plans. */
+/**
+ * Factories for trip planning, records of trips and reporters about trips and
+ * their plans.
+ */
 public final class Factories {
 
   private Factories() {}
@@ -79,20 +81,20 @@ public final class Factories {
   }
 
   /**
-   * @param tripPlanner the planner whose held plan the reporter reads
-   * @param <S>         the scope type
-   * @param <C>         the context type
+   * @param tripPlanner the planner whose held plan the reporter reads, looked
+   *                    up on the agent asked about
+   * @param <C>         the type of the agent asked about
    * @param <D>         the destination type
-   * @return a {@link DerivedLevelFactory} for a {@link PlannedInitialDestination}
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link PlannedInitialDestination}
    * @see PlannedInitialDestination
    */
   public static <
-    S extends Scope,
-    C,
+    C extends Agent,
     D extends Destination
-  > PlannedInitialDestinationFactory<S, C, D> plannedInitialDestination(
+  > PlannedInitialDestinationFactory<C, D> plannedInitialDestination(
     final ComponentSource<
-      ? super S,
+      ? super AgentScope<C>,
       ? extends TripPlanner<? extends TripPlan<? extends D>>
     > tripPlanner
   ) {
@@ -100,18 +102,27 @@ public final class Factories {
   }
 
   /**
-   * @param tripPlanner the planner whose held plan the reporter reads
-   * @param <S>         the scope type
-   * @param <C>         the context type
-   * @return a {@link DerivedLevelFactory} for a {@link PlannedDepartureDateTime}
+   * @param tripPlanner the planner whose held plan the reporter reads, looked
+   *                    up on the agent asked about
+   * @param <C>         the type of the agent asked about
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link PlannedDepartureDateTime}
    * @see PlannedDepartureDateTime
    */
-  public static <S extends Scope, C> PlannedDepartureDateTimeFactory<
-    S,
-    C
-  > plannedDepartureDateTime(
-    final ComponentSource<? super S, ? extends TripPlanner<?>> tripPlanner
+  public static <C extends Agent> PlannedDepartureDateTimeFactory<C> plannedDepartureDateTime(
+    final ComponentSource<
+      ? super AgentScope<C>,
+      ? extends TripPlanner<?>
+    > tripPlanner
   ) {
     return new PlannedDepartureDateTimeFactory<>(tripPlanner);
+  }
+
+  /**
+   * @return an {@link AgentLevelFactory} for a {@link LastFishingTripStart}
+   * @see LastFishingTripStart
+   */
+  public static LastFishingTripStartFactory lastFishingTripStart() {
+    return new LastFishingTripStartFactory();
   }
 }

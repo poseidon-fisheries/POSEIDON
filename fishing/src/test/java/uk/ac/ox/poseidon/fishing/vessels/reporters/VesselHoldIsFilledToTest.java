@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.build;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselHoldIsFull;
@@ -49,7 +50,7 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.9)).thenReturn(true);
 
     assertThat(
-      new VesselHoldIsFilledTo(() -> hold, (v, _) -> 0.9).apply(vessel, null)
+      new VesselHoldIsFilledTo(_ -> hold, (v, _) -> 0.9).apply(vessel, null)
     ).isTrue();
   }
 
@@ -58,7 +59,7 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.9)).thenReturn(false);
 
     assertThat(
-      new VesselHoldIsFilledTo(() -> hold, (v, _) -> 0.9).apply(vessel, null)
+      new VesselHoldIsFilledTo(_ -> hold, (v, _) -> 0.9).apply(vessel, null)
     ).isFalse();
   }
 
@@ -70,7 +71,7 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.5)).thenReturn(true);
     when(hold.isFilledTo(1.0)).thenReturn(false);
     final var filled = new VesselHoldIsFilledTo(
-      () -> hold,
+      _ -> hold,
       (_, _) -> threshold.get()
     );
     assertThat(filled.apply(vessel, null)).isTrue();
@@ -83,6 +84,7 @@ class VesselHoldIsFilledToTest {
   @Test
   void aFullHoldIsOneFilledToItsWholeCapacity() {
     when(hold.isFilledTo(1.0)).thenReturn(true);
+    build(vessel, holdComponent);
 
     assertThat(
       resolve(vesselHoldIsFull(holdComponent), scopeOf(vessel))

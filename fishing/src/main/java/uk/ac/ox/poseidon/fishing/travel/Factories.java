@@ -30,6 +30,7 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
@@ -43,15 +44,17 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param engine               the engine whose speed gives the travel time
+   * @param engine               the engine whose speed gives the travel time,
+   *                             looked up on the vessel asked about
    * @param pathLengthCalculator measures the path to the cell
-   * @return a {@link ReporterFactory} for a {@link TravelTimeToCell}
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link TravelTimeToCell}
    * @see TravelTimeToCell
    */
   public static TravelTimeToCellFactory travelTimeToCell(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
     final Factory<
-      ? super AgentScope<Vessel>,
+      ? super SimulationScope<?>,
       ? extends PathLengthCalculator
     > pathLengthCalculator
   ) {
@@ -59,15 +62,17 @@ public final class Factories {
   }
 
   /**
-   * @param engine               the engine whose speed gives the travel time
+   * @param engine               the engine whose speed gives the travel time,
+   *                             looked up on the vessel asked about
    * @param pathLengthCalculator measures the path home
-   * @return a {@link ReporterFactory} for a {@link TravelTimeHomeFromCell}
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link TravelTimeHomeFromCell}
    * @see TravelTimeHomeFromCell
    */
   public static TravelTimeHomeFromCellFactory travelTimeHomeFromCell(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
     final Factory<
-      ? super AgentScope<Vessel>,
+      ? super SimulationScope<?>,
       ? extends PathLengthCalculator
     > pathLengthCalculator
   ) {
