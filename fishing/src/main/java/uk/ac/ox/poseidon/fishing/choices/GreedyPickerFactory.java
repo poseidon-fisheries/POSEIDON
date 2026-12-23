@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import ec.util.MersenneTwisterFast;
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,14 +33,11 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 
 /**
  * An {@link AgentLevelFactory} counterpart of {@link GreedyPicker}, built via
- * {@link Factories#greedyPicker(Factory, ReporterFactory)}. It resolves the
- * option values of the agent it is built for and contextualises the
- * eligibility for that agent.
+ * {@link Factories#greedyPicker(Factory, ReporterFactory)}.
  *
  * @param <A> the type of the agents it builds for
  * @param <O> the option type
@@ -51,11 +47,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class GreedyPickerFactory<A, O>
-  extends AgentLevelFactory<A, Reporter<Object, Object, Optional<O>>>
-  implements
-    ReporterFactory<AgentScope<? extends A>, Object, Object, Optional<O>>
-{
+public class GreedyPickerFactory<A, O> extends AgentLevelFactory<A, Picker<O>> {
 
   private final Factory<
     ? super AgentScope<A>,
@@ -73,9 +65,7 @@ public class GreedyPickerFactory<A, O>
   > rng;
 
   @Override
-  protected Reporter<Object, Object, Optional<O>> newInstance(
-    final AgentScope<A> scope
-  ) {
+  protected Picker<O> newInstance(final AgentScope<A> scope) {
     return new GreedyPicker<>(
       resolve(optionValues, scope).get(),
       contextualised(scope, optionEligibilityCriterion),

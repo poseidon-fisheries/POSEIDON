@@ -25,23 +25,20 @@ package uk.ac.ox.poseidon.fishing.choices;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
-import uk.ac.ox.poseidon.core.Reporter;
-import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Factory;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link FallbackPicker}, built
- * via {@link Factories#fallbackPicker(ReporterFactory...)}.
- * @param <S> the scope type
- * @param <A> the context it picks for
+ * An {@link AgentLevelFactory} counterpart of {@link FallbackPicker}, built
+ * via {@link Factories#fallbackPicker(Factory...)}.
+ * @param <A> the agent type
  * @param <O> the option type
  */
 @Getter
@@ -49,18 +46,18 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FallbackPickerFactory<S extends Scope, A, O>
-  extends DerivedLevelFactory<S, Reporter<A, Object, Optional<O>>>
-  implements ReporterFactory<S, A, Object, Optional<O>>
-{
+public class FallbackPickerFactory<
+  A,
+  O
+> extends AgentLevelFactory<A, Picker<O>> {
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<? super S, ? super A, ? super Void, ? extends Optional<O>>
+    Factory<? super AgentScope<A>, ? extends Picker<O>>
   > pickers;
 
   @Override
-  protected FallbackPicker<A, O> newInstance(final S scope) {
+  protected Picker<O> newInstance(final AgentScope<A> scope) {
     return new FallbackPicker<>(
       pickers
         .stream()

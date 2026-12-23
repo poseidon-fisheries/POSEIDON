@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import java.util.Optional;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -38,8 +37,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * @param <C> the type of the vessel the coordinate is read off
  */
 @RequiredArgsConstructor
-public class DestinationAtCoordinate<C> implements
-  Reporter<C, Object, Optional<Cell>> {
+public class DestinationAtCoordinate<C> implements Reporter<C, Object, Cell> {
 
   @NonNull
   private final ModelGrid modelGrid;
@@ -55,12 +53,12 @@ public class DestinationAtCoordinate<C> implements
    *                                  the grid
    */
   @Override
-  public Optional<Cell> apply(final C context, final Object argument) {
+  public Cell apply(final C context, final Object argument) {
     final Coordinate coordinate = new Coordinate(
       longitude.apply(context, null),
       latitude.apply(context, null)
     );
     modelGrid.checkIsInGrid(coordinate);
-    return Optional.of(modelGrid.toCell(coordinate));
+    return modelGrid.toCell(coordinate);
   }
 }

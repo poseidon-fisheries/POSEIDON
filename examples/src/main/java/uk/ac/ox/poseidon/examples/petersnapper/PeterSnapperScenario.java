@@ -66,11 +66,14 @@ import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
 import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
+import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.tasks.landings.Factories.landCatches;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.*;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.basicTripPlanner;
+import static uk.ac.ox.poseidon.fishing.trips.Factories.plannedInitialDestination;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.fixedBiomassProportionGear;
@@ -378,6 +381,8 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       greedyPicker(cellValues, cellIsEligibleAsDestination)
     );
 
+    final var tripPlanner = basicTripPlanner(destinationPicker, now());
+
     final var travelToTripDestination = travelAlongPathTo(
       engine,
       fuelTank,
@@ -388,8 +393,8 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     );
 
     // As in legacy POSEIDON, a vessel departs once it has been at port for 12
-    // hours, counting from its creation for its first trip; if a trip fails
-    // before departing, it tries again an hour later.
+    // hours, counting from its creation for its first trip. If it finds no
+    // destination, it tries again an hour later.
     final var departureDateTime = dateTimeAfter(
       currentPortStayStartDateTime(),
       hours(12)
@@ -402,35 +407,38 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
         checkThat(condition(now(), dateTimeIsBefore(departureDateTime))),
         waitFor(durationBetween(now(), departureDateTime))
       ),
-      makeFishingTrip(
-        destinationPicker,
-        travelToTripDestination,
-        repeatUntilFailure(
-          doSequence(
-            fishing(
-              gear,
-              hold,
-              fuelTank,
-              currentCellFisheable(biomassGrid),
-              proportionallyLimitingBiomassToHold(),
-              uniformDiscardMortality(1)
-            ),
-            checkThat(
-              allOf(
-                condition(
-                  componentProperty(hold, "availableCapacityInKg"),
-                  greaterThan(1)
-                ),
-                condition(currentTimeAtSea(), lessThan(days(10)))
+      doSequence(
+        planTrip(tripPlanner),
+        makeFishingTrip(
+          plannedInitialDestination(tripPlanner),
+          travelToTripDestination,
+          repeatUntilFailure(
+            doSequence(
+              fishing(
+                gear,
+                hold,
+                fuelTank,
+                currentCellFisheable(biomassGrid),
+                proportionallyLimitingBiomassToHold(),
+                uniformDiscardMortality(1)
+              ),
+              checkThat(
+                allOf(
+                  condition(
+                    componentProperty(hold, "availableCapacityInKg"),
+                    greaterThan(1)
+                  ),
+                  condition(currentTimeAtSea(), lessThan(days(10)))
+                )
               )
             )
-          )
-        ),
-        setDestinationToOrigin(),
-        travelToTripDestination,
-        dockAtDestination(),
-        landCatches(hold, hours(1), marketGrid),
-        refuel(fuelTank, fuelStationGrid)
+          ),
+          setDestinationToOrigin(),
+          travelToTripDestination,
+          dockAtDestination(),
+          landCatches(hold, hours(1), marketGrid),
+          refuel(fuelTank, fuelStationGrid)
+        )
       ),
       waitFor(hours(1))
     );

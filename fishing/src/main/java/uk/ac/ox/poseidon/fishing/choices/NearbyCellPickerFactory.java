@@ -27,7 +27,6 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import ec.util.MersenneTwisterFast;
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -36,15 +35,13 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 
 /**
  * An {@link AgentLevelFactory} counterpart of {@link NearbyCellPicker}, built
- * via {@link Factories#nearbyCellPicker}. It contextualises the eligibility,
- * radius and search centre for the agent it is built for.
+ * via {@link Factories#nearbyCellPicker}.
  *
  * @param <A> the type of the agents it builds for
  */
@@ -53,11 +50,10 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class NearbyCellPickerFactory<A>
-  extends AgentLevelFactory<A, Reporter<Object, Object, Optional<Cell>>>
-  implements
-    ReporterFactory<AgentScope<? extends A>, Object, Object, Optional<Cell>>
-{
+public class NearbyCellPickerFactory<A> extends AgentLevelFactory<
+  A,
+  Picker<Cell>
+> {
 
   private final Factory<
     ? super AgentScope<A>,
@@ -86,21 +82,17 @@ public class NearbyCellPickerFactory<A>
     ? super Void,
     Integer
   > maximumWidening;
-  private final ReporterFactory<
+  private final Factory<
     ? super AgentScope<A>,
-    ? super A,
-    ? super Void,
-    ? extends Optional<Cell>
-  > searchCentreSupplier;
+    ? extends Picker<Cell>
+  > searchCentrePicker;
   private final Factory<
     ? super AgentScope<A>,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
-  protected Reporter<Object, Object, Optional<Cell>> newInstance(
-    final AgentScope<A> scope
-  ) {
+  protected Picker<Cell> newInstance(final AgentScope<A> scope) {
     final var gridPathFinder = resolve(pathFinder, scope).get();
     return new NearbyCellPicker(
       gridPathFinder,
@@ -112,7 +104,7 @@ public class NearbyCellPickerFactory<A>
             return max(modelGrid.getGridWidth(), modelGrid.getGridHeight());
           }
         : toSupplier(contextualised(scope, maximumWidening)),
-      toSupplier(contextualised(scope, searchCentreSupplier)),
+      resolve(searchCentrePicker, scope).get(),
       resolve(rng, scope).get()
     );
   }

@@ -26,11 +26,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.functions.Factories.some;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.alwaysPick;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.epsilonGreedyPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fallbackPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.greedyPicker;
@@ -82,6 +82,18 @@ class PickerContractsFactoryTest {
   }
 
   @Test
+  void alwaysPickFollowsTheReportedOption() {
+    final Cell firstCell = new Cell(1, 2);
+    final Cell secondCell = new Cell(2, 3);
+    when(vessel.getCell()).thenReturn(firstCell, secondCell);
+
+    final var picker = resolve(alwaysPick(currentCell()), scope).get();
+
+    assertThat(picker.pick()).contains(firstCell);
+    assertThat(picker.pick()).contains(secondCell);
+  }
+
+  @Test
   void directMemoryReadingFeedsAnUnfilteredGreedyPicker() {
     final var memory = numbersByCell();
     final Cell cell = new Cell(2, 3);
@@ -98,9 +110,9 @@ class PickerContractsFactoryTest {
     final Map<Cell, Double> visited = new LinkedHashMap<>();
     resolve(values, scope).get().forEachEntry(visited::put);
     assertThat(visited).containsExactly(Map.entry(cell, -4.0));
-    assertThat(
-      resolve(greedyPicker(values), scope).get().apply(vessel, null)
-    ).contains(cell);
+    assertThat(resolve(greedyPicker(values), scope).get().pick()).contains(
+      cell
+    );
   }
 
   @Test
@@ -108,16 +120,41 @@ class PickerContractsFactoryTest {
     final EpsilonGreedyPickerFactory<Vessel, Integer> factory =
       new EpsilonGreedyPickerFactory<>(
         constant(0.0),
-        some(constant(9)),
-        fallbackPicker(some(constant(7))),
+        alwaysPick(constant(9)),
+        fallbackPicker(alwaysPick(constant(7))),
         globally(new MersenneTwisterFast(42))
       );
-    assertThat(resolve(factory, scope).get().apply(vessel, null)).contains(7);
+    assertThat(resolve(factory, scope).get().pick()).contains(7);
     assertThat(
       resolve(randomPicker(constant(List.of(7))), scope)
         .get()
-        .apply(vessel, null)
+        .pick()
     ).contains(7);
+  }
+
+  @Test
+  void epsilonAndItsPickersReadTheirOwningVessel() {
+    final Vessel otherVessel = mock(Vessel.class);
+    when(otherVessel.getFactoryComponents()).thenReturn(new Components());
+    final Cell exploredCell = new Cell(1, 2);
+    final Cell exploitedCell = new Cell(2, 3);
+    when(otherVessel.getCell()).thenReturn(exploredCell);
+    final var factory = epsilonGreedyPicker(
+      globalReporter((final Vessel owner, final Object argument) ->
+        owner == otherVessel ? 1.0 : 0.0
+      ),
+      alwaysPick(currentCell()),
+      alwaysPick(constant(globally(exploitedCell)))
+    );
+    final var otherScope = AgentScope.of(
+      SimulationScope.of(simulation),
+      otherVessel
+    );
+
+    assertThat(resolve(factory, scope).get().pick()).contains(exploitedCell);
+    assertThat(resolve(factory, otherScope).get().pick()).contains(
+      exploredCell
+    );
   }
 
   @Test
@@ -127,7 +164,7 @@ class PickerContractsFactoryTest {
       epsilonGreedyPicker(
         0.0,
         randomPicker(constant(List.of(1, 2))),
-        fallbackPicker(some(constant(7)), some(constant(9)))
+        fallbackPicker(alwaysPick(constant(7)), alwaysPick(constant(9)))
       )
     );
     final String yaml = new ScenarioWriter().write(scenario);
@@ -145,12 +182,10 @@ class PickerContractsFactoryTest {
         cell.equals(edgeCell)
       ),
       constant(0),
-      some(currentCell())
+      alwaysPick(currentCell())
     );
 
-    assertThat(resolve(picker, scope).get().apply(vessel, null)).contains(
-      edgeCell
-    );
+    assertThat(resolve(picker, scope).get().pick()).contains(edgeCell);
   }
 
   @Test
@@ -159,7 +194,7 @@ class PickerContractsFactoryTest {
       rectangularWaterGridPathFinder(),
       constant(true),
       constant(0),
-      some(currentCell())
+      alwaysPick(currentCell())
     );
     final Scenario scenario = scenarioHolding(picker);
 

@@ -22,23 +22,23 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.destinations;
 
-import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.fishing.choices.Picker;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
  * A {@link TaskFactory} counterpart of {@link ChooseNextDestination},
- * built via {@link Factories#chooseNextDestination(ReporterFactory)}.
+ * built via {@link Factories#chooseNextDestination(Factory)}.
  */
 @Getter
 @ToString
@@ -49,17 +49,15 @@ public class ChooseNextDestinationFactory
   extends TaskFactory<ChooseNextDestination>
 {
 
-  private final ReporterFactory<
+  private final Factory<
     ? super AgentScope<Vessel>,
-    ? super Vessel,
-    ? super Void,
-    Optional<Cell>
-  > destinationSupplier;
+    ? extends Picker<Cell>
+  > nextDestinationPicker;
 
   @Override
   protected ChooseNextDestination newInstance(final AgentScope<Vessel> scope) {
     return new ChooseNextDestination(
-      toSupplier(contextualised(scope, destinationSupplier))
+      resolve(nextDestinationPicker, scope).get()
     );
   }
 }

@@ -35,19 +35,18 @@ import java.util.function.Function;
 import java.util.stream.IntStream;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * Visits its agent's option values once, then picks the highest-valued
- * eligible option. Its option values and eligibility belong to its agent, so it
- * ignores its context. Ties are tested in random order, stopping at the first eligible
- * option. Lower values are considered only when every better option fails.
+ * eligible option. Ties are tested in random order, stopping at the first
+ * eligible option. Lower values are considered only when every better option
+ * fails.
  * Values use primitive storage and sorting is deferred until the best options
  * all fail eligibility. Infinite values are allowed; NaN is an error.
  * @param <O> the option type
  */
 @RequiredArgsConstructor(access = PACKAGE)
-public class GreedyPicker<O> implements Reporter<Object, Object, Optional<O>> {
+public class GreedyPicker<O> implements Picker<O> {
 
   private final @NonNull OptionValues<O> optionValues;
   private final @NonNull Function<
@@ -57,7 +56,7 @@ public class GreedyPicker<O> implements Reporter<Object, Object, Optional<O>> {
   private final @NonNull MersenneTwisterFast rng;
 
   @Override
-  public Optional<O> apply(final Object context, final Object argument) {
+  public Optional<O> pick() {
     final ObjectArrayList<O> entries = new ObjectArrayList<>();
     final DoubleArrayList values = new DoubleArrayList();
     final ObjectArrayList<O> best = new ObjectArrayList<>();

@@ -31,18 +31,15 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * Picks uniformly among its agent's eligible candidates, or gives no option.
  * The candidate list is read once per pick, must have a stable order and must
  * contain distinct options. These requirements are documented, not checked.
- * Its candidates and eligibility are contextualised for its agent at build, so
- * it ignores its context.
  * @param <O> the option type
  */
 @RequiredArgsConstructor
-public class RandomPicker<O> implements Reporter<Object, Object, Optional<O>> {
+public class RandomPicker<O> implements Picker<O> {
 
   private final @NonNull Supplier<? extends List<? extends O>> candidates;
   private final @NonNull Function<
@@ -52,7 +49,7 @@ public class RandomPicker<O> implements Reporter<Object, Object, Optional<O>> {
   private final @NonNull MersenneTwisterFast rng;
 
   @Override
-  public Optional<O> apply(final Object context, final Object argument) {
+  public Optional<O> pick() {
     return pickFrom(candidates.get(), optionEligibilityCriterion, rng);
   }
 

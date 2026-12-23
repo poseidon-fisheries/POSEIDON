@@ -27,46 +27,32 @@ import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 
 import ec.util.MersenneTwisterFast;
 import java.util.Optional;
-import uk.ac.ox.poseidon.core.Reporter;
+import java.util.function.Supplier;
 
 /**
- * Picks for its context: with probability {@code epsilon}, explores (asks the
- * explorer); otherwise exploits (asks the exploiter), falling back to exploring
- * if the exploiter has nothing to offer. It passes its context to epsilon and
- * to the pickers it holds.
+ * Explores with probability {@code epsilon}. Otherwise it asks the exploiter
+ * and falls back to the explorer if the exploiter has no option.
  *
- * @param <A> the context it picks for
  * @param <O> the option type
  */
-public class EpsilonGreedyPicker<
-  A,
-  O
-> implements Reporter<A, Object, Optional<O>> {
+public class EpsilonGreedyPicker<O> implements Picker<O> {
 
-  private final Reporter<? super A, ? super Void, Double> epsilon;
-  private final Reporter<
-    ? super A,
-    ? super Void,
-    ? extends Optional<O>
-  > explorer;
-  private final Reporter<
-    ? super A,
-    ? super Void,
-    ? extends Optional<O>
-  > exploiter;
+  private final Supplier<Double> epsilon;
+  private final Picker<O> explorer;
+  private final Picker<O> exploiter;
   private final MersenneTwisterFast rng;
 
   /**
    * @param epsilon   gives the probability of exploring instead of exploiting,
-   *                  in {@code [0, 1]}, read for the context on each choice
-   * @param explorer  gives an exploratory option for the context
-   * @param exploiter gives the currently-best-known option for the context
+   *                  in {@code [0, 1]}, read on each pick
+   * @param explorer  gives an exploratory option
+   * @param exploiter gives the currently-best-known option
    * @param rng       the RNG to draw the explore/exploit decision from
    */
   EpsilonGreedyPicker(
-    final Reporter<? super A, ? super Void, Double> epsilon,
-    final Reporter<? super A, ? super Void, ? extends Optional<O>> explorer,
-    final Reporter<? super A, ? super Void, ? extends Optional<O>> exploiter,
+    final Supplier<Double> epsilon,
+    final Picker<O> explorer,
+    final Picker<O> exploiter,
     final MersenneTwisterFast rng
   ) {
     this.epsilon = checkNotNull(epsilon);
@@ -76,23 +62,17 @@ public class EpsilonGreedyPicker<
   }
 
   /**
-   * @param context the context to choose for
    * @return the exploiter's pick with probability {@code 1 - epsilon} (else the
    *         explorer's), falling back to the explorer if the exploiter returns
    *         an empty {@code Optional}
-   * @throws IllegalArgumentException if the context's epsilon falls outside
+   * @throws IllegalArgumentException if epsilon falls outside
    *                                  {@code [0, 1]}
    */
   @Override
-  public Optional<O> apply(final A context, final Object argument) {
-    final double epsilon = checkUnitRange(
-      this.epsilon.apply(context, null),
-      "epsilon"
-    );
+  public Optional<O> pick() {
+    final double epsilon = checkUnitRange(this.epsilon.get(), "epsilon");
     final boolean explore = rng.nextBoolean(epsilon);
-    final Optional<O> exploited = explore
-      ? Optional.empty()
-      : exploiter.apply(context, null);
-    return exploited.or(() -> explorer.apply(context, null));
+    final Optional<O> exploited = explore ? Optional.empty() : exploiter.pick();
+    return exploited.or(explorer::pick);
   }
 }

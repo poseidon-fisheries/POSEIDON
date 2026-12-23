@@ -20,32 +20,28 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.core.functions;
+package uk.ac.ox.poseidon.fishing.choices;
+
+import static lombok.AccessLevel.PACKAGE;
 
 import java.util.Optional;
+import java.util.function.Supplier;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter whose result is always present: the result of a delegate, under
- * the same context, wrapped in an {@link Optional}. It lets a reporter whose
- * result always exists stand where one whose result may be missing is
- * expected. Built via
- * {@link Factories Factories.some(...)} in this package.
+ * Picks the option its reporter gives for its agent at the time of each pick.
  *
- * @param <C> the type of the context
- * @param <T> the type of the result
+ * @param <O> the option type
  */
-@RequiredArgsConstructor
-public class Some<C, T> implements Reporter<C, Object, Optional<T>> {
+@RequiredArgsConstructor(access = PACKAGE)
+public class AlwaysPick<O> implements Picker<O> {
 
-  private final Reporter<? super C, ? super Void, ? extends T> delegate;
+  private final @NonNull Supplier<? extends O> optionSupplier;
 
-  /**
-   * @throws NullPointerException if the delegate gives {@code null}
-   */
+  /** @throws NullPointerException if the reporter gives {@code null} */
   @Override
-  public Optional<T> apply(final C context, final Object argument) {
-    return Optional.of(delegate.apply(context, null));
+  public Optional<O> pick() {
+    return Optional.of(optionSupplier.get());
   }
 }

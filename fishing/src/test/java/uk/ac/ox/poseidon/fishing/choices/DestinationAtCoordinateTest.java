@@ -26,7 +26,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Envelope;
@@ -60,10 +59,10 @@ class DestinationAtCoordinateTest {
     );
     assertThat(
       destination.apply(Map.of("lon", 0.5, "lat", 0.5), null)
-    ).isEqualTo(Optional.of(new Cell(0, 0)));
+    ).isEqualTo(new Cell(0, 0));
     assertThat(
       destination.apply(Map.of("lon", 2.5, "lat", 0.5), null)
-    ).isEqualTo(Optional.of(new Cell(2, 0)));
+    ).isEqualTo(new Cell(2, 0));
   }
 
   @Test

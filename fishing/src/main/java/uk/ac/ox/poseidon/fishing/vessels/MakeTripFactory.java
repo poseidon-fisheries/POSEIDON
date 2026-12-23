@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
-import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -48,7 +47,7 @@ public class MakeTripFactory extends AbstractTripBlockFactory<Trip> {
 
   /**
    * @param initialDestinationSupplier gives the initial destination for the
-   *                                   vessel, or none if it should not leave
+   *                                   vessel
    * @param tripCosts                  give the costs of the finished trip,
    *                                   charged in order; possibly none
    * @param children                   the tasks run in sequence during the
@@ -59,7 +58,7 @@ public class MakeTripFactory extends AbstractTripBlockFactory<Trip> {
       ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
-      ? extends Optional<? extends Destination>
+      ? extends Destination
     > initialDestinationSupplier,
     final ImmutableList<
       ? extends ReporterFactory<

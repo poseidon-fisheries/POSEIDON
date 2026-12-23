@@ -31,7 +31,6 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComp
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
-import java.util.Optional;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
@@ -40,6 +39,7 @@ import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
+import uk.ac.ox.poseidon.geography.grids.Cell;
 
 final class MakeTripFactoryTest {
 
@@ -63,7 +63,7 @@ final class MakeTripFactoryTest {
   @Test
   void buildsATripBlockWithItsChildren() {
     final MakeTripFactory factory = new MakeTripFactory(
-      globalReporter((_, _) -> Optional.empty()),
+      globalReporter((_, _) -> new Cell(1, 2)),
       ImmutableList.of(
         globalReporter((_, _) -> Money.of(CurrencyUnit.EUR, 1.0))
       ),
@@ -80,7 +80,7 @@ final class MakeTripFactoryTest {
   @Test
   void buildsAFishingTripBlockWithItsChildren() {
     final MakeFishingTripFactory factory = new MakeFishingTripFactory(
-      globalReporter((_, _) -> Optional.empty()),
+      globalReporter((_, _) -> new Cell(1, 2)),
       ImmutableList.of(),
       ImmutableList.of(vesselComponentFactory(_ -> child))
     );

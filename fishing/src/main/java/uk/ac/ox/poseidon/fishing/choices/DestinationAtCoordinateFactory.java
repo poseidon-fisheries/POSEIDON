@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.choices;
 
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -48,8 +47,8 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DestinationAtCoordinateFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Optional<Cell>>>
-  implements ReporterFactory<S, C, Object, Optional<Cell>>
+  extends DerivedLevelFactory<S, Reporter<C, Object, Cell>>
+  implements ReporterFactory<S, C, Object, Cell>
 {
 
   private final Factory<? super S, ? extends ModelGrid> modelGrid;
@@ -67,7 +66,7 @@ public class DestinationAtCoordinateFactory<S extends Scope, C>
   > latitude;
 
   @Override
-  protected Reporter<C, Object, Optional<Cell>> newInstance(final S scope) {
+  protected Reporter<C, Object, Cell> newInstance(final S scope) {
     return new DestinationAtCoordinate<>(
       resolve(modelGrid, scope).get(),
       resolve(longitude, scope).get(),

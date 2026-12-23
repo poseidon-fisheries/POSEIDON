@@ -23,53 +23,43 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 class FallbackPickerTest {
 
-  private final Vessel vessel = mock(Vessel.class);
-
   @Test
-  void triesPickersOnceInOrderWithItsContextAndStopsAfterAnAnswer() {
+  void triesPickersOnceInOrderAndStopsAfterAnAnswer() {
     final List<Integer> called = new ArrayList<>();
-    final FallbackPicker<Vessel, String> picker = new FallbackPicker<>(
+    final FallbackPicker<String> picker = new FallbackPicker<>(
       List.of(
-        (receiver, _) -> {
-          assertThat(receiver).isSameAs(vessel);
+        () -> {
           called.add(1);
           return Optional.empty();
         },
-        (receiver, _) -> {
+        () -> {
           called.add(2);
           return Optional.of("answer");
         },
-        (receiver, _) -> {
+        () -> {
           throw new AssertionError("called a later picker");
         }
       )
     );
-    assertThat(picker.apply(vessel, null)).contains("answer");
+    assertThat(picker.pick()).contains("answer");
     assertThat(called).containsExactly(1, 2);
   }
 
   @Test
   void noAnswerOrNoPickersGivesNoOption() {
+    assertThat(new FallbackPicker<String>(List.of()).pick()).isEmpty();
     assertThat(
-      new FallbackPicker<Vessel, String>(List.of()).apply(vessel, null)
-    ).isEmpty();
-    assertThat(
-      new FallbackPicker<Vessel, String>(
-        List.of(
-          (receiver, _) -> Optional.empty(),
-          (receiver, _) -> Optional.empty()
-        )
-      ).apply(vessel, null)
+      new FallbackPicker<String>(
+        List.of(Optional::empty, Optional::empty)
+      ).pick()
     ).isEmpty();
   }
 }

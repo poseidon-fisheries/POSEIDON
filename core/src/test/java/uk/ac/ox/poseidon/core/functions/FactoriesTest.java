@@ -31,7 +31,6 @@ import static uk.ac.ox.poseidon.core.functions.Factories.floorMapLookup;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapEntry;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
 import static uk.ac.ox.poseidon.core.functions.Factories.multiStringKeyFromFunctions;
-import static uk.ac.ox.poseidon.core.functions.Factories.some;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
@@ -42,7 +41,6 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Factory;
@@ -203,16 +201,6 @@ class FactoriesTest {
       GLOBAL_SCOPE
     ).get();
     assertThat(mapping.apply("a", 1)).isEqualTo(Duration.ofHours(4));
-  }
-
-  @Test
-  void someAlwaysHoldsTheDelegatesResult() {
-    final Reporter<String, Object, Optional<Integer>> reporter = resolve(
-      some(contextLength),
-      GLOBAL_SCOPE
-    ).get();
-
-    assertThat(reporter.apply("abc", null)).contains(3);
   }
 
   @Test

@@ -20,44 +20,42 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.core.functions;
+package uk.ac.ox.poseidon.fishing.choices;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
-import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link Some}, built via
- * {@link Factories Factories.some(...)}.
+ * An {@link AgentLevelFactory} counterpart of {@link AlwaysPick}, built via
+ * {@link Factories#alwaysPick(ReporterFactory)}.
+ *
+ * @param <A> the type of the agents it builds for
+ * @param <O> the option type
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SomeFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Optional<T>>>
-  implements ReporterFactory<S, C, Object, Optional<T>>
-{
+public class AlwaysPickFactory<A, O> extends AgentLevelFactory<A, Picker<O>> {
 
   private final ReporterFactory<
-    ? super S,
-    ? super C,
+    ? super AgentScope<A>,
+    ? super A,
     ? super Void,
-    ? extends T
-  > delegate;
+    ? extends O
+  > optionSupplier;
 
   @Override
-  protected Reporter<C, Object, Optional<T>> newInstance(final S scope) {
-    return new Some<>(resolve(delegate, scope).get());
+  protected Picker<O> newInstance(final AgentScope<A> scope) {
+    return new AlwaysPick<>(toSupplier(contextualised(scope, optionSupplier)));
   }
 }

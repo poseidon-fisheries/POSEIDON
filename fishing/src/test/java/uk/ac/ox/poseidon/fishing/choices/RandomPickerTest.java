@@ -45,7 +45,7 @@ class RandomPickerTest {
       option -> option == 2,
       new MersenneTwisterFast(0)
     );
-    assertThat(picker.apply(null, null)).contains(2);
+    assertThat(picker.pick()).contains(2);
     assertThat(reads).hasValue(1);
   }
 
@@ -56,14 +56,14 @@ class RandomPickerTest {
         () -> List.of(),
         option -> true,
         new MersenneTwisterFast(0)
-      ).apply(null, null)
+      ).pick()
     ).isEmpty();
     assertThat(
       new RandomPicker<Integer>(
         () -> List.of(1, 2),
         option -> false,
         new MersenneTwisterFast(0)
-      ).apply(null, null)
+      ).pick()
     ).isEmpty();
   }
 
@@ -76,7 +76,7 @@ class RandomPickerTest {
     );
     final Map<Integer, Integer> counts = new HashMap<>();
     for (int i = 0; i < 10_000; i++) counts.merge(
-      picker.apply(null, null).orElseThrow(),
+      picker.pick().orElseThrow(),
       1,
       Integer::sum
     );
@@ -99,7 +99,7 @@ class RandomPickerTest {
       },
       new MersenneTwisterFast(42)
     );
-    assertThat(picker.apply(null, null)).isPresent();
+    assertThat(picker.pick()).isPresent();
     assertThat(checks).hasValue(1);
   }
 
@@ -115,8 +115,8 @@ class RandomPickerTest {
       option -> true,
       new MersenneTwisterFast(42)
     );
-    for (int i = 0; i < 100; i++) assertThat(first.apply(null, null)).isEqualTo(
-      second.apply(null, null)
+    for (int i = 0; i < 100; i++) assertThat(first.pick()).isEqualTo(
+      second.pick()
     );
   }
 }

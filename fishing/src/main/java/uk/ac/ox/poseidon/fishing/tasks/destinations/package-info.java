@@ -22,7 +22,7 @@
 
 /**
  * Tasks that decide where a vessel goes: at sea, drawing the next destination
- * from a chooser such as
+ * from a picker such as
  * {@link uk.ac.ox.poseidon.fishing.choices.Factories#epsilonGreedyPicker} and
  * redirecting the current trip to it; in port, asking a
  * {@link uk.ac.ox.poseidon.fishing.trips.TripPlanner} to plan the next trip.

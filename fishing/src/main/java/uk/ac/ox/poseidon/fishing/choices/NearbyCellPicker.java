@@ -35,7 +35,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 
@@ -46,20 +45,16 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
  * radius grows by at most {@code maximumWidening} cells beyond the initial one.
  * Widening stops at the grid's larger dimension; a supplied radius already
  * beyond that is searched once. An unbounded search would otherwise test every
- * water cell when none qualifies. Its eligibility, radius, maximum widening and
- * search centre are contextualised for its agent at build and read on each
- * pick, so it ignores its context.
+ * water cell when none qualifies.
  */
 @RequiredArgsConstructor(access = PACKAGE)
-public class NearbyCellPicker
-  implements Reporter<Object, Object, Optional<Cell>>
-{
+public class NearbyCellPicker implements Picker<Cell> {
 
   private final GridPathFinder pathFinder;
   private final Function<? super Cell, Boolean> optionEligibilityCriterion;
   private final Supplier<Integer> searchRadiusSupplier;
   private final Supplier<Integer> maximumWidening;
-  private final Supplier<? extends Optional<Cell>> searchCentreSupplier;
+  private final Picker<Cell> searchCentrePicker;
   private final MersenneTwisterFast rng;
 
   /**
@@ -69,8 +64,8 @@ public class NearbyCellPicker
    *         searched
    */
   @Override
-  public Optional<Cell> apply(final Object context, final Object argument) {
-    return searchCentreSupplier.get().flatMap(this::pickAround);
+  public Optional<Cell> pick() {
+    return searchCentrePicker.pick().flatMap(this::pickAround);
   }
 
   /**

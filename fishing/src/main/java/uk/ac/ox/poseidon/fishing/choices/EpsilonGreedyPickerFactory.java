@@ -23,9 +23,9 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import ec.util.MersenneTwisterFast;
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,13 +34,11 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 
 /**
  * An {@link AgentLevelFactory} counterpart of {@link EpsilonGreedyPicker},
- * built via {@link Factories#epsilonGreedyPicker}. Its picker passes its
- * context to the epsilon and the pickers it holds.
+ * built via {@link Factories#epsilonGreedyPicker}.
  *
  * @param <A> the type of the agents it builds for
  * @param <O> the option type
@@ -50,10 +48,10 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class EpsilonGreedyPickerFactory<A, O>
-  extends AgentLevelFactory<A, Reporter<A, Object, Optional<O>>>
-  implements ReporterFactory<AgentScope<? extends A>, A, Object, Optional<O>>
-{
+public class EpsilonGreedyPickerFactory<
+  A,
+  O
+> extends AgentLevelFactory<A, Picker<O>> {
 
   private final ReporterFactory<
     ? super AgentScope<A>,
@@ -61,33 +59,17 @@ public class EpsilonGreedyPickerFactory<A, O>
     ? super Void,
     Double
   > epsilon;
-  private final ReporterFactory<
-    ? super AgentScope<A>,
-    ? super A,
-    ? super Void,
-    ? extends Optional<O>
-  > explorer;
-  private final ReporterFactory<
-    ? super AgentScope<A>,
-    ? super A,
-    ? super Void,
-    ? extends Optional<O>
-  > exploiter;
+  private final Factory<? super AgentScope<A>, ? extends Picker<O>> explorer;
+  private final Factory<? super AgentScope<A>, ? extends Picker<O>> exploiter;
   private final Factory<
     ? super AgentScope<A>,
     ? extends MersenneTwisterFast
   > rng;
 
-  /**
-   * @return an {@link EpsilonGreedyPicker} over the resolved explorer and
-   *         exploiter
-   */
   @Override
-  protected Reporter<A, Object, Optional<O>> newInstance(
-    final AgentScope<A> scope
-  ) {
+  protected Picker<O> newInstance(final AgentScope<A> scope) {
     return new EpsilonGreedyPicker<>(
-      resolve(epsilon, scope).get(),
+      toSupplier(contextualised(scope, epsilon)),
       resolve(explorer, scope).get(),
       resolve(exploiter, scope).get(),
       resolve(rng, scope).get()

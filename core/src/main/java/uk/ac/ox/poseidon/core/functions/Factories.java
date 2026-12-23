@@ -149,25 +149,6 @@ public final class Factories {
   }
 
   /**
-   * @param delegate the reporter whose result always exists
-   * @return a {@link ReporterFactory} for a {@link Some} of the resolved
-   *         delegate:
-   *         its result, always present, where a result that may be missing
-   *         is expected
-   * @see Some
-   */
-  public static <S extends Scope, C, T> SomeFactory<S, C, T> some(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends T
-    > delegate
-  ) {
-    return new SomeFactory<S, C, T>(delegate);
-  }
-
-  /**
    * @param functions the reporters to apply to the same input and join into
    *                  one key
    * @return a {@link ReporterFactory} for a {@link MultiStringKeyFromFunctions}

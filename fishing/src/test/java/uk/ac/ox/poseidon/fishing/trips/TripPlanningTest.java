@@ -29,10 +29,11 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.functions.Factories.some;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.alwaysPick;
+import static uk.ac.ox.poseidon.fishing.choices.Factories.randomPicker;
 import static uk.ac.ox.poseidon.fishing.tasks.destinations.Factories.planTrip;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.basicTripPlanner;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.plannedDepartureDateTime;
@@ -41,6 +42,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHo
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentCell;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
@@ -98,8 +100,12 @@ class TripPlanningTest {
   @Test
   void replacesThePlanWithTheLatestPickAndClearsItWhenNoCellIsEligible() {
     final var factory = basicTripPlanner(
-      globalReporter((final Vessel planningVessel, final Object argument) ->
-        planningVessel == vessel ? eligibleCell.get() : Optional.of(SECOND_CELL)
+      randomPicker(
+        globalReporter((final Vessel planningVessel, final Object argument) ->
+          planningVessel == vessel
+            ? eligibleCell.get().stream().toList()
+            : List.of(SECOND_CELL)
+        )
       ),
       globalReporter(
         (final Vessel planningVessel, final Destination destination) ->
@@ -139,8 +145,10 @@ class TripPlanningTest {
   @Test
   void taskAndReportersShareTheHeldPlanEvenAfterItsDeparture() {
     final var factory = basicTripPlanner(
-      globalReporter((final Vessel vessel, final Object argument) ->
-        eligibleCell.get()
+      randomPicker(
+        globalReporter((final Vessel vessel, final Object argument) ->
+          eligibleCell.get().stream().toList()
+        )
       ),
       globalReporter((final Vessel vessel, final Cell cell) -> FIRST_DEPARTURE)
     );
@@ -173,7 +181,7 @@ class TripPlanningTest {
 
   @Test
   void yamlRoundTripPreservesTheFactoriesAndTheirSharedPlanner() {
-    final var factory = basicTripPlanner(some(currentCell()), now());
+    final var factory = basicTripPlanner(alwaysPick(currentCell()), now());
     final Scenario scenario = scenarioHolding(
       factory,
       planTrip(factory),

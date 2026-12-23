@@ -23,13 +23,14 @@
 package uk.ac.ox.poseidon.fishing.trips;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.fishing.choices.Picker;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /** Factories for trip planning and reporters about trips and their plans. */
@@ -47,7 +48,7 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier      supplies the initial destination
+   * @param initialDestinationPicker        picks the initial destination
    *                                        for a new trip
    * @param departureDateTimeForDestination the departure rule for the chosen
    *                                        destination
@@ -60,12 +61,10 @@ public final class Factories {
     A,
     D
   > basicTripPlanner(
-    final ReporterFactory<
+    final Factory<
       ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<? extends D>
-    > initialDestinationSupplier,
+      ? extends Picker<? extends D>
+    > initialDestinationPicker,
     final ReporterFactory<
       ? super AgentScope<A>,
       ? super A,
@@ -74,7 +73,7 @@ public final class Factories {
     > departureDateTimeForDestination
   ) {
     return new BasicTripPlannerFactory<>(
-      initialDestinationSupplier,
+      initialDestinationPicker,
       departureDateTimeForDestination
     );
   }

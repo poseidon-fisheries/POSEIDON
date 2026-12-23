@@ -279,16 +279,24 @@ captured with an action or event (`HasAttributes`, which `Vessel`,
 component with no agent. Everything else is input: a cell, a route, a
 fishing-action event, a trip, a fuel station. Whatever reads a vessel (a reader
 of its state such as `currentCell()` or `vesselProperty(...)`, a route, a cell
-test, a time cost, a picker) is asked for it as its context, so one reporter
-serves every vessel. A shared query gets its vessel only from the call; a
-component's operation gets its agent through contextualising, never as an
-argument, so pickers, option values, valuation and cost take no vessel; a task
-gets its vessel from its behaviour tree during its agent's step. Attribute
-reporters (`stringAttribute`, `doubleAttribute`) take `HasAttributes` as their
-context, so a fleet segment or gear key reads the same on a vessel now and on
-its state as recorded with an action or event; a reporter of live vessel state,
-such as `currentCell()`, is refused at compile time where captured state is the
-context. `now()` means the present everywhere, captured state included.
+test, a time cost) is asked for it as its context, so one reporter serves every
+vessel. A shared query gets its vessel only from the call; a component's
+operation gets its agent through contextualising, never as an argument, so
+option values, valuation and cost take no vessel; a task gets its vessel from
+its behaviour tree during its agent's step. Attribute reporters
+(`stringAttribute`, `doubleAttribute`) take `HasAttributes` as their context, so
+a fleet segment or gear key reads the same on a vessel now and on its state as
+recorded with an action or event; a reporter of live vessel state, such as
+`currentCell()`, is refused at compile time where captured state is the context.
+`now()` means the present everywhere, captured state included.
+
+A picker is not a reporter but part of its vessel: a `Picker<O>`, whose `pick()`
+takes no arguments and returns an `Optional<O>`. Every picker factory builds one
+per agent. A position that chooses, such as the trip planner's initial
+destination or the search centre of a nearby-cell picker, takes a picker; where
+there is no choice to make, give it `alwaysPick(currentCell())`. A trip is told
+its destination, so it takes a reporter of a plain one, such as `homePort()` or
+`plannedInitialDestination(tripPlanner)`.
 
 A test relating the agent a call is for to another agent, such as a friendship
 condition, takes that other agent as its input and runs reporters for it with
@@ -381,7 +389,7 @@ not how the model behaves, and stay plain fields.
 
 A live parameter is validated where it is read, on every call: a component
 cannot validate it when built, since it cannot tell whether the reporter it was
-given is fixed. This is cheap for a comparison — `EpsilonGreedyChooser` checks
+given is fixed. This is cheap for a comparison — `EpsilonGreedyPicker` checks
 that a vessel's epsilon is in `[0, 1]` on every destination pick — but not for
 work such as sorting the times of day or building a per-species array, where the
 cost is real and worth weighing before going live. A bad value then fails on

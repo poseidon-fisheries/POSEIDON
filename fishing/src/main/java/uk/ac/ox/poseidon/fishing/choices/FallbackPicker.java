@@ -25,36 +25,27 @@ package uk.ac.ox.poseidon.fishing.choices;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
-import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * Tries pickers in order and returns the first option given. Later pickers are
- * not invoked once an option is found. An empty list gives no option. It passes
- * its context to the pickers it holds.
+ * not invoked once an option is found. An empty list gives no option.
  *
- * @param <A> the context it picks for
  * @param <O> the option type
  */
-public class FallbackPicker<A, O> implements Reporter<A, Object, Optional<O>> {
+public class FallbackPicker<O> implements Picker<O> {
 
-  private final ImmutableList<
-    Reporter<? super A, ? super Void, ? extends Optional<O>>
-  > pickers;
+  private final ImmutableList<Picker<O>> pickers;
 
   /** @param pickers the pickers to try in order */
-  FallbackPicker(
-    final List<
-      ? extends Reporter<? super A, ? super Void, ? extends Optional<O>>
-    > pickers
-  ) {
+  FallbackPicker(final List<? extends Picker<O>> pickers) {
     this.pickers = ImmutableList.copyOf(pickers);
   }
 
   @Override
-  public Optional<O> apply(final A context, final Object argument) {
+  public Optional<O> pick() {
     return pickers
       .stream()
-      .map(picker -> picker.apply(context, null))
+      .map(Picker::pick)
       .flatMap(Optional::stream)
       .findFirst();
   }

@@ -30,7 +30,6 @@ import com.badlogic.gdx.ai.btree.Task;
 import com.badlogic.gdx.ai.btree.branch.Sequence;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.joda.money.Money;
@@ -49,12 +48,11 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * its kind, which it charges as it closes the trip, before the trip's end is
  * broadcast.
  *
- * <p>When it starts running, it asks {@code initialDestinationSupplier} for the
- * initial destination and fails, without opening a trip, if there is none. Once
- * the trip is open, the block may not end any other way than by closing it: a
- * child that fails, or a cancellation of the block, throws, as a trip left open
- * at sea is a model error. Aborting a trip is modelled inside it, by a task
- * that heads home.
+ * <p>
+ * The block reads its initial destination when it starts running. Once the
+ * trip opens, a child that fails or a cancellation throws, as a trip left
+ * open at sea is a model error. A task that heads home can abort the trip
+ * while still closing it normally.
  *
  * @param <T> the kind of trip the block opens
  */
@@ -75,9 +73,7 @@ public class TripBlock<T extends Trip> extends Sequence<Vessel> {
     );
   }
 
-  private final Supplier<
-    ? extends Optional<? extends Destination>
-  > initialDestinationSupplier;
+  private final Supplier<? extends Destination> initialDestinationSupplier;
   private final Clock clock;
   private final TripConstructor<T> tripConstructor;
   private final List<? extends Function<? super T, ? extends Money>> tripCosts;
@@ -87,8 +83,7 @@ public class TripBlock<T extends Trip> extends Sequence<Vessel> {
 
   /**
    * @param initialDestinationSupplier gives the initial destination for the
-   *                                   vessel, contextualised for it, or none if
-   *                                   it should not leave
+   *                                   vessel, contextualised for it
    * @param clock                      dates the trip's start and end
    * @param tripConstructor            opens the block's kind of trip
    * @param tripCosts                  the costs of the finished trip, charged
@@ -98,9 +93,7 @@ public class TripBlock<T extends Trip> extends Sequence<Vessel> {
    * @throws IllegalArgumentException if {@code children} is empty
    */
   TripBlock(
-    final Supplier<
-      ? extends Optional<? extends Destination>
-    > initialDestinationSupplier,
+    final Supplier<? extends Destination> initialDestinationSupplier,
     final Clock clock,
     final TripConstructor<T> tripConstructor,
     final List<? extends Function<? super T, ? extends Money>> tripCosts,
@@ -121,19 +114,14 @@ public class TripBlock<T extends Trip> extends Sequence<Vessel> {
   }
 
   /**
-   * Opens the trip on the block's first run, or fails if there is no
-   * destination, then runs the current child.
+   * Opens the trip on the block's first run, then runs the current child.
    */
   @Override
   public void run() {
     if (trip == null) {
-      initialDestinationSupplier
-        .get()
-        .ifPresentOrElse(this::openTrip, this::fail);
+      openTrip(initialDestinationSupplier.get());
     }
-    if (trip != null) {
-      super.run();
-    }
+    super.run();
   }
 
   private void openTrip(final Destination destination) {

@@ -25,10 +25,10 @@ package uk.ac.ox.poseidon.fishing.trips;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.fishing.choices.Picker;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /**
@@ -45,9 +45,7 @@ import uk.ac.ox.poseidon.geography.Destination;
 public class BasicTripPlanner<D extends Destination> implements
   TripPlanner<BasicTripPlan<D>> {
 
-  private final @NonNull Supplier<
-    ? extends Optional<? extends D>
-  > initialDestinationSupplier;
+  private final @NonNull Picker<? extends D> initialDestinationPicker;
   private final @NonNull Function<
     ? super D,
     LocalDateTime
@@ -58,8 +56,8 @@ public class BasicTripPlanner<D extends Destination> implements
 
   @Override
   public void planTrip() {
-    plan = initialDestinationSupplier
-      .get()
+    plan = initialDestinationPicker
+      .pick()
       .map(destination ->
         new BasicTripPlan<>(
           destination,

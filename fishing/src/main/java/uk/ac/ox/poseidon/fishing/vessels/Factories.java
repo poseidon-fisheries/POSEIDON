@@ -28,7 +28,6 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.startingDateTi
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
-import java.util.Optional;
 import org.joda.money.Money;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
@@ -189,10 +188,7 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the vessel's initial destination,
-   *                                   or none to skip opening the trip. For
-   *                                   a destination that always exists, use
-   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination
    * @param children                   the tasks run in sequence during the
    *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
@@ -205,7 +201,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
-      ? extends Optional<? extends Destination>
+      ? extends Destination
     > initialDestinationSupplier,
     final Factory<
       ? super AgentScope<Vessel>,
@@ -220,10 +216,7 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the vessel's initial destination,
-   *                                   or none to skip opening the trip. For
-   *                                   a destination that always exists, use
-   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination
    * @param tripCost                   gives the cost of the finished trip,
    *                                   charged as the block closes it
    * @param children                   the tasks run in sequence during the
@@ -239,7 +232,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
-      ? extends Optional<? extends Destination>
+      ? extends Destination
     > initialDestinationSupplier,
     final ReporterFactory<
       ? super AgentScope<Vessel>,
@@ -260,10 +253,7 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the vessel's initial destination,
-   *                                   or none to skip opening the trip. For
-   *                                   a destination that always exists, use
-   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination
    * @param tripCosts                  give the costs of the finished trip,
    *                                   charged in order as the block closes it
    * @param children                   the tasks run in sequence during the
@@ -279,7 +269,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
-      ? extends Optional<? extends Destination>
+      ? extends Destination
     > initialDestinationSupplier,
     final List<
       ? extends ReporterFactory<
@@ -302,10 +292,7 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the vessel's initial destination,
-   *                                   or none to skip opening the trip. For
-   *                                   a destination that always exists, use
-   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination
    * @param children                   the tasks run in sequence during the
    *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock} of
@@ -319,7 +306,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
-      ? extends Optional<? extends Destination>
+      ? extends Destination
     > initialDestinationSupplier,
     final Factory<
       ? super AgentScope<Vessel>,
@@ -334,10 +321,7 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the vessel's initial destination,
-   *                                   or none to skip opening the trip. For
-   *                                   a destination that always exists, use
-   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination
    * @param tripCost                   gives the cost of the finished trip,
    *                                   charged as the block closes it
    * @param children                   the tasks run in sequence during the
@@ -353,7 +337,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
-      ? extends Optional<? extends Destination>
+      ? extends Destination
     > initialDestinationSupplier,
     final ReporterFactory<
       ? super AgentScope<Vessel>,
@@ -374,10 +358,7 @@ public final class Factories {
   }
 
   /**
-   * @param initialDestinationSupplier gives the vessel's initial destination,
-   *                                   or none to skip opening the trip. For
-   *                                   a destination that always exists, use
-   *                                   {@link uk.ac.ox.poseidon.core.functions.Factories#some some(...)}
+   * @param initialDestinationSupplier gives the vessel's initial destination
    * @param tripCosts                  give the costs of the finished trip,
    *                                   charged in order as the block closes it
    * @param children                   the tasks run in sequence during the
@@ -393,7 +374,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
-      ? extends Optional<? extends Destination>
+      ? extends Destination
     > initialDestinationSupplier,
     final List<
       ? extends ReporterFactory<

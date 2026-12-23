@@ -22,11 +22,11 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.destinations;
 
-import java.util.Optional;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
-import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.fishing.choices.Picker;
 import uk.ac.ox.poseidon.fishing.trips.TripPlanner;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -37,21 +37,18 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param destinationSupplier supplies the trip's next destination for the
-   *                            vessel
+   * @param nextDestinationPicker picks the trip's next destination for the vessel
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link ChooseNextDestination}
    * @see ChooseNextDestination
    */
   public static ChooseNextDestinationFactory chooseNextDestination(
-    final ReporterFactory<
+    final Factory<
       ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super Void,
-      Optional<Cell>
-    > destinationSupplier
+      ? extends Picker<Cell>
+    > nextDestinationPicker
   ) {
-    return new ChooseNextDestinationFactory(destinationSupplier);
+    return new ChooseNextDestinationFactory(nextDestinationPicker);
   }
 
   /**

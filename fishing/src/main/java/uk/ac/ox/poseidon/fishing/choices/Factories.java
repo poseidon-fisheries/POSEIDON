@@ -49,6 +49,25 @@ public final class Factories {
   private Factories() {}
 
   /**
+   * @param optionSupplier the reporter read on each pick
+   * @param <A>            the agent type
+   * @param <O>            the option type
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for an
+   *         {@link AlwaysPick}
+   * @see AlwaysPick
+   */
+  public static <A, O> AlwaysPickFactory<A, O> alwaysPick(
+    final ReporterFactory<
+      ? super AgentScope<A>,
+      ? super A,
+      ? super Void,
+      ? extends O
+    > optionSupplier
+  ) {
+    return new AlwaysPickFactory<>(optionSupplier);
+  }
+
+  /**
    * @param modelGrid the grid the coordinate is placed in
    * @param longitude the longitude of the destination, a reporter of the vessel
    * @param latitude  the latitude of the destination, a reporter of the vessel
@@ -457,7 +476,7 @@ public final class Factories {
    *                                each search
    * @param maximumWidening         the live maximum additional radius in
    *                                cells, read on each pick
-   * @param searchCentreSupplier    supplies the centre for each pick; absence
+   * @param searchCentrePicker      picks the centre for each search; absence
    *                                means no exploration
    * @param <A>                     the type of the agents it builds for
    * @return an agent-level factory for nearby-cell exploration
@@ -483,19 +502,17 @@ public final class Factories {
       ? super Void,
       Integer
     > maximumWidening,
-    final ReporterFactory<
+    final Factory<
       ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<Cell>
-    > searchCentreSupplier
+      ? extends Picker<Cell>
+    > searchCentrePicker
   ) {
     return new NearbyCellPickerFactory<>(
       pathFinder,
       cellEligibilityCriterion,
       searchRadiusSupplier,
       maximumWidening,
-      searchCentreSupplier,
+      searchCentrePicker,
       rng()
     );
   }
@@ -506,7 +523,7 @@ public final class Factories {
    * @param searchRadiusSupplier    supplies the starting radius in cells for
    *                                each search
    * @param maximumWidening         the maximum additional radius in cells
-   * @param searchCentreSupplier    supplies the centre for each pick; absence
+   * @param searchCentrePicker      picks the centre for each search; absence
    *                                means no exploration
    * @param <A>                     the type of the agents it builds for
    * @return an agent-level factory for nearby-cell exploration
@@ -527,19 +544,17 @@ public final class Factories {
       Integer
     > searchRadiusSupplier,
     final int maximumWidening,
-    final ReporterFactory<
+    final Factory<
       ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<Cell>
-    > searchCentreSupplier
+      ? extends Picker<Cell>
+    > searchCentrePicker
   ) {
     return nearbyCellPicker(
       pathFinder,
       cellEligibilityCriterion,
       searchRadiusSupplier,
       constant(maximumWidening),
-      searchCentreSupplier
+      searchCentrePicker
     );
   }
 
@@ -552,7 +567,7 @@ public final class Factories {
    * @param cellEligibilityCriterion which cells may be selected
    * @param searchRadiusSupplier    supplies the starting radius in cells for
    *                                each search
-   * @param searchCentreSupplier    supplies the centre for each pick, if any
+   * @param searchCentrePicker      picks the centre for each search, if any
    * @param <A>                     the type of the agents it builds for
    * @return an agent-level factory for nearby-cell exploration
    * @see NearbyCellPicker
@@ -571,19 +586,17 @@ public final class Factories {
       ? super Void,
       Integer
     > searchRadiusSupplier,
-    final ReporterFactory<
+    final Factory<
       ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<Cell>
-    > searchCentreSupplier
+      ? extends Picker<Cell>
+    > searchCentrePicker
   ) {
     return nearbyCellPicker(
       pathFinder,
       cellEligibilityCriterion,
       searchRadiusSupplier,
       null,
-      searchCentreSupplier
+      searchCentrePicker
     );
   }
 
@@ -603,18 +616,8 @@ public final class Factories {
       ? super Void,
       Double
     > epsilon,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<O>
-    > explorer,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<O>
-    > exploiter
+    final Factory<? super AgentScope<A>, ? extends Picker<O>> explorer,
+    final Factory<? super AgentScope<A>, ? extends Picker<O>> exploiter
   ) {
     return new EpsilonGreedyPickerFactory<>(
       epsilon,
@@ -635,44 +638,24 @@ public final class Factories {
    */
   public static <A, O> EpsilonGreedyPickerFactory<A, O> epsilonGreedyPicker(
     final double epsilon,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<O>
-    > explorer,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Optional<O>
-    > exploiter
+    final Factory<? super AgentScope<A>, ? extends Picker<O>> explorer,
+    final Factory<? super AgentScope<A>, ? extends Picker<O>> exploiter
   ) {
     return epsilonGreedyPicker(constant(epsilon), explorer, exploiter);
   }
 
   /**
    * @param pickers the pickers to try in order
-   * @param <S> the scope type
-   * @param <A> the context it picks for
+   * @param <A> the agent type
    * @param <O> the option type
-   * @return a derived factory for picking with explicit fallback
+   * @return an agent-level factory for picking with explicit fallback
    * @see FallbackPicker
    */
   @SafeVarargs
   @SuppressWarnings("varargs")
-  public static <S extends Scope, A, O> FallbackPickerFactory<
-    S,
-    A,
-    O
-  > fallbackPicker(
-    final ReporterFactory<
-      ? super S,
-      ? super A,
-      ? super Void,
-      ? extends Optional<O>
-    >... pickers
+  public static <A, O> FallbackPickerFactory<A, O> fallbackPicker(
+    final Factory<? super AgentScope<A>, ? extends Picker<O>>... pickers
   ) {
-    return new FallbackPickerFactory<S, A, O>(ImmutableList.copyOf(pickers));
+    return new FallbackPickerFactory<A, O>(ImmutableList.copyOf(pickers));
   }
 }

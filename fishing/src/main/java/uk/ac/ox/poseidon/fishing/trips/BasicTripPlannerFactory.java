@@ -22,10 +22,9 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
-import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,12 +33,14 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.fishing.choices.Picker;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /**
  * An {@link AgentLevelFactory} counterpart of {@link BasicTripPlanner}, built
- * via {@link Factories#basicTripPlanner(ReporterFactory, ReporterFactory)}.
+ * via {@link Factories#basicTripPlanner(Factory, ReporterFactory)}.
  *
  * @param <A> the agent type
  * @param <D> the destination type
@@ -54,12 +55,10 @@ public class BasicTripPlannerFactory<
   D extends Destination
 > extends AgentLevelFactory<A, BasicTripPlanner<D>> {
 
-  private final @NonNull ReporterFactory<
+  private final @NonNull Factory<
     ? super AgentScope<A>,
-    ? super A,
-    ? super Void,
-    ? extends Optional<? extends D>
-  > initialDestinationSupplier;
+    ? extends Picker<? extends D>
+  > initialDestinationPicker;
   private final @NonNull ReporterFactory<
     ? super AgentScope<A>,
     ? super A,
@@ -70,7 +69,7 @@ public class BasicTripPlannerFactory<
   @Override
   protected BasicTripPlanner<D> newInstance(final AgentScope<A> scope) {
     return new BasicTripPlanner<>(
-      toSupplier(contextualised(scope, initialDestinationSupplier)),
+      resolve(initialDestinationPicker, scope).get(),
       contextualised(scope, departureDateTimeForDestination)
     );
   }

@@ -26,25 +26,22 @@ import static com.badlogic.gdx.ai.btree.Task.Status.FAILED;
 import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.Optional;
-import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.fishing.choices.Picker;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * Asks {@code destinationSupplier} where to redirect the vessel's current
- * trip. If the supplier gives no destination, the task fails and the trip
- * keeps its current destination. The mid-trip counterpart of a
- * {@link uk.ac.ox.poseidon.fishing.vessels.TripBlock}'s initial destination:
- * within a trip, a failure ends a loop of fishing operations.
+ * Asks {@code nextDestinationPicker} where to redirect the vessel's current
+ * trip. An empty pick fails the task and leaves the current destination in
+ * place. A loop of fishing operations can use that failure to end the loop.
  */
 @RequiredArgsConstructor
 public class ChooseNextDestination extends VesselTask {
 
-  private final @NonNull Supplier<Optional<Cell>> destinationSupplier;
+  private final @NonNull Picker<Cell> nextDestinationPicker;
 
   /**
    * @return {@link Status#SUCCEEDED} if a destination was found and the trip
@@ -59,8 +56,8 @@ public class ChooseNextDestination extends VesselTask {
       "Vessel %s is not on a trip.",
       getVessel().getId()
     );
-    return destinationSupplier
-      .get()
+    return nextDestinationPicker
+      .pick()
       .map(nextDestination -> {
         currentTrip.setDestination(nextDestination);
         return SUCCEEDED;

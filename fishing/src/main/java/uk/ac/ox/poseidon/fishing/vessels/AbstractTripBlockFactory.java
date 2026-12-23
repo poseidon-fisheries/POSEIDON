@@ -29,7 +29,6 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
-import java.util.Optional;
 import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -65,7 +64,7 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends TaskFacto
     ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
-    ? extends Optional<? extends Destination>
+    ? extends Destination
   > initialDestinationSupplier;
 
   /** Give the costs of the finished trip, charged in order; possibly none. */

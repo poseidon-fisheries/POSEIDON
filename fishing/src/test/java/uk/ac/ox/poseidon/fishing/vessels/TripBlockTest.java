@@ -112,7 +112,7 @@ class TripBlockTest {
   @SafeVarargs
   @SuppressWarnings("varargs")
   private TripBlock<Trip> tripTo(
-    final Optional<Cell> initialDestination,
+    final Cell initialDestination,
     final Task<Vessel>... children
   ) {
     return new TripBlock<>(
@@ -132,7 +132,7 @@ class TripBlockTest {
   void opensATripForItsTasksAndClosesItWhenTheyAllSucceed() {
     final ScriptedTask fishing = new ScriptedTask(RUNNING, SUCCEEDED);
     final TripBlock<Trip> tripBlock = tripTo(
-      Optional.of(DESTINATION),
+      DESTINATION,
       fishing,
       new SetDestinationToOrigin(),
       new DockAtDestination(() -> NOW)
@@ -161,7 +161,7 @@ class TripBlockTest {
 
     treeOver(
       tripTo(
-        Optional.of(DESTINATION),
+        DESTINATION,
         task,
         new SetDestinationToOrigin(),
         new DockAtDestination(() -> NOW)
@@ -179,7 +179,7 @@ class TripBlockTest {
 
     treeOver(
       new TripBlock<>(
-        () -> Optional.of(DESTINATION),
+        () -> DESTINATION,
         () -> NOW,
         FishingTrip::new,
         List.of(),
@@ -198,7 +198,7 @@ class TripBlockTest {
   void chargesItsTripCostsInOrderAsItClosesTheTrip() {
     final ScriptedTask task = new ScriptedTask(SUCCEEDED);
     final TripBlock<Trip> tripBlock = new TripBlock<>(
-      () -> Optional.of(DESTINATION),
+      () -> DESTINATION,
       () -> NOW,
       Trip::new,
       List.of(
@@ -220,10 +220,10 @@ class TripBlockTest {
   }
 
   @Test
-  void opensATripToADestinationThatAlwaysExists() {
+  void opensATripToAnotherPort() {
     final Port otherPort = mock(Port.class);
     final TripBlock<Trip> tripBlock = new TripBlock<>(
-      () -> Optional.of(otherPort),
+      () -> otherPort,
       () -> NOW,
       Trip::new,
       List.of(),
@@ -237,7 +237,7 @@ class TripBlockTest {
 
   @Test
   void rejectsHavingNoTasks() {
-    assertThatThrownBy(() -> tripTo(Optional.of(DESTINATION)))
+    assertThatThrownBy(() -> tripTo(DESTINATION))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("at least one task");
   }
@@ -245,7 +245,7 @@ class TripBlockTest {
   @Test
   void refusesToReadItsVesselOutsideAStep() {
     final TripBlock<Trip> tripBlock = tripTo(
-      Optional.of(DESTINATION),
+      DESTINATION,
       new ScriptedTask(SUCCEEDED)
     );
 
@@ -258,7 +258,7 @@ class TripBlockTest {
   void runsItsTasksFromTheStartAgainOnTheNextTrip() {
     final ScriptedTask fishing = new ScriptedTask(SUCCEEDED, SUCCEEDED);
     final TripBlock<Trip> tripBlock = tripTo(
-      Optional.of(DESTINATION),
+      DESTINATION,
       fishing,
       new SetDestinationToOrigin(),
       new DockAtDestination(() -> NOW)
@@ -274,21 +274,9 @@ class TripBlockTest {
   }
 
   @Test
-  void failsWithoutOpeningATripWhenThereIsNoDestination() {
-    final ScriptedTask fishing = new ScriptedTask(SUCCEEDED);
-    final TripBlock<Trip> tripBlock = tripTo(Optional.empty(), fishing);
-
-    treeOver(tripBlock).step();
-
-    assertThat(tripBlock.getStatus()).isEqualTo(FAILED);
-    assertThat(fishing.tripsSeen).isEmpty();
-    assertThat(vessel.getCurrentTrip()).isNull();
-  }
-
-  @Test
   void aTaskFailingWithTheTripOpenThrows() {
     final TripBlock<Trip> tripBlock = tripTo(
-      Optional.of(DESTINATION),
+      DESTINATION,
       new ScriptedTask(FAILED)
     );
 
@@ -300,7 +288,7 @@ class TripBlockTest {
   @Test
   void cancellingARunningTripBlockThrows() {
     final TripBlock<Trip> tripBlock = tripTo(
-      Optional.of(DESTINATION),
+      DESTINATION,
       new ScriptedTask(RUNNING)
     );
     final BehaviorTree<Vessel> tree = treeOver(tripBlock);
@@ -315,8 +303,8 @@ class TripBlockTest {
   @Test
   void aTripBlockInsideAnotherThrows() {
     final TripBlock<Trip> tripBlock = tripTo(
-      Optional.of(DESTINATION),
-      tripTo(Optional.of(DESTINATION), new DockAtDestination(() -> NOW))
+      DESTINATION,
+      tripTo(DESTINATION, new DockAtDestination(() -> NOW))
     );
 
     assertThatThrownBy(treeOver(tripBlock)::step)
@@ -325,12 +313,12 @@ class TripBlockTest {
   }
 
   @Test
-  void invokesItsDestinationPickerOnceAcrossRunningChildren() {
-    final AtomicInteger picks = new AtomicInteger();
+  void readsItsDestinationOnceAcrossRunningChildren() {
+    final AtomicInteger reads = new AtomicInteger();
     final TripBlock<Trip> block = new TripBlock<>(
       () -> {
-        picks.incrementAndGet();
-        return Optional.of(DESTINATION);
+        reads.incrementAndGet();
+        return DESTINATION;
       },
       () -> NOW,
       Trip::new,
@@ -344,26 +332,7 @@ class TripBlockTest {
     final BehaviorTree<Vessel> tree = treeOver(block);
     tree.step();
     tree.step();
-    assertThat(picks).hasValue(1);
+    assertThat(reads).hasValue(1);
     assertThat(block.getStatus()).isEqualTo(SUCCEEDED);
-  }
-
-  @Test
-  void invokesItsDestinationPickerOnceWhenThereIsNoAnswer() {
-    final AtomicInteger picks = new AtomicInteger();
-    final TripBlock<Trip> block = new TripBlock<>(
-      () -> {
-        picks.incrementAndGet();
-        return Optional.empty();
-      },
-      () -> NOW,
-      Trip::new,
-      List.of(),
-      List.of(new ScriptedTask(SUCCEEDED))
-    );
-    treeOver(block).step();
-    assertThat(picks).hasValue(1);
-    assertThat(vessel.getCurrentTrip()).isNull();
-    assertThat(block.getStatus()).isEqualTo(FAILED);
   }
 }

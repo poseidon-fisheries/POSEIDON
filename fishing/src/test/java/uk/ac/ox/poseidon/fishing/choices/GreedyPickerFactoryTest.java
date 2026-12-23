@@ -95,7 +95,7 @@ class GreedyPickerFactoryTest {
     assertThat(resolve(factory, scopeA).get()).isNotSameAs(
       resolve(factory, scopeB).get()
     );
-    assertThat(resolve(factory, scopeA).get().apply(null, null)).contains("B");
+    assertThat(resolve(factory, scopeA).get().pick()).contains("B");
   }
 
   @Test
@@ -108,8 +108,8 @@ class GreedyPickerFactoryTest {
       )
     );
 
-    assertThat(resolve(factory, scopeA).get().apply(null, null)).contains("B");
-    assertThat(resolve(factory, scopeB).get().apply(null, null)).contains("A");
+    assertThat(resolve(factory, scopeA).get().pick()).contains("B");
+    assertThat(resolve(factory, scopeB).get().pick()).contains("A");
   }
 
   @Test
@@ -120,7 +120,7 @@ class GreedyPickerFactoryTest {
       )
     );
 
-    assertThat(resolve(factory, scopeA).get().apply(null, null)).contains("A");
-    assertThat(resolve(factory, scopeB).get().apply(null, null)).contains("B");
+    assertThat(resolve(factory, scopeA).get().pick()).contains("A");
+    assertThat(resolve(factory, scopeB).get().pick()).contains("B");
   }
 }
