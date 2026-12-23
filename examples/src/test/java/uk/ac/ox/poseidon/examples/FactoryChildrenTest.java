@@ -105,6 +105,10 @@ class FactoryChildrenTest {
       .filter(clazz -> !clazz.isInterface())
       // Test fixtures
       .filter(clazz -> !clazz.getName().matches(".*Test(\\$.*)?"))
+      .filter(
+        clazz ->
+          !clazz.getPackageName().equals("uk.ac.ox.poseidon.core.testing")
+      )
       .toList();
   }
 

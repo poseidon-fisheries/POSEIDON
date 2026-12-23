@@ -40,6 +40,13 @@ final class FactoriesHelpersTest {
     );
   }
 
+  @TestFactory
+  Stream<DynamicTest> everyFactoryIsNamedAfterItsHelper() throws IOException {
+    return FactoriesHelpers.everyFactoryIsNamedAfterItsHelper(
+      "uk.ac.ox.poseidon.regulations"
+    );
+  }
+
   /** @return whether {@code method} parses a date from one of its arguments */
   private static boolean parsesItsArguments(final Method method) {
     return (

@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * A {@link DerivedLevelFactory} counterpart of
  * {@link AccessibleWaterCellsCache}, built via
  * {@link Factories#accessibleWaterCellsCache(Factory, Factory)}. Its fields are
- * never read when building the cache: as in {@link DefaultPathCacheFactory},
+ * never read when building the cache: as in {@link PathCacheFactory},
  * they only give the factory its scope and make derivation copy it when a grid
  * changes, so caches are shared exactly when the grids they describe are.
  * Don't drop them.

@@ -23,8 +23,10 @@
 package uk.ac.ox.poseidon.io;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
+import static uk.ac.ox.poseidon.io.paths.Factories.workingDirectory;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.nio.file.Path;
@@ -41,7 +43,7 @@ class PathFactoryTest {
   @Test
   void newInstanceSimpleFile() {
     final PathFactory<Scope> pathFactory = path(FILENAME);
-    assertThat(resolve(pathFactory, Scope.GLOBAL_SCOPE).get()).isEqualTo(
+    assertThat(resolve(pathFactory, GLOBAL_SCOPE).get()).isEqualTo(
       Path.of(FILENAME)
     );
   }
@@ -49,15 +51,43 @@ class PathFactoryTest {
   @Test
   void newInstanceFileInFolder() {
     final PathFactory<Scope> pathFactory = path(FOLDERS + FILENAME);
-    assertThat(resolve(pathFactory, Scope.GLOBAL_SCOPE).get()).isEqualTo(
+    assertThat(resolve(pathFactory, GLOBAL_SCOPE).get()).isEqualTo(
       Path.of(FOLDERS + FILENAME)
     );
   }
 
   @Test
+  void anAbsolutePathIgnoresItsParent() {
+    assertThat(
+      resolve(path(path("/x/y"), FOLDERS + FILENAME), GLOBAL_SCOPE).get()
+    ).isEqualTo(Path.of(FOLDERS + FILENAME));
+  }
+
+  @Test
+  void aRelativePathStaysRelativeToTheWorkingDirectory() {
+    assertThat(path(FILENAME).getParent()).isEqualTo(workingDirectory());
+    assertThat(resolve(path(FILENAME), GLOBAL_SCOPE).get()).isRelative();
+  }
+
+  @Test
+  void aNestedPathCanBeWrittenAsOneString() {
+    assertThat(
+      resolve(path(path("a"), "b/" + FILENAME), GLOBAL_SCOPE).get()
+    ).isEqualTo(Path.of("a", "b", FILENAME));
+  }
+
+  @Test
+  void javaPathsGiveTheSameFactoriesAsStrings() {
+    assertThat(path(Path.of(FILENAME))).isEqualTo(path(FILENAME));
+    assertThat(path(path(FOLDERS), Path.of(FILENAME))).isEqualTo(
+      path(path(FOLDERS), FILENAME)
+    );
+  }
+
+  @Test
   void newInstanceWithParent() {
-    final PathFactory<Scope> pathFactory = path(FOLDERS).plus(FILENAME);
-    assertThat(resolve(pathFactory, Scope.GLOBAL_SCOPE).get()).isEqualTo(
+    final PathFactory<Scope> pathFactory = path(path(FOLDERS), FILENAME);
+    assertThat(resolve(pathFactory, GLOBAL_SCOPE).get()).isEqualTo(
       Path.of(FOLDERS + FILENAME)
     );
   }

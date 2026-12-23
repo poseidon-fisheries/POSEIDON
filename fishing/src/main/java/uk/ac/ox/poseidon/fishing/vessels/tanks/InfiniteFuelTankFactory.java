@@ -30,7 +30,7 @@ import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * A {@link GlobalLevelFactory} counterpart of {@link InfiniteFuelTank}, built
- * via {@link Factories#infiniteTank()}.
+ * via {@link Factories#infiniteFuelTank()}.
  */
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor

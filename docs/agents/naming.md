@@ -129,23 +129,31 @@ parameters, factory fields, helper parameters and scenario variables.
   plain-value overloads name the quantity, as in `fishingEventDuration`.
 - Resolve results at the point of use where possible. When a component holds
   both a callable and its result, give them distinct names, as in
-  `destinationSource` and `destination` in `TravelAlongPath`. When `Source` only
-  distinguishes two fields within a component, keep the quantity name in the
-  factory field and helper parameter, as in `destination`.
+  `destinationSource` and `destination` in `TravelAlongPathTo`. When `Source`
+  only distinguishes two fields within a component, keep the quantity name in
+  the factory field and helper parameter, as in `destination`.
 - Keep similar concepts visibly distinct (the trip cost paid, the travel cost in
   the valuation, the route cost).
 
-## Factories and their products
+## Factories and their components
 
-Name a factory after its `Factories` helper: `doFallback` returns a
-`DoFallbackFactory`. We choose the helper's name but not always the product's,
-and someone reading a scenario's YAML pairs the factory with the helper. When a
-helper is renamed, rename its factory to match.
+Name a factory after its `Factories` helper, exactly: `doFallback` returns a
+`DoFallbackFactory`, and `in` an `InFactory`. We choose the helper's name but
+not always its component's, and someone reading a scenario's YAML pairs the
+factory with the helper. Rename the two together.
 
-A product class of our own takes the same name (`greedyPicker`,
-`GreedyPickerFactory`, `GreedyPicker`), unless that would clash with a library
-class. A factory that several helpers return is named for what they have in
-common (`days` and `hours` return a `DurationFactory`).
+A helper that only fills in another helper's inputs returns that helper's
+factory: `today()` is `dateOf(now())`, so it returns a `DateOfFactory`. Name any
+other factory that several helpers return for what they have in common
+(`fishingActionRecorder` and `fishingTripEndRecorder` return an
+`EventRecorderFactory`).
+
+A component class of our own takes the same name (`greedyPicker`,
+`GreedyPickerFactory`, `GreedyPicker`). When a library class or a more general
+type of ours already has that name, qualify it: `portGrid` builds an
+`ImmutablePortGrid`, because `PortGrid` is the interface. When a class is more
+general than any one helper, name it for what it is: `makeTrip` and
+`makeFishingTrip` both build a `TripBlock`.
 
 Return the concrete factory type so tests can reach its getters and
 `toBuilder()`.
@@ -154,13 +162,13 @@ A helper that reads one property of a component takes the property's name,
 without `get` (`getExpectedFishingEventDuration` →
 `expectedFishingEventDuration`), and so does the class its factory builds.
 
-A name says what its product is used for, as a guideline rather than a rule. A
-product used for what it gives back (a grid, a price, a vessel function) takes a
-noun naming that thing. A product called only for its side effects, such as a
-`Steppable` or a task, should not take a plain noun (`vesselsAtPort`), which
+A name says what its component is used for, as a guideline rather than a rule. A
+component used for what it gives back (a grid, a price, a vessel function) takes
+a noun naming that thing. A component called only for its side effects, such as
+a `Steppable` or a task, should not take a plain noun (`vesselsAtPort`), which
 reads as if it gave back the things it names. It takes a verb when it is a
 one-off action (`createVesselsAtPort`, `landCatches`), and the name of the role
 that acts when it is an ongoing process (`fixedCostCollector`,
 `biomassDiffuser`). A noun can still fit a wrapper that arranges other
-steppables or tasks (`steppableSequence`), or a product that steps and also
+steppables or tasks (`steppableSequence`), or a component that steps and also
 gives something back (a table it fills).

@@ -57,36 +57,25 @@ public final class Factories {
    * @param values the component factories to resolve, in order
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link List} of the resolved values
-   * @see ListFactory
+   * @see ListOfFactory
    */
   @SafeVarargs
-  public static <S extends Scope, P> ListFactory<S, P> listOf(
-    final Factory<S, ? extends P>... values
+  public static <S extends Scope, P> ListOfFactory<S, P> listOf(
+    final Factory<? super S, ? extends P>... values
   ) {
-    return new ListFactory<>(ImmutableList.copyOf(values));
+    return new ListOfFactory<S, P>(ImmutableList.copyOf(values));
   }
 
   /**
    * @param values the component factories to resolve, in order
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link List} of the resolved values
-   * @see ListFactory
+   * @see ListOfFactory
    */
-  public static <S extends Scope, P> ListFactory<S, P> listOf(
-    final List<? extends Factory<S, ? extends P>> values
+  public static <S extends Scope, P> ListOfFactory<S, P> listOf(
+    final List<? extends Factory<? super S, ? extends P>> values
   ) {
-    return new ListFactory<>(ImmutableList.copyOf(values));
-  }
-
-  /**
-   * @param values the literal values to wrap
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} that always
-   *         resolves to a {@link List} of {@code values}
-   * @see ObjectFactory
-   */
-  @SafeVarargs
-  public static <T> ObjectFactory<List<T>> listOf(final T... values) {
-    return ObjectFactory.<List<T>>builder().value(List.of(values)).build();
+    return new ListOfFactory<S, P>(ImmutableList.copyOf(values));
   }
 
   /**

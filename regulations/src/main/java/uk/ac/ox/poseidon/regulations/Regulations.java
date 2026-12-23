@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2025, University of Oxford.
+ * Copyright (c) 2025-2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -32,7 +32,7 @@ import java.util.function.Predicate;
  * A rule is built from descriptive predicates over the action (where, when, by
  * whom) with {@link ForbiddenIf} or {@link PermittedIf}, or is a component of
  * its own, such as a catch quota. Rules combine by conjunction,
- * {@link AllOfRegulations}: an action is legal when every rule permits it.
+ * {@link AllOf}: an action is legal when every rule permits it.
  * Duties that are not a judgement of legality (quota accounting, fines, quota
  * markets, what to discard) belong to other components, which rules may read.
  */

@@ -21,9 +21,9 @@
  */
 
 /**
- * {@link uk.ac.ox.poseidon.io.paths.PathFactory}s that resolve to a filesystem
- * {@link java.nio.file.Path}: fixed absolute paths, paths derived relative to
- * another resolved path, and per-simulation subdirectories. See
- * {@link uk.ac.ox.poseidon.io.paths.Factories} for the entry points.
+ * {@link uk.ac.ox.poseidon.core.Factory Factories} that resolve to a filesystem
+ * {@link java.nio.file.Path}, such as an input file or the folder a simulation
+ * writes to. See {@link uk.ac.ox.poseidon.io.paths.Factories} for the entry
+ * points.
  */
 package uk.ac.ox.poseidon.io.paths;

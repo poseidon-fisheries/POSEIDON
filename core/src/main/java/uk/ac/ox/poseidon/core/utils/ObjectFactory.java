@@ -32,8 +32,8 @@ import uk.ac.ox.poseidon.core.Scope;
 /**
  * A {@link GlobalLevelFactory} that always resolves to the given value,
  * unchanged. No separate plain component class here: the produced value is
- * passed through as-is, with nothing to wrap. Built via {@link Factories
- * Factories.object(...)/Factories.listOf(...)}. The value must be a
+ * passed through as-is, with nothing to wrap. Built via
+ * {@link Factories#object(Object)}. The value must be a
  * {@linkplain Literals#isLiteral literal}.
  */
 @Getter

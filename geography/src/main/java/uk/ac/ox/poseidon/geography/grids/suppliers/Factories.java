@@ -36,12 +36,12 @@ public final class Factories {
   /**
    * @param doubleGrid factory for the grid to sum
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
-   *         {@link GridSumSupplier} over the resolved grid
-   * @see GridSumSupplier
+   *         {@link GridSum} over the resolved grid
+   * @see GridSum
    */
-  public static <S extends Scope> GridSumSupplierFactory<S> gridSum(
+  public static <S extends Scope> GridSumFactory<S> gridSum(
     final Factory<? super S, ? extends DoubleGrid> doubleGrid
   ) {
-    return new GridSumSupplierFactory<>(doubleGrid);
+    return new GridSumFactory<>(doubleGrid);
   }
 }

@@ -49,7 +49,7 @@ level base classes' is a pointer, not prose:
   - **Several overloads of one name each build it**: link the class with a
     label, `{@link Factories Factories.method(...)}`.
   - **Several method names build it**: combine them in one label,
-    `{@link Factories Factories.tank(...)/Factories.fullTank(...)}`.
+    `{@link Factories Factories.fuelTank(...)/Factories.fullFuelTank(...)}`.
 
   Check what each overload actually returns. `constant(T)` and
   `constant(Factory)` both return the same `ConstantFactory`, so it gets a

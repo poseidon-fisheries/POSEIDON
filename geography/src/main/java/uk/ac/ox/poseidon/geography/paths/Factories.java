@@ -44,14 +44,14 @@ public final class Factories {
    * @param distance        factory for the distance calculator
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DefaultPathCache}
-   * @see DefaultPathCacheFactory
+   * @see PathCacheFactory
    */
-  public static <S extends Scope> DefaultPathCacheFactory<S> pathCache(
+  public static <S extends Scope> PathCacheFactory<S> pathCache(
     final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid,
     final Factory<? super S, ? extends PortGrid> portGrid,
     final Factory<? super S, ? extends DistanceCalculator> distance
   ) {
-    return new DefaultPathCacheFactory<>(bathymetricGrid, portGrid, distance);
+    return new PathCacheFactory<>(bathymetricGrid, portGrid, distance);
   }
 
   /**
@@ -74,9 +74,9 @@ public final class Factories {
    * @param distance        factory for the distance calculator
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for this
    *         package's default {@link GridPathFinder}
-   * @see DefaultPathFinderFactory
+   * @see PathFinderFactory
    */
-  public static DefaultPathFinderFactory pathFinder(
+  public static PathFinderFactory pathFinder(
     final Factory<
       ? super SimulationScope<?>,
       ? extends BathymetricGrid
@@ -87,7 +87,7 @@ public final class Factories {
       ? extends DistanceCalculator
     > distance
   ) {
-    return new DefaultPathFinderFactory(
+    return new PathFinderFactory(
       bathymetricGrid,
       portGrid,
       distance,

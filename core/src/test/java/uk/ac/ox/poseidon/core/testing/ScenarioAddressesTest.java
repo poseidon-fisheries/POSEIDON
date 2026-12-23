@@ -33,7 +33,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
-import uk.ac.ox.poseidon.core.utils.ListFactory;
+import uk.ac.ox.poseidon.core.utils.ListOfFactory;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 
 class ScenarioAddressesTest {
@@ -59,7 +59,7 @@ class ScenarioAddressesTest {
 
   @Test
   void aComponentIsFoundAtItsName() {
-    final String address = addressOf(scenario, ListFactory.class::isInstance);
+    final String address = addressOf(scenario, ListOfFactory.class::isInstance);
 
     final Object found = factoryAt(scenario, address);
 

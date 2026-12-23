@@ -30,6 +30,7 @@ import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.core.utils.Factories.pair;
 import static uk.ac.ox.poseidon.core.utils.Factories.runId;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
@@ -47,16 +48,33 @@ class FactoriesTest {
 
   @Test
   void listOfFactoriesResolvesEachInOrder() {
-    final ListFactory<Scope, Object> factory = listOf(object("a"), object(1));
+    final ListOfFactory<Scope, Object> factory = listOf(object("a"), object(1));
 
     assertThat(resolve(factory, GLOBAL_SCOPE).get()).containsExactly("a", 1);
   }
 
   @Test
-  void listOfLiteralsWrapsThemAsAList() {
-    assertThat(resolve(listOf("a", "b"), GLOBAL_SCOPE).get()).containsExactly(
-      "a",
-      "b"
+  void listOfMixesFactoriesOfDifferentLevels() {
+    final ListOfFactory<SimulationScope<?>, Object> factory = listOf(
+      object(1),
+      runId()
+    );
+
+    assertThat(resolve(factory, scope).get()).containsExactly(
+      1,
+      simulation.getId()
+    );
+  }
+
+  @Test
+  void listOfMixesFactoriesOfDifferentLevelsGivenAsAList() {
+    final ListOfFactory<SimulationScope<?>, Object> factory = listOf(
+      List.of(object(1), runId())
+    );
+
+    assertThat(resolve(factory, scope).get()).containsExactly(
+      1,
+      simulation.getId()
     );
   }
 

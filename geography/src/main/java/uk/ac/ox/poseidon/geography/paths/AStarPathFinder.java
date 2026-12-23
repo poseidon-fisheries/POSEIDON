@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * {@link IndexedAStarPathFinder}, via {@link GridAdaptor}), guided by a
  * resolved {@link DistanceCalculator} as its heuristic: complete (finds a path
  * whenever one exists) but slower than {@link BresenhamPathFinder}. Not built
- * standalone — see {@link DefaultPathFinderFactory} for the combination this
+ * standalone — see {@link PathFinderFactory} for the combination this
  * package exposes.
  */
 public class AStarPathFinder extends AbstractGridPathFinder {

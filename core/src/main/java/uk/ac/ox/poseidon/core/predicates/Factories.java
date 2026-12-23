@@ -23,7 +23,10 @@
 package uk.ac.ox.poseidon.core.predicates;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
 import java.util.Collection;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
@@ -33,7 +36,7 @@ import uk.ac.ox.poseidon.core.Scope;
 /**
  * Factories for yes/no reporters testing a subject against a reference.
  */
-@SuppressWarnings({ "Convert2Diamond", "overloads" })
+@SuppressWarnings({ "Convert2Diamond", "overloads", "varargs" })
 public final class Factories {
 
   private Factories() {}
@@ -111,11 +114,11 @@ public final class Factories {
   /**
    * @param members factory for the collection the resulting predicate tests
    *               membership against
-   * @return a {@link ReporterFactory} for an {@link InSet} predicate over the
+   * @return a {@link ReporterFactory} for an {@link In} predicate over the
    *         resolved collection
-   * @see InSet
+   * @see In
    */
-  public static <S extends Scope, C, T> InSetFactory<S, C, T> in(
+  public static <S extends Scope, C, T> InFactory<S, C, T> in(
     final ReporterFactory<
       ? super S,
       ? super C,
@@ -123,7 +126,7 @@ public final class Factories {
       ? extends Collection<? extends T>
     > members
   ) {
-    return new InSetFactory<>(members);
+    return new InFactory<>(members);
   }
 
   /**
@@ -131,9 +134,66 @@ public final class Factories {
    * @return the same as {@link #in(ReporterFactory)}, over a constant
    *         {@code members}
    */
-  public static <S extends Scope, T> InSetFactory<S, Object, T> in(
+  public static <S extends Scope, T> InFactory<S, Object, T> in(
     final Factory<? super S, ? extends Collection<? extends T>> members
   ) {
     return in(constant(members));
+  }
+
+  /**
+   * @param firstMember  a value the tested value may equal
+   * @param otherMembers further values the tested value may equal
+   * @return the same as {@link #in(Factory)}, over the given members
+   */
+  @SafeVarargs
+  public static <S extends Scope, E extends Enum<E>> InFactory<S, Object, E> in(
+    final E firstMember,
+    final E... otherMembers
+  ) {
+    return in(
+      object(ImmutableList.copyOf(Lists.asList(firstMember, otherMembers)))
+    );
+  }
+
+  /**
+   * @param firstMember  a value the tested value may equal
+   * @param otherMembers further values the tested value may equal
+   * @return the same as {@link #in(Factory)}, over the given members
+   */
+  public static <S extends Scope> InFactory<S, Object, String> in(
+    final String firstMember,
+    final String... otherMembers
+  ) {
+    return in(
+      object(ImmutableList.copyOf(Lists.asList(firstMember, otherMembers)))
+    );
+  }
+
+  /**
+   * @param firstMember  a value the tested value may equal
+   * @param otherMembers further values the tested value may equal
+   * @return the same as {@link #in(Factory)}, over the given members
+   */
+  public static <S extends Scope> InFactory<S, Object, Integer> in(
+    final Integer firstMember,
+    final Integer... otherMembers
+  ) {
+    return in(
+      object(ImmutableList.copyOf(Lists.asList(firstMember, otherMembers)))
+    );
+  }
+
+  /**
+   * @param firstMember  a value the tested value may equal
+   * @param otherMembers further values the tested value may equal
+   * @return the same as {@link #in(Factory)}, over the given members
+   */
+  public static <S extends Scope> InFactory<S, Object, Double> in(
+    final Double firstMember,
+    final Double... otherMembers
+  ) {
+    return in(
+      object(ImmutableList.copyOf(Lists.asList(firstMember, otherMembers)))
+    );
   }
 }

@@ -22,6 +22,9 @@
 
 package uk.ac.ox.poseidon.core.testing;
 
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.mapping;
+import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 import static org.mockito.Mockito.mock;
@@ -37,17 +40,22 @@ import java.lang.reflect.Modifier;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
+import uk.ac.ox.poseidon.core.Factory;
 
 /**
- * Checks that every public static helper in the {@code Factories} classes of a
- * package returns an object rather than null. It runs each helper, so that PIT
- * can tell a helper whose result was replaced by null; it does not check that a
- * helper passes its arguments on in the right places, which a test of the
- * helper has to do.
+ * Checks on every public static helper in the {@code Factories} classes of a
+ * package: that it returns an object rather than null, and that the factory it
+ * returns is named after it. The first runs each helper, so that PIT can tell a
+ * helper whose result was replaced by null; it does not check that a helper
+ * passes its arguments on in the right places, which a test of the helper has
+ * to do.
  */
 public final class FactoriesHelpers {
 
@@ -81,6 +89,87 @@ public final class FactoriesHelpers {
     final String packagePrefix,
     final Predicate<? super Method> exclusionCriterion
   ) throws IOException {
+    return helpersIn(packagePrefix, exclusionCriterion)
+      .stream()
+      .map(method ->
+        dynamicTest(method.toGenericString(), () ->
+          checkThatHelperBuildsItsResult(method)
+        )
+      );
+  }
+
+  /**
+   * @param packagePrefix the package, and its subpackages, whose
+   *                      {@code Factories} classes to check
+   * @return the same as {@link #everyFactoryIsNamedAfterItsHelper(String, Set)}
+   *         with no helper left out
+   */
+  public static Stream<DynamicTest> everyFactoryIsNamedAfterItsHelper(
+    final String packagePrefix
+  ) throws IOException {
+    return everyFactoryIsNamedAfterItsHelper(packagePrefix, Set.of());
+  }
+
+  /**
+   * @param packagePrefix       the package, and its subpackages, whose
+   *                            {@code Factories} classes to check
+   * @param excludedHelperNames the names of the helpers to leave out
+   * @return one test per factory class of the package that helpers of only one
+   *         name return, which checks that the factory is named after them. A
+   *         factory that helpers of several names return is named for what they
+   *         have in common, which no test can judge.
+   * @throws AssertionError if there is no helper to check, as when
+   *                        {@code packagePrefix} names no package
+   */
+  public static Stream<DynamicTest> everyFactoryIsNamedAfterItsHelper(
+    final String packagePrefix,
+    final Set<String> excludedHelperNames
+  ) throws IOException {
+    final Map<Class<?>, Set<String>> helperNamesByFactoryClass = helpersIn(
+      packagePrefix,
+      method -> excludedHelperNames.contains(method.getName())
+    )
+      .stream()
+      .filter(method -> Factory.class.isAssignableFrom(method.getReturnType()))
+      .filter(method ->
+        method
+          .getReturnType()
+          .getName()
+          .startsWith(packagePrefix + ".")
+      )
+      .collect(
+        groupingBy(
+          Method::getReturnType,
+          LinkedHashMap::new,
+          mapping(Method::getName, toSet())
+        )
+      );
+    return helperNamesByFactoryClass
+      .entrySet()
+      .stream()
+      .filter(entry -> entry.getValue().size() == 1)
+      .map(entry -> {
+        final String helperName = entry.getValue().iterator().next();
+        return dynamicTest(helperName, () ->
+          assertThat(entry.getKey().getSimpleName()).isEqualTo(
+            factoryNameFor(helperName)
+          )
+        );
+      });
+  }
+
+  private static String factoryNameFor(final String helperName) {
+    return (
+      Character.toUpperCase(helperName.charAt(0)) +
+      helperName.substring(1) +
+      "Factory"
+    );
+  }
+
+  private static List<Method> helpersIn(
+    final String packagePrefix,
+    final Predicate<? super Method> exclusionCriterion
+  ) throws IOException {
     final List<Method> helpers = ClassPath.from(
       FactoriesHelpers.class.getClassLoader()
     )
@@ -101,14 +190,11 @@ public final class FactoriesHelpers {
     assertThat(helpers)
       .as("Factories helpers under %s", packagePrefix)
       .isNotEmpty();
-    return helpers
-      .stream()
-      .map(method ->
-        dynamicTest(method.toGenericString(), () -> check(method))
-      );
+    return helpers;
   }
 
-  private static void check(final Method method) throws Exception {
+  private static void checkThatHelperBuildsItsResult(final Method method)
+    throws Exception {
     final Object result = method.invoke(
       null,
       Arrays.stream(method.getParameterTypes())
@@ -136,6 +222,10 @@ public final class FactoriesHelpers {
     } else if (type == float.class) {
       argument = 1f;
     } else if (type == double.class) {
+      argument = 1.0;
+    } else if (type == Integer.class) {
+      argument = 1;
+    } else if (type == Double.class) {
       argument = 1.0;
     } else if (type == String.class || type == Object.class) {
       // An argument typed by a type parameter must be a literal

@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.gears;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
-import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
+import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateOfFactory.LITRE_PER_HOUR;
 
 import java.time.Duration;
 import javax.measure.Quantity;

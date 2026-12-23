@@ -48,10 +48,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SimulationFolderFactory
-  extends SimulationLevelFactory<Path>
-  implements PathFactory<SimulationScope<?>>
-{
+public class SimulationFolderFactory extends SimulationLevelFactory<Path> {
 
   private final Factory<? super SimulationScope<?>, ? extends Path> parent;
   private final Factory<? super SimulationScope<?>, ? extends UUID> runId;

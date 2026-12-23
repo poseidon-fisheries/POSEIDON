@@ -163,12 +163,12 @@ public final class Factories {
    *                          strictly after
    * @param times             the times of day
    * @return a {@link ReporterFactory} for a
-   *         {@link NextOccurrenceOfTimeOfDay} of the given times strictly after
+   *         {@link NextOccurrenceAfter} of the given times strictly after
    *         the reference
-   * @see NextOccurrenceOfTimeOfDay
+   * @see NextOccurrenceAfter
    */
   @SafeVarargs
-  public static <S extends Scope, C> NextOccurrenceOfTimeOfDayFactory<
+  public static <S extends Scope, C> NextOccurrenceAfterFactory<
     S,
     C
   > nextOccurrenceAfter(
@@ -180,7 +180,7 @@ public final class Factories {
     > referenceDateTime,
     final Factory<? super S, ? extends LocalTime>... times
   ) {
-    return new NextOccurrenceOfTimeOfDayFactory<>(
+    return new NextOccurrenceAfterFactory<>(
       referenceDateTime,
       ImmutableList.copyOf(times)
     );

@@ -75,14 +75,13 @@ The model is built around a declarative configuration → runtime object pattern
     account: the state belongs to whatever built that object. A cache is not
     state of a run: its values depend only on the factory's inputs, so a derived
     factory is right and gives the cache the level of its inputs
-    (`DefaultPathCacheFactory`). Everything the cached values depend on must
-    then be an input of the factory, even one it never reads, so that a derived
-    scenario gets a new cache, and the cache must be safe to use from several
-    threads, since the simulations sharing it may run in parallel. A shared
-    cache lives as long as its factory. A cache that is only fast from one
-    thread, such as a fastutil map, is nobody's too, but takes a fixed
-    simulation level so that no two threads share it
-    (`PathLengthCalculatorFactory`);
+    (`PathCacheFactory`). Everything the cached values depend on must then be an
+    input of the factory, even one it never reads, so that a derived scenario
+    gets a new cache, and the cache must be safe to use from several threads,
+    since the simulations sharing it may run in parallel. A shared cache lives
+    as long as its factory. A cache that is only fast from one thread, such as a
+    fastutil map, is nobody's too, but takes a fixed simulation level so that no
+    two threads share it (`PathLengthCalculatorFactory`);
   - **`newInstance` uses the scope itself**: it registers its product (a
     listener, `scope.register`, a final process). A derived factory with global
     inputs would build it once, from the first scope it was given. Registration
@@ -319,10 +318,10 @@ rather than constructing a reporter.
 
 A yes/no is a reporter with a `Boolean` result. A fixed result is `constant(x)`
 wherever a reporter is expected: a filter (`constant(true)`), a per-input result
-(`discardRates(species, constant(rate))`) or a reporter without input. Each
-combinator (`condition`, `allOf`, `anyOf`, `not`, `combinedDuration`…) has one
-signature, which takes reporters with or without input, so a helper returning a
-reporter matches it without declaring anything more.
+(`fixedRateDiscarding(species, constant(rate))`) or a reporter without input.
+Each combinator (`condition`, `allOf`, `anyOf`, `not`, `combinedDuration`…) has
+one signature, which takes reporters with or without input, so a helper
+returning a reporter matches it without declaring anything more.
 
 A block is one of two shapes, told apart by whether an argument stands for the
 block's subject, the thing it works on.

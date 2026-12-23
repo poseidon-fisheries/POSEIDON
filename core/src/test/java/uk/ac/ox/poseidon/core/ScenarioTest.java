@@ -43,7 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
-import uk.ac.ox.poseidon.core.utils.ListFactory;
+import uk.ac.ox.poseidon.core.utils.ListOfFactory;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 
 class ScenarioTest {
@@ -134,7 +134,7 @@ class ScenarioTest {
         "table",
         object(Map.of("DBO;adult", 1.0, "HKE;adult", 3.0)),
         "list",
-        new ListFactory<>(ImmutableList.of(number(1), number(2)))
+        new ListOfFactory<>(ImmutableList.of(number(1), number(2)))
       )
     );
 
@@ -146,7 +146,10 @@ class ScenarioTest {
     assertThat(
       derived.component("table", ObjectFactory.class).getValue()
     ).isEqualTo(Map.of("DBO;adult", 2.0, "HKE;adult", 3.0));
-    final ListFactory<?, ?> list = derived.component("list", ListFactory.class);
+    final ListOfFactory<?, ?> list = derived.component(
+      "list",
+      ListOfFactory.class
+    );
     assertThat(list.getFactories())
       .extracting(factory -> ((NumberFactory) factory).getValue())
       .containsExactly(4.0, 5.0);
@@ -157,7 +160,7 @@ class ScenarioTest {
     final Factory<? super SimulationScope<?>, ?> table = object(
       Map.of("key", 1.0)
     );
-    final Factory<? super SimulationScope<?>, ?> list = new ListFactory<>(
+    final Factory<? super SimulationScope<?>, ?> list = new ListOfFactory<>(
       ImmutableList.of(number(1))
     );
     final Scenario scenario = scenario(
@@ -228,7 +231,7 @@ class ScenarioTest {
         "table",
         object(Map.of("key", 1.0)),
         "list",
-        new ListFactory<>(ImmutableList.of(number(1)))
+        new ListOfFactory<>(ImmutableList.of(number(1)))
       )
     );
 

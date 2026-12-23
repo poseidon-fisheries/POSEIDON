@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.functions.MapLookupFactory;
-import uk.ac.ox.poseidon.core.utils.ListFactory;
+import uk.ac.ox.poseidon.core.utils.ListOfFactory;
 import uk.ac.ox.poseidon.io.sources.DataSource;
 import uk.ac.ox.poseidon.io.sources.FileDataSourceFactory;
 import uk.ac.ox.poseidon.io.sources.StringDataSourceFactory;
@@ -196,7 +196,7 @@ public final class Factories {
     final Factory<? super S, T>... columnDefinitions
   ) {
     return tableDefinition(
-      new ListFactory<S, T>(ImmutableList.copyOf(columnDefinitions))
+      new ListOfFactory<S, T>(ImmutableList.copyOf(columnDefinitions))
     );
   }
 

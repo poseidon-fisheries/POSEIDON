@@ -25,6 +25,7 @@ plugins {
 }
 
 dependencies {
+    testImplementation(testFixtures(project(":core")))
     implementation(project(":calibration"))
     implementation(project(":fishing"))
     implementation(project(":regulations"))

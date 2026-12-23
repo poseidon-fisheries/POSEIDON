@@ -47,8 +47,8 @@ import uk.ac.ox.poseidon.geography.Destination;
 
 /**
  * The parts shared by the {@link TaskFactory factories} of a {@link TripBlock}
- * of each kind of trip, {@link TripBlockFactory} and
- * {@link FishingTripBlockFactory}, which differ only in the trip they open.
+ * of each kind of trip, {@link MakeTripFactory} and
+ * {@link MakeFishingTripFactory}, which differ only in the trip they open.
  *
  * @param <T> the kind of trip the block opens
  */

@@ -36,4 +36,11 @@ final class FactoriesHelpersTest {
       "uk.ac.ox.poseidon.biology"
     );
   }
+
+  @TestFactory
+  Stream<DynamicTest> everyFactoryIsNamedAfterItsHelper() throws IOException {
+    return FactoriesHelpers.everyFactoryIsNamedAfterItsHelper(
+      "uk.ac.ox.poseidon.biology"
+    );
+  }
 }

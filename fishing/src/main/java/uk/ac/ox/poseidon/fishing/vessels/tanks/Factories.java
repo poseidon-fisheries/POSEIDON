@@ -42,7 +42,7 @@ public final class Factories {
    * @return an agent-level factory for a {@link SimpleFuelTank}
    * @see SimpleFuelTank
    */
-  public static SimpleFuelTankFactory tank(
+  public static FuelTankFactory fuelTank(
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Quantity<Volume>
@@ -52,7 +52,7 @@ public final class Factories {
       ? extends Quantity<Volume>
     > currentFuel
   ) {
-    return new SimpleFuelTankFactory(capacity, currentFuel);
+    return new FuelTankFactory(capacity, currentFuel);
   }
 
   /**
@@ -61,13 +61,13 @@ public final class Factories {
    *         {@link SimpleFuelTank}
    * @see SimpleFuelTank
    */
-  public static SimpleFuelTankFactory fullTank(
+  public static FuelTankFactory fullFuelTank(
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Quantity<Volume>
     > capacity
   ) {
-    return tank(capacity, capacity);
+    return fuelTank(capacity, capacity);
   }
 
   /**
@@ -76,13 +76,13 @@ public final class Factories {
    *         {@link SimpleFuelTank}
    * @see SimpleFuelTank
    */
-  public static SimpleFuelTankFactory emptyTank(
+  public static FuelTankFactory emptyFuelTank(
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Quantity<Volume>
     > capacity
   ) {
-    return tank(capacity, volumeOf(0, LITRE));
+    return fuelTank(capacity, volumeOf(0, LITRE));
   }
 
   /**
@@ -90,7 +90,7 @@ public final class Factories {
    *         {@link InfiniteFuelTank}
    * @see InfiniteFuelTank
    */
-  public static InfiniteFuelTankFactory infiniteTank() {
+  public static InfiniteFuelTankFactory infiniteFuelTank() {
     return new InfiniteFuelTankFactory();
   }
 }

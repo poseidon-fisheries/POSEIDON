@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2024-2026, University of Oxford.
+ * Copyright (c) 2025-2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -22,46 +22,39 @@
 
 package uk.ac.ox.poseidon.io.paths;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.nio.file.Path;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.ToString;
+import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link Factory} that resolves to a {@link Path}: either an absolute path
- * ({@link RootPathFactory}) or one resolved relative to another
- * {@code PathFactory} ({@link RelativePathFactory}, via {@link #plus}). Built
- * via {@link uk.ac.ox.poseidon.io.paths.Factories}.
+ * A {@link DerivedLevelFactory} for a {@link Path} resolved against a parent
+ * path, which an absolute path ignores. Built via
+ * {@link Factories Factories.path(...)}.
  */
-public interface PathFactory<S extends Scope> extends Factory<S, Path> {
-  /**
-   * @return {@code path} with platform-specific separators normalized to
-   *         {@code "/"}
-   */
-  static String pathToString(final Path path) {
-    return path.toString().replace("\\", "/");
-  }
+@Getter
+@ToString
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@SuperBuilder(toBuilder = true)
+public class PathFactory<S extends Scope> extends DerivedLevelFactory<S, Path> {
 
-  /**
-   * @param path the path segment to resolve against this factory's own resolved
-   *             path
-   * @return a {@link RelativePathFactory} for {@code path}, resolved relative
-   *         to this factory
-   */
-  default RelativePathFactory<S> plus(final Path path) {
-    return new RelativePathFactory<>(this, pathToString(path));
-  }
+  @NonNull
+  private final Factory<? super S, ? extends Path> parent;
 
-  /**
-   * @param first the first path segment
-   * @param more  further path segments, joined with {@code first} before being
-   *              resolved
-   * @return a {@link RelativePathFactory} for the joined path, resolved
-   *         relative to this factory
-   */
-  default RelativePathFactory<S> plus(
-    final String first,
-    final String... more
-  ) {
-    return plus(Path.of(first, more));
+  @NonNull
+  private final String path;
+
+  @Override
+  protected Path newInstance(final S scope) {
+    return resolve(parent, scope).get().resolve(path);
   }
 }

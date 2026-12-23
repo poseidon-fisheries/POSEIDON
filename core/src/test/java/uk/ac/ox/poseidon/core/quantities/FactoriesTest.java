@@ -159,13 +159,13 @@ class FactoriesTest {
   @Test
   void volumetricFlowRateOfADoubleAndUnitKeepsTheValueAndUnit() {
     final Quantity<VolumetricFlowRate> rate = resolve(
-      volumetricFlowRateOf(3.5, VolumetricFlowRateFactory.LITRE_PER_HOUR),
+      volumetricFlowRateOf(3.5, VolumetricFlowRateOfFactory.LITRE_PER_HOUR),
       GLOBAL_SCOPE
     ).get();
 
     assertThat(rate.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(rate.getUnit()).isEqualTo(
-      VolumetricFlowRateFactory.LITRE_PER_HOUR
+      VolumetricFlowRateOfFactory.LITRE_PER_HOUR
     );
   }
 
@@ -173,14 +173,14 @@ class FactoriesTest {
   void volumetricFlowRateOfAQuantityKeepsTheValueAndUnit() {
     final Quantity<VolumetricFlowRate> rate = resolve(
       volumetricFlowRateOf(
-        getQuantity(3.5, VolumetricFlowRateFactory.LITRE_PER_HOUR)
+        getQuantity(3.5, VolumetricFlowRateOfFactory.LITRE_PER_HOUR)
       ),
       GLOBAL_SCOPE
     ).get();
 
     assertThat(rate.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(rate.getUnit()).isEqualTo(
-      VolumetricFlowRateFactory.LITRE_PER_HOUR
+      VolumetricFlowRateOfFactory.LITRE_PER_HOUR
     );
   }
 
@@ -193,7 +193,7 @@ class FactoriesTest {
 
     assertThat(rate.getValue().doubleValue()).isEqualTo(3.5);
     assertThat(rate.getUnit()).isEqualTo(
-      VolumetricFlowRateFactory.LITRE_PER_HOUR
+      VolumetricFlowRateOfFactory.LITRE_PER_HOUR
     );
   }
 }

@@ -24,10 +24,14 @@ package uk.ac.ox.poseidon.io;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
+import static uk.ac.ox.poseidon.io.paths.Factories.path;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.constructor.DuplicateKeyException;
+import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 
 class ScenarioLoaderTest {
@@ -122,5 +126,33 @@ class ScenarioLoaderTest {
     assertThatThrownBy(() -> new ScenarioLoader().load(yaml))
       .hasRootCauseInstanceOf(IllegalArgumentException.class)
       .hasRootCauseMessage("value must be a literal, not [a, b].");
+  }
+
+  @Test
+  void rejectsAPathWithoutAParent() {
+    final String yaml = """
+    components:
+      portsPath: !!uk.ac.ox.poseidon.io.paths.PathFactory {path: ports.csv}
+    """;
+
+    assertThatThrownBy(() -> new ScenarioLoader().load(yaml))
+      .hasRootCauseInstanceOf(NullPointerException.class)
+      .hasRootCauseMessage("parent is marked non-null but is null");
+  }
+
+  @Test
+  void loadsAWrittenPathBackUnchanged() {
+    final var scenario = Scenario.builder()
+      .startingDateTime(dateTime(LocalDateTime.of(2020, 1, 1, 0, 0)))
+      .component("portsPath", path(path("inputs"), "ports.csv"))
+      .build();
+
+    final var loadedScenario = new ScenarioLoader().load(
+      new ScenarioWriter().write(scenario)
+    );
+
+    assertThat(loadedScenario.getComponents()).isEqualTo(
+      scenario.getComponents()
+    );
   }
 }

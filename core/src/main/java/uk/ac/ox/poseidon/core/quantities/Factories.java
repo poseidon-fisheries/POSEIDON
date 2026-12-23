@@ -70,18 +70,21 @@ public final class Factories {
    * @param unit  the unit the value is expressed in
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         mass
-   * @see MassFactory
+   * @see MassOfFactory
    */
-  public static MassFactory massOf(final double value, final Unit<Mass> unit) {
-    return new MassFactory(value, unit.toString());
+  public static MassOfFactory massOf(
+    final double value,
+    final Unit<Mass> unit
+  ) {
+    return new MassOfFactory(value, unit.toString());
   }
 
   /**
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         mass
-   * @see MassFactory
+   * @see MassOfFactory
    */
-  public static MassFactory massOf(final Quantity<Mass> quantity) {
+  public static MassOfFactory massOf(final Quantity<Mass> quantity) {
     return massOf(quantity.getValue().doubleValue(), quantity.getUnit());
   }
 
@@ -90,11 +93,11 @@ public final class Factories {
    *                 {@code Quantity.toString()} (e.g. {@code "3.5 kg"})
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
    *         mass
-   * @see MassFactory
+   * @see MassOfFactory
    */
-  public static MassFactory massOf(final String quantity) {
+  public static MassOfFactory massOf(final String quantity) {
     final var entry = parse(Mass.class, quantity);
-    return new MassFactory(entry.getValue(), entry.getKey());
+    return new MassOfFactory(entry.getValue(), entry.getKey());
   }
 
   /**
@@ -102,21 +105,21 @@ public final class Factories {
    * @param unit  the unit the value is expressed in
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         volume
-   * @see VolumeFactory
+   * @see VolumeOfFactory
    */
-  public static VolumeFactory volumeOf(
+  public static VolumeOfFactory volumeOf(
     final double value,
     final Unit<Volume> unit
   ) {
-    return new VolumeFactory(value, unit.toString());
+    return new VolumeOfFactory(value, unit.toString());
   }
 
   /**
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         volume
-   * @see VolumeFactory
+   * @see VolumeOfFactory
    */
-  public static VolumeFactory volumeOf(final Quantity<Volume> quantity) {
+  public static VolumeOfFactory volumeOf(final Quantity<Volume> quantity) {
     return volumeOf(quantity.getValue().doubleValue(), quantity.getUnit());
   }
 
@@ -125,20 +128,20 @@ public final class Factories {
    *                 {@code Quantity.toString()} (e.g. {@code "3.5 l"})
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
    *         volume
-   * @see VolumeFactory
+   * @see VolumeOfFactory
    */
-  public static VolumeFactory volumeOf(final String quantity) {
+  public static VolumeOfFactory volumeOf(final String quantity) {
     final var entry = parse(Volume.class, quantity);
-    return new VolumeFactory(entry.getValue(), entry.getKey());
+    return new VolumeOfFactory(entry.getValue(), entry.getKey());
   }
 
   /**
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         speed
-   * @see SpeedFactory
+   * @see SpeedOfFactory
    */
-  public static SpeedFactory speedOf(final Quantity<Speed> quantity) {
-    return new SpeedFactory(
+  public static SpeedOfFactory speedOf(final Quantity<Speed> quantity) {
+    return new SpeedOfFactory(
       quantity.getValue().doubleValue(),
       quantity.getUnit().toString()
     );
@@ -149,9 +152,9 @@ public final class Factories {
    * @param unit  the unit the value is expressed in
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         speed
-   * @see SpeedFactory
+   * @see SpeedOfFactory
    */
-  public static SpeedFactory speedOf(
+  public static SpeedOfFactory speedOf(
     final double value,
     final Unit<Speed> unit
   ) {
@@ -163,11 +166,11 @@ public final class Factories {
    *                 {@code Quantity.toString()} (e.g. {@code "3.5 m/s"})
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
    *         speed
-   * @see SpeedFactory
+   * @see SpeedOfFactory
    */
-  public static SpeedFactory speedOf(final String quantity) {
+  public static SpeedOfFactory speedOf(final String quantity) {
     final var entry = parse(Speed.class, quantity);
-    return new SpeedFactory(entry.getValue(), entry.getKey());
+    return new SpeedOfFactory(entry.getValue(), entry.getKey());
   }
 
   /**
@@ -175,21 +178,21 @@ public final class Factories {
    * @param unit  the unit the value is expressed in
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         volumetric flow rate
-   * @see VolumetricFlowRateFactory
+   * @see VolumetricFlowRateOfFactory
    */
-  public static VolumetricFlowRateFactory volumetricFlowRateOf(
+  public static VolumetricFlowRateOfFactory volumetricFlowRateOf(
     final double value,
     final Unit<VolumetricFlowRate> unit
   ) {
-    return new VolumetricFlowRateFactory(value, unit);
+    return new VolumetricFlowRateOfFactory(value, unit);
   }
 
   /**
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the given
    *         volumetric flow rate
-   * @see VolumetricFlowRateFactory
+   * @see VolumetricFlowRateOfFactory
    */
-  public static VolumetricFlowRateFactory volumetricFlowRateOf(
+  public static VolumetricFlowRateOfFactory volumetricFlowRateOf(
     final Quantity<VolumetricFlowRate> quantity
   ) {
     return volumetricFlowRateOf(
@@ -204,12 +207,12 @@ public final class Factories {
    *                 {@code "3.5 l/h"})
    * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
    *         volumetric flow rate
-   * @see VolumetricFlowRateFactory
+   * @see VolumetricFlowRateOfFactory
    */
-  public static VolumetricFlowRateFactory volumetricFlowRateOf(
+  public static VolumetricFlowRateOfFactory volumetricFlowRateOf(
     final String quantity
   ) {
     final var entry = parse(VolumetricFlowRate.class, quantity);
-    return new VolumetricFlowRateFactory(entry.getValue(), entry.getKey());
+    return new VolumetricFlowRateOfFactory(entry.getValue(), entry.getKey());
   }
 }

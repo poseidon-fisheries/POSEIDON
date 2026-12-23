@@ -35,7 +35,7 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.quantities.Factories.massOf;
 import static uk.ac.ox.poseidon.core.quantities.Factories.volumetricFlowRateOf;
-import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
+import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateOfFactory.LITRE_PER_HOUR;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
@@ -86,8 +86,8 @@ import uk.ac.ox.poseidon.fishing.tasks.landings.LandCatches;
 import uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestination;
 import uk.ac.ox.poseidon.fishing.tasks.travel.Refuel;
 import uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOrigin;
-import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPath;
-import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathFactory;
+import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathTo;
+import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathToFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.accounts.FixedCostCollector;
@@ -355,7 +355,7 @@ class TripBalanceTest {
     );
   }
 
-  private TravelAlongPath travel(
+  private TravelAlongPathTo travel(
     final Vessel vessel,
     final Factory<? super AgentScope<Vessel>, Engine> engine,
     final Factory<? super AgentScope<Vessel>, SimpleFuelTank> tank,
@@ -367,7 +367,7 @@ class TripBalanceTest {
     when(distance.distanceInKm(PORT_CELL, FISHING_CELL)).thenReturn(10.0);
     when(distance.distanceInKm(FISHING_CELL, PORT_CELL)).thenReturn(10.0);
     return resolve(
-      new TravelAlongPathFactory(
+      new TravelAlongPathToFactory(
         engine,
         tank,
         vesselComponentFactory(_ -> pathFinder),

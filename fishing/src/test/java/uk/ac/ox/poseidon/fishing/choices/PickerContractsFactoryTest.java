@@ -61,7 +61,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.paths.DefaultPathFinderFactory;
+import uk.ac.ox.poseidon.geography.paths.PathFinderFactory;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -178,7 +178,7 @@ class PickerContractsFactoryTest {
     ).isNull();
   }
 
-  private static DefaultPathFinderFactory rectangularWaterGridPathFinder() {
+  private static PathFinderFactory rectangularWaterGridPathFinder() {
     final var grid = modelGrid(1, 0, 3, 0, 7);
     final var bathymetry = uniformBathymetricGrid(grid, 1);
     final var distance = cartesianDistanceCalculator(grid, 1);

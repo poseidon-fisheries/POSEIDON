@@ -41,11 +41,11 @@ public final class Factories {
 
   /**
    * @param predicate the condition to test against the vessel
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for an
-   *         {@link VesselPredicateTask}
-   * @see VesselPredicateTask
+   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
+   *         {@link CheckThat}
+   * @see CheckThat
    */
-  public static VesselPredicateTaskFactory checkThat(
+  public static CheckThatFactory checkThat(
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -53,19 +53,19 @@ public final class Factories {
       Boolean
     > predicate
   ) {
-    return new VesselPredicateTaskFactory(predicate);
+    return new CheckThatFactory(predicate);
   }
 
   /**
    * @param subject   the reporter of the subject tested, asked for the
    *                  vessel
    * @param predicate the condition to test the subject against
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for an
-   *         {@link VesselPredicateTask} testing {@code predicate} against
+   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
+   *         {@link CheckThat} testing {@code predicate} against
    *         {@code subject}
-   * @see VesselPredicateTask
+   * @see CheckThat
    */
-  public static <T> VesselPredicateTaskFactory checkThat(
+  public static <T> CheckThatFactory checkThat(
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,

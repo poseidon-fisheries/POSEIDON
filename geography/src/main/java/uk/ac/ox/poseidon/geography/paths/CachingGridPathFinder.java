@@ -33,7 +33,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * {@link #getAccessibleWaterNeighbours} from an
  * {@link AccessibleWaterCellsCache}, since both are expensive to recompute; on
  * a miss, its own delegate computes the result. Not built directly — see
- * {@link DefaultPathFinderFactory}/{@link uk.ac.ox.poseidon.geography.paths.Factories}.
+ * {@link PathFinderFactory}/{@link uk.ac.ox.poseidon.geography.paths.Factories}.
  */
 public class CachingGridPathFinder
   extends CachingPathFinder<Cell>

@@ -34,13 +34,19 @@ import uk.ac.ox.poseidon.core.testing.FactoriesHelpers;
 
 final class FactoriesHelpersTest {
 
-  private static final Set<String> PARSING_HELPERS = Set.of(
+  private static final Set<String> PARSING_HELPER_NAMES = Set.of(
     "massOf",
     "speedOf",
     "volumeOf",
     "volumetricFlowRateOf",
     "duration",
     "period"
+  );
+
+  /** Names of helpers that are still open, or whose factories' names are. */
+  private static final Set<String> UNSETTLED_HELPER_NAMES = Set.of(
+    "rng",
+    "exponentiallyDistributedDuration"
   );
 
   @TestFactory
@@ -51,6 +57,14 @@ final class FactoriesHelpersTest {
     );
   }
 
+  @TestFactory
+  Stream<DynamicTest> everyFactoryIsNamedAfterItsHelper() throws IOException {
+    return FactoriesHelpers.everyFactoryIsNamedAfterItsHelper(
+      "uk.ac.ox.poseidon.core",
+      UNSETTLED_HELPER_NAMES
+    );
+  }
+
   /**
    * @return whether {@code method} parses a quantity or a duration from its
    *         argument, or reads a quantity, which none of the default argument
@@ -58,7 +72,7 @@ final class FactoriesHelpersTest {
    */
   private static boolean readsItsArguments(final Method method) {
     return (
-      PARSING_HELPERS.contains(method.getName()) &&
+      PARSING_HELPER_NAMES.contains(method.getName()) &&
       Arrays.stream(method.getParameterTypes()).anyMatch(
         type -> type == String.class || Quantity.class.isAssignableFrom(type)
       )

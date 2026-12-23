@@ -80,4 +80,15 @@ final class SpeciesByCodeFactoryTest {
 
     assertThat(result).isEmpty();
   }
+
+  @Test
+  void selectsSpeciesByPlainCodes() {
+    final List<? extends Species> result = resolve(
+      speciesByCode(List.of("HAD"), globally(List.of(COD_ADULT, HAD))),
+      Scope.GLOBAL_SCOPE
+    ).get();
+
+    assertThat(result).hasSize(1);
+    assertThat(result.getFirst()).isSameAs(HAD);
+  }
 }

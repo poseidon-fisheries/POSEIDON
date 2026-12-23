@@ -22,6 +22,9 @@
 
 package uk.ac.ox.poseidon.biology.species;
 
+import static uk.ac.ox.poseidon.core.utils.Factories.object;
+
+import com.google.common.collect.ImmutableList;
 import java.util.Collection;
 import java.util.List;
 import tech.tablesaw.api.Table;
@@ -98,6 +101,22 @@ public final class Factories {
     final Factory<? super S, ? extends List<? extends Species>> speciesList
   ) {
     return new SpeciesByCodeFactory<>(speciesCodes, speciesList);
+  }
+
+  /**
+   * @param speciesCodes the codes to keep
+   * @param speciesList  factory for the list of species to filter
+   * @return the same as {@link #speciesByCode(Factory, Factory)}, with the
+   *         given codes
+   */
+  public static <S extends Scope> SpeciesByCodeFactory<S> speciesByCode(
+    final List<String> speciesCodes,
+    final Factory<? super S, ? extends List<? extends Species>> speciesList
+  ) {
+    return speciesByCode(
+      object(ImmutableList.copyOf(speciesCodes)),
+      speciesList
+    );
   }
 
   /**

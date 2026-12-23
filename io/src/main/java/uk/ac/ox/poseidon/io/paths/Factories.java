@@ -23,40 +23,78 @@
 package uk.ac.ox.poseidon.io.paths;
 
 import static uk.ac.ox.poseidon.core.utils.Factories.runId;
-import static uk.ac.ox.poseidon.io.paths.PathFactory.pathToString;
 
 import java.nio.file.Path;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * Factories for {@link PathFactory}s: fixed absolute paths and paths derived
- * from another resolved path (relative segments, per-simulation
- * subdirectories).
+ * Factories for filesystem {@link Path}s: paths written out in the scenario,
+ * and directories known only when the program runs, such as a simulation's own.
  */
 public final class Factories {
 
   private Factories() {}
 
   /**
-   * @param path the literal absolute path
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for
+   * @param path the path, absolute or relative to the working directory
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for
    *         {@code path}
-   * @see RootPathFactory
+   * @see PathFactory
    */
-  public static RootPathFactory path(final Path path) {
-    return new RootPathFactory(pathToString(path));
+  public static PathFactory<Scope> path(final String path) {
+    return path(Path.of(path));
   }
 
   /**
-   * @param first the first path segment
-   * @param more  further path segments, joined with {@code first}
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the joined
-   *         literal absolute path
-   * @see RootPathFactory
+   * @param path the path, absolute or relative to the working directory
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for
+   *         {@code path}
+   * @see PathFactory
    */
-  public static RootPathFactory path(final String first, final String... more) {
-    return path(Path.of(first, more));
+  public static PathFactory<Scope> path(final Path path) {
+    return path(workingDirectory(), path);
+  }
+
+  /**
+   * @param parent factory for the path to start from
+   * @param path   the path relative to {@code parent}; an absolute path ignores
+   *               it
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for
+   *         {@code path} resolved against {@code parent}
+   * @see PathFactory
+   */
+  public static <S extends Scope> PathFactory<S> path(
+    final Factory<? super S, ? extends Path> parent,
+    final String path
+  ) {
+    return path(parent, Path.of(path));
+  }
+
+  /**
+   * @param parent factory for the path to start from
+   * @param path   the path relative to {@code parent}; an absolute path ignores
+   *               it
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for
+   *         {@code path} resolved against {@code parent}
+   * @see PathFactory
+   */
+  public static <S extends Scope> PathFactory<S> path(
+    final Factory<? super S, ? extends Path> parent,
+    final Path path
+  ) {
+    // Scenario files use the same separator on every platform
+    return new PathFactory<>(parent, path.toString().replace("\\", "/"));
+  }
+
+  /**
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
+   *         directory the program runs in
+   * @see WorkingDirectoryFactory
+   */
+  public static WorkingDirectoryFactory workingDirectory() {
+    return new WorkingDirectoryFactory();
   }
 
   /**

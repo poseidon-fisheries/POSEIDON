@@ -74,10 +74,10 @@ public final class Factories {
    * @param eventPublisher the event publisher to broadcast the arrival
    *                     {@link TravelEvent} on, read for the vessel on arrival
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
-   *         {@link TravelAlongPath}
-   * @see TravelAlongPath
+   *         {@link TravelAlongPathTo}
+   * @see TravelAlongPathTo
    */
-  public static TravelAlongPathFactory travelAlongPathTo(
+  public static TravelAlongPathToFactory travelAlongPathTo(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
     final ComponentSource<
       ? super AgentScope<Vessel>,
@@ -104,7 +104,7 @@ public final class Factories {
       EventPublisher
     > eventPublisher
   ) {
-    return new TravelAlongPathFactory(
+    return new TravelAlongPathToFactory(
       engine,
       fuelTank,
       pathFinder,

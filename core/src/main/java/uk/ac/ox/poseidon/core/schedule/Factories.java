@@ -71,7 +71,7 @@ public final class Factories {
    *         scheduled once
    * @see ScheduledOnceFactory
    */
-  public static <P extends Steppable> SchedulingFactory<P> scheduledOnce(
+  public static <P extends Steppable> ScheduledOnceFactory<P> scheduledOnce(
     final Factory<? super SimulationScope<Void>, ? extends Temporal> dateTime,
     final Factory<? super SimulationScope<Void>, ? extends P> steppable
   ) {
@@ -86,7 +86,7 @@ public final class Factories {
    *         scheduled once
    * @see ScheduledOnceFactory
    */
-  public static <P extends Steppable> SchedulingFactory<P> scheduledOnce(
+  public static <P extends Steppable> ScheduledOnceFactory<P> scheduledOnce(
     final Factory<? super SimulationScope<Void>, ? extends Temporal> dateTime,
     final Factory<? super SimulationScope<Void>, ? extends P> steppable,
     final int ordering
@@ -100,7 +100,7 @@ public final class Factories {
    *         scheduled once at the start of the simulation
    * @see ScheduledOnceAtStartFactory
    */
-  public static <P extends Steppable> SchedulingFactory<P> scheduledOnceAtStart(
+  public static <P extends Steppable> ScheduledOnceAtStartFactory<P> scheduledOnceAtStart(
     final Factory<? super SimulationScope<Void>, ? extends P> steppable
   ) {
     return scheduledOnceAtStart(steppable, DEFAULT_ORDERING);
@@ -113,7 +113,7 @@ public final class Factories {
    *         scheduled once at the start of the simulation
    * @see ScheduledOnceAtStartFactory
    */
-  public static <P extends Steppable> SchedulingFactory<P> scheduledOnceAtStart(
+  public static <P extends Steppable> ScheduledOnceAtStartFactory<P> scheduledOnceAtStart(
     final Factory<? super SimulationScope<Void>, ? extends P> steppable,
     final int ordering
   ) {
@@ -128,7 +128,7 @@ public final class Factories {
    *         scheduled repeatedly
    * @see ScheduledRepeatingFactory
    */
-  public static <P extends Steppable> SchedulingFactory<P> scheduledRepeating(
+  public static <P extends Steppable> ScheduledRepeatingFactory<P> scheduledRepeating(
     final Factory<? super SimulationScope<Void>, ? extends Temporal> dateTime,
     final Factory<
       ? super SimulationScope<Void>,
@@ -148,7 +148,7 @@ public final class Factories {
    *         scheduled repeatedly
    * @see ScheduledRepeatingFactory
    */
-  public static <P extends Steppable> SchedulingFactory<P> scheduledRepeating(
+  public static <P extends Steppable> ScheduledRepeatingFactory<P> scheduledRepeating(
     final Factory<? super SimulationScope<Void>, ? extends Temporal> dateTime,
     final Factory<
       ? super SimulationScope<Void>,
@@ -173,7 +173,7 @@ public final class Factories {
    *         date-time
    * @see ScheduledRepeatingFromStartFactory
    */
-  public static <P extends Steppable> SchedulingFactory<P> scheduledRepeatingFromStart(
+  public static <P extends Steppable> ScheduledRepeatingFromStartFactory<P> scheduledRepeatingFromStart(
     final Factory<
       ? super SimulationScope<Void>,
       ? extends TemporalAmount
@@ -192,7 +192,7 @@ public final class Factories {
    *         date-time
    * @see ScheduledRepeatingFromStartFactory
    */
-  public static <P extends Steppable> SchedulingFactory<P> scheduledRepeatingFromStart(
+  public static <P extends Steppable> ScheduledRepeatingFromStartFactory<P> scheduledRepeatingFromStart(
     final Factory<
       ? super SimulationScope<Void>,
       ? extends TemporalAmount

@@ -39,6 +39,13 @@ final class FactoriesHelpersTest {
     );
   }
 
+  @TestFactory
+  Stream<DynamicTest> everyFactoryIsNamedAfterItsHelper() throws IOException {
+    return FactoriesHelpers.everyFactoryIsNamedAfterItsHelper(
+      "uk.ac.ox.poseidon.fishing"
+    );
+  }
+
   /**
    * @return whether {@code method} rejects empty lists, as the default
    *         arguments are: its own tests cover it

@@ -31,7 +31,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 /**
  * Factories for {@link Regulations} rules: the two base rules,
  * {@link ForbiddenIf} and {@link PermittedIf}, each built from a predicate over
- * the action, and the conjunction of rules, {@link AllOfRegulations}.
+ * the action, and the conjunction of rules, {@link AllOf}.
  */
 @SuppressWarnings("varargs")
 public final class Factories {
@@ -73,16 +73,13 @@ public final class Factories {
   /**
    * @param regulations the rules to combine
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
-   *         {@link AllOfRegulations} of the given rules, itself a rule
-   * @see AllOfRegulations
+   *         {@link AllOf} of the given rules, itself a rule
+   * @see AllOf
    */
   @SafeVarargs
-  public static <S extends Scope, A extends Action<?>> AllOfRegulationsFactory<
-    S,
-    A
-  > allOf(
+  public static <S extends Scope, A extends Action<?>> AllOfFactory<S, A> allOf(
     final Factory<? super S, ? extends Regulations<? super A>>... regulations
   ) {
-    return new AllOfRegulationsFactory<S, A>(ImmutableList.copyOf(regulations));
+    return new AllOfFactory<S, A>(ImmutableList.copyOf(regulations));
   }
 }

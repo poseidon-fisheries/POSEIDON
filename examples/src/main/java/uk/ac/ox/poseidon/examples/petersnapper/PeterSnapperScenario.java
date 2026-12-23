@@ -43,7 +43,7 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dateTimeAfter;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.durationBetween;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
 import static uk.ac.ox.poseidon.core.quantities.Factories.*;
-import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateFactory.LITRE_PER_HOUR;
+import static uk.ac.ox.poseidon.core.quantities.VolumetricFlowRateOfFactory.LITRE_PER_HOUR;
 import static uk.ac.ox.poseidon.core.schedule.Factories.*;
 import static uk.ac.ox.poseidon.core.time.Factories.*;
 import static uk.ac.ox.poseidon.core.utils.Factories.*;
@@ -83,7 +83,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentTripD
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentTripEventManager;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselIsPresent;
-import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fullTank;
+import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fullFuelTank;
 import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
@@ -197,7 +197,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     final var startingDateTime = startOf(LocalDate.of(1, 1, 1));
     final var elevationTable = elevationTable(
       tableFromCsv(
-        zipEntryDataSource(inputPath.plus("elevations.zip"), "elevations.csv")
+        zipEntryDataSource(path(inputPath, "elevations.zip"), "elevations.csv")
       ),
       "lon",
       "lat",
@@ -324,7 +324,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       volumeOf(3, LITRE)
     );
 
-    final var fuelTank = fullTank(volumeOf(100000, LITRE));
+    final var fuelTank = fullFuelTank(volumeOf(100000, LITRE));
 
     final var fleet = fleet(vesselField, portGrid);
 
@@ -402,7 +402,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
         checkThat(condition(now(), dateTimeIsBefore(departureDateTime))),
         waitFor(durationBetween(now(), departureDateTime))
       ),
-      fishingTrip(
+      makeFishingTrip(
         destinationPicker,
         travelToTripDestination,
         repeatUntilFailure(

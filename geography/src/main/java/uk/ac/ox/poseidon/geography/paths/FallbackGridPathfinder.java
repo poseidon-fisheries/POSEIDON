@@ -31,7 +31,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * {@link #getPath} is inherited from {@link FallbackPathfinder}, while the
  * other {@link GridPathFinder} methods delegate straight to the canonical
  * (complete) pathfinder, since it's the one with authoritative knowledge of the
- * grid. Not built directly — see {@link DefaultPathFinderFactory}/
+ * grid. Not built directly — see {@link PathFinderFactory}/
  * {@link uk.ac.ox.poseidon.geography.paths.Factories}.
  */
 public class FallbackGridPathfinder

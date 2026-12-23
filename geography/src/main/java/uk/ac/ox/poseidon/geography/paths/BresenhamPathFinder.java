@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * immediately if any cell along that line isn't navigable. Fast, but not
  * complete: an empty result here means "the straight line didn't work," not "no
  * path exists at all" — see {@link PathFinder#getPath}. Not built standalone —
- * see {@link DefaultPathFinderFactory} for the combination this package
+ * see {@link PathFinderFactory} for the combination this package
  * exposes.
  */
 public class BresenhamPathFinder extends AbstractGridPathFinder {

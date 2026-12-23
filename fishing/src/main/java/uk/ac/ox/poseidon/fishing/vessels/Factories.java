@@ -195,10 +195,10 @@ public final class Factories {
    *                                   trip
    * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
    *         runs {@code children} and closes the trip, charging no cost
-   * @see TripBlockFactory
+   * @see MakeTripFactory
    */
   @SafeVarargs
-  public static TripBlockFactory trip(
+  public static MakeTripFactory makeTrip(
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -210,7 +210,7 @@ public final class Factories {
       ? extends Task<Vessel>
     >... children
   ) {
-    return new TripBlockFactory(
+    return new MakeTripFactory(
       initialDestinationSupplier,
       ImmutableList.of(),
       ImmutableList.copyOf(children)
@@ -229,10 +229,10 @@ public final class Factories {
    * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
    *         runs {@code children} and closes the trip, charging
    *         {@code tripCost}
-   * @see TripBlockFactory
+   * @see MakeTripFactory
    */
   @SafeVarargs
-  public static TripBlockFactory trip(
+  public static MakeTripFactory makeTrip(
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -250,7 +250,7 @@ public final class Factories {
       ? extends Task<Vessel>
     >... children
   ) {
-    return new TripBlockFactory(
+    return new MakeTripFactory(
       initialDestinationSupplier,
       ImmutableList.of(tripCost),
       ImmutableList.copyOf(children)
@@ -269,10 +269,10 @@ public final class Factories {
    * @return a {@link TaskFactory} for a {@link TripBlock} of {@link Trip}s,
    *         which opens a trip, runs {@code children} and closes the trip,
    *         charging {@code tripCosts}
-   * @see TripBlockFactory
+   * @see MakeTripFactory
    */
   @SafeVarargs
-  public static TripBlockFactory trip(
+  public static MakeTripFactory makeTrip(
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -292,7 +292,7 @@ public final class Factories {
       ? extends Task<Vessel>
     >... children
   ) {
-    return new TripBlockFactory(
+    return new MakeTripFactory(
       initialDestinationSupplier,
       ImmutableList.copyOf(tripCosts),
       ImmutableList.copyOf(children)
@@ -309,10 +309,10 @@ public final class Factories {
    * @return a {@link TaskFactory} for a {@link TripBlock} of
    *         {@link FishingTrip}s, which opens a fishing trip, runs {@code children} and closes the trip, charging
    *         no cost
-   * @see FishingTripBlockFactory
+   * @see MakeFishingTripFactory
    */
   @SafeVarargs
-  public static FishingTripBlockFactory fishingTrip(
+  public static MakeFishingTripFactory makeFishingTrip(
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -324,7 +324,7 @@ public final class Factories {
       ? extends Task<Vessel>
     >... children
   ) {
-    return new FishingTripBlockFactory(
+    return new MakeFishingTripFactory(
       initialDestinationSupplier,
       ImmutableList.of(),
       ImmutableList.copyOf(children)
@@ -343,10 +343,10 @@ public final class Factories {
    * @return a {@link TaskFactory} for a {@link TripBlock} of
    *         {@link FishingTrip}s, which opens a fishing trip, runs {@code children} and closes the trip, charging
    *         {@code tripCost}
-   * @see FishingTripBlockFactory
+   * @see MakeFishingTripFactory
    */
   @SafeVarargs
-  public static FishingTripBlockFactory fishingTrip(
+  public static MakeFishingTripFactory makeFishingTrip(
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -364,7 +364,7 @@ public final class Factories {
       ? extends Task<Vessel>
     >... children
   ) {
-    return new FishingTripBlockFactory(
+    return new MakeFishingTripFactory(
       initialDestinationSupplier,
       ImmutableList.of(tripCost),
       ImmutableList.copyOf(children)
@@ -383,10 +383,10 @@ public final class Factories {
    * @return a {@link TaskFactory} for a {@link TripBlock} of {@link FishingTrip}s,
    *         which opens a trip, runs {@code children} and closes the trip,
    *         charging {@code tripCosts}
-   * @see FishingTripBlockFactory
+   * @see MakeFishingTripFactory
    */
   @SafeVarargs
-  public static FishingTripBlockFactory fishingTrip(
+  public static MakeFishingTripFactory makeFishingTrip(
     final ReporterFactory<
       ? super AgentScope<Vessel>,
       ? super Vessel,
@@ -406,7 +406,7 @@ public final class Factories {
       ? extends Task<Vessel>
     >... children
   ) {
-    return new FishingTripBlockFactory(
+    return new MakeFishingTripFactory(
       initialDestinationSupplier,
       ImmutableList.copyOf(tripCosts),
       ImmutableList.copyOf(children)

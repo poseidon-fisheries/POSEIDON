@@ -45,10 +45,10 @@ import uk.ac.ox.poseidon.core.Scope;
  * type {@code Q}. No separate plain component class here: the produced value is
  * a bare JSR-385 {@link Quantity}, with no domain wrapper to carry
  * documentation. Package-private template base for the leaf {@code *Factory}
- * classes ({@link MassFactory}, {@link VolumeFactory}, {@link SpeedFactory},
- * {@link VolumetricFlowRateFactory}), each of which just fixes {@code Q} and
- * exposes the no-args/all-args constructors SnakeYAML and {@link Factories}
- * need.
+ * classes ({@link MassOfFactory}, {@link VolumeOfFactory},
+ * {@link SpeedOfFactory}, {@link VolumetricFlowRateOfFactory}), each of which
+ * just fixes {@code Q} and exposes the no-args/all-args constructors SnakeYAML
+ * and {@link Factories} need.
  *
  * @param <Q> the JSR-385 quantity type this factory produces
  */
