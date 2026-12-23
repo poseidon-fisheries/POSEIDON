@@ -53,7 +53,7 @@ public class AlwaysSucceedTaskFactory
   }
 
   @Override
-  protected AlwaysSucceed<Vessel> newTask() {
+  protected AlwaysSucceed<Vessel> newTask(final AgentScope<Vessel> scope) {
     return new AlwaysSucceed<>();
   }
 }

@@ -21,12 +21,8 @@
  */
 
 /**
- * Factories for gdx-ai behavior-tree decorator nodes (invert, always-fail,
- * always-succeed, until-fail, until-success) that wrap a single child
- * {@link com.badlogic.gdx.ai.btree.Task}. See
- * {@link uk.ac.ox.poseidon.fishing.tasks.decorators.DecoratorTaskFactory} for
- * the shared child-attachment mechanics and
- * {@link uk.ac.ox.poseidon.fishing.tasks.decorators.Factories} for the entry
- * points.
+ * Behaviour-tree decorators that repeat a single child task or change its
+ * outcome. Build them in a {@link uk.ac.ox.poseidon.core.Scenario} via
+ * {@link uk.ac.ox.poseidon.fishing.tasks.decorators.Factories}.
  */
 package uk.ac.ox.poseidon.fishing.tasks.decorators;

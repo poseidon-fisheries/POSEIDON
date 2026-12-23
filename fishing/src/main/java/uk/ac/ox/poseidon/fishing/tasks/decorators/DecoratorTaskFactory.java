@@ -37,12 +37,11 @@ import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link TaskFactory} for a gdx-ai {@link Decorator}: builds the
- * decorator node via {@link #newTask()} and attaches a single child, resolved
- * against the current {@link AgentScope<Vessel>}. See {@link AlwaysFailTaskFactory},
+ * A {@link TaskFactory} for a gdx-ai {@link Decorator}. Builds the node via
+ * {@link #newTask(AgentScope)} and attaches a single child resolved against
+ * the vessel's {@link AgentScope}. See {@link AlwaysFailTaskFactory},
  * {@link AlwaysSucceedTaskFactory}, {@link InvertTaskFactory},
- * {@link UntilFailTaskFactory} and {@link UntilSuccessTaskFactory} for the
- * concrete decorator types.
+ * {@link UntilFailureFactory} and {@link UntilSuccessFactory}.
  *
  * @param <T> the concrete {@link Decorator} type built
  */
@@ -59,16 +58,19 @@ public abstract class DecoratorTaskFactory<T extends Decorator<Vessel>> extends 
   > child;
 
   /**
-   * @return a decorator node built by {@link #newTask()} with {@link #child}
-   *         attached
+   * @return a decorator node built by {@link #newTask(AgentScope)} with
+   *         {@link #child} attached
    */
   @Override
   protected T newInstance(final AgentScope<Vessel> scope) {
-    final T task = newTask();
+    final T task = newTask(scope);
     task.addChild(resolve(child, scope).get());
     return task;
   }
 
-  /** @return a freshly built, still childless decorator node */
-  protected abstract T newTask();
+  /**
+   * @param scope the scope of the vessel that will run the task
+   * @return a freshly built, still childless decorator node
+   */
+  protected abstract T newTask(AgentScope<Vessel> scope);
 }

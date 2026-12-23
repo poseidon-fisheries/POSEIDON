@@ -35,25 +35,25 @@ public final class Factories {
   /**
    * @param child the child task to decorate
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
-   *         {@link com.badlogic.gdx.ai.btree.decorator.UntilFail}
-   * @see UntilFailTaskFactory
+   *         {@link UntilFailureTask}
+   * @see UntilFailureTask
    */
-  public static UntilFailTaskFactory untilFail(
+  public static UntilFailureFactory untilFailure(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new UntilFailTaskFactory(child);
+    return new UntilFailureFactory(child);
   }
 
   /**
    * @param child the child task to decorate
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
-   *         {@link com.badlogic.gdx.ai.btree.decorator.UntilSuccess}
-   * @see UntilSuccessTaskFactory
+   *         {@link UntilSuccessTask}
+   * @see UntilSuccessTask
    */
-  public static UntilSuccessTaskFactory untilSuccess(
+  public static UntilSuccessFactory untilSuccess(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new UntilSuccessTaskFactory(child);
+    return new UntilSuccessFactory(child);
   }
 
   /**

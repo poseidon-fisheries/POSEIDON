@@ -273,7 +273,7 @@ components:
               distance: *id014
               portGrid: *id006
             portGrid: *id006
-        - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailTaskFactory
+        - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailureFactory
           child: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
             children:
             - !!uk.ac.ox.poseidon.fishing.tasks.fishing.FishingFactory

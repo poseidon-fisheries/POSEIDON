@@ -51,7 +51,7 @@ public class InvertTaskFactory extends DecoratorTaskFactory<Invert<Vessel>> {
   }
 
   @Override
-  protected Invert<Vessel> newTask() {
+  protected Invert<Vessel> newTask(final AgentScope<Vessel> scope) {
     return new Invert<>();
   }
 }

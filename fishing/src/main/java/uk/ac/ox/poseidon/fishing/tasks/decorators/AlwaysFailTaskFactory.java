@@ -53,7 +53,7 @@ public class AlwaysFailTaskFactory
   }
 
   @Override
-  protected AlwaysFail<Vessel> newTask() {
+  protected AlwaysFail<Vessel> newTask(final AgentScope<Vessel> scope) {
     return new AlwaysFail<>();
   }
 }

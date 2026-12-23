@@ -22,38 +22,43 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
+
 import com.badlogic.gdx.ai.btree.Task;
-import com.badlogic.gdx.ai.btree.decorator.UntilSuccess;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DecoratorTaskFactory} for a gdx-ai {@link UntilSuccess}: re-runs its
- * child every step until it succeeds, then succeeds. Built via
+ * An {@link AgentLevelFactory} for {@link UntilSuccessTask}, built via
  * {@link Factories#untilSuccess}.
  */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class UntilSuccessTaskFactory
-  extends DecoratorTaskFactory<UntilSuccess<Vessel>>
+public class UntilSuccessFactory
+  extends DecoratorTaskFactory<UntilSuccessTask<Vessel>>
 {
 
-  /** @param child factory for the child task to re-run until it succeeds */
-  public UntilSuccessTaskFactory(
+  /** @param child factory for the child task to repeat */
+  public UntilSuccessFactory(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);
   }
 
   @Override
-  protected UntilSuccess<Vessel> newTask() {
-    return new UntilSuccess<>();
+  protected UntilSuccessTask<Vessel> newTask(final AgentScope<Vessel> scope) {
+    return new UntilSuccessTask<>(
+      resolve(clock(), scope).get(),
+      scope.getAgentLabel()
+    );
   }
 }

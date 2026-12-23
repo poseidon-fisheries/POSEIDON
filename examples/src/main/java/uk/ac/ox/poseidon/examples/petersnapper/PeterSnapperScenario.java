@@ -65,7 +65,7 @@ import static uk.ac.ox.poseidon.fishing.social.Factories.sharedFishingTripEndLis
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFail;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
@@ -405,7 +405,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       fishingTrip(
         destinationPicker,
         travelToTripDestination,
-        untilFail(
+        untilFailure(
           sequenceTask(
             fishing(
               gear,
