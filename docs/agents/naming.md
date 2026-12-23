@@ -137,17 +137,18 @@ parameters, factory fields, helper parameters and scenario variables.
 
 ## Factories and their products
 
-A factory is named after its product: `Product` is built by `ProductFactory`. An
-explicitly agreed plain-function product may use the name of its role. When a
-factory starts building something else, rename it to match.
+Name a factory after its `Factories` helper: `doFallback` returns a
+`DoFallbackFactory`. We choose the helper's name but not always the product's,
+and someone reading a scenario's YAML pairs the factory with the helper. When a
+helper is renamed, rename its factory to match.
 
-Name a `Factories` helper after the class its factory builds, in lowerCamelCase
-(`GreedyPicker` → `greedyPicker`). Return the concrete factory type so tests can
-reach its getters and `toBuilder()`. A helper may deviate only for a stated
-reason, such as `epsilonGreedyDestination`, a specialised helper that spares
-scenarios type witnesses; deviations are the exception, not the rule. A helper
-named after a role rather than its class (`neighbourhoodGridExplorer` building a
-`NeighbourhoodCellPicker`) is a mismatch to fix.
+A product class of our own takes the same name (`greedyPicker`,
+`GreedyPickerFactory`, `GreedyPicker`), unless that would clash with a library
+class. A factory that several helpers return is named for what they have in
+common (`days` and `hours` return a `DurationFactory`).
+
+Return the concrete factory type so tests can reach its getters and
+`toBuilder()`.
 
 A helper that reads one property of a component takes the property's name,
 without `get` (`getExpectedFishingEventDuration` →
