@@ -300,12 +300,11 @@ components:
                     optionEligibilityCriterion: *id015
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
-                searchRadiusSupplier: !!uk.ac.ox.poseidon.core.providers.constant.FrozenFactory
-                  reporter: !!uk.ac.ox.poseidon.core.providers.random.RandomIntFactory
-                    maximum: 10
-                    minimum: 1
-                    rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
-                      }
+                searchRadiusSupplier: !!uk.ac.ox.poseidon.core.providers.random.RandomIntFactory
+                  maximum: 10
+                  minimum: 1
+                  rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
+                    }
               rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                 }
         - !!uk.ac.ox.poseidon.fishing.vessels.MakeFishingTripFactory

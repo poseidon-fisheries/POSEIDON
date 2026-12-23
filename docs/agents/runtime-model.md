@@ -15,9 +15,7 @@ derivation builds its own, so two things take two variables. A variable given to
 a factory always means its owner's component; there is no lookup of another
 vessel's component. A `Components` keeps one stack of the teardowns registered
 by its owner's builds and runs it in reverse order when its owner ends; nothing
-is dropped earlier, so teardowns are not tracked per component. A `frozen(x)`
-reads its answer once, when its owner builds it, and keeps it for the owner's
-lifetime.
+is dropped earlier, so teardowns are not tracked per component.
 
 ## Levels and scopes
 

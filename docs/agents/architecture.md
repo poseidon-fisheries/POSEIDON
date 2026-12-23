@@ -317,13 +317,11 @@ vessel. The result is a `Function` of the reporter's remaining input. For a
 reporter with no input, `toSupplier(contextualised(scope, reporter))` gives a
 `Supplier`. Adapt a contextualised Boolean function to a `Predicate` with
 `function::apply` when the product takes one. Contextualising removes only the
-context and keeps live inputs live; retaining an answer takes `frozen(x)`, which
-reads `x` once for its owner's lifetime, one per vessel at vessel level. A
-reporter input is typed `ReporterFactory`, so a selector over reporters does not
-compile where a reporter is consumed: a reporter varies per vessel through its
-context, by reading an attribute, or, when it holds state, by selecting its
-consumer. A build that needs a sequence of ids of its own holds an `IdSequence`
-rather than constructing a reporter.
+context and keeps live inputs live. A reporter input is typed `ReporterFactory`,
+so a selector over reporters does not compile where a reporter is consumed: a
+reporter varies per vessel through its context, by reading an attribute, or,
+when it holds state, by selecting its consumer. A build that needs a sequence of
+ids of its own holds an `IdSequence` rather than constructing a reporter.
 
 A yes/no is a reporter with a `Boolean` result. A fixed result is `constant(x)`
 wherever a reporter is expected: a filter (`constant(true)`), a per-input result

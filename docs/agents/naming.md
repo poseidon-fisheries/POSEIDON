@@ -41,9 +41,9 @@ Name the thing itself, as a noun or a noun with its qualifier (`keyedMemory`,
 `memory`, `sharedEvent`, `keptCatch`), even for a short-lived local variable or
 a lambda parameter. An adjective or participle on its own (`keyed`, `shared`,
 `filtered`, `current`, `kept`, `remaining`) leaves the thing unnamed. A helper's
-name reads with its argument, which names the thing: `frozen(randomInt(1, 10))`
-is a frozen random int. Judge related names together and preserve their balance
-when renaming one. Checkstyle catches known cases in
+name reads with its argument, which names the thing: `other(homePort())` is the
+other vessel's home port. Judge related names together and preserve their
+balance when renaming one. Checkstyle catches known cases in
 `config/checkstyle/checkstyle.xml`; the prose rule applies to every name,
 including those outside that list.
 

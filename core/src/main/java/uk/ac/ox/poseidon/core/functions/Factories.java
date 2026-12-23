@@ -206,8 +206,8 @@ public final class Factories {
    * runs for the agent the call is for.
    * <p>
    * The reporter must be buildable in the simulation's scope: one that holds
-   * or reads an agent's state, such as a per-vessel component or a frozen
-   * draw made for a vessel, does not compile here.
+   * or reads an agent's state, such as a per-vessel component, does not
+   * compile here.
    *
    * @param reporter the reporter to run for the other agent
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an

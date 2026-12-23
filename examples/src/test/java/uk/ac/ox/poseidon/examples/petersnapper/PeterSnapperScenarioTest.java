@@ -152,11 +152,13 @@ class PeterSnapperScenarioTest {
   // of the last received profit per hour, which draws differently from the
   // earlier tables, evaluator and imitation. They changed again when travel
   // and exponential durations began to round up to whole seconds, and when
-  // overflow from the hold began to die rather than returning to the sea.
+  // overflow from the hold began to die rather than returning to the sea, and
+  // again when a vessel began to draw a new search radius each time it explores
+  // instead of keeping one for the whole run.
   @Test
   void landingsMatchTheBaseline() {
     assertThat(landingsForAYear(new PeterSnapperScenario().get())).isEqualTo(
-      Map.of(1, 2.3249272048290823E7)
+      Map.of(1, 2.297721828488224E7)
     );
   }
 

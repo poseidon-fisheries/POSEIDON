@@ -36,7 +36,6 @@ import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.lessThan;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.allOf;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.dateTimeIsBefore;
-import static uk.ac.ox.poseidon.core.providers.constant.Factories.frozen;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.randomDouble;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.randomInt;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dateTimeAfter;
@@ -368,7 +367,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       nearbyCellPicker(
         pathFinder,
         cellIsEligibleAsDestination,
-        frozen(randomInt(1, 10)),
+        randomInt(1, 10),
         MAXIMUM_EXPLORATION_WIDENING,
         fallbackPicker(
           greedyPicker(cellValues),
