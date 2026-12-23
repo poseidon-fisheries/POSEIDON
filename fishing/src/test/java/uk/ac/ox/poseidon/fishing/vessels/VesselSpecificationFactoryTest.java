@@ -22,10 +22,13 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import org.junit.jupiter.api.Test;
@@ -96,5 +99,23 @@ class VesselSpecificationFactoryTest {
       holdComponent,
       gearComponent
     );
+  }
+
+  @Test
+  void keepsAnAdditionalComponentSelectorAfterYamlRoundTrip() {
+    final var gear = selectedBy(
+      "main_fishing_gear",
+      entry("PS", object("seine")),
+      entry("OTB", object("trawl"))
+    );
+    final var scenario = scenarioHolding(holdComponent, gear);
+    final var writer = new ScenarioWriter();
+
+    final String yaml = writer.write(scenario);
+    final Scenario loaded = new ScenarioLoader().load(yaml);
+
+    assertThat(writer.write(loaded))
+      .isEqualTo(yaml)
+      .contains("main_fishing_gear", "seine", "trawl");
   }
 }

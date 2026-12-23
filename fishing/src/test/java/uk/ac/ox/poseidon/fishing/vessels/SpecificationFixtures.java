@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import com.badlogic.gdx.ai.btree.Task;
@@ -114,9 +113,6 @@ public final class SpecificationFixtures {
       mock(Clock.class),
       behaviour,
       components
-        .stream()
-        .map(SpecificationFixtures::resolving)
-        .collect(ImmutableList.toImmutableList())
     );
   }
 
@@ -146,18 +142,11 @@ public final class SpecificationFixtures {
     ).createVessel("vessel", specificationOf(behaviour, components));
   }
 
-  /** Builds a component that resolves an input without reading it. */
-  static AgentLevelFactory<Vessel, Object> resolving(
-    final ComponentSource<? super AgentScope<Vessel>, ?> source
-  ) {
-    return vesselComponentFactory(scope -> resolve(source, scope));
-  }
-
   /** @return a scenario for round-trip tests of its vessel's components */
   @SafeVarargs
   @SuppressWarnings("varargs")
   public static Scenario scenarioHolding(
-    final Factory<? super AgentScope<Vessel>, ?>... components
+    final ComponentSource<? super AgentScope<Vessel>, ?>... components
   ) {
     return Scenario.builder()
       .component(

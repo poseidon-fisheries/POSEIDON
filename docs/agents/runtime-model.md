@@ -109,11 +109,10 @@ level; each selector walks the chain itself, so the order selectors are
 re-selected in does not matter. A value it does not list leaves no selection:
 for the behaviour, the vessel is then absent, so the behaviour's listing states
 which values the model covers; for any other selector, `get()` on its supplier
-throws, naming the vessel, the attribute, its value and the selector, when a
-present vessel reads it. Resolving a selector builds the entry its vessel's
-current attributes match, so its errors surface when the vessel is built. The
-supplier `resolve` returns for a selector reads the current selection on each
-`get()` and never builds.
+throws, naming the vessel, the attribute, its value and the selector. Resolving
+a selector builds the entry its vessel's current attributes match, so its errors
+surface when the vessel is built. The supplier `resolve` returns for a selector
+reads the current selection on each `get()` and never builds.
 
 A selection never changes during a run, since attribute updates apply only while
 the behaviour is not running. After an update, the vessel's `Components`
@@ -140,22 +139,21 @@ model has no lookup of another vessel's component.
 The **vessel specification**
 (`vesselSpecification(fleet, behaviour, additionalComponents...)`: the behaviour
 is its root task factory or a selector over root tasks, and the additional
-components are a plain list of vessel-level factories, built in the order given,
-that nothing else resolves, such as the catch recorders) is what a vessel of the
-scenario is made of, and the only thing that creates vessels: a creation source
-(`createVesselsAtPort`, the vessel register) asks it to create each vessel from
-an id, an `Optional<String>` home-port code and attributes. The specification
-holds no attribute names: each source states the home port itself, and a
-vessel's label is its id. The vessel resolves the code against its port grid
-once, when it is given, and keeps a non-null `Optional<Port>` and
-`Optional<Cell>`, present only for a modelled port; no code, or a code naming no
-port, leaves them empty and the vessel absent. A creation source supplies the
-code and never a `Port`, so the port grid is the only route to a home port.
-`createVesselsAtPort` rejects, when it is built, a port its vessels' port grid
-does not hold (that very port, not one with the same code), then supplies the
-port's code. The `homePort()` reporter gives a plain `Port` and fails, naming
-the vessel, if there is none, as do `HomePortCatchValuation` and
-`TravelTimeHomeFromCell`: they run inside a present vessel's behaviour.
+components are a list of factories or selectors, resolved in the order given) is
+what a vessel of the scenario is made of, and the only thing that creates
+vessels. A creation source (`createVesselsAtPort`, the vessel register) supplies
+an id, an `Optional<String>` home-port code and attribute values for each
+vessel. Each source states the home port itself, and a vessel's label is its id.
+The vessel resolves the code against its port grid once, when it is given, and
+keeps a non-null `Optional<Port>` and `Optional<Cell>`, present only for a
+modelled port; no code, or a code naming no port, leaves them empty and the
+vessel absent. A creation source supplies the code and never a `Port`, so the
+port grid is the only route to a home port. `createVesselsAtPort` rejects, when
+it is built, a port its vessels' port grid does not hold (that very port, not
+one with the same code), then supplies the port's code. The `homePort()`
+reporter gives a plain `Port` and fails, naming the vessel, if there is none, as
+do `HomePortCatchValuation` and `TravelTimeHomeFromCell`: they run inside a
+present vessel's behaviour.
 
 Creation runs in a fixed order: the vessel joins the fleet with an account,
 takes its home port and attributes (which place it at its home port if it is

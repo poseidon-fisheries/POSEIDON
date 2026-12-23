@@ -34,15 +34,15 @@ import lombok.Getter;
 import lombok.NonNull;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.ComponentSelector;
 import uk.ac.ox.poseidon.core.ComponentSource;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * What a vessel of a scenario is made of: the component that is the behaviour
- * it steps and its additional components. Creation sources supply each
- * vessel's home-port code and attributes separately; the specification holds
- * no attribute names and receives nothing about a vessel that already exists.
+ * it steps and its additional components. Creation sources supply each new
+ * vessel's home-port code and attribute values separately; the specification
+ * receives nothing about a vessel that already exists.
  * <p>
  * A vessel is created in a fixed order: it is constructed and joins the
  * fleet, with an account; it takes its home-port code and attributes, and is
@@ -50,6 +50,13 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  * modelled, or left absent otherwise;
  * its components are built, the behaviour first, then the others in the
  * order they are listed; and its first step is scheduled, at that instant.
+ * <p>
+ * The additional components are given as factories or as
+ * {@link ComponentSelector selectors}, resolved for present and absent vessels
+ * alike. Resolving a selector builds the entry matching the vessel's
+ * attributes, if any, and the selection follows later attribute updates.
+ * Reading it when no entry matches throws an exception naming the attribute and
+ * its value.
  * <p>
  * Built via {@link Factories#vesselSpecification}.
  */
@@ -76,10 +83,10 @@ public class VesselSpecification {
     ? extends Task<Vessel>
   > behaviour;
 
-  /** Components built at each vessel's creation, in the order given. */
+  /** Sources resolved at each vessel's creation, in the order given. */
   @NonNull
   private final ImmutableList<
-    Factory<? super AgentScope<Vessel>, ?>
+    ComponentSource<? super AgentScope<Vessel>, ?>
   > additionalComponents;
 
   /**

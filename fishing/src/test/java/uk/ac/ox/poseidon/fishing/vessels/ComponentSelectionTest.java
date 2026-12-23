@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static java.time.Duration.ofDays;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
@@ -34,7 +35,6 @@ import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
-import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.resolving;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.badlogic.gdx.ai.btree.Task;
@@ -144,7 +144,7 @@ class ComponentSelectionTest {
     final var vesselSpecification = vesselSpecification(
       fleet,
       behaviour,
-      resolving(gear),
+      gear,
       componentBuilder("hold")
     );
     simulation = Scenario.builder()
@@ -202,6 +202,55 @@ class ComponentSelectionTest {
   /** Steps until {@code dateTime}, excluded. */
   private void stepUntil(final LocalDateTime dateTime) {
     simulation.getTemporalSchedule().stepUntil(simulation, dateTime);
+  }
+
+  @Test
+  void presentAndAbsentVesselsBuildTheirOwnSelectedGearAtCreation() {
+    final var gear = gearByGear();
+    startSimulation(
+      behaviourBuilder("single", 1),
+      gear,
+      """
+      V1,CEN,2000-01-01,,P1,PS,1
+      V2,CEN,2000-01-01,,outside,PS,1
+      """
+    );
+    stepUntil(START.plusSeconds(1));
+
+    final Vessel presentVessel = fleet.getVessel("V1").orElseThrow();
+    final Vessel absentVessel = fleet.getVessel("V2").orElseThrow();
+    assertThat(presentVessel.isPresent()).isTrue();
+    assertThat(absentVessel.isPresent()).isFalse();
+    assertThat(events)
+      .filteredOn(event -> event.startsWith("build gear "))
+      .containsExactly("build gear PS", "build gear PS");
+
+    final var scope = SimulationScope.of(simulation);
+    assertThat(
+      resolve(gear, AgentScope.of(scope, presentVessel)).get()
+    ).isNotSameAs(resolve(gear, AgentScope.of(scope, absentVessel)).get());
+  }
+
+  @Test
+  void anUnlistedGearValueFailsOnlyWhenItsSelectionIsRead() {
+    final var gear = gearByGear();
+    startSimulation(
+      behaviourBuilder("single", 1),
+      gear,
+      """
+      V1,CEN,2000-01-01,,P1,GNS,1
+      """
+    );
+    stepUntil(START.plusSeconds(1));
+
+    final Vessel vessel = fleet.getVessel("V1").orElseThrow();
+    final var scope = AgentScope.of(SimulationScope.of(simulation), vessel);
+    final var selection = resolve(gear, scope);
+    assertThat(vessel.isPresent()).isTrue();
+    assertThatThrownBy(selection::get)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining("V1")
+      .hasMessageContaining("attribute gear = GNS");
   }
 
   @Test

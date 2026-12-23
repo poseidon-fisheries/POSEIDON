@@ -61,7 +61,7 @@ public class VesselSpecificationFactory
 
   @Singular
   private final ImmutableList<
-    Factory<? super AgentScope<Vessel>, ?>
+    ComponentSource<? super AgentScope<Vessel>, ?>
   > additionalComponents;
 
   @Override

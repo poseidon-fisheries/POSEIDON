@@ -73,8 +73,10 @@ public final class Factories {
   /**
    * @param fleet                the fleet the vessels join
    * @param behaviour            the root task or selector for each vessel
-   * @param additionalComponents components built at each vessel's creation
+   * @param additionalComponents factories or selectors resolved at each
+   *                             vessel's creation
    * @return a factory for a {@link VesselSpecification}
+   * @see VesselSpecification
    */
   @SafeVarargs
   public static VesselSpecificationFactory vesselSpecification(
@@ -83,7 +85,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     > behaviour,
-    final Factory<? super AgentScope<Vessel>, ?>... additionalComponents
+    final ComponentSource<? super AgentScope<Vessel>, ?>... additionalComponents
   ) {
     return new VesselSpecificationFactory(
       fleet,
