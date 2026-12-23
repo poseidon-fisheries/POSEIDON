@@ -48,7 +48,10 @@ The model is built around a declarative configuration → runtime object pattern
      this go with it? Then it is the agent's: a vessel's gear, its memory, its
      way of sorting a catch.
   2. Would it start afresh in a new run? Then it is the run's: a market whose
-     prices move, a social network, the records of what happened.
+     prices move, a social network, the records of what happened. A thing drawn
+     at random that the run then leaves alone, such as a generated bathymetric
+     grid, falls under 3: its random number generator is an input and gives it
+     the run's level.
   3. Otherwise it is nobody's: a speed, a unit conversion, a price table, a
      bathymetric grid.
 
@@ -88,10 +91,11 @@ The model is built around a declarative configuration → runtime object pattern
     register a listener, and only `SimulationLevelFactory` a final process; see
     "Registration" in `runtime-model.md`;
   - **`newInstance` has side effects**, such as changing the objects its inputs
-    give it (`InitialPricesFactory` sets the prices of the markets it is given;
-    `frozen` draws from the random number generator). The scope decides how many
-    times the side effect runs, so it shouldn't depend on what the inputs happen
-    to resolve at.
+    give it (`InitialPricesFactory` sets the prices of the markets it is given).
+    The scope decides how many times the side effect runs, so it shouldn't
+    depend on what the inputs happen to resolve at. Drawing from a random number
+    generator passes this check: the generator is the run's, so each run draws
+    once.
 
   One level is fixed from the consumer's side: **a consumer that applies a
   reporter to vessels other than its owner takes it at simulation level.**
