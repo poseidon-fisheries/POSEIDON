@@ -67,8 +67,8 @@ final class LoopDecoratorTest {
       final String agentLabel
     ) {
       return this == UNTIL_FAILURE
-        ? new UntilFailureTask<>(clock, agentLabel)
-        : new UntilSuccessTask<>(clock, agentLabel);
+        ? new RepeatUntilFailure<>(clock, agentLabel)
+        : new RepeatUntilSuccess<>(clock, agentLabel);
     }
 
     AbstractLoopTask<Object> around(final Task<Object> child) {

@@ -32,9 +32,9 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 import static uk.ac.ox.poseidon.core.time.windows.Factories.dailyTimeWindow;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.durationUntilTimeWindowOpens;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.withinTimeWindow;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilSuccess;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilSuccess;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -132,10 +132,10 @@ class FishingHoursTest {
       SimulationScope.of(simulation),
       fleet,
       schedule,
-      fallbackTask(
-        sequenceTask(
-          untilSuccess(
-            sequenceTask(
+      doFallback(
+        doSequence(
+          repeatUntilSuccess(
+            doSequence(
               waitFor(durationUntilTimeWindowOpens(now(), nightHours)),
               checkThat(now(), withinTimeWindow(nightHours))
             )

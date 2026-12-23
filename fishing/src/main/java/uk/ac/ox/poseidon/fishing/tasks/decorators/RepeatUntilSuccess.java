@@ -26,24 +26,24 @@ import com.badlogic.gdx.ai.btree.Task;
 import uk.ac.ox.poseidon.core.Clock;
 
 /**
- * Runs its child until it reports failure, then succeeds.
+ * Runs its child until it reports success, then succeeds.
  *
  * @param <A> the type of agent running the loop
  * @see AbstractLoopTask
  */
-public final class UntilFailureTask<A> extends AbstractLoopTask<A> {
+public final class RepeatUntilSuccess<A> extends AbstractLoopTask<A> {
 
   /**
    * @param clock      the simulation clock
    * @param agentLabel the label of the agent running the loop
    */
-  public UntilFailureTask(final Clock clock, final String agentLabel) {
+  public RepeatUntilSuccess(final Clock clock, final String agentLabel) {
     super(clock, agentLabel);
   }
 
   /** Stops the loop and reports its success. */
   @Override
-  public void childFail(final Task<A> task) {
+  public void childSuccess(final Task<A> task) {
     stopLoopAndSucceed();
   }
 
@@ -53,7 +53,7 @@ public final class UntilFailureTask<A> extends AbstractLoopTask<A> {
    * @throws IllegalStateException if the completed iteration took no time
    */
   @Override
-  public void childSuccess(final Task<A> task) {
+  public void childFail(final Task<A> task) {
     continueLoop();
   }
 }

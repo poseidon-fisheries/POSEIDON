@@ -38,31 +38,31 @@ public final class Factories {
    * @param children factories for the sequence's child tasks
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link com.badlogic.gdx.ai.btree.branch.Sequence}
-   * @see SequenceTaskFactory
+   * @see DoSequenceFactory
    */
   @SafeVarargs
-  public static SequenceTaskFactory sequenceTask(
+  public static DoSequenceFactory doSequence(
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
-    return new SequenceTaskFactory(List.of(children));
+    return new DoSequenceFactory(List.of(children));
   }
 
   /**
    * @param children factories for the selector's child tasks
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link com.badlogic.gdx.ai.btree.branch.Selector}
-   * @see FallbackTaskFactory
+   * @see DoFallbackFactory
    */
   @SafeVarargs
-  public static FallbackTaskFactory fallbackTask(
+  public static DoFallbackFactory doFallback(
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
     >... children
   ) {
-    return new FallbackTaskFactory(List.of(children));
+    return new DoFallbackFactory(List.of(children));
   }
 }

@@ -63,9 +63,9 @@ import static uk.ac.ox.poseidon.fishing.social.Factories.fishingTripEndSharer;
 import static uk.ac.ox.poseidon.fishing.social.Factories.friendshipDynamics;
 import static uk.ac.ox.poseidon.fishing.social.Factories.sharedFishingTripEndListener;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFailure;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
 import static uk.ac.ox.poseidon.fishing.tasks.fishing.Factories.fishing;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
@@ -397,16 +397,16 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
 
     // In order of priority: each of these may rely on the ones above it not
     // having applied.
-    final var behaviour = fallbackTask(
-      sequenceTask(
+    final var behaviour = doFallback(
+      doSequence(
         checkThat(condition(now(), dateTimeIsBefore(departureDateTime))),
         waitFor(durationBetween(now(), departureDateTime))
       ),
       fishingTrip(
         destinationPicker,
         travelToTripDestination,
-        untilFailure(
-          sequenceTask(
+        repeatUntilFailure(
+          doSequence(
             fishing(
               gear,
               hold,

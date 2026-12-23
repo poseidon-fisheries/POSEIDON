@@ -28,8 +28,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.fallbackTask;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.google.common.collect.ImmutableList;
@@ -82,8 +82,8 @@ class VoyageHomeTest {
     SimulationScope.of(mock(Simulation.class)),
     fleet,
     schedule,
-    fallbackTask(
-      sequenceTask(
+    doFallback(
+      doSequence(
         vesselComponentFactory(scope -> new IsNotDockedAtHomePort()),
         vesselComponentFactory(scope -> new VoyageHome())
       ),

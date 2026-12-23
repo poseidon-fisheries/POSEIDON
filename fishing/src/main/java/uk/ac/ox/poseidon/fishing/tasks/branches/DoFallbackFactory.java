@@ -20,10 +20,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.fishing.tasks.decorators;
+package uk.ac.ox.poseidon.fishing.tasks.branches;
 
 import com.badlogic.gdx.ai.btree.Task;
-import com.badlogic.gdx.ai.btree.decorator.AlwaysSucceed;
+import com.badlogic.gdx.ai.btree.branch.Selector;
+import com.google.common.collect.ImmutableList;
+import java.util.List;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -33,27 +35,30 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DecoratorTaskFactory} for a gdx-ai {@link AlwaysSucceed}: runs its
- * child, then reports success regardless of that child's outcome. Built via
- * {@link Factories#alwaysSucceed}.
+ * A {@link BranchTaskFactory} for a gdx-ai {@link Selector}: runs its children
+ * in order, succeeding (and stopping) as soon as one succeeds, failing once all
+ * of them have. Built via {@link Factories#doFallback}.
  */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class AlwaysSucceedTaskFactory
-  extends DecoratorTaskFactory<AlwaysSucceed<Vessel>>
-{
+public class DoFallbackFactory extends BranchTaskFactory<Selector<Vessel>> {
 
-  /** @param child factory for the child task to always report success for */
-  public AlwaysSucceedTaskFactory(
-    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
+  /**
+   * @param children factories for the selector's child tasks, resolved and
+   *                 attached in order
+   */
+  public DoFallbackFactory(
+    final List<
+      ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
+    > children
   ) {
-    super(child);
+    super(ImmutableList.copyOf(children));
   }
 
   @Override
-  protected AlwaysSucceed<Vessel> newTask(final AgentScope<Vessel> scope) {
-    return new AlwaysSucceed<>();
+  protected Selector<Vessel> newTask() {
+    return new Selector<>();
   }
 }

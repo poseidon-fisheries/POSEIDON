@@ -20,12 +20,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.fishing.tasks.branches;
+package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
 import com.badlogic.gdx.ai.btree.Task;
-import com.badlogic.gdx.ai.btree.branch.Sequence;
-import com.google.common.collect.ImmutableList;
-import java.util.List;
+import com.badlogic.gdx.ai.btree.decorator.AlwaysFail;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
@@ -35,30 +33,27 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link BranchTaskFactory} for a gdx-ai {@link Sequence}: runs its children
- * in order, failing (and stopping) as soon as one fails, succeeding once all of
- * them have. Built via {@link Factories#sequenceTask}.
+ * A {@link DecoratorTaskFactory} for a gdx-ai {@link AlwaysFail}: runs its
+ * child, then reports failure regardless of that child's outcome. Built via
+ * {@link Factories#alwaysFail}.
  */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class SequenceTaskFactory extends BranchTaskFactory<Sequence<Vessel>> {
+public class AlwaysFailFactory
+  extends DecoratorTaskFactory<AlwaysFail<Vessel>>
+{
 
-  /**
-   * @param children factories for the sequence's child tasks, resolved and
-   *                 attached in order
-   */
-  public SequenceTaskFactory(
-    final List<
-      ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
-    > children
+  /** @param child factory for the child task to always report failure for */
+  public AlwaysFailFactory(
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    super(ImmutableList.copyOf(children));
+    super(child);
   }
 
   @Override
-  protected Sequence<Vessel> newTask() {
-    return new Sequence<>();
+  protected AlwaysFail<Vessel> newTask(final AgentScope<Vessel> scope) {
+    return new AlwaysFail<>();
   }
 }

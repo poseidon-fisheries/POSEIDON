@@ -35,61 +35,61 @@ public final class Factories {
 
   /**
    * @param child the child task to decorate
-   * @return an {@link AgentLevelFactory} for an
-   *         {@link UntilFailureTask}
-   * @see UntilFailureTask
+   * @return an {@link AgentLevelFactory} for a
+   *         {@link RepeatUntilFailure}
+   * @see RepeatUntilFailure
    */
-  public static UntilFailureFactory untilFailure(
+  public static RepeatUntilFailureFactory repeatUntilFailure(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new UntilFailureFactory(child);
+    return new RepeatUntilFailureFactory(child);
   }
 
   /**
    * @param child the child task to decorate
-   * @return an {@link AgentLevelFactory} for an
-   *         {@link UntilSuccessTask}
-   * @see UntilSuccessTask
+   * @return an {@link AgentLevelFactory} for a
+   *         {@link RepeatUntilSuccess}
+   * @see RepeatUntilSuccess
    */
-  public static UntilSuccessFactory untilSuccess(
+  public static RepeatUntilSuccessFactory repeatUntilSuccess(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new UntilSuccessFactory(child);
+    return new RepeatUntilSuccessFactory(child);
   }
 
   /**
    * @param child the child task to decorate
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link com.badlogic.gdx.ai.btree.decorator.Invert}
-   * @see InvertTaskFactory
+   * @see InvertFactory
    */
-  public static InvertTaskFactory invert(
+  public static InvertFactory invert(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new InvertTaskFactory(child);
+    return new InvertFactory(child);
   }
 
   /**
    * @param child the child task to decorate
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link com.badlogic.gdx.ai.btree.decorator.AlwaysSucceed}
-   * @see AlwaysSucceedTaskFactory
+   * @see AlwaysSucceedFactory
    */
-  public static AlwaysSucceedTaskFactory alwaysSucceed(
+  public static AlwaysSucceedFactory alwaysSucceed(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new AlwaysSucceedTaskFactory(child);
+    return new AlwaysSucceedFactory(child);
   }
 
   /**
    * @param child the child task to decorate
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link com.badlogic.gdx.ai.btree.decorator.AlwaysFail}
-   * @see AlwaysFailTaskFactory
+   * @see AlwaysFailFactory
    */
-  public static AlwaysFailTaskFactory alwaysFail(
+  public static AlwaysFailFactory alwaysFail(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new AlwaysFailTaskFactory(child);
+    return new AlwaysFailFactory(child);
   }
 }

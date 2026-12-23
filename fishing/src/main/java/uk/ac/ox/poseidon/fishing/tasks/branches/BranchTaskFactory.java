@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * A {@link TaskFactory} for a gdx-ai {@link BranchTask}: builds the
  * branch node via {@link #newTask()} and attaches one child, resolved against
  * the current {@link AgentScope<Vessel>}, per entry in {@code children}. See
- * {@link SequenceTaskFactory} and {@link FallbackTaskFactory} for the concrete
+ * {@link DoSequenceFactory} and {@link DoFallbackFactory} for the concrete
  * branch types.
  *
  * @param <T> the concrete {@link BranchTask} type built

@@ -39,9 +39,9 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 /**
  * A {@link TaskFactory} for a gdx-ai {@link Decorator}. Builds the node via
  * {@link #newTask(AgentScope)} and attaches a single child resolved against
- * the vessel's {@link AgentScope}. See {@link AlwaysFailTaskFactory},
- * {@link AlwaysSucceedTaskFactory}, {@link InvertTaskFactory},
- * {@link UntilFailureFactory} and {@link UntilSuccessFactory}.
+ * the vessel's {@link AgentScope}. See {@link AlwaysFailFactory},
+ * {@link AlwaysSucceedFactory}, {@link InvertFactory},
+ * {@link RepeatUntilFailureFactory} and {@link RepeatUntilSuccessFactory}.
  *
  * @param <T> the concrete {@link Decorator} type built
  */

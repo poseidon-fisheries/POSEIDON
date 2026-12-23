@@ -22,43 +22,38 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
-
 import com.badlogic.gdx.ai.btree.Task;
+import com.badlogic.gdx.ai.btree.decorator.AlwaysSucceed;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * An {@link AgentLevelFactory} for {@link UntilFailureTask}, built via
- * {@link Factories#untilFailure}.
+ * A {@link DecoratorTaskFactory} for a gdx-ai {@link AlwaysSucceed}: runs its
+ * child, then reports success regardless of that child's outcome. Built via
+ * {@link Factories#alwaysSucceed}.
  */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class UntilFailureFactory
-  extends DecoratorTaskFactory<UntilFailureTask<Vessel>>
+public class AlwaysSucceedFactory
+  extends DecoratorTaskFactory<AlwaysSucceed<Vessel>>
 {
 
-  /** @param child factory for the child task to repeat */
-  public UntilFailureFactory(
+  /** @param child factory for the child task to always report success for */
+  public AlwaysSucceedFactory(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);
   }
 
   @Override
-  protected UntilFailureTask<Vessel> newTask(final AgentScope<Vessel> scope) {
-    return new UntilFailureTask<>(
-      resolve(clock(), scope).get(),
-      scope.getAgentLabel()
-    );
+  protected AlwaysSucceed<Vessel> newTask(final AgentScope<Vessel> scope) {
+    return new AlwaysSucceed<>();
   }
 }

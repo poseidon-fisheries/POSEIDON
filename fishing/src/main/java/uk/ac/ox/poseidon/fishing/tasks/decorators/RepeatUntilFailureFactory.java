@@ -22,36 +22,43 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
+
 import com.badlogic.gdx.ai.btree.Task;
-import com.badlogic.gdx.ai.btree.decorator.Invert;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link DecoratorTaskFactory} for a gdx-ai {@link Invert}: runs its child
- * and flips its outcome (success becomes failure and vice versa). Built via
- * {@link Factories#invert}.
+ * An {@link AgentLevelFactory} for {@link RepeatUntilFailure}, built via
+ * {@link Factories#repeatUntilFailure}.
  */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class InvertTaskFactory extends DecoratorTaskFactory<Invert<Vessel>> {
+public class RepeatUntilFailureFactory
+  extends DecoratorTaskFactory<RepeatUntilFailure<Vessel>>
+{
 
-  /** @param child factory for the child task whose outcome gets inverted */
-  public InvertTaskFactory(
+  /** @param child factory for the child task to repeat */
+  public RepeatUntilFailureFactory(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);
   }
 
   @Override
-  protected Invert<Vessel> newTask(final AgentScope<Vessel> scope) {
-    return new Invert<>();
+  protected RepeatUntilFailure<Vessel> newTask(final AgentScope<Vessel> scope) {
+    return new RepeatUntilFailure<>(
+      resolve(clock(), scope).get(),
+      scope.getAgentLabel()
+    );
   }
 }

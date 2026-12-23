@@ -36,27 +36,27 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * An {@link AgentLevelFactory} for {@link UntilSuccessTask}, built via
- * {@link Factories#untilSuccess}.
+ * An {@link AgentLevelFactory} for {@link RepeatUntilSuccess}, built via
+ * {@link Factories#repeatUntilSuccess}.
  */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class UntilSuccessFactory
-  extends DecoratorTaskFactory<UntilSuccessTask<Vessel>>
+public class RepeatUntilSuccessFactory
+  extends DecoratorTaskFactory<RepeatUntilSuccess<Vessel>>
 {
 
   /** @param child factory for the child task to repeat */
-  public UntilSuccessFactory(
+  public RepeatUntilSuccessFactory(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);
   }
 
   @Override
-  protected UntilSuccessTask<Vessel> newTask(final AgentScope<Vessel> scope) {
-    return new UntilSuccessTask<>(
+  protected RepeatUntilSuccess<Vessel> newTask(final AgentScope<Vessel> scope) {
+    return new RepeatUntilSuccess<>(
       resolve(clock(), scope).get(),
       scope.getAgentLabel()
     );

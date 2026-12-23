@@ -34,7 +34,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.testing.GlobalFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
-class FallbackTaskFactoryTest {
+class DoFallbackFactoryTest {
 
   @Test
   void failureTriesTheNextChildAndSuccessStops() {
@@ -76,7 +76,7 @@ class FallbackTaskFactoryTest {
   }
 
   private static BehaviorTree<Vessel> tree(final StubTask... children) {
-    final FallbackTaskFactory factory = new FallbackTaskFactory(
+    final DoFallbackFactory factory = new DoFallbackFactory(
       java.util.Arrays.stream(children).map(GlobalFactory::globally).toList()
     );
     final Vessel vessel = mock(Vessel.class);

@@ -29,9 +29,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.Factories.duration;
-import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.sequenceTask;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilFailure;
-import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.untilSuccess;
+import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilFailure;
+import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilSuccess;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
@@ -80,13 +80,13 @@ final class LoopDecoratorFactoryTest {
     );
     final var child = checkThat(globalReporter((_, _) -> outcomes.remove()));
     final var loop = continueOnSuccess
-      ? untilFailure(child)
-      : untilSuccess(child);
+      ? repeatUntilFailure(child)
+      : repeatUntilSuccess(child);
     final var specification = new VesselSpecification(
       SimulationScope.of(simulation),
       fleet,
       schedule,
-      sequenceTask(waitFor(duration("PT1S")), loop),
+      doSequence(waitFor(duration("PT1S")), loop),
       ImmutableList.of()
     );
     specification.create("V1", Optional.of(HOME_PORT_CODE), Map.of());

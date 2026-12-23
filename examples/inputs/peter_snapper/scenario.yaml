@@ -215,9 +215,9 @@ components:
     - !!uk.ac.ox.poseidon.fishing.social.SharedEventListenerFactory
       eventSharer: *id011
       listener: *id012
-    behaviour: !!uk.ac.ox.poseidon.fishing.tasks.branches.FallbackTaskFactory
+    behaviour: !!uk.ac.ox.poseidon.fishing.tasks.branches.DoFallbackFactory
       children:
-      - !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+      - !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
         children:
         - !!uk.ac.ox.poseidon.fishing.tasks.general.VesselPredicateTaskFactory
           predicate: !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
@@ -273,8 +273,8 @@ components:
               distance: *id014
               portGrid: *id006
             portGrid: *id006
-        - !!uk.ac.ox.poseidon.fishing.tasks.decorators.UntilFailureFactory
-          child: !!uk.ac.ox.poseidon.fishing.tasks.branches.SequenceTaskFactory
+        - !!uk.ac.ox.poseidon.fishing.tasks.decorators.RepeatUntilFailureFactory
+          child: !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
             children:
             - !!uk.ac.ox.poseidon.fishing.tasks.fishing.FishingFactory
               catchSorting: !!uk.ac.ox.poseidon.fishing.catches.disposition.ProportionallyLimitingBiomassToHoldFactory {
