@@ -31,7 +31,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory;
 import uk.ac.ox.poseidon.core.predicates.comparable.LessThanFactory;
 
@@ -54,11 +54,9 @@ public final class Factories {
    * @return the same as {@link #afterTime(ReporterFactory)}, over a constant
    *         {@code referenceTime}
    */
-  public static <S extends Scope> GreaterThanFactory<
-    S,
-    Object,
-    LocalTime
-  > afterTime(final Factory<? super S, ? extends LocalTime> referenceTime) {
+  public static GreaterThanFactory<Object, LocalTime> afterTime(
+    final Factory<? super SimulationScope<?>, ? extends LocalTime> referenceTime
+  ) {
     return afterTime(constant(referenceTime));
   }
 
@@ -70,13 +68,8 @@ public final class Factories {
    *         resolved reference time. Delegates to
    *         {@link uk.ac.ox.poseidon.core.predicates.comparable.Factories#greaterThan(ReporterFactory)}.
    */
-  public static <S extends Scope, C> GreaterThanFactory<
-    S,
-    C,
-    LocalTime
-  > afterTime(
+  public static <C> GreaterThanFactory<C, LocalTime> afterTime(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       ? extends LocalTime
@@ -90,8 +83,8 @@ public final class Factories {
    * @return the same as {@link #afterDate(ReporterFactory)}, over a constant
    *         {@code referenceDate}
    */
-  public static <S extends Scope> AfterDateFactory<S, Object> afterDate(
-    final Factory<? super S, ? extends LocalDate> referenceDate
+  public static AfterDateFactory<Object> afterDate(
+    final Factory<? super SimulationScope<?>, ? extends LocalDate> referenceDate
   ) {
     return afterDate(constant(referenceDate));
   }
@@ -103,9 +96,8 @@ public final class Factories {
    *         {@link AfterDate} predicate over the resolved reference date
    * @see AfterDate
    */
-  public static <S extends Scope, C> AfterDateFactory<S, C> afterDate(
+  public static <C> AfterDateFactory<C> afterDate(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       ? extends LocalDate
@@ -119,8 +111,11 @@ public final class Factories {
    * @return the same as {@link #afterDateTime(ReporterFactory)}, over a constant
    *         {@code referenceDateTime}
    */
-  public static <S extends Scope> AfterDateTimeFactory<S, Object> afterDateTime(
-    final Factory<? super S, ? extends LocalDateTime> referenceDateTime
+  public static AfterDateTimeFactory<Object> afterDateTime(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends LocalDateTime
+    > referenceDateTime
   ) {
     return afterDateTime(constant(referenceDateTime));
   }
@@ -133,9 +128,8 @@ public final class Factories {
    *         date-time
    * @see AfterDateTime
    */
-  public static <S extends Scope, C> AfterDateTimeFactory<S, C> afterDateTime(
+  public static <C> AfterDateTimeFactory<C> afterDateTime(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       ? extends LocalDateTime
@@ -149,11 +143,9 @@ public final class Factories {
    * @return the same as {@link #timeIsBefore(ReporterFactory)}, over a constant
    *         {@code referenceTime}
    */
-  public static <S extends Scope> LessThanFactory<
-    S,
-    Object,
-    LocalTime
-  > timeIsBefore(final Factory<? super S, ? extends LocalTime> referenceTime) {
+  public static LessThanFactory<Object, LocalTime> timeIsBefore(
+    final Factory<? super SimulationScope<?>, ? extends LocalTime> referenceTime
+  ) {
     return timeIsBefore(constant(referenceTime));
   }
 
@@ -165,13 +157,8 @@ public final class Factories {
    *         resolved reference time. Delegates to
    *         {@link uk.ac.ox.poseidon.core.predicates.comparable.Factories#lessThan(ReporterFactory)}.
    */
-  public static <S extends Scope, C> LessThanFactory<
-    S,
-    C,
-    LocalTime
-  > timeIsBefore(
+  public static <C> LessThanFactory<C, LocalTime> timeIsBefore(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       ? extends LocalTime
@@ -185,8 +172,8 @@ public final class Factories {
    * @return the same as {@link #dateIsBefore(ReporterFactory)}, over a constant
    *         {@code referenceDate}
    */
-  public static <S extends Scope> DateIsBeforeFactory<S, Object> dateIsBefore(
-    final Factory<? super S, ? extends LocalDate> referenceDate
+  public static DateIsBeforeFactory<Object> dateIsBefore(
+    final Factory<? super SimulationScope<?>, ? extends LocalDate> referenceDate
   ) {
     return dateIsBefore(constant(referenceDate));
   }
@@ -198,9 +185,8 @@ public final class Factories {
    *         {@link DateIsBefore} predicate over the resolved reference date
    * @see DateIsBefore
    */
-  public static <S extends Scope, C> DateIsBeforeFactory<S, C> dateIsBefore(
+  public static <C> DateIsBeforeFactory<C> dateIsBefore(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       ? extends LocalDate
@@ -214,11 +200,11 @@ public final class Factories {
    * @return the same as {@link #dateTimeIsBefore(ReporterFactory)}, over a constant
    *         {@code referenceDateTime}
    */
-  public static <S extends Scope> DateTimeIsBeforeFactory<
-    S,
-    Object
-  > dateTimeIsBefore(
-    final Factory<? super S, ? extends LocalDateTime> referenceDateTime
+  public static DateTimeIsBeforeFactory<Object> dateTimeIsBefore(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends LocalDateTime
+    > referenceDateTime
   ) {
     return dateTimeIsBefore(constant(referenceDateTime));
   }
@@ -231,12 +217,8 @@ public final class Factories {
    *         date-time
    * @see DateTimeIsBefore
    */
-  public static <S extends Scope, C> DateTimeIsBeforeFactory<
-    S,
-    C
-  > dateTimeIsBefore(
+  public static <C> DateTimeIsBeforeFactory<C> dateTimeIsBefore(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       ? extends LocalDateTime

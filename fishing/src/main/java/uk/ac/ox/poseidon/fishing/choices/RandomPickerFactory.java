@@ -52,13 +52,11 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 public class RandomPickerFactory<A, O> extends AgentLevelFactory<A, Picker<O>> {
 
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super Void,
     ? extends List<? extends O>
   > candidates;
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super O,
     Boolean

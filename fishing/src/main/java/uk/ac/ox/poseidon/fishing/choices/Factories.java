@@ -32,7 +32,7 @@ import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -57,12 +57,7 @@ public final class Factories {
    * @see AlwaysPick
    */
   public static <A, O> AlwaysPickFactory<A, O> alwaysPick(
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends O
-    > optionSupplier
+    final ReporterFactory<? super A, ? super Void, ? extends O> optionSupplier
   ) {
     return new AlwaysPickFactory<>(optionSupplier);
   }
@@ -75,23 +70,10 @@ public final class Factories {
    *         {@link DestinationAtCoordinate}
    * @see DestinationAtCoordinate
    */
-  public static <S extends Scope, C> DestinationAtCoordinateFactory<
-    S,
-    C
-  > destinationAtCoordinate(
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends Double
-    > longitude,
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends Double
-    > latitude
+  public static <C> DestinationAtCoordinateFactory<C> destinationAtCoordinate(
+    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+    final ReporterFactory<? super C, ? super Void, ? extends Double> longitude,
+    final ReporterFactory<? super C, ? super Void, ? extends Double> latitude
   ) {
     return new DestinationAtCoordinateFactory<>(modelGrid, longitude, latitude);
   }
@@ -105,11 +87,8 @@ public final class Factories {
    *         vessel
    * @see DestinationAtCoordinate
    */
-  public static <S extends Scope> DestinationAtCoordinateFactory<
-    S,
-    Object
-  > destinationAtCoordinate(
-    final Factory<? super S, ? extends ModelGrid> modelGrid,
+  public static DestinationAtCoordinateFactory<Object> destinationAtCoordinate(
+    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
     final double longitude,
     final double latitude
   ) {
@@ -130,12 +109,7 @@ public final class Factories {
    * @see ExponentialMovingAverageOfBuckets
    */
   public static <A> ExponentialMovingAverageOfBucketsFactory<A> exponentialMovingAverageOfBuckets(
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      Double
-    > alpha
+    final ReporterFactory<? super A, ? super Void, Double> alpha
   ) {
     return new ExponentialMovingAverageOfBucketsFactory<>(alpha);
   }
@@ -178,12 +152,7 @@ public final class Factories {
     Cell,
     Bucket
   > catchesByCellPartitionedBy(
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super X,
-      ? super Void,
-      ?
-    > partitionRule
+    final ReporterFactory<? super X, ? super Void, ?> partitionRule
   ) {
     return new MemoryFactory<>(partitionRule);
   }
@@ -199,7 +168,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         {@link FishingCell}
    * @see FishingCell
    */
@@ -208,7 +177,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         {@link RetainedCatch}
    * @see RetainedCatch
    */
@@ -217,7 +186,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         {@link DestinationCell}
    * @see DestinationCell
    */
@@ -226,7 +195,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         {@link ProfitPerHour}
    * @see ProfitPerHour
    */
@@ -254,13 +223,11 @@ public final class Factories {
     M
   > fishingActionRecorder(
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super FishingActionEvent,
       ? extends Optional<K>
     > key,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super FishingActionEvent,
       ? extends T
@@ -303,13 +270,11 @@ public final class Factories {
     M
   > fishingTripEndRecorder(
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super FishingTripEndEvent,
       ? extends Optional<K>
     > key,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super FishingTripEndEvent,
       ? extends T
@@ -346,7 +311,6 @@ public final class Factories {
       ? extends OptionValues<O>
     > optionValues,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super O,
       Boolean
@@ -438,13 +402,11 @@ public final class Factories {
    */
   public static <A, O> RandomPickerFactory<A, O> randomPicker(
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super Void,
       ? extends List<? extends O>
     > candidates,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super O,
       Boolean
@@ -466,7 +428,6 @@ public final class Factories {
    */
   public static <A, O> RandomPickerFactory<A, O> randomPicker(
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super Void,
       ? extends List<? extends O>
@@ -491,23 +452,16 @@ public final class Factories {
   public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
     final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super Cell,
       Boolean
     > cellEligibilityCriterion,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super Void,
       Integer
     > searchRadiusSupplier,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      Integer
-    > maximumWidening,
+    final ReporterFactory<? super A, ? super Void, Integer> maximumWidening,
     final Factory<
       ? super AgentScope<A>,
       ? extends Picker<Cell>
@@ -538,13 +492,11 @@ public final class Factories {
   public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
     final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super Cell,
       Boolean
     > cellEligibilityCriterion,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super Void,
       Integer
@@ -581,13 +533,11 @@ public final class Factories {
   public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
     final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super Cell,
       Boolean
     > cellEligibilityCriterion,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super Void,
       Integer
@@ -616,12 +566,7 @@ public final class Factories {
    * @see EpsilonGreedyPicker
    */
   public static <A, O> EpsilonGreedyPickerFactory<A, O> epsilonGreedyPicker(
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      Double
-    > epsilon,
+    final ReporterFactory<? super A, ? super Void, Double> epsilon,
     final Factory<? super AgentScope<A>, ? extends Picker<O>> explorer,
     final Factory<? super AgentScope<A>, ? extends Picker<O>> exploiter
   ) {

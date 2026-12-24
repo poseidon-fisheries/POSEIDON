@@ -38,13 +38,14 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
-public class CurrentPortStayStartDateTimeFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Object, LocalDateTime>>
-  implements ReporterFactory<S, Vessel, Object, LocalDateTime>
+public class CurrentPortStayStartDateTimeFactory
+  extends ReporterFactory<Vessel, Object, LocalDateTime>
 {
 
   @Override
-  protected Reporter<Vessel, Object, LocalDateTime> newInstance(final S scope) {
+  protected Reporter<Vessel, Object, LocalDateTime> newInstance(
+    final Scope scope
+  ) {
     return new CurrentPortStayStartDateTime();
   }
 }

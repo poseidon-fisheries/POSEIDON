@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import java.time.Duration;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -33,14 +33,14 @@ import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link TotalTimeAtSea}, built via
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link TotalTimeAtSea}, built via
  * {@link Factories#totalTimeAtSea()}.
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class TotalTimeAtSeaFactory
-  extends GlobalLevelFactory<Reporter<Vessel, Trip, Duration>>
-  implements ReporterFactory<Scope, Vessel, Trip, Duration>
+  extends ReporterFactory<Vessel, Trip, Duration>
 {
 
   @Override

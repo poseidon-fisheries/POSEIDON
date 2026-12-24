@@ -38,7 +38,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -59,7 +58,7 @@ class CliqueDynamicsFactoryTest {
   private final Vessel a = vessel(simulationEventManager);
   private final Vessel b = vessel(simulationEventManager);
   private final Fleet fleet = fleetOf(a, b);
-  private final ReporterFactory<Scope, Vessel, Object, String> groupingValue =
+  private final ReporterFactory<Vessel, Object, String> groupingValue =
     globalReporter((vessel, _) -> "X");
   private final SocialNetworkFactory network = socialNetwork(globally(fleet));
   private final CliqueDynamicsFactory factory = cliqueDynamics(

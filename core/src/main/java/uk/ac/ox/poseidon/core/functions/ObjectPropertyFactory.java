@@ -27,13 +27,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link ObjectProperty}. Each
+ * A {@link DerivedLevelFactory} counterpart of {@link ObjectProperty}. Each
  * subclass fixes the class the property path starts from, so that only the path
  * appears in a scenario.
  *
@@ -45,10 +45,10 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public abstract class ObjectPropertyFactory<T, R>
-  extends GlobalLevelFactory<Reporter<Object, T, R>>
-  implements ReporterFactory<Scope, Object, T, R>
-{
+public abstract class ObjectPropertyFactory<
+  T,
+  R
+> extends ReporterFactory<Object, T, R> {
 
   private final String propertyPath;
 

@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.core.predicates.logical;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
-import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
@@ -46,18 +45,15 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class AnyOfFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, T, Boolean>>
-  implements ReporterFactory<S, C, T, Boolean>
-{
+public class AnyOfFactory<C, T> extends ReporterFactory<C, T, Boolean> {
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<? super S, ? super C, ? super T, Boolean>
+    ReporterFactory<? super C, ? super T, Boolean>
   > predicates;
 
   @Override
-  protected Reporter<C, T, Boolean> newInstance(final S scope) {
+  protected Reporter<C, T, Boolean> newInstance(final Scope scope) {
     return new AnyOf<>(
       predicates
         .stream()

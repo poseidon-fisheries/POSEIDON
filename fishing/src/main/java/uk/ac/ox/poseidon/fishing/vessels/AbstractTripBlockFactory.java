@@ -61,7 +61,6 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends TaskFacto
 > {
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     ? extends Destination
@@ -70,12 +69,7 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends TaskFacto
   /** Give the costs of the finished trip, charged in order; possibly none. */
   @Singular
   private final ImmutableList<
-    ? extends ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super T,
-      ? extends Money
-    >
+    ? extends ReporterFactory<? super Vessel, ? super T, ? extends Money>
   > tripCosts;
 
   @Singular

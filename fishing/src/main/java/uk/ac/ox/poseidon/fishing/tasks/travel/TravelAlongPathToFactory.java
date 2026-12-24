@@ -72,13 +72,11 @@ public class TravelAlongPathToFactory extends TaskFactory<TravelAlongPathTo> {
     ? extends DistanceCalculator
   > distance;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     ? extends Destination
   > destination;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     EventPublisher

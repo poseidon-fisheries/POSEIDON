@@ -33,7 +33,6 @@ import uk.ac.ox.poseidon.core.ClockFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.NowFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.StartingDateTimeFactory;
 import uk.ac.ox.poseidon.core.time.DurationFactory;
@@ -62,7 +61,7 @@ public final class Factories {
    * @see Now
    */
   public static NowFactory now() {
-    return new NowFactory();
+    return new NowFactory(clock());
   }
 
   /**
@@ -70,13 +69,8 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link DateOf}
    * @see DateOf
    */
-  public static <S extends Scope, C> DateOfFactory<S, C> dateOf(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      LocalDateTime
-    > dateTime
+  public static <C> DateOfFactory<C> dateOf(
+    final ReporterFactory<? super C, ? super Void, LocalDateTime> dateTime
   ) {
     return new DateOfFactory<>(dateTime);
   }
@@ -86,13 +80,8 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link YearOf}
    * @see YearOf
    */
-  public static <S extends Scope, C> YearOfFactory<S, C> yearOf(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      LocalDateTime
-    > dateTime
+  public static <C> YearOfFactory<C> yearOf(
+    final ReporterFactory<? super C, ? super Void, LocalDateTime> dateTime
   ) {
     return new YearOfFactory<>(dateTime);
   }
@@ -102,13 +91,8 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link TimeOfDayOf}
    * @see TimeOfDayOf
    */
-  public static <S extends Scope, C> TimeOfDayOfFactory<S, C> timeOfDayOf(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      LocalDateTime
-    > dateTime
+  public static <C> TimeOfDayOfFactory<C> timeOfDayOf(
+    final ReporterFactory<? super C, ? super Void, LocalDateTime> dateTime
   ) {
     return new TimeOfDayOfFactory<>(dateTime);
   }
@@ -118,34 +102,29 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link DayOfWeekOf}
    * @see DayOfWeekOf
    */
-  public static <S extends Scope, C> DayOfWeekOfFactory<S, C> dayOfWeekOf(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      LocalDateTime
-    > dateTime
+  public static <C> DayOfWeekOfFactory<C> dayOfWeekOf(
+    final ReporterFactory<? super C, ? super Void, LocalDateTime> dateTime
   ) {
     return new DayOfWeekOfFactory<>(dateTime);
   }
 
   /** @return the date of {@link #now()} */
-  public static <C> DateOfFactory<SimulationScope<?>, C> today() {
+  public static <C> DateOfFactory<C> today() {
     return dateOf(now());
   }
 
   /** @return the year of {@link #now()} */
-  public static <C> YearOfFactory<SimulationScope<?>, C> thisYear() {
+  public static <C> YearOfFactory<C> thisYear() {
     return yearOf(now());
   }
 
   /** @return the time of day of {@link #now()} */
-  public static <C> TimeOfDayOfFactory<SimulationScope<?>, C> timeOfDay() {
+  public static <C> TimeOfDayOfFactory<C> timeOfDay() {
     return timeOfDayOf(now());
   }
 
   /** @return the day of the week of {@link #now()} */
-  public static <C> DayOfWeekOfFactory<SimulationScope<?>, C> dayOfWeek() {
+  public static <C> DayOfWeekOfFactory<C> dayOfWeek() {
     return dayOfWeekOf(now());
   }
 
@@ -168,17 +147,13 @@ public final class Factories {
    * @see NextOccurrenceAfter
    */
   @SafeVarargs
-  public static <S extends Scope, C> NextOccurrenceAfterFactory<
-    S,
-    C
-  > nextOccurrenceAfter(
+  public static <C> NextOccurrenceAfterFactory<C> nextOccurrenceAfter(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       LocalDateTime
     > referenceDateTime,
-    final Factory<? super S, ? extends LocalTime>... times
+    final Factory<? super SimulationScope<?>, ? extends LocalTime>... times
   ) {
     return new NextOccurrenceAfterFactory<>(
       referenceDateTime,
@@ -194,22 +169,9 @@ public final class Factories {
    *         {@link DurationBetween}
    * @see DurationBetween
    */
-  public static <S extends Scope, C> DurationBetweenFactory<
-    S,
-    C
-  > durationBetween(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      LocalDateTime
-    > startDateTime,
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      LocalDateTime
-    > endDateTime
+  public static <C> DurationBetweenFactory<C> durationBetween(
+    final ReporterFactory<? super C, ? super Void, LocalDateTime> startDateTime,
+    final ReporterFactory<? super C, ? super Void, LocalDateTime> endDateTime
   ) {
     return new DurationBetweenFactory<>(startDateTime, endDateTime);
   }
@@ -220,19 +182,13 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
-  public static <S extends Scope, C, T> DateTimeAfterFactory<
-    S,
-    C,
-    T
-  > dateTimeAfter(
+  public static <C, T> DateTimeAfterFactory<C, T> dateTimeAfter(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super T,
       ? extends LocalDateTime
     > referenceDateTime,
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super T,
       ? extends TemporalAmount
@@ -247,13 +203,8 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
-  public static <S extends Scope, C, T> DateTimeAfterFactory<
-    S,
-    C,
-    T
-  > dateTimeAfter(
+  public static <C, T> DateTimeAfterFactory<C, T> dateTimeAfter(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super T,
       ? extends LocalDateTime
@@ -269,13 +220,8 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
-  public static <S extends Scope, C, T> DateTimeAfterFactory<
-    S,
-    C,
-    T
-  > dateTimeAfter(
+  public static <C, T> DateTimeAfterFactory<C, T> dateTimeAfter(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super T,
       ? extends LocalDateTime
@@ -292,15 +238,13 @@ public final class Factories {
    *         {@link DateTimeBefore}
    * @see DateTimeBefore
    */
-  public static <S extends Scope, C> DateTimeBeforeFactory<S, C> dateTimeBefore(
+  public static <C> DateTimeBeforeFactory<C> dateTimeBefore(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       LocalDateTime
     > referenceDateTime,
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       ? extends TemporalAmount
@@ -316,9 +260,8 @@ public final class Factories {
    *         {@link DateTimeBefore} over a constant amount
    * @see DateTimeBefore
    */
-  public static <S extends Scope, C> DateTimeBeforeFactory<S, C> dateTimeBefore(
+  public static <C> DateTimeBeforeFactory<C> dateTimeBefore(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       LocalDateTime
@@ -335,9 +278,8 @@ public final class Factories {
    *         {@link DateTimeBefore} over a constant amount
    * @see DateTimeBefore
    */
-  public static <S extends Scope, C> DateTimeBeforeFactory<S, C> dateTimeBefore(
+  public static <C> DateTimeBeforeFactory<C> dateTimeBefore(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       LocalDateTime

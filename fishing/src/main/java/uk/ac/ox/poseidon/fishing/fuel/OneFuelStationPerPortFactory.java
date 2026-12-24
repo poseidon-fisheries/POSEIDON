@@ -59,7 +59,6 @@ public class OneFuelStationPerPortFactory
     ? extends PortGrid
   > portGrid;
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super FuelStation,
     Money

@@ -73,7 +73,7 @@ class FactoryLiteralChecksTest {
     return globally(Map.of());
   }
 
-  private static ReporterFactory<Scope, Object, Object, Object> aKey() {
+  private static ReporterFactory<Object, Object, Object> aKey() {
     return globalReporter((context, input) -> input);
   }
 
@@ -167,7 +167,7 @@ class FactoryLiteralChecksTest {
     assertThatThrownBy(() -> mapEntry(aMap(), new Bean())).isInstanceOf(
       IllegalArgumentException.class
     );
-    final ReporterFactory<Scope, Object, Object, Object> key = aKey();
+    final ReporterFactory<Object, Object, Object> key = aKey();
     assertThatThrownBy(() -> mapLookup(key, aMap(), new Bean())).isInstanceOf(
       IllegalArgumentException.class
     );

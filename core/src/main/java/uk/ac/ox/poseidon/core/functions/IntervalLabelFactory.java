@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSortedMap;
 import lombok.EqualsAndHashCode;
@@ -45,17 +43,9 @@ import uk.ac.ox.poseidon.core.Scope;
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IntervalLabelFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, T, String>>
-  implements ReporterFactory<S, C, T, String>
-{
+public class IntervalLabelFactory<C, T> extends ReporterFactory<C, T, String> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super T,
-    ? extends Double
-  > number;
+  private final ReporterFactory<? super C, ? super T, ? extends Double> number;
 
   /**
    * Each interval's lower bound, by the interval's label. Labels are unique, and
@@ -67,7 +57,7 @@ public class IntervalLabelFactory<S extends Scope, C, T>
   private final ImmutableMap<String, Double> lowerBoundsByLabel;
 
   @Override
-  protected Reporter<C, T, String> newInstance(final S scope) {
+  protected Reporter<C, T, String> newInstance(final Scope scope) {
     final var labelsByLowerBound = ImmutableSortedMap.<
       Double,
       String

@@ -66,7 +66,7 @@ class InTest {
 
   @Test
   void factoryBuildsTheSamePredicateOverAConstantCollection() {
-    final ReporterFactory<Scope, Object, Object, Collection<String>> values =
+    final ReporterFactory<Object, Object, Collection<String>> values =
       globalReporter((context, _) -> List.of("a", "b", "c"));
 
     assertThat(

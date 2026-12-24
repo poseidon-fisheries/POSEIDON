@@ -22,22 +22,21 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link RandomBoolean}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link RandomBoolean}, built
  * via {@link Factories Factories.randomBoolean(...)}.
  */
 @Getter
@@ -46,8 +45,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomBooleanFactory
-  extends SimulationLevelFactory<Reporter<Object, Object, Boolean>>
-  implements ReporterFactory<SimulationScope<?>, Object, Object, Boolean>
+  extends ReporterFactory<Object, Object, Boolean>
 {
 
   private final double probability;
@@ -57,9 +55,7 @@ public class RandomBooleanFactory
   > rng;
 
   @Override
-  protected Reporter<Object, Object, Boolean> newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected Reporter<Object, Object, Boolean> newInstance(final Scope scope) {
     return new RandomBoolean(probability, resolve(rng, scope).get());
   }
 }

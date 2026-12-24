@@ -104,11 +104,12 @@ public final class Factories {
   /**
    * @param prefix the prefix prepended to every id
    * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
-   *         {@link PrefixedId} with that prefix, one per simulation
+   *         {@link PrefixedId} over the run's own sequence of ids with that
+   *         prefix
    * @see PrefixedId
    */
   public static PrefixedIdFactory prefixedId(final String prefix) {
-    return new PrefixedIdFactory(prefix);
+    return new PrefixedIdFactory(new IdSequenceFactory(prefix));
   }
 
   /**

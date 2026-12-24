@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.geography.grids.extractors;
 
 import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
 /**
@@ -40,9 +40,12 @@ public final class Factories {
    *         {@link GridReading} over the resolved grid
    * @see GridReading
    */
-  public static <S extends Scope> GridReadingFactory<S> gridReading(
-    @NonNull final Factory<S, ? extends DoubleGrid> grid
+  public static GridReadingFactory gridReading(
+    @NonNull final Factory<
+      ? super SimulationScope<?>,
+      ? extends DoubleGrid
+    > grid
   ) {
-    return new GridReadingFactory<>(grid);
+    return new GridReadingFactory(grid);
   }
 }

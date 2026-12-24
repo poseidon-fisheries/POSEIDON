@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.util.NavigableMap;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -35,6 +33,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link FloorMapLookup}, built
@@ -46,24 +45,21 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class FloorMapLookupFactory<S extends Scope, C, T, K, V>
-  extends DerivedLevelFactory<S, Reporter<C, T, V>>
-  implements ReporterFactory<S, C, T, V>
-{
+public class FloorMapLookupFactory<
+  C,
+  T,
+  K,
+  V
+> extends ReporterFactory<C, T, V> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super T,
-    ? extends K
-  > key;
+  private final ReporterFactory<? super C, ? super T, ? extends K> key;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<?>,
     ? extends NavigableMap<? super K, ? extends V>
   > map;
 
   @Override
-  protected Reporter<C, T, V> newInstance(final S scope) {
+  protected Reporter<C, T, V> newInstance(final Scope scope) {
     return new FloorMapLookup<>(
       resolve(key, scope).get(),
       resolve(map, scope).get()

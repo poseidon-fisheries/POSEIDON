@@ -33,8 +33,8 @@ import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SharedReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.trips.LastFishingTripStart;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -50,7 +50,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class HasStartedFishingTripTodayFactory
-  extends SharedReporterFactory<Vessel, Object, Boolean>
+  extends ReporterFactory<Vessel, Object, Boolean>
 {
 
   private final ComponentSource<

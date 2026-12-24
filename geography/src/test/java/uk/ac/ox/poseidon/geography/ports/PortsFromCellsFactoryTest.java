@@ -35,7 +35,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
@@ -56,8 +55,9 @@ class PortsFromCellsFactoryTest {
 
   private final ModelGridFactory modelGrid = modelGrid(1, 0, 3, 0, 3);
 
-  private final ReporterFactory<Scope, Object, Cell, String> cellCode =
-    globalReporter((context, cell) -> cell.getX() + "_" + cell.getY());
+  private final ReporterFactory<Object, Cell, String> cellCode = globalReporter(
+    (context, cell) -> cell.getX() + "_" + cell.getY()
+  );
 
   @Test
   void givesOnePortPerCellInOrderAtTheCellsCentre() {
@@ -78,7 +78,7 @@ class PortsFromCellsFactoryTest {
 
   @Test
   void aNullCodeIsAnError() {
-    final ReporterFactory<Scope, Object, Cell, String> noCode = globalReporter(
+    final ReporterFactory<Object, Cell, String> noCode = globalReporter(
       (context, cell) -> null
     );
     final PortsFromCellsFactory ports = portsFromCells(

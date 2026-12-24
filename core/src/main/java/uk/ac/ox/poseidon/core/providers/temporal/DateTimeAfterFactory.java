@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAmount;
 import lombok.AllArgsConstructor;
@@ -45,26 +43,24 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DateTimeAfterFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, T, LocalDateTime>>
-  implements ReporterFactory<S, C, T, LocalDateTime>
-{
+public class DateTimeAfterFactory<
+  C,
+  T
+> extends ReporterFactory<C, T, LocalDateTime> {
 
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super T,
     ? extends LocalDateTime
   > referenceDateTime;
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super T,
     ? extends TemporalAmount
   > amountToAdd;
 
   @Override
-  protected Reporter<C, T, LocalDateTime> newInstance(final S scope) {
+  protected Reporter<C, T, LocalDateTime> newInstance(final Scope scope) {
     return new DateTimeAfter<>(
       resolve(referenceDateTime, scope).get(),
       resolve(amountToAdd, scope).get()

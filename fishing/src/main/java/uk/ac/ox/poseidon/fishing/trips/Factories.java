@@ -41,7 +41,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CellWasFishedThisTrip}, shared by every vessel
    * @see CellWasFishedThisTrip
    */
@@ -68,7 +68,6 @@ public final class Factories {
       ? extends Picker<? extends D>
     > initialDestinationPicker,
     final ReporterFactory<
-      ? super AgentScope<A>,
       ? super A,
       ? super D,
       LocalDateTime

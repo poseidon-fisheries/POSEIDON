@@ -26,9 +26,9 @@ import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.time.Duration;
-import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -46,12 +46,7 @@ public final class Factories {
    * @see CheckThat
    */
   public static CheckThatFactory checkThat(
-    final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super Void,
-      Boolean
-    > predicate
+    final ReporterFactory<? super Vessel, ? super Void, Boolean> predicate
   ) {
     return new CheckThatFactory(predicate);
   }
@@ -66,18 +61,8 @@ public final class Factories {
    * @see CheckThat
    */
   public static <T> CheckThatFactory checkThat(
-    final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super Void,
-      T
-    > subject,
-    final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super T,
-      Boolean
-    > predicate
+    final ReporterFactory<? super Vessel, ? super Void, T> subject,
+    final ReporterFactory<? super Vessel, ? super T, Boolean> predicate
   ) {
     return checkThat(condition(subject, predicate));
   }
@@ -90,12 +75,7 @@ public final class Factories {
    * @see WaitFor
    */
   public static WaitForFactory waitFor(
-    final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super Void,
-      Duration
-    > duration
+    final ReporterFactory<? super Vessel, ? super Void, Duration> duration
   ) {
     return new WaitForFactory(duration);
   }
@@ -106,7 +86,7 @@ public final class Factories {
    *         {@code duration}
    */
   public static WaitForFactory waitFor(
-    final Factory<? super AgentScope<Vessel>, ? extends Duration> duration
+    final Factory<? super SimulationScope<?>, ? extends Duration> duration
   ) {
     return waitFor(constant(duration));
   }

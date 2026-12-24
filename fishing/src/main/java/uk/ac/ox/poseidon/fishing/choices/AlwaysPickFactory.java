@@ -48,7 +48,6 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 public class AlwaysPickFactory<A, O> extends AgentLevelFactory<A, Picker<O>> {
 
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super Void,
     ? extends O

@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.core.testing;
 
 import lombok.RequiredArgsConstructor;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -36,10 +35,11 @@ import uk.ac.ox.poseidon.core.Scope;
  * @param <R> the result of the reporter
  */
 @RequiredArgsConstructor
-public final class GlobalReporterFactory<X, T, R>
-  extends GlobalLevelFactory<Reporter<X, T, R>>
-  implements ReporterFactory<Scope, X, T, R>
-{
+public final class GlobalReporterFactory<
+  X,
+  T,
+  R
+> extends ReporterFactory<X, T, R> {
 
   private final Reporter<X, T, R> reporter;
 

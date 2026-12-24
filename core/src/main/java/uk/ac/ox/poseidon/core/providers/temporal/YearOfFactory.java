@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -44,20 +42,16 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class YearOfFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Integer>>
-  implements ReporterFactory<S, C, Object, Integer>
-{
+public class YearOfFactory<C> extends ReporterFactory<C, Object, Integer> {
 
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super Void,
     LocalDateTime
   > dateTime;
 
   @Override
-  protected Reporter<C, Object, Integer> newInstance(final S scope) {
+  protected Reporter<C, Object, Integer> newInstance(final Scope scope) {
     return new YearOf<>(resolve(dateTime, scope).get());
   }
 }

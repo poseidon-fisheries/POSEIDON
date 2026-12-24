@@ -54,11 +54,11 @@ import uk.ac.ox.poseidon.core.Scope;
 class FactoriesTest {
 
   /** The length of the context, a string. */
-  private final ReporterFactory<Scope, String, Object, Integer> contextLength =
+  private final ReporterFactory<String, Object, Integer> contextLength =
     globalReporter((context, _) -> context.length());
 
   /** The input, an integer, plus the length of the context. */
-  private final ReporterFactory<Scope, String, Integer, Integer> plusLength =
+  private final ReporterFactory<String, Integer, Integer> plusLength =
     globalReporter((context, i) -> i + context.length());
 
   /** Names of a few numbers. */
@@ -194,8 +194,9 @@ class FactoriesTest {
 
   @Test
   void reportedDurationsAddUp() {
-    final ReporterFactory<Scope, String, Integer, Duration> hours =
-      globalReporter((context, i) -> Duration.ofHours(i + context.length()));
+    final ReporterFactory<String, Integer, Duration> hours = globalReporter(
+      (context, i) -> Duration.ofHours(i + context.length())
+    );
     final Reporter<String, Integer, Duration> mapping = resolve(
       combinedDuration(hours, constant(globally(Duration.ofHours(2)))),
       GLOBAL_SCOPE

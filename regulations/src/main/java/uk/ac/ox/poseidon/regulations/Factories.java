@@ -26,7 +26,6 @@ import com.google.common.collect.ImmutableList;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for {@link Regulations} rules: the two base rules,
@@ -44,12 +43,7 @@ public final class Factories {
    * @see ForbiddenIfFactory
    */
   public static <A extends Action<?>> ForbiddenIfFactory<A> forbiddenIf(
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super A,
-      Boolean
-    > actionPredicate
+    final ReporterFactory<? super Void, ? super A, Boolean> actionPredicate
   ) {
     return new ForbiddenIfFactory<>(actionPredicate);
   }
@@ -60,12 +54,7 @@ public final class Factories {
    * @see PermittedIfFactory
    */
   public static <A extends Action<?>> PermittedIfFactory<A> permittedIf(
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super A,
-      Boolean
-    > actionPredicate
+    final ReporterFactory<? super Void, ? super A, Boolean> actionPredicate
   ) {
     return new PermittedIfFactory<>(actionPredicate);
   }

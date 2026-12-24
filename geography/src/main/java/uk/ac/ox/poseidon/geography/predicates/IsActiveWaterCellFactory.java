@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,6 +32,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
@@ -46,15 +45,17 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IsActiveWaterCellFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, Cell, Boolean>>
-  implements ReporterFactory<S, Object, Cell, Boolean>
+public class IsActiveWaterCellFactory
+  extends ReporterFactory<Object, Cell, Boolean>
 {
 
-  private final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends BathymetricGrid
+  > bathymetricGrid;
 
   @Override
-  protected Reporter<Object, Cell, Boolean> newInstance(final S scope) {
+  protected Reporter<Object, Cell, Boolean> newInstance(final Scope scope) {
     return new IsActiveWaterCell(resolve(bathymetricGrid, scope).get());
   }
 }

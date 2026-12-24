@@ -25,21 +25,21 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import java.time.LocalDateTime;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link CurrentTripStartDateTime},
- * built via {@link Factories#currentTripStartDateTime()}.
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link CurrentTripStartDateTime}, built via
+ * {@link Factories#currentTripStartDateTime()}.
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class CurrentTripStartDateTimeFactory
-  extends GlobalLevelFactory<Reporter<Vessel, Object, LocalDateTime>>
-  implements ReporterFactory<Scope, Vessel, Object, LocalDateTime>
+  extends ReporterFactory<Vessel, Object, LocalDateTime>
 {
 
   @Override

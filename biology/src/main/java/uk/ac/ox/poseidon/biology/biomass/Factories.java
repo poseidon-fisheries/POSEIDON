@@ -152,15 +152,15 @@ public final class Factories {
    * @see CarryingCapacityGridFactory
    */
   public static CarryingCapacityGridFactory<
-    SimulationScope<Void>
+    SimulationScope<?>
   > uniformCarryingCapacityGrid(
-    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope<?>,
       ? extends BathymetricGrid
     > bathymetricGrid,
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope<?>,
       ? extends Quantity<Mass>
     > carryingCapacity
   ) {
@@ -169,7 +169,7 @@ public final class Factories {
         modelGrid,
         filteredAllocator(
           supplierAllocator(constant(new KilogramsFactory<>(carryingCapacity))),
-          new IsActiveWaterCellFactory<>(bathymetricGrid)
+          new IsActiveWaterCellFactory(bathymetricGrid)
         )
       )
     );
@@ -182,15 +182,15 @@ public final class Factories {
    * @see CarryingCapacityGridFactory
    */
   public static CarryingCapacityGridFactory<
-    SimulationScope<Void>
+    SimulationScope<?>
   > totalCarryingCapacityGrid(
-    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope<?>,
       ? extends BathymetricGrid
     > bathymetricGrid,
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope<?>,
       ? extends Quantity<Mass>
     > totalCarryingCapacity
   ) {
@@ -199,7 +199,7 @@ public final class Factories {
         modelGrid,
         filteredAllocator(
           supplierAllocator(constant(1.0)),
-          new IsActiveWaterCellFactory<>(bathymetricGrid)
+          new IsActiveWaterCellFactory(bathymetricGrid)
         ),
         new KilogramsFactory<>(totalCarryingCapacity)
       )

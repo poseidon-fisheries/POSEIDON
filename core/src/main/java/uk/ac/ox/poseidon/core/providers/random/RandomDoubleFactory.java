@@ -22,22 +22,21 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link RandomDouble}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link RandomDouble}, built
  * via {@link Factories#randomDouble(double, double)}.
  */
 @Getter
@@ -46,8 +45,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomDoubleFactory
-  extends SimulationLevelFactory<Reporter<Object, Object, Double>>
-  implements ReporterFactory<SimulationScope<?>, Object, Object, Double>
+  extends ReporterFactory<Object, Object, Double>
 {
 
   private final double minimum;
@@ -58,9 +56,7 @@ public class RandomDoubleFactory
   > rng;
 
   @Override
-  protected Reporter<Object, Object, Double> newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected Reporter<Object, Object, Double> newInstance(final Scope scope) {
     return new RandomDouble(resolve(rng, scope).get(), minimum, maximum);
   }
 }

@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers.math;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,16 +41,13 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MinDoubleFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Double>>
-  implements ReporterFactory<S, C, Object, Double>
-{
+public class MinDoubleFactory<C> extends ReporterFactory<C, Object, Double> {
 
-  private final ReporterFactory<? super S, ? super C, ? super Void, Double> a;
-  private final ReporterFactory<? super S, ? super C, ? super Void, Double> b;
+  private final ReporterFactory<? super C, ? super Void, Double> a;
+  private final ReporterFactory<? super C, ? super Void, Double> b;
 
   @Override
-  protected Reporter<C, Object, Double> newInstance(final S scope) {
+  protected Reporter<C, Object, Double> newInstance(final Scope scope) {
     return new MinDouble<>(resolve(a, scope).get(), resolve(b, scope).get());
   }
 }

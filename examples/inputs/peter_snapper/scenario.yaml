@@ -233,19 +233,22 @@ components:
                   }
                 referenceDateTime: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentPortStayStartDateTimeFactory {
                   }
-            subject: !!uk.ac.ox.poseidon.core.NowFactory {
-              }
+            subject: !!uk.ac.ox.poseidon.core.NowFactory
+              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                }
         - !!uk.ac.ox.poseidon.fishing.tasks.general.WaitForFactory
           duration: !!uk.ac.ox.poseidon.core.providers.temporal.DurationBetweenFactory
             endDateTime: *id013
-            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory {
-              }
+            startDateTime: !!uk.ac.ox.poseidon.core.NowFactory
+              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                }
       - !!uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory
         children:
         - !!uk.ac.ox.poseidon.fishing.tasks.destinations.PlanTripFactory
           tripPlanner: &id026 !!uk.ac.ox.poseidon.fishing.trips.BasicTripPlannerFactory
-            departureDateTimeForDestination: !!uk.ac.ox.poseidon.core.NowFactory {
-              }
+            departureDateTimeForDestination: !!uk.ac.ox.poseidon.core.NowFactory
+              clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                }
             initialDestinationPicker: !!uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory
               epsilon: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                 object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
@@ -389,8 +392,9 @@ components:
                           minutes: 0,
                           seconds: 0
                         }
-                    subject: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTimeAtSeaFactory {
-                      }
+                    subject: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTimeAtSeaFactory
+                      clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+                        }
           - !!uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOriginFactory {
             }
           - *id025
@@ -440,9 +444,10 @@ components:
       - !!uk.ac.ox.poseidon.fishing.vessels.CreateVesselsAtPortFactory
         numberOfVessels: 25
         port: *id028
-        vesselIdGenerator: &id031 !!uk.ac.ox.poseidon.core.utils.PrefixedIdFactory {
-          prefix: V
-        }
+        vesselIdGenerator: &id031 !!uk.ac.ox.poseidon.core.utils.PrefixedIdFactory
+          idSequence: !!uk.ac.ox.poseidon.core.utils.IdSequenceFactory {
+            prefix: V
+          }
         vesselSpecification: *id029
       - !!uk.ac.ox.poseidon.fishing.vessels.CreateVesselsAtPortFactory
         numberOfVessels: 50

@@ -68,7 +68,6 @@ public final class Factories {
   public static OneFuelStationPerPortFactory oneFuelStationPerPort(
     final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
     final ReporterFactory<
-      ? super SimulationScope<?>,
       ? super Void,
       ? super FuelStation,
       Money

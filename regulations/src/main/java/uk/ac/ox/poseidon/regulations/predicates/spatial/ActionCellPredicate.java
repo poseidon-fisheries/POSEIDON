@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
-import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -32,20 +31,24 @@ import uk.ac.ox.poseidon.regulations.SpatialAction;
 /**
  * Matches a {@link SpatialAction} whose start cell or end cell (converted from
  * its coordinates via {@code modelGrid}) satisfies {@code cellPredicate}.
+ *
+ * @param <C> the type of the context, which is passed on
  */
 @RequiredArgsConstructor
-public class ActionCellPredicate
-  implements Reporter<Object, SpatialAction<?>, Boolean>
-{
+public class ActionCellPredicate<C> implements
+  Reporter<C, SpatialAction<?>, Boolean> {
 
   private final ModelGrid modelGrid;
-  private final Predicate<Cell> cellPredicate;
+  private final Reporter<? super C, ? super Cell, Boolean> cellPredicate;
 
   @Override
-  public Boolean apply(final Object context, final SpatialAction<?> action) {
+  public Boolean apply(final C context, final SpatialAction<?> action) {
     return (
-      cellPredicate.test(modelGrid.toCell(action.getStartCoordinate())) ||
-      cellPredicate.test(modelGrid.toCell(action.getEndCoordinate()))
+      cellPredicate.apply(
+        context,
+        modelGrid.toCell(action.getStartCoordinate())
+      ) ||
+      cellPredicate.apply(context, modelGrid.toCell(action.getEndCoordinate()))
     );
   }
 }

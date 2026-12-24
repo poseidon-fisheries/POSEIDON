@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -45,26 +43,25 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DurationBetweenFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Duration>>
-  implements ReporterFactory<S, C, Object, Duration>
-{
+public class DurationBetweenFactory<C> extends ReporterFactory<
+  C,
+  Object,
+  Duration
+> {
 
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super Void,
     LocalDateTime
   > startDateTime;
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super Void,
     LocalDateTime
   > endDateTime;
 
   @Override
-  protected Reporter<C, Object, Duration> newInstance(final S scope) {
+  protected Reporter<C, Object, Duration> newInstance(final Scope scope) {
     return new DurationBetween<>(
       resolve(startDateTime, scope).get(),
       resolve(endDateTime, scope).get()

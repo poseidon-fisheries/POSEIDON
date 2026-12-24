@@ -43,16 +43,11 @@ public final class Factories {
    *         {@link ActionCellPredicate}
    * @see ActionCellPredicateFactory
    */
-  public static ActionCellPredicateFactory actionCellPredicate(
-    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super Cell,
-      Boolean
-    > cellPredicate
+  public static <C> ActionCellPredicateFactory<C> actionCellPredicate(
+    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+    final ReporterFactory<? super C, ? super Cell, Boolean> cellPredicate
   ) {
-    return new ActionCellPredicateFactory(modelGrid, cellPredicate);
+    return new ActionCellPredicateFactory<>(modelGrid, cellPredicate);
   }
 
   /**
@@ -60,14 +55,13 @@ public final class Factories {
    *         {@link ActionCoordinatePredicate}
    * @see ActionCoordinatePredicateFactory
    */
-  public static ActionCoordinatePredicateFactory actionCoordinatePredicate(
+  public static <C> ActionCoordinatePredicateFactory<C> actionCoordinatePredicate(
     final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
+      ? super C,
       ? super Coordinate,
       Boolean
     > coordinatePredicate
   ) {
-    return new ActionCoordinatePredicateFactory(coordinatePredicate);
+    return new ActionCoordinatePredicateFactory<>(coordinatePredicate);
   }
 }

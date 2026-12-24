@@ -53,12 +53,7 @@ public class EpsilonGreedyPickerFactory<
   O
 > extends AgentLevelFactory<A, Picker<O>> {
 
-  private final ReporterFactory<
-    ? super AgentScope<A>,
-    ? super A,
-    ? super Void,
-    Double
-  > epsilon;
+  private final ReporterFactory<? super A, ? super Void, Double> epsilon;
   private final Factory<? super AgentScope<A>, ? extends Picker<O>> explorer;
   private final Factory<? super AgentScope<A>, ? extends Picker<O>> exploiter;
   private final Factory<

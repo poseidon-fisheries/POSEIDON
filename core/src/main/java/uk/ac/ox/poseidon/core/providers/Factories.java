@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.core.providers;
 
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * Factories for a reporter that shifts another reporter's integer result by a
@@ -39,8 +38,8 @@ public final class Factories {
    * @return a {@link ReporterFactory} for the shifted integer
    * @see ShiftedIntFactory
    */
-  public static <S extends Scope, C> ShiftedIntFactory<S, C> shiftedInt(
-    final ReporterFactory<? super S, ? super C, ? super Void, Integer> delegate,
+  public static <C> ShiftedIntFactory<C> shiftedInt(
+    final ReporterFactory<? super C, ? super Void, Integer> delegate,
     final int shift
   ) {
     return new ShiftedIntFactory<>(delegate, shift);

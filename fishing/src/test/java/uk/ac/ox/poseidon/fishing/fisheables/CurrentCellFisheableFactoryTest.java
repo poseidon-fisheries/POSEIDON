@@ -46,9 +46,7 @@ final class CurrentCellFisheableFactoryTest {
   @Test
   void isNotAnAgentLevelFactory() {
     assertThat(
-      new CurrentCellFisheableFactory<Scope>(
-        globally(mock(FisheableGrid.class))
-      )
+      new CurrentCellFisheableFactory(globally(mock(FisheableGrid.class)))
     ).isNotInstanceOf(AgentLevelFactory.class);
   }
 
@@ -62,7 +60,7 @@ final class CurrentCellFisheableFactoryTest {
     final Factory<Scope, FisheableGrid> gridFactory = globally(grid);
 
     final Reporter<Vessel, Object, Fisheable> reporter = resolve(
-      new CurrentCellFisheableFactory<>(gridFactory),
+      new CurrentCellFisheableFactory(gridFactory),
       Scope.GLOBAL_SCOPE
     ).get();
 

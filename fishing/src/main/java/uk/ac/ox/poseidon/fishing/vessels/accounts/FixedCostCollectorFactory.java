@@ -52,7 +52,6 @@ public class FixedCostCollectorFactory
 
   private final Factory<? super SimulationScope<?>, ? extends Fleet> fleet;
   private final ReporterFactory<
-    ? super SimulationScope<?>,
     ? super Vessel,
     ? super Void,
     ? extends Money

@@ -60,7 +60,6 @@ public class BasicTripPlannerFactory<
     ? extends Picker<? extends D>
   > initialDestinationPicker;
   private final @NonNull ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super D,
     LocalDateTime

@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -35,12 +33,12 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link RandomPoisson}, built
  * via {@link Factories#randomPoisson}.
  *
- * @param <S> the scope type
  * @param <C> the context type of the draw
  */
 @Getter
@@ -48,21 +46,20 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class RandomPoissonFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Integer>>
-  implements ReporterFactory<S, C, Object, Integer>
-{
+public class RandomPoissonFactory<C> extends ReporterFactory<
+  C,
+  Object,
+  Integer
+> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    Double
-  > mean;
-  private final Factory<? super S, ? extends MersenneTwisterFast> rng;
+  private final ReporterFactory<? super C, ? super Void, Double> mean;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends MersenneTwisterFast
+  > rng;
 
   @Override
-  protected Reporter<C, Object, Integer> newInstance(final S scope) {
+  protected Reporter<C, Object, Integer> newInstance(final Scope scope) {
     return new RandomPoisson<>(
       resolve(mean, scope).get(),
       resolve(rng, scope).get()

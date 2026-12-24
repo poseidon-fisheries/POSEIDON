@@ -34,8 +34,8 @@ import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SharedReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FishingAtCellIsPermittedFactory
-  extends SharedReporterFactory<Vessel, Cell, Boolean>
+  extends ReporterFactory<Vessel, Cell, Boolean>
 {
 
   private final ComponentSource<
@@ -68,7 +68,6 @@ public class FishingAtCellIsPermittedFactory
   > regulations;
 
   private final ReporterFactory<
-    ? super SimulationScope<?>,
     ? super Vessel,
     ? super Cell,
     ? extends LocalDateTime

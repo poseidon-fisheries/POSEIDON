@@ -50,12 +50,7 @@ public class ExponentialMovingAverageOfBucketsFactory<A> extends AgentLevelFacto
   ExponentialMovingAverageOfBuckets
 > {
 
-  private final ReporterFactory<
-    ? super AgentScope<A>,
-    ? super A,
-    ? super Void,
-    Double
-  > alpha;
+  private final ReporterFactory<? super A, ? super Void, Double> alpha;
 
   @Override
   protected ExponentialMovingAverageOfBuckets newInstance(

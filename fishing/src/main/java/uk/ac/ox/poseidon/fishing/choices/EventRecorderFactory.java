@@ -60,17 +60,11 @@ public class EventRecorderFactory<
 
   private final String eventClass;
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super E,
     ? extends Optional<K>
   > key;
-  private final ReporterFactory<
-    ? super AgentScope<A>,
-    ? super A,
-    ? super E,
-    ? extends T
-  > observation;
+  private final ReporterFactory<? super A, ? super E, ? extends T> observation;
   private final Factory<
     ? super AgentScope<A>,
     ? extends Memory<? super E, K, M>

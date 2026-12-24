@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -32,14 +32,14 @@ import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link VesselEventManager}, built
- * via {@link Factories#vesselEventManager()}.
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link VesselEventManager}, built via
+ * {@link Factories#vesselEventManager()}.
  */
 @NoArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class VesselEventManagerFactory
-  extends GlobalLevelFactory<Reporter<Vessel, Object, EventPublisher>>
-  implements ReporterFactory<Scope, Vessel, Object, EventPublisher>
+  extends ReporterFactory<Vessel, Object, EventPublisher>
 {
 
   @Override

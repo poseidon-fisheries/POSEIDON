@@ -49,7 +49,6 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -80,13 +79,11 @@ class SharedTripLearningTest {
   private final MemoryFactory<Object, Object, Cell, Double> memory =
     numbersByCell();
   private final ReporterFactory<
-    Scope,
     Object,
     Object,
     Optional<Cell>
   > destinationCell = globalReporter((_, _) -> Optional.of(cell));
   private final ReporterFactory<
-    Scope,
     Object,
     FishingTripEndEvent,
     Double

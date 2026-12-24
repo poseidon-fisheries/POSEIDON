@@ -31,7 +31,6 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 class AfterDateTimeTest {
 
@@ -43,12 +42,8 @@ class AfterDateTimeTest {
     0
   );
 
-  private final ReporterFactory<
-    Scope,
-    Object,
-    Object,
-    LocalDateTime
-  > reference = globalReporter((context, _) -> REFERENCE);
+  private final ReporterFactory<Object, Object, LocalDateTime> reference =
+    globalReporter((context, _) -> REFERENCE);
 
   private final AfterDateTime<Object> predicate = new AfterDateTime<>(
     (context, _) -> REFERENCE

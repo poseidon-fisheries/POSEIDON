@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers.constant;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,6 +32,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link Constant}, built via
@@ -44,15 +43,12 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ConstantFactory<S extends Scope, R>
-  extends DerivedLevelFactory<S, Reporter<Object, Object, R>>
-  implements ReporterFactory<S, Object, Object, R>
-{
+public class ConstantFactory<R> extends ReporterFactory<Object, Object, R> {
 
-  final Factory<? super S, ? extends R> object;
+  final Factory<? super SimulationScope<?>, ? extends R> object;
 
   @Override
-  protected Reporter<Object, Object, R> newInstance(final S scope) {
+  protected Reporter<Object, Object, R> newInstance(final Scope scope) {
     return new Constant<>(resolve(object, scope).get());
   }
 }

@@ -68,7 +68,6 @@ public class RandomCellsPortGridFactory
     ? extends BathymetricGrid
   > bathymetricGrid;
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super Cell,
     ? extends String

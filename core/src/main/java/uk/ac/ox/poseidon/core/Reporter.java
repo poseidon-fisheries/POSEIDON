@@ -27,13 +27,15 @@ import java.util.function.BiFunction;
 /**
  * Computes and reports a result when asked for its context, with an input when
  * its question takes one. The result is computed at that moment and is not
- * kept for later answers. A reporter may hold state of its own, such as a
- * counter.
+ * kept for later answers. A reporter has nothing of its own: it answers from
+ * its inputs and from the context it is asked about, and one reporter answers
+ * for every agent. State it needs, such as a counter, is a component of its own
+ * that the reporter takes as an input.
  *
  * <p>
- * A reporter that ignores its context or input declares {@code Object} there.
- * The context has no type bound, so it can also be a void context or captured
- * agent state.
+ * A reporter that ignores its context or input declares {@code Object} there,
+ * so that it fits wherever any is given. The context has no type bound, so it
+ * can also be a void context or captured agent state.
  *
  * @param <C> the type of the context
  * @param <T> the type of the input

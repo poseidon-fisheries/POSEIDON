@@ -27,41 +27,42 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.regulations.SpatialAction;
 
 /**
- * A {@link SimulationLevelFactory} for an {@link ActionCoordinatePredicate}.
+ * A {@link DerivedLevelFactory} for an {@link ActionCoordinatePredicate}.
  * Built via {@link Factories#actionCoordinatePredicate}.
+ *
+ * @param <C> the type of the context, which is passed on
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ActionCoordinatePredicateFactory
-  extends SimulationLevelFactory<Reporter<Object, SpatialAction<?>, Boolean>>
-  implements
-    ReporterFactory<SimulationScope<?>, Object, SpatialAction<?>, Boolean>
-{
+public class ActionCoordinatePredicateFactory<C> extends ReporterFactory<
+  C,
+  SpatialAction<?>,
+  Boolean
+> {
 
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
-    ? super Void,
+    ? super C,
     ? super Coordinate,
     Boolean
   > coordinatePredicate;
 
   @Override
-  protected Reporter<Object, SpatialAction<?>, Boolean> newInstance(
-    final SimulationScope<Void> scope
+  protected Reporter<C, SpatialAction<?>, Boolean> newInstance(
+    final Scope scope
   ) {
-    return new ActionCoordinatePredicate(
-      contextualised(scope, coordinatePredicate)::apply
+    return new ActionCoordinatePredicate<>(
+      resolve(coordinatePredicate, scope).get()
     );
   }
 }

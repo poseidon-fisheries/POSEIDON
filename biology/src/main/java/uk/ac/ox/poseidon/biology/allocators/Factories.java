@@ -51,12 +51,7 @@ public final class Factories {
       ? super SimulationScope<Void>,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super Void,
-      Double
-    > proportionSupplier
+    final ReporterFactory<? super Void, ? super Void, Double> proportionSupplier
   ) {
     return new ProportionOfCarryingCapacityAllocatorFactory(
       carryingCapacityGrid,

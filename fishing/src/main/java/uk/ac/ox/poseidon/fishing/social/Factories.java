@@ -74,13 +74,11 @@ public final class Factories {
   public static FriendshipDynamicsFactory friendshipDynamics(
     final Factory<? super SimulationScope<?>, ? extends SocialNetwork> network,
     final ReporterFactory<
-      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Void,
       ? extends Number
     > targetNumberOfFriends,
     final ReporterFactory<
-      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Vessel,
       Boolean
@@ -107,7 +105,6 @@ public final class Factories {
     final Factory<? super SimulationScope<?>, ? extends SocialNetwork> network,
     final int targetNumberOfFriends,
     final ReporterFactory<
-      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Vessel,
       Boolean
@@ -136,12 +133,7 @@ public final class Factories {
   public static CliqueDynamicsFactory cliqueDynamics(
     final Factory<? super SimulationScope<?>, ? extends SocialNetwork> network,
     final List<
-      ? extends ReporterFactory<
-        ? super SimulationScope<?>,
-        ? super Vessel,
-        ? super Void,
-        ?
-      >
+      ? extends ReporterFactory<? super Vessel, ? super Void, ?>
     > groupingKeys,
     final int maximumCliqueSize
   ) {

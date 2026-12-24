@@ -55,18 +55,12 @@ public class MakeTripFactory extends AbstractTripBlockFactory<Trip> {
    */
   public MakeTripFactory(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
     > initialDestinationSupplier,
     final ImmutableList<
-      ? extends ReporterFactory<
-        ? super AgentScope<Vessel>,
-        ? super Vessel,
-        ? super Trip,
-        ? extends Money
-      >
+      ? extends ReporterFactory<? super Vessel, ? super Trip, ? extends Money>
     > tripCosts,
     final ImmutableList<
       ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>

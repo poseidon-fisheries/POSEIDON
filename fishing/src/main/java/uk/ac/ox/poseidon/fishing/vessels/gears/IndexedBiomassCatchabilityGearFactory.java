@@ -59,7 +59,6 @@ public class IndexedBiomassCatchabilityGearFactory
 {
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Duration
@@ -74,7 +73,6 @@ public class IndexedBiomassCatchabilityGearFactory
   > species;
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Species,
     Double

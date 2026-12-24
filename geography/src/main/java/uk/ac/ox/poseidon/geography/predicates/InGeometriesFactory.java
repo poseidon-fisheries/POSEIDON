@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -36,6 +34,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 
 /**
@@ -47,18 +46,19 @@ import uk.ac.ox.poseidon.geography.Coordinate;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class InGeometriesFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, Coordinate, Boolean>>
-  implements ReporterFactory<S, Object, Coordinate, Boolean>
+public class InGeometriesFactory
+  extends ReporterFactory<Object, Coordinate, Boolean>
 {
 
   private final Factory<
-    ? super S,
+    ? super SimulationScope<?>,
     ? extends Collection<? extends Geometry>
   > geometries;
 
   @Override
-  protected Reporter<Object, Coordinate, Boolean> newInstance(final S scope) {
+  protected Reporter<Object, Coordinate, Boolean> newInstance(
+    final Scope scope
+  ) {
     return new InGeometries(resolve(geometries, scope).get());
   }
 }

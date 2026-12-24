@@ -58,12 +58,7 @@ public class SteppableTableFactory
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super Void,
-      ?
-    >
+    ReporterFactory<? super Void, ? super Void, ?>
   > columns;
 
   @Override

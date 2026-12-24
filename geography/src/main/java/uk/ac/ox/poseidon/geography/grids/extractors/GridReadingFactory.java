@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.geography.grids.extractors;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,6 +32,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
@@ -46,15 +45,12 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class GridReadingFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, Cell, Double>>
-  implements ReporterFactory<S, Object, Cell, Double>
-{
+public class GridReadingFactory extends ReporterFactory<Object, Cell, Double> {
 
-  private final Factory<? super S, ? extends DoubleGrid> grid;
+  private final Factory<? super SimulationScope<?>, ? extends DoubleGrid> grid;
 
   @Override
-  protected Reporter<Object, Cell, Double> newInstance(final S scope) {
+  protected Reporter<Object, Cell, Double> newInstance(final Scope scope) {
     return new GridReading(resolve(grid, scope).get());
   }
 }

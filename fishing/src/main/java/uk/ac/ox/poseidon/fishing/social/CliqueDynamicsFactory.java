@@ -61,7 +61,7 @@ public class CliqueDynamicsFactory
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<? super SimulationScope<?>, ? super Vessel, ? super Void, ?>
+    ReporterFactory<? super Vessel, ? super Void, ?>
   > groupingKeys;
 
   private final int maximumCliqueSize;

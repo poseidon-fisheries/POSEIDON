@@ -44,7 +44,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * The helpers test a date-time against a time window, and ask how long until it
@@ -75,10 +74,10 @@ class FactoriesTest {
     }
   };
 
-  private final ReporterFactory<Scope, Object, Object, LocalDateTime> dateTime =
+  private final ReporterFactory<Object, Object, LocalDateTime> dateTime =
     globalReporter((context, _) -> NOON);
 
-  private final ReporterFactory<Scope, Object, Integer, LocalDateTime> arrival =
+  private final ReporterFactory<Object, Integer, LocalDateTime> arrival =
     globalReporter((context, hours) -> NOON.plusHours(hours));
 
   @Test
@@ -146,7 +145,7 @@ class FactoriesTest {
       monthDay(Month.MARCH, 1),
       monthDay(Month.APRIL, 30)
     );
-    final ReporterFactory<Scope, Object, Integer, LocalDateTime> docking =
+    final ReporterFactory<Object, Integer, LocalDateTime> docking =
       globalReporter((context, days) -> LocalDateTime.of(2000, 5, 1, 10, 0));
 
     final Reporter<Object, Object, Boolean> inSeason = resolve(

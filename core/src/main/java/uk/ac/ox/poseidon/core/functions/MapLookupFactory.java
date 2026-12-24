@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.util.Map;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,6 +32,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.utils.Literals;
 
 /**
@@ -45,18 +44,13 @@ import uk.ac.ox.poseidon.core.utils.Literals;
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MapLookupFactory<S extends Scope, C, T, K, V>
-  extends DerivedLevelFactory<S, Reporter<C, T, V>>
-  implements ReporterFactory<S, C, T, V>
-{
+public class MapLookupFactory<C, T, K, V> extends ReporterFactory<C, T, V> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super T,
-    ? extends K
-  > key;
-  private final Factory<? super S, ? extends Map<? super K, ? extends V>> map;
+  private final ReporterFactory<? super C, ? super T, ? extends K> key;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends Map<? super K, ? extends V>
+  > map;
 
   /** The value for a key with no entry, or {@code null} to throw instead. */
   private final V defaultValue;
@@ -67,19 +61,13 @@ public class MapLookupFactory<S extends Scope, C, T, K, V>
    * builder constructor does not see one on a generic class.
    */
   public abstract static class MapLookupFactoryBuilder<
-    S extends Scope,
     C,
     T,
     K,
     V,
-    C2 extends MapLookupFactory<S, C, T, K, V>,
-    B extends MapLookupFactoryBuilder<S, C, T, K, V, C2, B>
-  > extends DerivedLevelFactory.DerivedLevelFactoryBuilder<
-    S,
-    Reporter<C, T, V>,
-    C2,
-    B
-  > {
+    C2 extends MapLookupFactory<C, T, K, V>,
+    B extends MapLookupFactoryBuilder<C, T, K, V, C2, B>
+  > extends ReporterFactory.ReporterFactoryBuilder<C, T, V, C2, B> {
 
     /**
      * @throws IllegalArgumentException if the default value is neither
@@ -95,7 +83,7 @@ public class MapLookupFactory<S extends Scope, C, T, K, V>
   }
 
   @Override
-  protected Reporter<C, T, V> newInstance(final S scope) {
+  protected Reporter<C, T, V> newInstance(final Scope scope) {
     return new MapLookup<>(
       resolve(key, scope).get(),
       resolve(map, scope).get(),

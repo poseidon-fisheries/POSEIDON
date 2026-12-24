@@ -56,7 +56,6 @@ public class ProportionOfCarryingCapacityAllocatorFactory
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super Void,
     Double

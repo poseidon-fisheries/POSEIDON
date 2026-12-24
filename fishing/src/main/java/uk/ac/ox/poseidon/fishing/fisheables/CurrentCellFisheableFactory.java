@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.fisheables;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -36,6 +34,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -48,15 +47,17 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CurrentCellFisheableFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Object, Fisheable>>
-  implements ReporterFactory<S, Vessel, Object, Fisheable>
+public class CurrentCellFisheableFactory
+  extends ReporterFactory<Vessel, Object, Fisheable>
 {
 
-  private final Factory<? super S, ? extends FisheableGrid> fisheableGrid;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends FisheableGrid
+  > fisheableGrid;
 
   @Override
-  protected Reporter<Vessel, Object, Fisheable> newInstance(final S scope) {
+  protected Reporter<Vessel, Object, Fisheable> newInstance(final Scope scope) {
     return new CurrentCellFisheable(resolve(fisheableGrid, scope).get());
   }
 }

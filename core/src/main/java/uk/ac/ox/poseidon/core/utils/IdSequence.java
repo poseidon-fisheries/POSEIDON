@@ -26,7 +26,9 @@ import java.util.concurrent.atomic.AtomicLong;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-/** A sequence of ids formed from a prefix and a counter starting at zero. */
+/**
+ * A run's sequence of ids, formed from a prefix and a counter starting at zero.
+ */
 @RequiredArgsConstructor
 public final class IdSequence {
 

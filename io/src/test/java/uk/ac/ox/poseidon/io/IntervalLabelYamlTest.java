@@ -35,7 +35,6 @@ import org.yaml.snakeyaml.constructor.DuplicateKeyException;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
@@ -43,7 +42,7 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 class IntervalLabelYamlTest {
 
   /** Always places the number 7. */
-  private static final ReporterFactory<Scope, Object, Object, Double> NUMBER =
+  private static final ReporterFactory<Object, Object, Double> NUMBER =
     constant(7.0);
 
   private static final Scenario SCENARIO = Scenario.builder()
@@ -64,7 +63,7 @@ class IntervalLabelYamlTest {
     final Scenario scenario
   ) {
     return resolve(
-      (IntervalLabelFactory<Scope, Object, Object>) scenario.component(
+      (IntervalLabelFactory<Object, Object>) scenario.component(
         "label",
         IntervalLabelFactory.class
       ),

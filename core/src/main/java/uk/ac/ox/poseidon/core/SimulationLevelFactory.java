@@ -57,12 +57,7 @@ public abstract class SimulationLevelFactory<P> extends ComponentFactory<
    */
   protected static <T, R> Function<T, R> contextualised(
     final SimulationScope<Void> scope,
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super T,
-      ? extends R
-    > input
+    final ReporterFactory<? super Void, ? super T, ? extends R> input
   ) {
     return SimulationScope.contextualised(scope, input);
   }

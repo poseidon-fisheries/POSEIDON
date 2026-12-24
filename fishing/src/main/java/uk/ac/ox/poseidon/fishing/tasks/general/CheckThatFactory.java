@@ -46,7 +46,6 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 public class CheckThatFactory extends TaskFactory<CheckThat> {
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Boolean

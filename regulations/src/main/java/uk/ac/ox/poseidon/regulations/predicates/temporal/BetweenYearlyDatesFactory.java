@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.temporal;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.MonthDay;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -35,6 +33,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
 /**
@@ -46,17 +45,16 @@ import uk.ac.ox.poseidon.regulations.TemporalAction;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class BetweenYearlyDatesFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, TemporalAction<?>, Boolean>>
-  implements ReporterFactory<S, Object, TemporalAction<?>, Boolean>
+public class BetweenYearlyDatesFactory
+  extends ReporterFactory<Object, TemporalAction<?>, Boolean>
 {
 
-  private final Factory<? super S, ? extends MonthDay> start;
-  private final Factory<? super S, ? extends MonthDay> end;
+  private final Factory<? super SimulationScope<?>, ? extends MonthDay> start;
+  private final Factory<? super SimulationScope<?>, ? extends MonthDay> end;
 
   @Override
   protected Reporter<Object, TemporalAction<?>, Boolean> newInstance(
-    final S scope
+    final Scope scope
   ) {
     return new BetweenYearlyDates(
       resolve(start, scope).get(),

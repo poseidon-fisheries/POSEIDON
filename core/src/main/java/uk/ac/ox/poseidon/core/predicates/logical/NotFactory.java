@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates.logical;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,20 +41,12 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class NotFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, T, Boolean>>
-  implements ReporterFactory<S, C, T, Boolean>
-{
+public class NotFactory<C, T> extends ReporterFactory<C, T, Boolean> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super T,
-    Boolean
-  > predicate;
+  private final ReporterFactory<? super C, ? super T, Boolean> predicate;
 
   @Override
-  protected Reporter<C, T, Boolean> newInstance(final S scope) {
+  protected Reporter<C, T, Boolean> newInstance(final Scope scope) {
     return new Not<>(resolve(predicate, scope).get());
   }
 }

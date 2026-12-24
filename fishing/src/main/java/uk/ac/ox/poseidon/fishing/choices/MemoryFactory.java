@@ -58,7 +58,6 @@ public class MemoryFactory<
 > extends AgentLevelFactory<A, Memory<X, K, M>> {
 
   private final @NonNull ReporterFactory<
-    ? super AgentScope<A>,
     ? super X,
     ? super Void,
     ?

@@ -47,8 +47,9 @@ class NotFactoryTest {
 
   @Test
   void aNullComponentFailsWhenBuilt() {
-    final ReporterFactory<Scope, Object, Object, Boolean> nullFactory =
-      globalReporter(null);
+    final ReporterFactory<Object, Object, Boolean> nullFactory = globalReporter(
+      null
+    );
     assertThatThrownBy(() ->
       resolve(not(nullFactory), Scope.GLOBAL_SCOPE).get()
     ).isInstanceOf(NullPointerException.class);

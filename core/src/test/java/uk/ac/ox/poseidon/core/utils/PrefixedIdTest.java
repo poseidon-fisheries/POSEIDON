@@ -23,11 +23,15 @@
 package uk.ac.ox.poseidon.core.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Factories.prefixedId;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Agent;
+import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
@@ -38,6 +42,8 @@ class PrefixedIdTest {
 
   private final Simulation first = newSimulation();
   private final Simulation second = newSimulation();
+  private final Agent agent = mock(Agent.class);
+  private final Agent otherAgent = mock(Agent.class);
 
   private static Simulation newSimulation() {
     return Scenario.builder()
@@ -54,7 +60,7 @@ class PrefixedIdTest {
 
   @Test
   void eachCallGivesTheNextIdWhateverTheContextAndWhateverItMaps() {
-    final PrefixedId ids = new PrefixedId("P");
+    final PrefixedId ids = new PrefixedId(new IdSequence("P"));
 
     assertThat(ids.apply(null, null)).isEqualTo("P0");
     assertThat(ids.apply("a", 1)).isEqualTo("P1");
@@ -74,6 +80,20 @@ class PrefixedIdTest {
 
     assertThat(one.apply(null, "Benoa")).isEqualTo("V0");
     assertThat(other.apply(null, "Kupang")).isEqualTo("V1");
+  }
+
+  @Test
+  void theSequenceDoesNotStartAgainForEachAgent() {
+    final PrefixedIdFactory factory = prefixedId("id");
+    final SimulationScope<Void> scope = SimulationScope.of(first);
+
+    final var ids = Stream.of(agent, otherAgent)
+      .map(askingAgent ->
+        resolve(factory, AgentScope.of(scope, askingAgent)).get()
+      )
+      .map(reporter -> reporter.apply(null, null));
+
+    assertThat(ids).containsExactly("id0", "id1");
   }
 
   @Test

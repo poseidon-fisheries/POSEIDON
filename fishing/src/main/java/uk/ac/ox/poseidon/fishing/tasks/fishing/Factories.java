@@ -75,7 +75,7 @@ public final class Factories {
    * @param propertyPath the dotted path of properties to follow from the
    *                     fishing event, e.g. {@code "action.gear"} for the gear
    *                     the fishing action was made with
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link uk.ac.ox.poseidon.core.functions.ObjectProperty} of a
    *         fishing event
    * @see FishingEventPropertyFactory
@@ -104,12 +104,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? extends FuelTank
     > fuelTank,
-    final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super Void,
-      Fisheable
-    > fisheable,
+    final ReporterFactory<? super Vessel, ? super Void, Fisheable> fisheable,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends CatchSorting

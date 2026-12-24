@@ -54,11 +54,12 @@ import uk.ac.ox.poseidon.core.utils.Literals;
  * run's declares that level, even when it is stateless.
  * <p>
  * Inputs are readable bean properties typed as component sources in the
- * factory's own scope parameter or a parameterised scope, including sources
- * in collections and map values. A source typed on a different,
- * non-parameterised scope class is a held child. A source typed on an
- * {@link AgentScope} in a {@link SharedReporterFactory} is not an input either:
- * the reporter looks its component up on the agent it is asked about.
+ * factory's own scope parameter or a parameterised scope, and every
+ * {@link ReporterFactory}, including those in collections and map values. A
+ * source typed on a different, non-parameterised scope class is a held child. A
+ * source typed on an {@link AgentScope} in a {@link ReporterFactory} is not an
+ * input either: the reporter looks its component up on the agent it is asked
+ * about.
  * Construction rejects property types that can hide sources, such as raw
  * collections, factory map keys and wrappers other than collections or maps.
  * Resolving the factory fails if an input is neither a
@@ -311,6 +312,9 @@ public abstract class DerivedLevelFactory<
         wildcard.getLowerBounds().length == 0
           ? kindOf(wildcard.getUpperBounds()[0], scopeVariable, factoryClass)
           : Kind.UNTRAVERSABLE;
+    } else if (ReporterFactory.class.isAssignableFrom(rawType)) {
+      // A reporter accepts any scope, but may be the run's through its inputs.
+      kind = Kind.INPUT;
     } else if (ComponentSource.class.isAssignableFrom(rawType)) {
       kind = scopeArgumentKind(
         token.getSupertype(ComponentSource.class).getType(),
@@ -366,12 +370,12 @@ public abstract class DerivedLevelFactory<
     final Type scope = scopeIn(factoryType);
     final Kind kind;
     if (
-      SharedReporterFactory.class.isAssignableFrom(factoryClass) &&
+      ReporterFactory.class.isAssignableFrom(factoryClass) &&
       scope instanceof final ParameterizedType parameterized &&
       parameterized.getRawType() == AgentScope.class
     ) {
-      // A shared reporter looks this up on the agent it is asked about, so it
-      // does not count towards the reporter's level.
+      // A reporter looks this up on the agent it is asked about, so it does not
+      // count towards the reporter's level.
       kind = Kind.LOOKED_UP;
     } else if (
       scopeVariable.equals(scope) ||

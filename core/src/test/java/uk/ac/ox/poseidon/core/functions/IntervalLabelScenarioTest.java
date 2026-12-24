@@ -34,13 +34,12 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /** A lower bound is replaced through an ordinary mapped address. */
 class IntervalLabelScenarioTest {
 
-  private static final ReporterFactory<Scope, Object, Double, Double> NUMBER =
+  private static final ReporterFactory<Object, Double, Double> NUMBER =
     globalReporter((context, n) -> n);
 
   private static final Scenario SCENARIO = Scenario.builder()
@@ -61,7 +60,7 @@ class IntervalLabelScenarioTest {
     final Scenario scenario
   ) {
     return resolve(
-      (IntervalLabelFactory<Scope, Object, Double>) scenario.component(
+      (IntervalLabelFactory<Object, Double>) scenario.component(
         "label",
         IntervalLabelFactory.class
       ),

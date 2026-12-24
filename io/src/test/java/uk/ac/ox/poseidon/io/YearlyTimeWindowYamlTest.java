@@ -33,7 +33,6 @@ import static uk.ac.ox.poseidon.core.time.windows.Factories.yearlyTimeWindow;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.core.time.windows.TimeWindow;
 import uk.ac.ox.poseidon.core.time.windows.YearlyTimeWindowFactory;
@@ -52,7 +51,7 @@ class YearlyTimeWindowYamlTest {
   @SuppressWarnings("unchecked")
   private static TimeWindow<Object> seasonOf(final Scenario scenario) {
     return resolve(
-      (YearlyTimeWindowFactory<Scope, Object>) scenario.component(
+      (YearlyTimeWindowFactory<Object>) scenario.component(
         "season",
         YearlyTimeWindowFactory.class
       ),

@@ -35,7 +35,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
@@ -50,13 +49,13 @@ class SteppableTableTest {
     when(otherSimulation.getFactoryComponents()).thenReturn(new Components());
     final var readsOfName = new AtomicInteger();
     final var readsOfValue = new AtomicInteger();
-    final ReporterFactory<Scope, Void, Object, String> name = globalReporter(
+    final ReporterFactory<Void, Object, String> name = globalReporter(
       (context, _) -> {
         assertThat(context).isNull();
         return "row " + readsOfName.incrementAndGet();
       }
     );
-    final ReporterFactory<Scope, Void, Object, Double> value = globalReporter(
+    final ReporterFactory<Void, Object, Double> value = globalReporter(
       (context, _) -> {
         assertThat(context).isNull();
         return readsOfValue.incrementAndGet() * 1.25;

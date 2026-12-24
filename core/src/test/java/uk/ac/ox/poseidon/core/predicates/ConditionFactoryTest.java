@@ -32,7 +32,6 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * A condition supplies its context and input to the subject reporter.
@@ -41,8 +40,9 @@ class ConditionFactoryTest {
 
   @Test
   void aConditionTestsTheReportedSubject() {
-    final ReporterFactory<Scope, String, Double, Double> plusLength =
-      globalReporter((context, x) -> x + context.length());
+    final ReporterFactory<String, Double, Double> plusLength = globalReporter(
+      (context, x) -> x + context.length()
+    );
     final Reporter<
       String,
       Double,

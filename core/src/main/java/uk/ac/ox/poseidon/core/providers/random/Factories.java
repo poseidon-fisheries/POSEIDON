@@ -26,7 +26,6 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for reporters that draw a fresh random value, from the simulation's
@@ -46,7 +45,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link RandomBoolean} with an even (0.5) probability of returning
    *         {@code true}
    * @see RandomBoolean
@@ -58,7 +57,7 @@ public final class Factories {
   /**
    * @param probability the probability, in {@code [0, 1]}, that the resulting
    *                    provider returns {@code true}
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link RandomBoolean} with the given probability
    * @see RandomBoolean
    */
@@ -69,7 +68,7 @@ public final class Factories {
   /**
    * @param minimum inclusive lower bound of the returned values
    * @param maximum exclusive upper bound of the returned values
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link RandomDouble} uniformly distributed over the range
    * @see RandomDouble
    */
@@ -83,7 +82,7 @@ public final class Factories {
   /**
    * @param minimum inclusive lower bound of the returned values
    * @param maximum inclusive upper bound of the returned values
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link RandomInt} uniformly distributed over the range
    * @see RandomInt
    */
@@ -96,18 +95,14 @@ public final class Factories {
 
   /**
    * @param mean the live mean of each draw
-   * @param <S>  the scope type
    * @param <C>  the context the mean is read for
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link RandomPoisson} drawing from the simulation's random number
    *         generator at the mean reported on each draw
    * @see RandomPoisson
    */
-  public static <S extends SimulationScope<?>, C> RandomPoissonFactory<
-    S,
-    C
-  > randomPoisson(
-    final ReporterFactory<? super S, ? super C, ? super Void, Double> mean
+  public static <C> RandomPoissonFactory<C> randomPoisson(
+    final ReporterFactory<? super C, ? super Void, Double> mean
   ) {
     return new RandomPoissonFactory<>(mean, rng());
   }
@@ -119,9 +114,7 @@ public final class Factories {
    *         {@link RandomPoisson} with the given mean
    * @see RandomPoisson
    */
-  public static RandomPoissonFactory<SimulationScope<?>, Object> randomPoisson(
-    final double mean
-  ) {
+  public static RandomPoissonFactory<Object> randomPoisson(final double mean) {
     return randomPoisson(constant(mean));
   }
 }

@@ -62,7 +62,6 @@ public final class Factories {
       ? extends Regulations<? super ExtendedFishingAction>
     > regulations,
     final ReporterFactory<
-      ? super SimulationScope<?>,
       ? super Vessel,
       ? super Cell,
       ? extends LocalDateTime

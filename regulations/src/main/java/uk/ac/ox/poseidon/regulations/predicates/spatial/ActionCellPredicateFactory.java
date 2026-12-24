@@ -22,55 +22,51 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.regulations.SpatialAction;
 
 /**
- * A {@link SimulationLevelFactory} for an {@link ActionCellPredicate}. Built via
+ * A {@link DerivedLevelFactory} for an {@link ActionCellPredicate}. Built via
  * {@link Factories#actionCellPredicate}.
+ *
+ * @param <C> the type of the context, which is passed on
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ActionCellPredicateFactory
-  extends SimulationLevelFactory<Reporter<Object, SpatialAction<?>, Boolean>>
-  implements
-    ReporterFactory<SimulationScope<?>, Object, SpatialAction<?>, Boolean>
-{
+public class ActionCellPredicateFactory<C> extends ReporterFactory<
+  C,
+  SpatialAction<?>,
+  Boolean
+> {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope<?>,
     ? extends ModelGrid
   > modelGrid;
-  private final ReporterFactory<
-    ? super SimulationScope<Void>,
-    ? super Void,
-    ? super Cell,
-    Boolean
-  > cellPredicate;
+  private final ReporterFactory<? super C, ? super Cell, Boolean> cellPredicate;
 
   @Override
-  protected Reporter<Object, SpatialAction<?>, Boolean> newInstance(
-    final SimulationScope<Void> scope
+  protected Reporter<C, SpatialAction<?>, Boolean> newInstance(
+    final Scope scope
   ) {
-    return new ActionCellPredicate(
+    return new ActionCellPredicate<>(
       resolve(modelGrid, scope).get(),
-      contextualised(scope, cellPredicate)::apply
+      resolve(cellPredicate, scope).get()
     );
   }
 }

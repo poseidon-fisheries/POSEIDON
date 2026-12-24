@@ -54,12 +54,7 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? extends Collection<? extends Species>
     > species,
-    final ReporterFactory<
-      ? super AgentScope<Vessel>,
-      ? super Vessel,
-      ? super Species,
-      Double
-    > rateBySpecies
+    final ReporterFactory<? super Vessel, ? super Species, Double> rateBySpecies
   ) {
     return new FixedRateDiscardingFactory(species, rateBySpecies);
   }
@@ -93,12 +88,7 @@ public final class Factories {
       ? super SimulationScope<Void>,
       ? extends Collection<? extends Species>
     > species,
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super Species,
-      Double
-    > rateBySpecies
+    final ReporterFactory<? super Void, ? super Species, Double> rateBySpecies
   ) {
     return new IndexedDiscardMortalityFactory(species, rateBySpecies);
   }

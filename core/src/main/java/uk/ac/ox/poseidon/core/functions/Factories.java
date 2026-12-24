@@ -47,17 +47,14 @@ public final class Factories {
    *         resolved map, which throws if the key has no entry
    * @see MapLookup
    */
-  public static <S extends Scope, C, T, K, V> MapLookupFactory<
-    S,
-    C,
-    T,
-    K,
-    V
-  > mapLookup(
-    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
-    final Factory<? super S, ? extends Map<? super K, ? extends V>> map
+  public static <C, T, K, V> MapLookupFactory<C, T, K, V> mapLookup(
+    final ReporterFactory<? super C, ? super T, ? extends K> key,
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends Map<? super K, ? extends V>
+    > map
   ) {
-    return MapLookupFactory.<S, C, T, K, V>builder().key(key).map(map).build();
+    return MapLookupFactory.<C, T, K, V>builder().key(key).map(map).build();
   }
 
   /**
@@ -70,18 +67,15 @@ public final class Factories {
    *         entry
    * @see MapLookup
    */
-  public static <S extends Scope, C, T, K, V> MapLookupFactory<
-    S,
-    C,
-    T,
-    K,
-    V
-  > mapLookup(
-    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
-    final Factory<? super S, ? extends Map<? super K, ? extends V>> map,
+  public static <C, T, K, V> MapLookupFactory<C, T, K, V> mapLookup(
+    final ReporterFactory<? super C, ? super T, ? extends K> key,
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends Map<? super K, ? extends V>
+    > map,
     final V defaultValue
   ) {
-    return MapLookupFactory.<S, C, T, K, V>builder()
+    return MapLookupFactory.<C, T, K, V>builder()
       .key(key)
       .map(map)
       .defaultValue(defaultValue)
@@ -96,17 +90,14 @@ public final class Factories {
    *         earlier key and throws if the key is below every entry
    * @see FloorMapLookup
    */
-  public static <S extends Scope, C, T, K, V> FloorMapLookupFactory<
-    S,
-    C,
-    T,
-    K,
-    V
-  > floorMapLookup(
-    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
-    final Factory<? super S, ? extends NavigableMap<? super K, ? extends V>> map
+  public static <C, T, K, V> FloorMapLookupFactory<C, T, K, V> floorMapLookup(
+    final ReporterFactory<? super C, ? super T, ? extends K> key,
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends NavigableMap<? super K, ? extends V>
+    > map
   ) {
-    return new FloorMapLookupFactory<S, C, T, K, V>(key, map);
+    return new FloorMapLookupFactory<C, T, K, V>(key, map);
   }
 
   /**
@@ -131,21 +122,10 @@ public final class Factories {
    * @see CombinedDuration
    */
   @SafeVarargs
-  public static <S extends Scope, C, T> CombinedDurationFactory<
-    S,
-    C,
-    T
-  > combinedDuration(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super T,
-      ? extends Duration
-    >... durations
+  public static <C, T> CombinedDurationFactory<C, T> combinedDuration(
+    final ReporterFactory<? super C, ? super T, ? extends Duration>... durations
   ) {
-    return new CombinedDurationFactory<S, C, T>(
-      ImmutableList.copyOf(durations)
-    );
+    return new CombinedDurationFactory<C, T>(ImmutableList.copyOf(durations));
   }
 
   /**
@@ -156,14 +136,13 @@ public final class Factories {
    * @see MultiStringKeyFromFunctions
    */
   @SafeVarargs
-  public static <S extends Scope, C, T> MultiStringKeyFromFunctionsFactory<
-    S,
+  public static <C, T> MultiStringKeyFromFunctionsFactory<
     C,
     T
   > multiStringKeyFromFunctions(
-    final ReporterFactory<? super S, ? super C, ? super T, ?>... functions
+    final ReporterFactory<? super C, ? super T, ?>... functions
   ) {
-    return new MultiStringKeyFromFunctionsFactory<S, C, T>(
+    return new MultiStringKeyFromFunctionsFactory<C, T>(
       ImmutableList.copyOf(functions)
     );
   }
@@ -179,20 +158,11 @@ public final class Factories {
    * @see IntervalLabel
    */
   @SafeVarargs
-  public static <S extends Scope, C, T> IntervalLabelFactory<
-    S,
-    C,
-    T
-  > intervalLabel(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super T,
-      ? extends Double
-    > number,
+  public static <C, T> IntervalLabelFactory<C, T> intervalLabel(
+    final ReporterFactory<? super C, ? super T, ? extends Double> number,
     final Map.Entry<String, Double>... lowerBounds
   ) {
-    return IntervalLabelFactory.<S, C, T>builder()
+    return IntervalLabelFactory.<C, T>builder()
       .number(number)
       .lowerBoundsByLabel(ImmutableMap.ofEntries(lowerBounds))
       .build();
@@ -200,17 +170,12 @@ public final class Factories {
 
   /**
    * @param reporter the reporter to run for the other agent
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link Other}
    * @see Other
    */
   public static <A, R> OtherFactory<A, R> other(
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super A,
-      ? super Void,
-      ? extends R
-    > reporter
+    final ReporterFactory<? super A, ? super Void, ? extends R> reporter
   ) {
     return new OtherFactory<A, R>(reporter);
   }

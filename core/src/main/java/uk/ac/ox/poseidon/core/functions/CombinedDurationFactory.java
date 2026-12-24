@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import lombok.AllArgsConstructor;
@@ -46,18 +44,18 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class CombinedDurationFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, T, Duration>>
-  implements ReporterFactory<S, C, T, Duration>
-{
+public class CombinedDurationFactory<
+  C,
+  T
+> extends ReporterFactory<C, T, Duration> {
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<? super S, ? super C, ? super T, ? extends Duration>
+    ReporterFactory<? super C, ? super T, ? extends Duration>
   > durations;
 
   @Override
-  protected Reporter<C, T, Duration> newInstance(final S scope) {
+  protected Reporter<C, T, Duration> newInstance(final Scope scope) {
     return new CombinedDuration<>(
       durations
         .stream()

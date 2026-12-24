@@ -33,8 +33,8 @@ import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SharedReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 @AllArgsConstructor
 @SuperBuilder(toBuilder = true)
 public class DepartureNowFactory
-  extends SharedReporterFactory<Vessel, Object, DepartureAction>
+  extends ReporterFactory<Vessel, Object, DepartureAction>
 {
 
   private final ComponentSource<

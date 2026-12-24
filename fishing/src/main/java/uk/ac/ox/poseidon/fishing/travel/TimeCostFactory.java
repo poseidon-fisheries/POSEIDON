@@ -51,13 +51,11 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 public class TimeCostFactory<A, T> extends AgentLevelFactory<A, TimeCost<T>> {
 
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super T,
     ? extends Duration
   > travelTime;
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super Void,
     ? extends Money

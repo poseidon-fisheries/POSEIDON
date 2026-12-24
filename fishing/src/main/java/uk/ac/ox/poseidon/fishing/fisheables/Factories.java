@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.fisheables;
 
 import uk.ac.ox.poseidon.biology.FisheableGrid;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for suppliers of the {@link uk.ac.ox.poseidon.biology.Fisheable} at
@@ -39,9 +39,12 @@ public final class Factories {
    *         {@link CurrentCellFisheable}, shared at the level of the grid
    * @see CurrentCellFisheableFactory
    */
-  public static <S extends Scope> CurrentCellFisheableFactory<S> currentCellFisheable(
-    final Factory<? super S, ? extends FisheableGrid> fisheableGrid
+  public static CurrentCellFisheableFactory currentCellFisheable(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends FisheableGrid
+    > fisheableGrid
   ) {
-    return new CurrentCellFisheableFactory<>(fisheableGrid);
+    return new CurrentCellFisheableFactory(fisheableGrid);
   }
 }

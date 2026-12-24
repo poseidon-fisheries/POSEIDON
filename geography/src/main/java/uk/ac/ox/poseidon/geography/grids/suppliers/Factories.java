@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.geography.grids.suppliers;
 
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 
 /**
@@ -39,9 +39,9 @@ public final class Factories {
    *         {@link GridSum} over the resolved grid
    * @see GridSum
    */
-  public static <S extends Scope> GridSumFactory<S> gridSum(
-    final Factory<? super S, ? extends DoubleGrid> doubleGrid
+  public static GridSumFactory gridSum(
+    final Factory<? super SimulationScope<?>, ? extends DoubleGrid> doubleGrid
   ) {
-    return new GridSumFactory<>(doubleGrid);
+    return new GridSumFactory(doubleGrid);
   }
 }

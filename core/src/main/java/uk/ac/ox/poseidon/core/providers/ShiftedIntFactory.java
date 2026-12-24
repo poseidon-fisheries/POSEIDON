@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,21 +41,13 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ShiftedIntFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Integer>>
-  implements ReporterFactory<S, C, Object, Integer>
-{
+public class ShiftedIntFactory<C> extends ReporterFactory<C, Object, Integer> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    Integer
-  > delegate;
+  private final ReporterFactory<? super C, ? super Void, Integer> delegate;
   private final int shift;
 
   @Override
-  protected Reporter<C, Object, Integer> newInstance(final S scope) {
+  protected Reporter<C, Object, Integer> newInstance(final Scope scope) {
     return new ShiftedInt<>(resolve(delegate, scope).get(), shift);
   }
 }

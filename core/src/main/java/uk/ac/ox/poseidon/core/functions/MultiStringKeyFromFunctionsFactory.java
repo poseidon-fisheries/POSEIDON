@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -46,18 +44,18 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MultiStringKeyFromFunctionsFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, T, String>>
-  implements ReporterFactory<S, C, T, String>
-{
+public class MultiStringKeyFromFunctionsFactory<
+  C,
+  T
+> extends ReporterFactory<C, T, String> {
 
   @Singular
   private final ImmutableList<
-    ReporterFactory<? super S, ? super C, ? super T, ?>
+    ReporterFactory<? super C, ? super T, ?>
   > functions;
 
   @Override
-  protected Reporter<C, T, String> newInstance(final S scope) {
+  protected Reporter<C, T, String> newInstance(final Scope scope) {
     return new MultiStringKeyFromFunctions<>(
       functions
         .stream()

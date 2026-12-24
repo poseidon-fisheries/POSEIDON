@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -35,6 +33,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
@@ -48,15 +47,19 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class AccessibleWaterCellsFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Object, List<Cell>>>
-  implements ReporterFactory<S, Vessel, Object, List<Cell>>
+public class AccessibleWaterCellsFactory
+  extends ReporterFactory<Vessel, Object, List<Cell>>
 {
 
-  private final Factory<? super S, ? extends GridPathFinder> pathFinder;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends GridPathFinder
+  > pathFinder;
 
   @Override
-  protected Reporter<Vessel, Object, List<Cell>> newInstance(final S scope) {
+  protected Reporter<Vessel, Object, List<Cell>> newInstance(
+    final Scope scope
+  ) {
     return new AccessibleWaterCells(resolve(pathFinder, scope).get());
   }
 }

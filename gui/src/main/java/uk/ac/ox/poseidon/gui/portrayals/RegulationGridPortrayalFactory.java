@@ -74,7 +74,6 @@ public class RegulationGridPortrayalFactory
 
   /** Reports whether the given vessel may fish at the given cell. */
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Vessel,
     ? super Cell,
     Boolean
@@ -84,7 +83,6 @@ public class RegulationGridPortrayalFactory
     ? extends VesselField
   > vesselField;
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Vessel,
     ? super Void,
     Boolean

@@ -25,8 +25,12 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentCell;
 
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
@@ -43,5 +47,16 @@ class CurrentCellTest {
 
     assertThat(currentCell.apply(first, null)).isEqualTo(new Cell(1, 2));
     assertThat(currentCell.apply(second, null)).isEqualTo(new Cell(3, 4));
+  }
+
+  @Test
+  void everyRunSharesIt() {
+    final Simulation simulation = mock(Simulation.class);
+    final Simulation otherSimulation = mock(Simulation.class);
+    final var factory = currentCell();
+
+    assertThat(resolve(factory, SimulationScope.of(simulation)).get()).isSameAs(
+      resolve(factory, SimulationScope.of(otherSimulation)).get()
+    );
   }
 }

@@ -29,7 +29,7 @@ import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading
 import java.util.Collection;
 import org.locationtech.jts.geom.Geometry;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.predicates.ConditionFactory;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
@@ -49,10 +49,13 @@ public final class Factories {
    *         {@link IsActiveWaterCell}
    * @see IsActiveWaterCell
    */
-  public static <S extends Scope> IsActiveWaterCellFactory<S> isActiveWaterCell(
-    final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid
+  public static IsActiveWaterCellFactory isActiveWaterCell(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends BathymetricGrid
+    > bathymetricGrid
   ) {
-    return new IsActiveWaterCellFactory<>(bathymetricGrid);
+    return new IsActiveWaterCellFactory(bathymetricGrid);
   }
 
   /**
@@ -64,13 +67,11 @@ public final class Factories {
    *         reporter testing whether a cell's depth falls within
    *         {@code [minimumDepth, maximumDepth]}
    */
-  public static <S extends Scope> ConditionFactory<
-    S,
-    Object,
-    Cell,
-    Double
-  > inDepthRange(
-    final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid,
+  public static ConditionFactory<Object, Cell, Double> inDepthRange(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends BathymetricGrid
+    > bathymetricGrid,
     final double minimumDepth,
     final double maximumDepth
   ) {
@@ -86,10 +87,10 @@ public final class Factories {
    *         {@link InRectangularArea}
    * @see InRectangularArea
    */
-  public static <S extends Scope> InRectangularAreaFactory<S> inRectangularArea(
-    final Factory<? super S, ? extends Envelope> envelope
+  public static InRectangularAreaFactory inRectangularArea(
+    final Factory<? super SimulationScope<?>, ? extends Envelope> envelope
   ) {
-    return new InRectangularAreaFactory<>(envelope);
+    return new InRectangularAreaFactory(envelope);
   }
 
   /**
@@ -98,12 +99,12 @@ public final class Factories {
    *         {@link InGeometries}
    * @see InGeometries
    */
-  public static <S extends Scope> InGeometriesFactory<S> inGeometries(
+  public static InGeometriesFactory inGeometries(
     final Factory<
-      ? super S,
+      ? super SimulationScope<?>,
       ? extends Collection<? extends Geometry>
     > geometries
   ) {
-    return new InGeometriesFactory<>(geometries);
+    return new InGeometriesFactory(geometries);
   }
 }

@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,28 +41,18 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class BetweenFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, Comparable<T>, Boolean>>
-  implements ReporterFactory<S, C, Comparable<T>, Boolean>
-{
+public class BetweenFactory<
+  C,
+  T
+> extends ReporterFactory<C, Comparable<T>, Boolean> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    ? extends T
-  > minimum;
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    ? extends T
-  > maximum;
+  private final ReporterFactory<? super C, ? super Void, ? extends T> minimum;
+  private final ReporterFactory<? super C, ? super Void, ? extends T> maximum;
   private final boolean includeMinimum;
   private final boolean includeMaximum;
 
   @Override
-  protected Reporter<C, Comparable<T>, Boolean> newInstance(final S scope) {
+  protected Reporter<C, Comparable<T>, Boolean> newInstance(final Scope scope) {
     return new Between<>(
       resolve(minimum, scope).get(),
       resolve(maximum, scope).get(),

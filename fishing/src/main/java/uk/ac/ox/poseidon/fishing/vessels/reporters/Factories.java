@@ -31,7 +31,6 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.trips.LastFishingTripStart;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
@@ -53,7 +52,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CurrentCell}
    * @see CurrentCell
    */
@@ -67,14 +66,17 @@ public final class Factories {
    *         {@link AccessibleWaterCells}
    * @see AccessibleWaterCells
    */
-  public static <S extends Scope> AccessibleWaterCellsFactory<S> accessibleWaterCells(
-    final Factory<? super S, ? extends GridPathFinder> pathFinder
+  public static AccessibleWaterCellsFactory accessibleWaterCells(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends GridPathFinder
+    > pathFinder
   ) {
-    return new AccessibleWaterCellsFactory<>(pathFinder);
+    return new AccessibleWaterCellsFactory(pathFinder);
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link HomePort}
    * @see HomePort
    */
@@ -83,7 +85,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CurrentTripDestination}
    * @see CurrentTripDestination
    */
@@ -92,16 +94,16 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CurrentTimeAtSea}
    * @see CurrentTimeAtSea
    */
   public static CurrentTimeAtSeaFactory currentTimeAtSea() {
-    return new CurrentTimeAtSeaFactory();
+    return new CurrentTimeAtSeaFactory(clock());
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CurrentTripStartDateTime}
    * @see CurrentTripStartDateTime
    */
@@ -110,7 +112,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link VesselEventManager}
    * @see VesselEventManager
    */
@@ -119,7 +121,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link CurrentTripEventManager}
    * @see CurrentTripEventManager
    */
@@ -128,7 +130,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link VesselIsPresent}
    * @see VesselIsPresent
    */
@@ -157,8 +159,8 @@ public final class Factories {
    *         {@link CurrentPortStayStartDateTime}
    * @see CurrentPortStayStartDateTime
    */
-  public static <S extends Scope> CurrentPortStayStartDateTimeFactory<S> currentPortStayStartDateTime() {
-    return new CurrentPortStayStartDateTimeFactory<>();
+  public static CurrentPortStayStartDateTimeFactory currentPortStayStartDateTime() {
+    return new CurrentPortStayStartDateTimeFactory();
   }
 
   /**
@@ -168,10 +170,10 @@ public final class Factories {
    *         {@link VesselIsDockedAt}
    * @see VesselIsDockedAt
    */
-  public static <S extends Scope> VesselIsDockedAtFactory<S> vesselIsDockedAt(
-    final ReporterFactory<? super S, ? super Vessel, ? super Void, Port> port
+  public static VesselIsDockedAtFactory vesselIsDockedAt(
+    final ReporterFactory<? super Vessel, ? super Void, Port> port
   ) {
-    return new VesselIsDockedAtFactory<>(port);
+    return new VesselIsDockedAtFactory(port);
   }
 
   /**
@@ -184,12 +186,7 @@ public final class Factories {
    */
   public static VesselHoldIsFilledToFactory vesselHoldIsFilledTo(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
-    final ReporterFactory<
-      ? super SimulationScope<?>,
-      ? super Vessel,
-      ? super Void,
-      Double
-    > proportion
+    final ReporterFactory<? super Vessel, ? super Void, Double> proportion
   ) {
     return new VesselHoldIsFilledToFactory(hold, proportion);
   }
@@ -220,7 +217,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TotalTimeAtSea}
    * @see TotalTimeAtSea
    */
@@ -229,7 +226,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TotalTimeFished}
    * @see TotalTimeFished
    */
@@ -245,22 +242,13 @@ public final class Factories {
    *         {@link TimeCost}, the cost of a finished trip's {@code time}
    * @see TimeCostFactory
    */
-  public static <S extends Scope, T extends Trip> TimeCostFactory<
-    S,
-    T
-  > timeCost(
+  public static <T extends Trip> TimeCostFactory<T> timeCost(
     final ReporterFactory<
-      ? super S,
       ? super Vessel,
       ? super Void,
       ? extends Money
     > hourlyRate,
-    final ReporterFactory<
-      ? super S,
-      ? super Vessel,
-      ? super T,
-      ? extends Duration
-    > time
+    final ReporterFactory<? super Vessel, ? super T, ? extends Duration> time
   ) {
     return new TimeCostFactory<>(hourlyRate, time);
   }
@@ -270,9 +258,8 @@ public final class Factories {
    * @return the cost of a finished trip's {@linkplain #totalTimeAtSea() time at
    *         sea}, by {@link #timeCost}
    */
-  public static <S extends Scope> TimeCostFactory<S, Trip> timeAtSeaCost(
+  public static TimeCostFactory<Trip> timeAtSeaCost(
     final ReporterFactory<
-      ? super S,
       ? super Vessel,
       ? super Void,
       ? extends Money
@@ -286,8 +273,8 @@ public final class Factories {
    * @return the same as {@link #timeAtSeaCost(ReporterFactory)}, over a constant
    *         {@code hourlyRate}
    */
-  public static <S extends Scope> TimeCostFactory<S, Trip> timeAtSeaCost(
-    final Factory<? super S, ? extends Money> hourlyRate
+  public static TimeCostFactory<Trip> timeAtSeaCost(
+    final Factory<? super SimulationScope<?>, ? extends Money> hourlyRate
   ) {
     return timeAtSeaCost(constant(hourlyRate));
   }
@@ -297,12 +284,8 @@ public final class Factories {
    * @return the cost of a finished fishing trip's
    *         {@linkplain #totalTimeFished() time fished}, by {@link #timeCost}
    */
-  public static <S extends Scope> TimeCostFactory<
-    S,
-    FishingTrip
-  > timeFishedCost(
+  public static TimeCostFactory<FishingTrip> timeFishedCost(
     final ReporterFactory<
-      ? super S,
       ? super Vessel,
       ? super Void,
       ? extends Money
@@ -316,17 +299,16 @@ public final class Factories {
    * @return the same as {@link #timeFishedCost(ReporterFactory)}, over a
    *         constant {@code hourlyRate}
    */
-  public static <S extends Scope> TimeCostFactory<
-    S,
-    FishingTrip
-  > timeFishedCost(final Factory<? super S, ? extends Money> hourlyRate) {
+  public static TimeCostFactory<FishingTrip> timeFishedCost(
+    final Factory<? super SimulationScope<?>, ? extends Money> hourlyRate
+  ) {
     return timeFishedCost(constant(hourlyRate));
   }
 
   /**
    * @param propertyPath the dotted path of properties to follow from the
    *                     vessel, e.g. {@code "id"} for the vessel's id
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link uk.ac.ox.poseidon.core.functions.ContextProperty} of a vessel
    * @see VesselPropertyFactory
    */

@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,6 +32,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
@@ -46,27 +45,29 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DestinationAtCoordinateFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Cell>>
-  implements ReporterFactory<S, C, Object, Cell>
-{
+public class DestinationAtCoordinateFactory<C> extends ReporterFactory<
+  C,
+  Object,
+  Cell
+> {
 
-  private final Factory<? super S, ? extends ModelGrid> modelGrid;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends ModelGrid
+  > modelGrid;
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super Void,
     ? extends Double
   > longitude;
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super Void,
     ? extends Double
   > latitude;
 
   @Override
-  protected Reporter<C, Object, Cell> newInstance(final S scope) {
+  protected Reporter<C, Object, Cell> newInstance(final Scope scope) {
     return new DestinationAtCoordinate<>(
       resolve(modelGrid, scope).get(),
       resolve(longitude, scope).get(),

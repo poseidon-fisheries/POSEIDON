@@ -60,13 +60,11 @@ public class NearbyCellPickerFactory<A> extends AgentLevelFactory<
     ? extends GridPathFinder
   > pathFinder;
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super Cell,
     Boolean
   > cellEligibilityCriterion;
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super Void,
     Integer
@@ -77,7 +75,6 @@ public class NearbyCellPickerFactory<A> extends AgentLevelFactory<
    * to limit the work of finding an eligible cell on a large grid.
    */
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super Void,
     Integer

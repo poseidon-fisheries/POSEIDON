@@ -57,7 +57,6 @@ public class FixedRateDiscardingFactory
   > species;
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Species,
     Double

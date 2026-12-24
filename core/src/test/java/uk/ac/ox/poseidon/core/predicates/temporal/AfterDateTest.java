@@ -31,13 +31,12 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 class AfterDateTest {
 
   private static final LocalDate REFERENCE = LocalDate.of(2025, 6, 15);
 
-  private final ReporterFactory<Scope, Object, Object, LocalDate> reference =
+  private final ReporterFactory<Object, Object, LocalDate> reference =
     globalReporter((context, _) -> REFERENCE);
 
   private final AfterDate<Object> predicate = new AfterDate<>(

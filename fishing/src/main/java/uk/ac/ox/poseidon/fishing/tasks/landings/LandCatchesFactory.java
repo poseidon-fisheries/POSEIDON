@@ -56,7 +56,6 @@ public class LandCatchesFactory extends TaskFactory<LandCatches> {
     ? extends Hold
   > hold;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Duration

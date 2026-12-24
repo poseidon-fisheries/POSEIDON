@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
-import java.util.function.Predicate;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.geography.Coordinate;
@@ -33,19 +32,24 @@ import uk.ac.ox.poseidon.regulations.SpatialAction;
  * satisfies {@code coordinatePredicate}. Contrast with
  * {@link ActionCellPredicate}, which tests against grid cells rather than raw
  * coordinates.
+ *
+ * @param <C> the type of the context, which is passed on
  */
 @RequiredArgsConstructor
-public class ActionCoordinatePredicate
-  implements Reporter<Object, SpatialAction<?>, Boolean>
-{
+public class ActionCoordinatePredicate<C> implements
+  Reporter<C, SpatialAction<?>, Boolean> {
 
-  private final Predicate<Coordinate> coordinatePredicate;
+  private final Reporter<
+    ? super C,
+    ? super Coordinate,
+    Boolean
+  > coordinatePredicate;
 
   @Override
-  public Boolean apply(final Object context, final SpatialAction<?> action) {
+  public Boolean apply(final C context, final SpatialAction<?> action) {
     return (
-      coordinatePredicate.test(action.getStartCoordinate()) ||
-      coordinatePredicate.test(action.getEndCoordinate())
+      coordinatePredicate.apply(context, action.getStartCoordinate()) ||
+      coordinatePredicate.apply(context, action.getEndCoordinate())
     );
   }
 }

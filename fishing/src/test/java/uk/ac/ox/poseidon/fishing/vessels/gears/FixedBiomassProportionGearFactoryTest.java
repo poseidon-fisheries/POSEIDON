@@ -42,7 +42,6 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -65,10 +64,10 @@ class FixedBiomassProportionGearFactoryTest {
   @Test
   void readsLiveFishingEventDurationIndependentlyOfItsExpectedDuration() {
     when(vessel.getAttributes()).thenReturn(Map.of("set_hours", 1L));
-    final ReporterFactory<Scope, Vessel, Object, Duration> duration =
-      globalReporter((vessel, _) ->
+    final ReporterFactory<Vessel, Object, Duration> duration = globalReporter(
+      (vessel, _) ->
         Duration.ofHours((long) vessel.getAttributes().get("set_hours"))
-      );
+    );
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(2, KILOGRAM),
@@ -112,8 +111,9 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void resolvesMinimumCatchThreshold() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration =
-      globalReporter((context, _) -> Duration.ofHours(1));
+    final ReporterFactory<Object, Object, Duration> duration = globalReporter(
+      (context, _) -> Duration.ofHours(1)
+    );
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(2, KILOGRAM),
@@ -130,8 +130,9 @@ class FixedBiomassProportionGearFactoryTest {
 
   @Test
   void rejectsNegativeThreshold() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration =
-      globalReporter((context, _) -> Duration.ofHours(1));
+    final ReporterFactory<Object, Object, Duration> duration = globalReporter(
+      (context, _) -> Duration.ofHours(1)
+    );
     final var factory = Factories.fixedBiomassProportionGear(
       0.25,
       massOf(-1, KILOGRAM),

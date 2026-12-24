@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.geography.allocators;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import uk.ac.ox.poseidon.core.ContextLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -43,24 +42,19 @@ public final class Factories {
    * @param delegateAllocator factory for the allocator to delegate to for
    *                          matching cells
    * @param cellPredicate     factory for the predicate deciding which cells are
-   *                          allocated to
-   * @return a {@link ContextLevelFactory} for a
+   *                          allocated to, asked with a void context
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link FilteredAllocator}
    * @see FilteredAllocator
    */
-  public static <X> FilteredAllocatorFactory<X> filteredAllocator(
+  public static FilteredAllocatorFactory filteredAllocator(
     final Factory<
-      ? super SimulationScope<X>,
+      ? super SimulationScope<Void>,
       ? extends Allocator
     > delegateAllocator,
-    final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
-      ? super Cell,
-      Boolean
-    > cellPredicate
+    final ReporterFactory<? super Void, ? super Cell, Boolean> cellPredicate
   ) {
-    return new FilteredAllocatorFactory<>(delegateAllocator, cellPredicate);
+    return new FilteredAllocatorFactory(delegateAllocator, cellPredicate);
   }
 
   /**
@@ -71,12 +65,7 @@ public final class Factories {
    * @see SupplierAllocator
    */
   public static SupplierAllocatorFactory supplierAllocator(
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super Void,
-      Double
-    > weightSupplier
+    final ReporterFactory<? super Void, ? super Void, Double> weightSupplier
   ) {
     return new SupplierAllocatorFactory(weightSupplier);
   }

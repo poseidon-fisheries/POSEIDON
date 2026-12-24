@@ -41,7 +41,6 @@ import tech.tablesaw.api.IntColumn;
 import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 class TableMappingsTest {
 
@@ -184,8 +183,9 @@ class TableMappingsTest {
     final var table = tableFromCsvString("key,value\nA,0.0\nB,2.5\n");
     final var rowKey = multiStringKeyFromRow("key");
     final var rowValue = doubleFromRow("value");
-    final ReporterFactory<Scope, String, String, String> mappingKey =
-      globalReporter((context, item) -> context + item);
+    final ReporterFactory<String, String, String> mappingKey = globalReporter(
+      (context, item) -> context + item
+    );
     final var mappingLookup = resolve(
       tableLookup(mappingKey, table, rowKey, rowValue),
       GLOBAL_SCOPE

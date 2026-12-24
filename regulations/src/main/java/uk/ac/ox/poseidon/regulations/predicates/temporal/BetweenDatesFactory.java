@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.temporal;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -35,6 +33,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
 /**
@@ -46,17 +45,22 @@ import uk.ac.ox.poseidon.regulations.TemporalAction;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class BetweenDatesFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Object, TemporalAction<?>, Boolean>>
-  implements ReporterFactory<S, Object, TemporalAction<?>, Boolean>
+public class BetweenDatesFactory
+  extends ReporterFactory<Object, TemporalAction<?>, Boolean>
 {
 
-  private final Factory<? super S, ? extends LocalDate> startDate;
-  private final Factory<? super S, ? extends LocalDate> endDate;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends LocalDate
+  > startDate;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends LocalDate
+  > endDate;
 
   @Override
   protected Reporter<Object, TemporalAction<?>, Boolean> newInstance(
-    final S scope
+    final Scope scope
   ) {
     return new BetweenDates(
       resolve(startDate, scope).get(),

@@ -59,14 +59,12 @@ public class MakeFishingTripFactory
    */
   public MakeFishingTripFactory(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
     > initialDestinationSupplier,
     final ImmutableList<
       ? extends ReporterFactory<
-        ? super AgentScope<Vessel>,
         ? super Vessel,
         ? super FishingTrip,
         ? extends Money

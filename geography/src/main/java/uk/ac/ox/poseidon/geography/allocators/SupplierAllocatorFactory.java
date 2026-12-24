@@ -47,7 +47,6 @@ public class SupplierAllocatorFactory
 {
 
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super Void,
     Double

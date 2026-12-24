@@ -118,12 +118,7 @@ public final class Factories {
       ? extends Collection<Cell>
     > cells,
     final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super Cell,
-      ? extends String
-    > code
+    final ReporterFactory<? super Void, ? super Cell, ? extends String> code
   ) {
     return new PortsFromCellsFactory(cells, modelGrid, code);
   }
@@ -146,12 +141,7 @@ public final class Factories {
       ? super SimulationScope<?>,
       ? extends BathymetricGrid
     > bathymetricGrid,
-    final ReporterFactory<
-      ? super SimulationScope<?>,
-      ? super Void,
-      ? super Cell,
-      ? extends String
-    > code,
+    final ReporterFactory<? super Void, ? super Cell, ? extends String> code,
     final int numberOfPorts,
     final int minimumAdjacentWaterTiles
   ) {

@@ -40,11 +40,11 @@ import uk.ac.ox.poseidon.core.Scope;
 class FactoriesTest {
 
   private final Factory<Scope, Double> thresholdFactory = globally(1.5);
-  private final ReporterFactory<Scope, Object, Object, Double> thresholdValue =
+  private final ReporterFactory<Object, Object, Double> thresholdValue =
     globalReporter((context, _) -> 1.5);
-  private final ReporterFactory<Scope, Object, Object, Double> minimum =
+  private final ReporterFactory<Object, Object, Double> minimum =
     globalReporter((context, _) -> 1.0);
-  private final ReporterFactory<Scope, Object, Object, Double> maximum =
+  private final ReporterFactory<Object, Object, Double> maximum =
     globalReporter((context, _) -> 2.0);
 
   @Test

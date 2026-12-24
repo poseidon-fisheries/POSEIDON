@@ -10,13 +10,14 @@ writing factories and scenarios are in `architecture.md`.
 or the global factory according to the factory's level, and each holds one
 `Components`; a global factory's own is locked, since simulations may reach it
 at once. The same factory object given to several inputs shares its component at
-that level: one hold per vessel, one market grid per simulation. A copy made by
-derivation builds its own, so two things take two variables. A variable given to
-a factory means its owner's component, or, in a reporter, that of the vessel the
-reporter is asked about (see "Vessel components"). A `Components` keeps one
-stack of the teardowns registered by its owner's builds and runs it in reverse
-order when its owner ends; nothing is dropped earlier, so teardowns are not
-tracked per component.
+that level: one hold per vessel, one market grid per simulation. A reporter is
+never a vessel's: one serves every vessel of a run, or every run when none of
+its inputs is a run's. A copy made by derivation builds its own, so two things
+take two variables. A variable given to a factory means its owner's component,
+or, in a reporter, that of the vessel the reporter is asked about (see "Vessel
+components"). A `Components` keeps one stack of the teardowns registered by its
+owner's builds and runs it in reverse order when its owner ends; nothing is
+dropped earlier, so teardowns are not tracked per component.
 
 ## Levels and scopes
 
@@ -34,6 +35,10 @@ resolve it (S) and the scope its build receives (B), which `newInstance` takes.
 | `AgentLevelFactory<A, C>`   | `AgentScope<? extends A>`      | `AgentScope<A>`         | once per agent                          |
 | `ContextLevelFactory<X, C>` | `SimulationScope<? extends X>` | `SimulationScope<X>`    | once per context of the asking scope    |
 | `DerivedLevelFactory<S, C>` | `S`                            | `S`                     | at the narrowest of its inputs' levels  |
+| `ReporterFactory<C, T, R>`  | `Scope`                        | `Scope`                 | once per simulation, or as global       |
+
+In the last row, `C` is the type of the context the reporter is asked about, not
+of the component, which is a `Reporter<C, T, R>`.
 
 `SimulationScope<X>` takes the context type of the components built in it: the
 simulation's own scope, and `SchedulingScope`, have `Void`, and an
@@ -47,34 +52,33 @@ the narrowest of its inputs'. A `ComponentSelector` is not a factory and has no
 level of its own; where core needs one, it counts as agent level, since its
 selection reads each agent's attributes, so a derived factory over a selector is
 held per vessel while each entry is held at its own level. A factory holding a
-contextualising input, at any depth, is built in the scope it is asked in, so
-that `filteredAllocator(«nearHome»)` in a vessel's scope needs that vessel even
-when `homePort()` is global.
+contextualising input, at any depth, is built in the scope it is asked in.
 
-A `SharedReporterFactory` is a derived factory for a reporter. Its build
-receives a plain `Scope`, and its own `resolve` takes only an input that is
-every run's or one run's, and refuses any other when the reporter is built. A
-property typed on an `AgentScope` is not an input: the reporter looks it up on
-the agent it is asked about (see "Vessel components"), so it does not count
-towards the level: `travelTimeToCell(engine, pathLengthCalculator)` has the
-level of its path-length calculator, though each vessel has its own engine.
+`ReporterFactory` is the derived factory that every reporter's factory extends.
+Its build receives a plain `Scope`, never a vessel's, so a reporter cannot keep
+one vessel's component. Its own `resolve` takes only an input that is every
+run's or one run's, and refuses any other when the reporter is built. A property
+typed on an `AgentScope` is not an input: the reporter looks it up on the agent
+it is asked about (see "Vessel components"), so it does not count towards the
+level: `travelTimeToCell(engine, pathLengthCalculator)` has the level of its
+path-length calculator, though each vessel has its own engine.
 
 Components are obtained through `resolve`; `ComponentFactory.get(scope)` is
 package-private and called only by `Components` and core's scope code.
 `resolve(input, scope)` finds or builds the component for the scope's owner at
-the input's level and returns it as a `Supplier`: constant for a fixed input,
-reading the current selection for a varying one. The compiler checks the input's
+the input's level and returns it as a `Supplier`: constant for a factory,
+reading the current selection for a selector. The compiler checks the input's
 scope type against the scope's; `resolve` checks the level again at run time,
 since derived levels are known only then, and rejects a source that is neither a
 `ComponentFactory` nor a `ComponentSelector`. A scope wider than the factory's
 level is refused, and a narrower one is widened by constructing a scope of
 exactly that level over the same owners, so a build receives nothing a narrower
 scope offers, and its registrations go to the `Components` that hold its
-product. A fixed input's value needed during a build is
-`resolve(input, scope).get()`. A varying input's `get()` while a build is
-running on the calling thread throws, naming the reader and the selector: read
-on use instead, so that a component follows the selection. The check is per
-thread, since calibration runs simulations in parallel.
+product. The value of a factory's component needed during a build is
+`resolve(input, scope).get()`. A selector's `get()` while a build is running on
+the calling thread throws, naming the reader and the selector: read on use
+instead, so that a component follows the selection. The check is per thread,
+since calibration runs simulations in parallel.
 
 ## Simulations
 

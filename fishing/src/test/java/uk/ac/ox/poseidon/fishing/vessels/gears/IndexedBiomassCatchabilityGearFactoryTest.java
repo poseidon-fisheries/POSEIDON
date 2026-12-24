@@ -64,8 +64,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void expectsTheDurationItIsGivenBesideAVaryingOne() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration =
-      globalReporter((context, _) -> Duration.ofHours(1));
+    final ReporterFactory<Object, Object, Duration> duration = globalReporter(
+      (context, _) -> Duration.ofHours(1)
+    );
     final Factory<Scope, Collection<? extends Species>> species = globally(
       List.of(new Species("COD", "adult", "Cod"))
     );
@@ -108,8 +109,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void appliesFunctionPerSpecies() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration =
-      globalReporter((context, _) -> Duration.ofHours(1));
+    final ReporterFactory<Object, Object, Duration> duration = globalReporter(
+      (context, _) -> Duration.ofHours(1)
+    );
     final Factory<Scope, Collection<? extends Species>> species = globally(
       List.of(new Species("COD", "adult", "Cod"))
     );
@@ -126,8 +128,9 @@ class IndexedBiomassCatchabilityGearFactoryTest {
 
   @Test
   void rejectsOutOfRangeProportions() {
-    final ReporterFactory<Scope, Object, Object, Duration> duration =
-      globalReporter((context, _) -> Duration.ofHours(1));
+    final ReporterFactory<Object, Object, Duration> duration = globalReporter(
+      (context, _) -> Duration.ofHours(1)
+    );
     final Factory<Scope, Collection<? extends Species>> species = globally(
       List.of(new Species("COD", "adult", "Cod"))
     );

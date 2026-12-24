@@ -33,7 +33,6 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
 
 /**
@@ -44,11 +43,12 @@ import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
 class IntervalLabelFactoryTest {
 
   /** The input, a number, as the number to place. */
-  private final ReporterFactory<Scope, Object, Double, Double> number =
-    globalReporter((context, n) -> n);
+  private final ReporterFactory<Object, Double, Double> number = globalReporter(
+    (context, n) -> n
+  );
 
   /** The length of the context, a string, as the number to place. */
-  private final ReporterFactory<Scope, String, Object, Double> contextLength =
+  private final ReporterFactory<String, Object, Double> contextLength =
     globalReporter((context, _) -> (double) context.length());
 
   private Reporter<Object, Double, String> threeIntervals() {
@@ -154,9 +154,7 @@ class IntervalLabelFactoryTest {
   void noIntervalsIsRejected() {
     assertThatThrownBy(() ->
       resolve(
-        IntervalLabelFactory.<Scope, Object, Double>builder()
-          .number(number)
-          .build(),
+        IntervalLabelFactory.<Object, Double>builder().number(number).build(),
         GLOBAL_SCOPE
       ).get()
     ).isInstanceOf(IllegalArgumentException.class);

@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -38,6 +36,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of
@@ -49,23 +48,25 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class NextOccurrenceAfterFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, LocalDateTime>>
-  implements ReporterFactory<S, C, Object, LocalDateTime>
-{
+public class NextOccurrenceAfterFactory<C> extends ReporterFactory<
+  C,
+  Object,
+  LocalDateTime
+> {
 
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super Void,
     LocalDateTime
   > referenceDateTime;
 
   @Singular
-  private final ImmutableList<Factory<? super S, ? extends LocalTime>> times;
+  private final ImmutableList<
+    Factory<? super SimulationScope<?>, ? extends LocalTime>
+  > times;
 
   @Override
-  protected Reporter<C, Object, LocalDateTime> newInstance(final S scope) {
+  protected Reporter<C, Object, LocalDateTime> newInstance(final Scope scope) {
     return new NextOccurrenceAfter<>(
       resolve(referenceDateTime, scope).get(),
       times

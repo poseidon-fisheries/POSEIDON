@@ -65,7 +65,6 @@ public class FixedBiomassProportionGearFactory
     ? extends Quantity<Mass>
   > minimumCatchThreshold;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Duration

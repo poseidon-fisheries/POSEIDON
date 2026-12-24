@@ -27,14 +27,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.HasAttributes;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link DoubleAttribute}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link DoubleAttribute}, built
  * via {@link Factories#doubleAttribute}.
  */
 @Getter
@@ -43,8 +43,7 @@ import uk.ac.ox.poseidon.core.Scope;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DoubleAttributeFactory
-  extends GlobalLevelFactory<Reporter<HasAttributes, Object, Double>>
-  implements ReporterFactory<Scope, HasAttributes, Object, Double>
+  extends ReporterFactory<HasAttributes, Object, Double>
 {
 
   private final String name;

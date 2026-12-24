@@ -28,33 +28,32 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link PrefixedId}, built via
- * {@link Factories#prefixedId(String)}. Its counter is the simulation's: every
- * consumer given the same factory draws from the same sequence.
+ * A {@link DerivedLevelFactory} counterpart of {@link PrefixedId}, built via
+ * {@link Factories#prefixedId(String)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PrefixedIdFactory
-  extends SimulationLevelFactory<Reporter<Object, Object, String>>
-  implements ReporterFactory<SimulationScope<?>, Object, Object, String>
-{
+public class PrefixedIdFactory extends ReporterFactory<Object, Object, String> {
 
   @NonNull
-  private final String prefix;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends IdSequence
+  > idSequence;
 
   @Override
-  protected Reporter<Object, Object, String> newInstance(
-    final SimulationScope<Void> scope
-  ) {
-    return new PrefixedId(prefix);
+  protected Reporter<Object, Object, String> newInstance(final Scope scope) {
+    return new PrefixedId(resolve(idSequence, scope).get());
   }
 }

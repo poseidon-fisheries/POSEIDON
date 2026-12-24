@@ -35,6 +35,7 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -66,7 +67,6 @@ public final class Factories {
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Duration
@@ -110,7 +110,6 @@ public final class Factories {
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Duration
@@ -149,7 +148,6 @@ public final class Factories {
    */
   public static IndexedBiomassCatchabilityGearFactory indexedBiomassCatchabilityGear(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       Duration
@@ -163,7 +161,6 @@ public final class Factories {
       ? extends Collection<? extends Species>
     > species,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Species,
       Double
@@ -201,7 +198,7 @@ public final class Factories {
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final Factory<
-      ? super AgentScope<Vessel>,
+      ? super SimulationScope<?>,
       ? extends Duration
     > fishingEventDuration,
     final Factory<
@@ -237,7 +234,7 @@ public final class Factories {
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final Factory<
-      ? super AgentScope<Vessel>,
+      ? super SimulationScope<?>,
       ? extends Duration
     > fishingEventDuration,
     final Factory<
@@ -268,7 +265,7 @@ public final class Factories {
    */
   public static IndexedBiomassCatchabilityGearFactory indexedBiomassCatchabilityGear(
     final Factory<
-      ? super AgentScope<Vessel>,
+      ? super SimulationScope<?>,
       ? extends Duration
     > fishingEventDuration,
     final Factory<
@@ -276,7 +273,6 @@ public final class Factories {
       ? extends Collection<? extends Species>
     > species,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Species,
       Double

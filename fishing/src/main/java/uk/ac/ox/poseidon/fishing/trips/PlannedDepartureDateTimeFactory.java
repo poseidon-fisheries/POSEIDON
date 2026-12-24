@@ -33,8 +33,8 @@ import uk.ac.ox.poseidon.core.Agent;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SharedReporterFactory;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of
@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.core.SharedReporterFactory;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PlannedDepartureDateTimeFactory<C extends Agent> extends SharedReporterFactory<
+public class PlannedDepartureDateTimeFactory<C extends Agent> extends ReporterFactory<
   C,
   Object,
   LocalDateTime

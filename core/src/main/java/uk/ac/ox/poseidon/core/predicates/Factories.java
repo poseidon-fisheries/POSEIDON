@@ -31,7 +31,7 @@ import java.util.Collection;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for yes/no reporters testing a subject against a reference.
@@ -48,16 +48,11 @@ public final class Factories {
    *         predicate of the subject
    * @see Condition
    */
-  public static <S extends Scope, C, T, U> ConditionFactory<
-    S,
-    C,
-    T,
-    U
-  > condition(
-    final ReporterFactory<? super S, ? super C, ? super T, ? extends U> subject,
-    final ReporterFactory<? super S, ? super C, ? super U, Boolean> predicate
+  public static <C, T, U> ConditionFactory<C, T, U> condition(
+    final ReporterFactory<? super C, ? super T, ? extends U> subject,
+    final ReporterFactory<? super C, ? super U, Boolean> predicate
   ) {
-    return new ConditionFactory<S, C, T, U>(subject, predicate);
+    return new ConditionFactory<C, T, U>(subject, predicate);
   }
 
   /**
@@ -65,9 +60,7 @@ public final class Factories {
    * @return a {@link DerivedLevelFactory} for a {@link Contains} predicate
    * @see Contains
    */
-  public static <S extends Scope> ContainsFactory<S, Object, String> contains(
-    final String value
-  ) {
+  public static ContainsFactory<Object, String> contains(final String value) {
     return contains(constant(value));
   }
 
@@ -76,8 +69,8 @@ public final class Factories {
    * @return a {@link DerivedLevelFactory} for a {@link Contains} predicate
    * @see Contains
    */
-  public static <S extends Scope, C, E> ContainsFactory<S, C, E> contains(
-    final ReporterFactory<? super S, ? super C, ? super Void, ? extends E> value
+  public static <C, E> ContainsFactory<C, E> contains(
+    final ReporterFactory<? super C, ? super Void, ? extends E> value
   ) {
     return new ContainsFactory<>(value);
   }
@@ -88,9 +81,7 @@ public final class Factories {
    *         given literal reference
    * @see Equal
    */
-  public static <S extends Scope> EqualFactory<S, Object, String> equal(
-    final String reference
-  ) {
+  public static EqualFactory<Object, String> equal(final String reference) {
     return equal(constant(reference));
   }
 
@@ -100,13 +91,8 @@ public final class Factories {
    *         resolved reference
    * @see Equal
    */
-  public static <S extends Scope, C, T> EqualFactory<S, C, T> equal(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends T
-    > reference
+  public static <C, T> EqualFactory<C, T> equal(
+    final ReporterFactory<? super C, ? super Void, ? extends T> reference
   ) {
     return new EqualFactory<>(reference);
   }
@@ -118,9 +104,8 @@ public final class Factories {
    *         resolved collection
    * @see In
    */
-  public static <S extends Scope, C, T> InFactory<S, C, T> in(
+  public static <C, T> InFactory<C, T> in(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super Void,
       ? extends Collection<? extends T>
@@ -134,8 +119,11 @@ public final class Factories {
    * @return the same as {@link #in(ReporterFactory)}, over a constant
    *         {@code members}
    */
-  public static <S extends Scope, T> InFactory<S, Object, T> in(
-    final Factory<? super S, ? extends Collection<? extends T>> members
+  public static <T> InFactory<Object, T> in(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends Collection<? extends T>
+    > members
   ) {
     return in(constant(members));
   }
@@ -146,7 +134,7 @@ public final class Factories {
    * @return the same as {@link #in(Factory)}, over the given members
    */
   @SafeVarargs
-  public static <S extends Scope, E extends Enum<E>> InFactory<S, Object, E> in(
+  public static <E extends Enum<E>> InFactory<Object, E> in(
     final E firstMember,
     final E... otherMembers
   ) {
@@ -160,7 +148,7 @@ public final class Factories {
    * @param otherMembers further values the tested value may equal
    * @return the same as {@link #in(Factory)}, over the given members
    */
-  public static <S extends Scope> InFactory<S, Object, String> in(
+  public static InFactory<Object, String> in(
     final String firstMember,
     final String... otherMembers
   ) {
@@ -174,7 +162,7 @@ public final class Factories {
    * @param otherMembers further values the tested value may equal
    * @return the same as {@link #in(Factory)}, over the given members
    */
-  public static <S extends Scope> InFactory<S, Object, Integer> in(
+  public static InFactory<Object, Integer> in(
     final Integer firstMember,
     final Integer... otherMembers
   ) {
@@ -188,7 +176,7 @@ public final class Factories {
    * @param otherMembers further values the tested value may equal
    * @return the same as {@link #in(Factory)}, over the given members
    */
-  public static <S extends Scope> InFactory<S, Object, Double> in(
+  public static InFactory<Object, Double> in(
     final Double firstMember,
     final Double... otherMembers
   ) {

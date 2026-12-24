@@ -110,7 +110,6 @@ public final class Factories {
       ? extends VesselSpecification
     > vesselSpecification,
     final ReporterFactory<
-      ? super SimulationScope<Void>,
       ? super Void,
       ? super Port,
       ? extends String
@@ -198,7 +197,6 @@ public final class Factories {
   @SafeVarargs
   public static MakeTripFactory makeTrip(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
@@ -229,13 +227,11 @@ public final class Factories {
   @SafeVarargs
   public static MakeTripFactory makeTrip(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
     > initialDestinationSupplier,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Trip,
       ? extends Money
@@ -266,18 +262,12 @@ public final class Factories {
   @SafeVarargs
   public static MakeTripFactory makeTrip(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
     > initialDestinationSupplier,
     final List<
-      ? extends ReporterFactory<
-        ? super AgentScope<Vessel>,
-        ? super Vessel,
-        ? super Trip,
-        ? extends Money
-      >
+      ? extends ReporterFactory<? super Vessel, ? super Trip, ? extends Money>
     > tripCosts,
     final Factory<
       ? super AgentScope<Vessel>,
@@ -303,7 +293,6 @@ public final class Factories {
   @SafeVarargs
   public static MakeFishingTripFactory makeFishingTrip(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
@@ -334,13 +323,11 @@ public final class Factories {
   @SafeVarargs
   public static MakeFishingTripFactory makeFishingTrip(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
     > initialDestinationSupplier,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Trip,
       ? extends Money
@@ -371,14 +358,12 @@ public final class Factories {
   @SafeVarargs
   public static MakeFishingTripFactory makeFishingTrip(
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
     > initialDestinationSupplier,
     final List<
       ? extends ReporterFactory<
-        ? super AgentScope<Vessel>,
         ? super Vessel,
         ? super FishingTrip,
         ? extends Money

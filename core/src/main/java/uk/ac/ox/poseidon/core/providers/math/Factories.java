@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.core.providers.math;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * Factories for reporters of numbers computed from the results of two other
@@ -45,9 +44,9 @@ public final class Factories {
    *         {@link MaxDouble}
    * @see MaxDouble
    */
-  public static <S extends Scope, C> MaxDoubleFactory<S, C> maxDouble(
-    final ReporterFactory<? super S, ? super C, ? super Void, Double> a,
-    final ReporterFactory<? super S, ? super C, ? super Void, Double> b
+  public static <C> MaxDoubleFactory<C> maxDouble(
+    final ReporterFactory<? super C, ? super Void, Double> a,
+    final ReporterFactory<? super C, ? super Void, Double> b
   ) {
     return new MaxDoubleFactory<>(a, b);
   }
@@ -58,8 +57,8 @@ public final class Factories {
    * @return the same as {@link #maxDouble(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
-  public static <S extends Scope, C> MaxDoubleFactory<S, C> maxDouble(
-    final ReporterFactory<? super S, ? super C, ? super Void, Double> a,
+  public static <C> MaxDoubleFactory<C> maxDouble(
+    final ReporterFactory<? super C, ? super Void, Double> a,
     final double b
   ) {
     return maxDouble(a, constant(b));
@@ -72,9 +71,9 @@ public final class Factories {
    *         {@link MaxInt}
    * @see MaxInt
    */
-  public static <S extends Scope, C> MaxIntFactory<S, C> maxInt(
-    final ReporterFactory<? super S, ? super C, ? super Void, Integer> a,
-    final ReporterFactory<? super S, ? super C, ? super Void, Integer> b
+  public static <C> MaxIntFactory<C> maxInt(
+    final ReporterFactory<? super C, ? super Void, Integer> a,
+    final ReporterFactory<? super C, ? super Void, Integer> b
   ) {
     return new MaxIntFactory<>(a, b);
   }
@@ -86,9 +85,9 @@ public final class Factories {
    *         {@link MinDouble}
    * @see MinDouble
    */
-  public static <S extends Scope, C> MinDoubleFactory<S, C> minDouble(
-    final ReporterFactory<? super S, ? super C, ? super Void, Double> a,
-    final ReporterFactory<? super S, ? super C, ? super Void, Double> b
+  public static <C> MinDoubleFactory<C> minDouble(
+    final ReporterFactory<? super C, ? super Void, Double> a,
+    final ReporterFactory<? super C, ? super Void, Double> b
   ) {
     return new MinDoubleFactory<>(a, b);
   }
@@ -99,8 +98,8 @@ public final class Factories {
    * @return the same as {@link #minDouble(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
-  public static <S extends Scope, C> MinDoubleFactory<S, C> minDouble(
-    final ReporterFactory<? super S, ? super C, ? super Void, Double> a,
+  public static <C> MinDoubleFactory<C> minDouble(
+    final ReporterFactory<? super C, ? super Void, Double> a,
     final double b
   ) {
     return minDouble(a, constant(b));
@@ -113,9 +112,9 @@ public final class Factories {
    *         {@link MinInt}
    * @see MinInt
    */
-  public static <S extends Scope, C> MinIntFactory<S, C> minInt(
-    final ReporterFactory<? super S, ? super C, ? super Void, Integer> a,
-    final ReporterFactory<? super S, ? super C, ? super Void, Integer> b
+  public static <C> MinIntFactory<C> minInt(
+    final ReporterFactory<? super C, ? super Void, Integer> a,
+    final ReporterFactory<? super C, ? super Void, Integer> b
   ) {
     return new MinIntFactory<>(a, b);
   }
@@ -126,8 +125,8 @@ public final class Factories {
    * @return the same as {@link #maxInt(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
-  public static <S extends Scope, C> MaxIntFactory<S, C> maxInt(
-    final ReporterFactory<? super S, ? super C, ? super Void, Integer> a,
+  public static <C> MaxIntFactory<C> maxInt(
+    final ReporterFactory<? super C, ? super Void, Integer> a,
     final int b
   ) {
     return maxInt(a, constant(b));
@@ -139,8 +138,8 @@ public final class Factories {
    * @return the same as {@link #minInt(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
-  public static <S extends Scope, C> MinIntFactory<S, C> minInt(
-    final ReporterFactory<? super S, ? super C, ? super Void, Integer> a,
+  public static <C> MinIntFactory<C> minInt(
+    final ReporterFactory<? super C, ? super Void, Integer> a,
     final int b
   ) {
     return minInt(a, constant(b));

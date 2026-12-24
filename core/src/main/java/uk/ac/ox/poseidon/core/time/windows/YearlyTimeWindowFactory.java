@@ -43,26 +43,16 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class YearlyTimeWindowFactory<
-  S extends Scope,
-  C
-> extends DerivedLevelFactory<S, TimeWindow<C>> {
+public class YearlyTimeWindowFactory<C> extends DerivedLevelFactory<
+  Scope,
+  TimeWindow<C>
+> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    MonthDay
-  > startDay;
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    MonthDay
-  > endDay;
+  private final ReporterFactory<? super C, ? super Void, MonthDay> startDay;
+  private final ReporterFactory<? super C, ? super Void, MonthDay> endDay;
 
   @Override
-  protected TimeWindow<C> newInstance(final S scope) {
+  protected TimeWindow<C> newInstance(final Scope scope) {
     return new YearlyTimeWindow<>(
       resolve(startDay, scope).get(),
       resolve(endDay, scope).get()

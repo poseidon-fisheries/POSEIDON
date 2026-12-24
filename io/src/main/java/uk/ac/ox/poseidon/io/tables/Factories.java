@@ -157,12 +157,7 @@ public final class Factories {
       ? super SimulationScope<Void>,
       TableDefinition
     > tableDefinition,
-    final ReporterFactory<
-      ? super SimulationScope<Void>,
-      ? super Void,
-      ? super Void,
-      ?
-    >... columns
+    final ReporterFactory<? super Void, ? super Void, ?>... columns
   ) {
     return new SteppableTableFactory(
       tableDefinition,
@@ -399,21 +394,15 @@ public final class Factories {
    *         entry
    * @see uk.ac.ox.poseidon.core.functions.MapLookup
    */
-  public static <S extends Scope, C, T, K, V> MapLookupFactory<
-    S,
-    C,
-    T,
-    K,
-    V
-  > tableLookup(
-    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
-    final Factory<? super S, Table> table,
+  public static <C, T, K, V> MapLookupFactory<C, T, K, V> tableLookup(
+    final ReporterFactory<? super C, ? super T, ? extends K> key,
+    final Factory<? super SimulationScope<?>, Table> table,
     final Factory<
-      ? super S,
+      ? super SimulationScope<?>,
       ? extends Function<? super Row, ? extends K>
     > rowKeyBuilder,
     final Factory<
-      ? super S,
+      ? super SimulationScope<?>,
       ? extends Function<? super Row, ? extends V>
     > rowValueBuilder
   ) {
@@ -435,21 +424,15 @@ public final class Factories {
    *         {@code defaultValue} if the key has no entry
    * @see uk.ac.ox.poseidon.core.functions.MapLookup
    */
-  public static <S extends Scope, C, T, K, V> MapLookupFactory<
-    S,
-    C,
-    T,
-    K,
-    V
-  > tableLookup(
-    final ReporterFactory<? super S, ? super C, ? super T, ? extends K> key,
-    final Factory<? super S, Table> table,
+  public static <C, T, K, V> MapLookupFactory<C, T, K, V> tableLookup(
+    final ReporterFactory<? super C, ? super T, ? extends K> key,
+    final Factory<? super SimulationScope<?>, Table> table,
     final Factory<
-      ? super S,
+      ? super SimulationScope<?>,
       ? extends Function<? super Row, ? extends K>
     > rowKeyBuilder,
     final Factory<
-      ? super S,
+      ? super SimulationScope<?>,
       ? extends Function<? super Row, ? extends V>
     > rowValueBuilder,
     final V defaultValue

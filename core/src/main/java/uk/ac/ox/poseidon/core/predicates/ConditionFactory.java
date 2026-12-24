@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,26 +41,13 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ConditionFactory<S extends Scope, C, T, U>
-  extends DerivedLevelFactory<S, Reporter<C, T, Boolean>>
-  implements ReporterFactory<S, C, T, Boolean>
-{
+public class ConditionFactory<C, T, U> extends ReporterFactory<C, T, Boolean> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super T,
-    ? extends U
-  > subject;
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super U,
-    Boolean
-  > predicate;
+  private final ReporterFactory<? super C, ? super T, ? extends U> subject;
+  private final ReporterFactory<? super C, ? super U, Boolean> predicate;
 
   @Override
-  protected Reporter<C, T, Boolean> newInstance(final S scope) {
+  protected Reporter<C, T, Boolean> newInstance(final Scope scope) {
     return new Condition<>(
       resolve(subject, scope).get(),
       resolve(predicate, scope).get()

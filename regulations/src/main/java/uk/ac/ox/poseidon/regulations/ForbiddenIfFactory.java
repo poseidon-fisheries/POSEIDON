@@ -45,7 +45,6 @@ public class ForbiddenIfFactory<A extends Action<?>> extends SimulationLevelFact
 > {
 
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super A,
     Boolean

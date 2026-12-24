@@ -32,9 +32,8 @@ import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SharedReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
@@ -49,7 +48,7 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class VesselHoldIsFilledToFactory
-  extends SharedReporterFactory<Vessel, Object, Boolean>
+  extends ReporterFactory<Vessel, Object, Boolean>
 {
 
   private final ComponentSource<
@@ -57,7 +56,6 @@ public class VesselHoldIsFilledToFactory
     ? extends Hold
   > hold;
   private final ReporterFactory<
-    ? super SimulationScope<?>,
     ? super Vessel,
     ? super Void,
     Double

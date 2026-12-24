@@ -233,10 +233,10 @@ public final class Scenario {
    *                                  name
    */
   @SuppressWarnings("unchecked")
-  public <P> Factory<SimulationScope<Void>, P> component(
+  public <P> Factory<SimulationScope<?>, P> component(
     final String componentName
   ) {
-    return (Factory<SimulationScope<Void>, P>) component(
+    return (Factory<SimulationScope<?>, P>) component(
       componentName,
       Factory.class
     );

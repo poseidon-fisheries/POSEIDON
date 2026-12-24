@@ -54,7 +54,6 @@ public class GreedyPickerFactory<A, O> extends AgentLevelFactory<A, Picker<O>> {
     ? extends OptionValues<O>
   > optionValues;
   private final ReporterFactory<
-    ? super AgentScope<A>,
     ? super A,
     ? super O,
     Boolean

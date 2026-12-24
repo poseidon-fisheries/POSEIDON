@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.regulations.predicates;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,6 +32,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.regulations.Action;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
@@ -46,24 +45,19 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IsPermittedFactory<S extends Scope, G, A extends Action<G>>
-  extends DerivedLevelFactory<S, Reporter<G, Object, Boolean>>
-  implements ReporterFactory<S, G, Object, Boolean>
-{
+public class IsPermittedFactory<
+  G,
+  A extends Action<G>
+> extends ReporterFactory<G, Object, Boolean> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super G,
-    ? super Void,
-    ? extends A
-  > action;
+  private final ReporterFactory<? super G, ? super Void, ? extends A> action;
   private final Factory<
-    ? super S,
+    ? super SimulationScope<?>,
     ? extends Regulations<? super A>
   > regulations;
 
   @Override
-  protected Reporter<G, Object, Boolean> newInstance(final S scope) {
+  protected Reporter<G, Object, Boolean> newInstance(final Scope scope) {
     return new IsPermitted<>(
       resolve(action, scope).get(),
       resolve(regulations, scope).get()

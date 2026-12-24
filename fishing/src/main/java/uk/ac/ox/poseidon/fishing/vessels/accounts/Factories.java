@@ -49,12 +49,7 @@ public final class Factories {
    */
   public static FixedCostCollectorFactory fixedCostCollector(
     final Factory<? super SimulationScope<?>, ? extends Fleet> fleet,
-    final ReporterFactory<
-      ? super SimulationScope<?>,
-      ? super Vessel,
-      ? super Void,
-      ? extends Money
-    > cost
+    final ReporterFactory<? super Vessel, ? super Void, ? extends Money> cost
   ) {
     return new FixedCostCollectorFactory(fleet, cost);
   }

@@ -26,6 +26,7 @@ import java.time.LocalDate;
 import java.time.MonthDay;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.time.MonthDayFactory;
 
 /**
@@ -42,11 +43,11 @@ public final class Factories {
    *         {@link BetweenDates}
    * @see BetweenDatesFactory
    */
-  public static <S extends Scope> BetweenDatesFactory<S> betweenDates(
-    final Factory<? super S, ? extends LocalDate> startDate,
-    final Factory<? super S, ? extends LocalDate> endDate
+  public static BetweenDatesFactory betweenDates(
+    final Factory<? super SimulationScope<?>, ? extends LocalDate> startDate,
+    final Factory<? super SimulationScope<?>, ? extends LocalDate> endDate
   ) {
-    return new BetweenDatesFactory<>(startDate, endDate);
+    return new BetweenDatesFactory(startDate, endDate);
   }
 
   /**
@@ -54,11 +55,11 @@ public final class Factories {
    *         {@link BetweenYearlyDates}
    * @see BetweenYearlyDatesFactory
    */
-  public static <S extends Scope> BetweenYearlyDatesFactory<S> betweenYearlyDates(
-    final Factory<? super S, ? extends MonthDay> start,
-    final Factory<? super S, ? extends MonthDay> end
+  public static BetweenYearlyDatesFactory betweenYearlyDates(
+    final Factory<? super SimulationScope<?>, ? extends MonthDay> start,
+    final Factory<? super SimulationScope<?>, ? extends MonthDay> end
   ) {
-    return new BetweenYearlyDatesFactory<>(start, end);
+    return new BetweenYearlyDatesFactory(start, end);
   }
 
   /**
@@ -70,18 +71,18 @@ public final class Factories {
    *         {@link BetweenYearlyDates}, resolvable against any {@link Scope}
    * @see BetweenYearlyDatesFactory
    */
-  public static BetweenYearlyDatesFactory<Scope> betweenYearlyDates(
+  public static BetweenYearlyDatesFactory betweenYearlyDates(
     final CharSequence start,
     final CharSequence end
   ) {
-    return new BetweenYearlyDatesFactory<>(
+    return new BetweenYearlyDatesFactory(
       MonthDayFactory.parse(start),
       MonthDayFactory.parse(end)
     );
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for an
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link InYear}
    * @see InYearFactory
    */

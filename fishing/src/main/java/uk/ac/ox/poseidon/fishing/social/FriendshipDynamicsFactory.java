@@ -58,13 +58,11 @@ public class FriendshipDynamicsFactory
     ? extends SocialNetwork
   > network;
   private final ReporterFactory<
-    ? super SimulationScope<?>,
     ? super Vessel,
     ? super Void,
     ? extends Number
   > targetNumberOfFriends;
   private final ReporterFactory<
-    ? super SimulationScope<?>,
     ? super Vessel,
     ? super Vessel,
     Boolean

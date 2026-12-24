@@ -50,9 +50,8 @@ class CurrentPortStayStartDateTimeFactoryTest {
   );
 
   private final Simulation simulation = mock(Simulation.class);
-  private final CurrentPortStayStartDateTimeFactory<
-    AgentScope<Vessel>
-  > factory = currentPortStayStartDateTime();
+  private final CurrentPortStayStartDateTimeFactory factory =
+    currentPortStayStartDateTime();
 
   {
     when(simulation.getFactoryComponents()).thenReturn(new Components());

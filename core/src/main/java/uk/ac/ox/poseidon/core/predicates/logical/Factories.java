@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.core.predicates.logical;
 import com.google.common.collect.ImmutableList;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * Factories for yes/no reporters combining other yes/no reporters. Each
@@ -46,15 +45,10 @@ public final class Factories {
    * @see AllOf
    */
   @SafeVarargs
-  public static <S extends Scope, C, T> AllOfFactory<S, C, T> allOf(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super T,
-      Boolean
-    >... predicates
+  public static <C, T> AllOfFactory<C, T> allOf(
+    final ReporterFactory<? super C, ? super T, Boolean>... predicates
   ) {
-    return new AllOfFactory<S, C, T>(ImmutableList.copyOf(predicates));
+    return new AllOfFactory<C, T>(ImmutableList.copyOf(predicates));
   }
 
   /**
@@ -64,15 +58,10 @@ public final class Factories {
    * @see AnyOf
    */
   @SafeVarargs
-  public static <S extends Scope, C, T> AnyOfFactory<S, C, T> anyOf(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super T,
-      Boolean
-    >... predicates
+  public static <C, T> AnyOfFactory<C, T> anyOf(
+    final ReporterFactory<? super C, ? super T, Boolean>... predicates
   ) {
-    return new AnyOfFactory<S, C, T>(ImmutableList.copyOf(predicates));
+    return new AnyOfFactory<C, T>(ImmutableList.copyOf(predicates));
   }
 
   /**
@@ -81,9 +70,9 @@ public final class Factories {
    *         reporter
    * @see Not
    */
-  public static <S extends Scope, C, T> NotFactory<S, C, T> not(
-    final ReporterFactory<? super S, ? super C, ? super T, Boolean> predicate
+  public static <C, T> NotFactory<C, T> not(
+    final ReporterFactory<? super C, ? super T, Boolean> predicate
   ) {
-    return new NotFactory<S, C, T>(predicate);
+    return new NotFactory<C, T>(predicate);
   }
 }

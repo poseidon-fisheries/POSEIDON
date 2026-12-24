@@ -89,18 +89,8 @@ public final class Factories {
    * @see TimeCost
    */
   public static <A, T> TimeCostFactory<A, T> timeCost(
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super T,
-      ? extends Duration
-    > travelTime,
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super Void,
-      ? extends Money
-    > hourlyCost
+    final ReporterFactory<? super A, ? super T, ? extends Duration> travelTime,
+    final ReporterFactory<? super A, ? super Void, ? extends Money> hourlyCost
   ) {
     return new TimeCostFactory<>(travelTime, hourlyCost);
   }
@@ -114,13 +104,8 @@ public final class Factories {
    *         constant {@code hourlyCost}
    */
   public static <A, T> TimeCostFactory<A, T> timeCost(
-    final ReporterFactory<
-      ? super AgentScope<A>,
-      ? super A,
-      ? super T,
-      ? extends Duration
-    > travelTime,
-    final Factory<? super AgentScope<A>, ? extends Money> hourlyCost
+    final ReporterFactory<? super A, ? super T, ? extends Duration> travelTime,
+    final Factory<? super SimulationScope<?>, ? extends Money> hourlyCost
   ) {
     return timeCost(travelTime, constant(hourlyCost));
   }

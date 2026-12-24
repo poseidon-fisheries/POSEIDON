@@ -35,11 +35,9 @@ import uk.ac.ox.poseidon.core.Reporter;
  * {@code condition(other(homePort()), equal(homePort()))} holds when the other
  * agent's home port is the context's. Built via {@link Factories#other}.
  * <p>
- * The reporter is built for the simulation, not for an agent. One that is an
- * agent's would answer with that agent's state when run for another: it does
- * not compile if its factory is typed on an agent's scope, and is refused when
- * resolved otherwise. One that looks up a component on the agent it is asked
- * about reads the other agent's.
+ * No reporter is an agent's, so the given one answers for whichever agent it is
+ * run for: one that looks up a component on the agent it is asked about reads
+ * the other agent's.
  *
  * @param <A> the type of the agents related
  * @param <R> the type of the result

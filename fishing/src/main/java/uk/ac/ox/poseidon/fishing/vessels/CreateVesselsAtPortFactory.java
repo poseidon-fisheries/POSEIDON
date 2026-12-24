@@ -54,7 +54,6 @@ public class CreateVesselsAtPortFactory
     ? extends VesselSpecification
   > vesselSpecification;
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super Port,
     ? extends String

@@ -32,7 +32,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Geometry;
 import org.locationtech.jts.geom.GeometryFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 
 final class InGeometriesTest {
@@ -86,7 +85,7 @@ final class InGeometriesTest {
 
   @Test
   void theFactoryBuildsAPredicateOverItsGeometries() {
-    final var factory = new InGeometriesFactory<Scope>(globally(List.of(west)));
+    final var factory = new InGeometriesFactory(globally(List.of(west)));
 
     final var predicate = resolve(factory, GLOBAL_SCOPE).get();
 

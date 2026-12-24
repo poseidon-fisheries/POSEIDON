@@ -51,7 +51,6 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
@@ -79,7 +78,6 @@ class FactoriesTest {
     0
   );
   private static final ReporterFactory<
-    Scope,
     Object,
     Object,
     LocalDateTime
@@ -214,7 +212,7 @@ class FactoriesTest {
 
   @Test
   void dateTimeAfterAddsAnAmountReadFromTheInputToAFixedReference() {
-    final ReporterFactory<Scope, Object, Integer, Duration> travelHours =
+    final ReporterFactory<Object, Integer, Duration> travelHours =
       globalReporter((_, hours) -> Duration.ofHours(hours));
     final var arrival = resolve(
       dateTimeAfter(REFERENCE_FACTORY, travelHours),
@@ -226,10 +224,12 @@ class FactoriesTest {
 
   @Test
   void dateTimeAfterAddsAnAmountReadFromTheInputToAReferenceReadFromIt() {
-    final ReporterFactory<Scope, Object, Integer, LocalDateTime> stop =
-      globalReporter((_, hours) -> REFERENCE.plusHours(hours));
-    final ReporterFactory<Scope, Object, Integer, Duration> leg =
-      globalReporter((_, hours) -> Duration.ofMinutes(hours));
+    final ReporterFactory<Object, Integer, LocalDateTime> stop = globalReporter(
+      (_, hours) -> REFERENCE.plusHours(hours)
+    );
+    final ReporterFactory<Object, Integer, Duration> leg = globalReporter(
+      (_, hours) -> Duration.ofMinutes(hours)
+    );
     assertThat(
       resolve(dateTimeAfter(stop, leg), scope).get().apply(null, 3)
     ).isEqualTo(REFERENCE.plusHours(3).plusMinutes(3));

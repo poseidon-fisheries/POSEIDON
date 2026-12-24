@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.Duration;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -49,27 +47,26 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TimeCostFactory<S extends Scope, T extends Trip>
-  extends DerivedLevelFactory<S, Reporter<Vessel, T, Money>>
-  implements ReporterFactory<S, Vessel, T, Money>
-{
+public class TimeCostFactory<T extends Trip> extends ReporterFactory<
+  Vessel,
+  T,
+  Money
+> {
 
   private final ReporterFactory<
-    ? super S,
     ? super Vessel,
     ? super Void,
     ? extends Money
   > hourlyRate;
 
   private final ReporterFactory<
-    ? super S,
     ? super Vessel,
     ? super T,
     ? extends Duration
   > time;
 
   @Override
-  protected Reporter<Vessel, T, Money> newInstance(final S scope) {
+  protected Reporter<Vessel, T, Money> newInstance(final Scope scope) {
     return new TimeCost<>(
       resolve(hourlyRate, scope).get(),
       resolve(time, scope).get()

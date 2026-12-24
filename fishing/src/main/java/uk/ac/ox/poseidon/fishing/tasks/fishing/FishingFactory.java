@@ -67,7 +67,6 @@ public class FishingFactory extends TaskFactory<Fishing> {
     ? extends FuelTank
   > fuelTank;
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Fisheable

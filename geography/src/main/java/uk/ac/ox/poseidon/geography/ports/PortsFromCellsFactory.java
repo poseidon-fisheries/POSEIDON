@@ -74,7 +74,6 @@ public class PortsFromCellsFactory
     ? extends ModelGrid
   > modelGrid;
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super Cell,
     ? extends String

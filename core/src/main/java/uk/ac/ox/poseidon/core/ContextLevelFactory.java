@@ -32,8 +32,8 @@ import lombok.experimental.SuperBuilder;
  * that scope's owner.
  * <p>
  * Use it for a product that is nobody's in the world being modelled and
- * contextualises a reporter, such as an allocator that filters cells. What is
- * an agent's or a run's declares that level and contextualises there.
+ * contextualises a reporter with the context of whoever asks. What is an
+ * agent's or a run's declares that level and contextualises there.
  *
  * @param <X> the context used by the build
  * @param <C> the type of the component
@@ -56,12 +56,7 @@ public abstract class ContextLevelFactory<
    */
   protected static <X, T, R> Function<T, R> contextualised(
     final SimulationScope<X> scope,
-    final ReporterFactory<
-      ? super SimulationScope<X>,
-      ? super X,
-      ? super T,
-      ? extends R
-    > input
+    final ReporterFactory<? super X, ? super T, ? extends R> input
   ) {
     return SimulationScope.contextualised(scope, input);
   }

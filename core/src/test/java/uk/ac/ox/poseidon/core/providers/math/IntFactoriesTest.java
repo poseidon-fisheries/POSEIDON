@@ -35,7 +35,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 class IntFactoriesTest {
 
@@ -82,14 +81,14 @@ class IntFactoriesTest {
     final int[] context = { 2, 5 };
     final var readsOfA = new AtomicInteger();
     final var readsOfB = new AtomicInteger();
-    final ReporterFactory<Scope, int[], Object, Integer> a = globalReporter(
+    final ReporterFactory<int[], Object, Integer> a = globalReporter(
       (givenContext, _) -> {
         assertThat(givenContext).isSameAs(context);
         readsOfA.incrementAndGet();
         return givenContext[0];
       }
     );
-    final ReporterFactory<Scope, int[], Object, Integer> b = globalReporter(
+    final ReporterFactory<int[], Object, Integer> b = globalReporter(
       (givenContext, _) -> {
         assertThat(givenContext).isSameAs(context);
         readsOfB.incrementAndGet();

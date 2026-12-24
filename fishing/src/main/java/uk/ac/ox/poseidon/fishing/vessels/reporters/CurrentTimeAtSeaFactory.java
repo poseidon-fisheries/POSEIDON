@@ -22,23 +22,23 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
-
 import java.time.Duration;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link CurrentTimeAtSea}, built
+ * A {@link DerivedLevelFactory} counterpart of {@link CurrentTimeAtSea}, built
  * via {@link Factories#currentTimeAtSea()}.
  */
 @Getter
@@ -47,14 +47,13 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CurrentTimeAtSeaFactory
-  extends SimulationLevelFactory<Reporter<Vessel, Object, Duration>>
-  implements ReporterFactory<SimulationScope<?>, Vessel, Object, Duration>
+  extends ReporterFactory<Vessel, Object, Duration>
 {
 
+  private final Factory<? super SimulationScope<?>, ? extends Clock> clock;
+
   @Override
-  protected Reporter<Vessel, Object, Duration> newInstance(
-    final SimulationScope<Void> scope
-  ) {
-    return new CurrentTimeAtSea(resolve(clock(), scope).get());
+  protected Reporter<Vessel, Object, Duration> newInstance(final Scope scope) {
+    return new CurrentTimeAtSea(resolve(clock, scope).get());
   }
 }

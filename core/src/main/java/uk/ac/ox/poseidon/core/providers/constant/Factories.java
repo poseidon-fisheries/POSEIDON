@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.core.providers.constant;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for reporters that always give the same result.
@@ -40,9 +40,7 @@ public final class Factories {
    *         {@link Constant} of the given value
    * @see Constant
    */
-  public static <S extends Scope, R> ConstantFactory<S, R> constant(
-    final R value
-  ) {
+  public static <R> ConstantFactory<R> constant(final R value) {
     return new ConstantFactory<>(object(value));
   }
 
@@ -52,8 +50,8 @@ public final class Factories {
    *         {@link Constant} of the resolved value
    * @see Constant
    */
-  public static <S extends Scope, R> ConstantFactory<S, R> constant(
-    final Factory<? super S, ? extends R> value
+  public static <R> ConstantFactory<R> constant(
+    final Factory<? super SimulationScope<?>, ? extends R> value
   ) {
     return new ConstantFactory<>(value);
   }

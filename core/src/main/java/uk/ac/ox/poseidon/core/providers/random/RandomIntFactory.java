@@ -22,22 +22,21 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link RandomInt}, built via
+ * A {@link DerivedLevelFactory} counterpart of {@link RandomInt}, built via
  * {@link Factories#randomInt(int, int)}.
  */
 @Getter
@@ -45,10 +44,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class RandomIntFactory
-  extends SimulationLevelFactory<Reporter<Object, Object, Integer>>
-  implements ReporterFactory<SimulationScope<?>, Object, Object, Integer>
-{
+public class RandomIntFactory extends ReporterFactory<Object, Object, Integer> {
 
   private final int minimum;
   private final int maximum;
@@ -58,9 +54,7 @@ public class RandomIntFactory
   > rng;
 
   @Override
-  protected Reporter<Object, Object, Integer> newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected Reporter<Object, Object, Integer> newInstance(final Scope scope) {
     return new RandomInt(resolve(rng, scope).get(), minimum, maximum);
   }
 }

@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.time.windows;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -35,6 +33,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * A {@link DerivedLevelFactory} for a {@link WithinTimeWindow}. Built via
@@ -45,15 +44,19 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class WithinTimeWindowFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, LocalDateTime, Boolean>>
-  implements ReporterFactory<S, C, LocalDateTime, Boolean>
-{
+public class WithinTimeWindowFactory<C> extends ReporterFactory<
+  C,
+  LocalDateTime,
+  Boolean
+> {
 
-  private final Factory<? super S, ? extends TimeWindow<? super C>> timeWindow;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends TimeWindow<? super C>
+  > timeWindow;
 
   @Override
-  protected Reporter<C, LocalDateTime, Boolean> newInstance(final S scope) {
+  protected Reporter<C, LocalDateTime, Boolean> newInstance(final Scope scope) {
     return new WithinTimeWindow<>(resolve(timeWindow, scope).get());
   }
 }

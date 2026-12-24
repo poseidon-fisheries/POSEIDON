@@ -28,11 +28,23 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
 import static uk.ac.ox.poseidon.core.functions.Factories.other;
+import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
+import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.dateTimeIsBefore;
+import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dayOfWeek;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.time.windows.Factories.dailyTimeWindow;
 
+import com.google.common.collect.Maps;
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,8 +61,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.time.DateTimeFactory;
+import uk.ac.ox.poseidon.core.time.TimeFactory;
 
-class SharedReporterFactoryTest {
+class ReporterFactoryTest {
 
   private final Scenario scenario = Scenario.builder()
     .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
@@ -276,6 +289,54 @@ class SharedReporterFactoryTest {
     assertIsTheRuns(not(new FixedInputFactory(clock())));
   }
 
+  @Test
+  void eachRunReadsItsOwnClock() {
+    final Simulation laterSimulation = scenario
+      .withStartingDateTime(LocalDateTime.of(2001, 1, 1, 0, 0))
+      .startNewSimulation();
+    final SimulationScope<Void> laterScope = SimulationScope.of(
+      laterSimulation
+    );
+    final var now = now();
+    final var isNotBefore2001 = not(
+      condition(
+        now,
+        dateTimeIsBefore(constant(new DateTimeFactory(2001, 1, 1, 0, 0, 0)))
+      )
+    );
+
+    assertIsTheRuns(now);
+    assertIsTheRuns(isNotBefore2001);
+    assertThat(resolve(now, scope).get().apply(null, null)).isEqualTo(
+      LocalDateTime.of(2000, 1, 1, 0, 0)
+    );
+    assertThat(resolve(now, laterScope).get().apply(null, null)).isEqualTo(
+      LocalDateTime.of(2001, 1, 1, 0, 0)
+    );
+    assertThat(
+      resolve(isNotBefore2001, scope).get().apply(null, null)
+    ).isFalse();
+    assertThat(
+      resolve(isNotBefore2001, laterScope).get().apply(null, null)
+    ).isTrue();
+    laterSimulation.finish();
+  }
+
+  @Test
+  void aTimeWindowOverTheRunsReporterIsTheRuns() {
+    final Map<DayOfWeek, LocalTime> openingTimes = Maps.toMap(
+      EnumSet.allOf(DayOfWeek.class),
+      day -> LocalTime.of(day == DayOfWeek.SUNDAY ? 8 : 6, 0)
+    );
+
+    assertIsTheRuns(
+      dailyTimeWindow(
+        mapLookup(dayOfWeek(), globally(openingTimes)),
+        constant(new TimeFactory(18, 0, 0))
+      )
+    );
+  }
+
   private void assertIsTheRuns(final Factory<? super Scope, ?> factory) {
     final Object product = resolve(factory, scope).get();
 
@@ -312,7 +373,7 @@ class SharedReporterFactoryTest {
   @Getter
   @RequiredArgsConstructor
   static final class LookupFactory
-    extends SharedReporterFactory<TestAgent, Object, String>
+    extends ReporterFactory<TestAgent, Object, String>
   {
 
     private final ComponentSource<
@@ -335,7 +396,7 @@ class SharedReporterFactoryTest {
   @Getter
   @RequiredArgsConstructor
   static final class ListLookupFactory
-    extends SharedReporterFactory<TestAgent, Object, List<String>>
+    extends ReporterFactory<TestAgent, Object, List<String>>
   {
 
     private final List<
@@ -397,7 +458,7 @@ class SharedReporterFactoryTest {
   @Getter
   @RequiredArgsConstructor
   static final class FixedInputFactory
-    extends SharedReporterFactory<Object, Object, Boolean>
+    extends ReporterFactory<Object, Object, Boolean>
   {
 
     private final Factory<? super SimulationScope<?>, ?> input;

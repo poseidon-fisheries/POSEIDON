@@ -26,7 +26,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for yes/no reporters that compare a tested value against one or two
@@ -43,7 +43,7 @@ public final class Factories {
    *         {@link LessThan} predicate over the given literal threshold
    * @see LessThan
    */
-  public static <S extends Scope> LessThanFactory<S, Object, Double> lessThan(
+  public static LessThanFactory<Object, Double> lessThan(
     final double threshold
   ) {
     return lessThan(constant(threshold));
@@ -54,12 +54,10 @@ public final class Factories {
    * @return the same as {@link #lessThan(ReporterFactory)}, over a constant
    *         {@code threshold}
    */
-  public static <
-    S extends Scope,
-    T extends Comparable<? super T>
-  > LessThanFactory<S, Object, T> lessThan(
-    final Factory<? super S, ? extends T> threshold
-  ) {
+  public static <T extends Comparable<? super T>> LessThanFactory<
+    Object,
+    T
+  > lessThan(final Factory<? super SimulationScope<?>, ? extends T> threshold) {
     return lessThan(constant(threshold));
   }
 
@@ -69,13 +67,8 @@ public final class Factories {
    *         {@link LessThan} predicate over the resolved threshold
    * @see LessThan
    */
-  public static <S extends Scope, C, T> LessThanFactory<S, C, T> lessThan(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends T
-    > threshold
+  public static <C, T> LessThanFactory<C, T> lessThan(
+    final ReporterFactory<? super C, ? super Void, ? extends T> threshold
   ) {
     return new LessThanFactory<>(threshold);
   }
@@ -86,11 +79,9 @@ public final class Factories {
    *         {@link GreaterThan} predicate over the given literal threshold
    * @see GreaterThan
    */
-  public static <S extends Scope> GreaterThanFactory<
-    S,
-    Object,
-    Double
-  > greaterThan(final double threshold) {
+  public static GreaterThanFactory<Object, Double> greaterThan(
+    final double threshold
+  ) {
     return greaterThan(constant(threshold));
   }
 
@@ -99,11 +90,11 @@ public final class Factories {
    * @return the same as {@link #greaterThan(ReporterFactory)}, over a constant
    *         {@code threshold}
    */
-  public static <
-    S extends Scope,
-    T extends Comparable<? super T>
-  > GreaterThanFactory<S, Object, T> greaterThan(
-    final Factory<? super S, ? extends T> threshold
+  public static <T extends Comparable<? super T>> GreaterThanFactory<
+    Object,
+    T
+  > greaterThan(
+    final Factory<? super SimulationScope<?>, ? extends T> threshold
   ) {
     return greaterThan(constant(threshold));
   }
@@ -114,13 +105,8 @@ public final class Factories {
    *         {@link GreaterThan} predicate over the resolved threshold
    * @see GreaterThan
    */
-  public static <S extends Scope, C, T> GreaterThanFactory<S, C, T> greaterThan(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends T
-    > threshold
+  public static <C, T> GreaterThanFactory<C, T> greaterThan(
+    final ReporterFactory<? super C, ? super Void, ? extends T> threshold
   ) {
     return new GreaterThanFactory<>(threshold);
   }
@@ -132,7 +118,7 @@ public final class Factories {
    *         {@link Between} predicate over the given literal bounds
    * @see Between
    */
-  public static <S extends Scope> BetweenFactory<S, Object, Double> between(
+  public static BetweenFactory<Object, Double> between(
     final double minimum,
     final double maximum
   ) {
@@ -150,7 +136,7 @@ public final class Factories {
    *         {@link Between} predicate over the given literal bounds
    * @see Between
    */
-  public static <S extends Scope> BetweenFactory<S, Object, Double> between(
+  public static BetweenFactory<Object, Double> between(
     final double minimum,
     final double maximum,
     final boolean includeMinimum,
@@ -171,19 +157,9 @@ public final class Factories {
    *         {@link Between} predicate over the resolved bounds
    * @see Between
    */
-  public static <S extends Scope, C, T> BetweenFactory<S, C, T> between(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends T
-    > minimum,
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends T
-    > maximum
+  public static <C, T> BetweenFactory<C, T> between(
+    final ReporterFactory<? super C, ? super Void, ? extends T> minimum,
+    final ReporterFactory<? super C, ? super Void, ? extends T> maximum
   ) {
     return between(minimum, maximum, true, true);
   }
@@ -199,19 +175,9 @@ public final class Factories {
    *         {@link Between} predicate over the resolved bounds
    * @see Between
    */
-  public static <S extends Scope, C, T> BetweenFactory<S, C, T> between(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends T
-    > minimum,
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      ? extends T
-    > maximum,
+  public static <C, T> BetweenFactory<C, T> between(
+    final ReporterFactory<? super C, ? super Void, ? extends T> minimum,
+    final ReporterFactory<? super C, ? super Void, ? extends T> maximum,
     final boolean includeMinimum,
     final boolean includeMaximum
   ) {

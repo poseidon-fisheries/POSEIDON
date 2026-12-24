@@ -52,25 +52,18 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Components;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.DepartureAction;
-import uk.ac.ox.poseidon.fishing.regulations.actions.DepartureNowFactory;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.trips.BasicTripPlan;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
@@ -252,19 +245,6 @@ class ComponentsOfAskedVesselTest {
   }
 
   @Test
-  void aDepartureNowRefusesAClockThatIsAVessels() {
-    final var factory = new DepartureNowFactory(
-      gear,
-      new ClockPerVesselFactory(gear)
-    );
-
-    assertThatThrownBy(() -> resolve(factory, AgentScope.of(scope, vessel)))
-      .isInstanceOf(IllegalArgumentException.class)
-      .hasMessageContaining(ClockPerVesselFactory.class.getName())
-      .hasMessageContaining("is an agent's");
-  }
-
-  @Test
   void aVesselWithoutTheRecordOfItsTripsStopsTheRun() {
     final LastFishingTripStartFactory lastFishingTripStart =
       lastFishingTripStart();
@@ -301,12 +281,7 @@ class ComponentsOfAskedVesselTest {
   }
 
   private <R> void assertAnswers(
-    final ReporterFactory<
-      ? super SimulationScope<?>,
-      ? super Vessel,
-      Object,
-      ? extends R
-    > factory,
+    final ReporterFactory<? super Vessel, Object, ? extends R> factory,
     final R answer,
     final R otherAnswer
   ) {
@@ -386,20 +361,5 @@ class ComponentsOfAskedVesselTest {
         );
       }
     };
-  }
-
-  /** Accepts any scope, though its input makes its clock a vessel's. */
-  @Getter
-  @RequiredArgsConstructor
-  public static final class ClockPerVesselFactory
-    extends DerivedLevelFactory<Scope, Clock>
-  {
-
-    private final Factory<? super AgentScope<Vessel>, ?> input;
-
-    @Override
-    protected Clock newInstance(final Scope scope) {
-      return () -> NOW;
-    }
   }
 }

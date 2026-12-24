@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.providers.math;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,16 +41,13 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MaxIntFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, Object, Integer>>
-  implements ReporterFactory<S, C, Object, Integer>
-{
+public class MaxIntFactory<C> extends ReporterFactory<C, Object, Integer> {
 
-  private final ReporterFactory<? super S, ? super C, ? super Void, Integer> a;
-  private final ReporterFactory<? super S, ? super C, ? super Void, Integer> b;
+  private final ReporterFactory<? super C, ? super Void, Integer> a;
+  private final ReporterFactory<? super C, ? super Void, Integer> b;
 
   @Override
-  protected Reporter<C, Object, Integer> newInstance(final S scope) {
+  protected Reporter<C, Object, Integer> newInstance(final Scope scope) {
     return new MaxInt<>(resolve(a, scope).get(), resolve(b, scope).get());
   }
 }

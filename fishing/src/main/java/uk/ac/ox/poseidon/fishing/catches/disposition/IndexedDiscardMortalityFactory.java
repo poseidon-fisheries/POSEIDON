@@ -57,7 +57,6 @@ public class IndexedDiscardMortalityFactory
   > species;
 
   private final ReporterFactory<
-    ? super SimulationScope<Void>,
     ? super Void,
     ? super Species,
     Double

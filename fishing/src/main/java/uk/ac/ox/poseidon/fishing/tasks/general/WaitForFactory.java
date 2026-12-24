@@ -47,7 +47,6 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 public class WaitForFactory extends TaskFactory<WaitFor> {
 
   private final ReporterFactory<
-    ? super AgentScope<Vessel>,
     ? super Vessel,
     ? super Void,
     Duration

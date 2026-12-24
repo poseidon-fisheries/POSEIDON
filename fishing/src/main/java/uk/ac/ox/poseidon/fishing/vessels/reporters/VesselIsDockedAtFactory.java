@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -45,20 +43,14 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class VesselIsDockedAtFactory<S extends Scope>
-  extends DerivedLevelFactory<S, Reporter<Vessel, Object, Boolean>>
-  implements ReporterFactory<S, Vessel, Object, Boolean>
+public class VesselIsDockedAtFactory
+  extends ReporterFactory<Vessel, Object, Boolean>
 {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super Vessel,
-    ? super Void,
-    Port
-  > port;
+  private final ReporterFactory<? super Vessel, ? super Void, Port> port;
 
   @Override
-  protected Reporter<Vessel, Object, Boolean> newInstance(final S scope) {
+  protected Reporter<Vessel, Object, Boolean> newInstance(final Scope scope) {
     return new VesselIsDockedAt(resolve(port, scope).get());
   }
 }

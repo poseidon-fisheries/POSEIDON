@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,20 +41,12 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class EqualFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, T, Boolean>>
-  implements ReporterFactory<S, C, T, Boolean>
-{
+public class EqualFactory<C, T> extends ReporterFactory<C, T, Boolean> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    ? extends T
-  > reference;
+  private final ReporterFactory<? super C, ? super Void, ? extends T> reference;
 
   @Override
-  protected Reporter<C, T, Boolean> newInstance(final S scope) {
+  protected Reporter<C, T, Boolean> newInstance(final Scope scope) {
     return new Equal<>(resolve(reference, scope).get());
   }
 }

@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -44,20 +42,16 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class InFactory<S extends Scope, C, T>
-  extends DerivedLevelFactory<S, Reporter<C, T, Boolean>>
-  implements ReporterFactory<S, C, T, Boolean>
-{
+public class InFactory<C, T> extends ReporterFactory<C, T, Boolean> {
 
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super Void,
     ? extends Collection<? extends T>
   > members;
 
   @Override
-  protected Reporter<C, T, Boolean> newInstance(final S scope) {
+  protected Reporter<C, T, Boolean> newInstance(final Scope scope) {
     return new In<>(resolve(members, scope).get());
   }
 }

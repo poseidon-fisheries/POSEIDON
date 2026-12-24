@@ -92,13 +92,11 @@ public final class Factories {
       ? extends DistanceCalculator
     > distance,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       ? extends Destination
     > destination,
     final ReporterFactory<
-      ? super AgentScope<Vessel>,
       ? super Vessel,
       ? super Void,
       EventPublisher

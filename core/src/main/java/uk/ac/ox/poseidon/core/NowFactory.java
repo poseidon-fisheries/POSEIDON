@@ -22,12 +22,10 @@
 
 package uk.ac.ox.poseidon.core;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
-
 import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.providers.temporal.Now;
@@ -37,19 +35,19 @@ import uk.ac.ox.poseidon.core.providers.temporal.Now;
  * the simulation's clock. Built via
  * {@link uk.ac.ox.poseidon.core.providers.temporal.Factories#now()}.
  */
+@Getter
 @ToString
-@NoArgsConstructor
+@AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class NowFactory
-  extends SimulationLevelFactory<Reporter<Object, Object, LocalDateTime>>
-  implements ReporterFactory<SimulationScope<?>, Object, Object, LocalDateTime>
-{
+public class NowFactory extends ReporterFactory<Object, Object, LocalDateTime> {
+
+  private final Factory<? super SimulationScope<?>, ? extends Clock> clock;
 
   @Override
   protected Reporter<Object, Object, LocalDateTime> newInstance(
-    final SimulationScope<Void> scope
+    final Scope scope
   ) {
-    return new Now(resolve(clock(), scope).get());
+    return new Now(resolve(clock, scope).get());
   }
 }

@@ -29,7 +29,7 @@ import java.time.LocalTime;
 import java.time.MonthDay;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.time.MonthDayFactory;
 import uk.ac.ox.poseidon.core.time.TimeFactory;
 
@@ -50,10 +50,10 @@ public final class Factories {
    * @return a factory for a {@link DailyTimeWindow} over fixed times of day
    * @see DailyTimeWindow
    */
-  public static <S extends Scope, C> DailyTimeWindowFactory<
-    S,
-    C
-  > dailyTimeWindow(final TimeFactory startTime, final TimeFactory endTime) {
+  public static <C> DailyTimeWindowFactory<C> dailyTimeWindow(
+    final TimeFactory startTime,
+    final TimeFactory endTime
+  ) {
     return dailyTimeWindow(constant(startTime), constant(endTime));
   }
 
@@ -65,17 +65,9 @@ public final class Factories {
    * @return a factory for a {@link DailyTimeWindow}
    * @see DailyTimeWindow
    */
-  public static <S extends Scope, C> DailyTimeWindowFactory<
-    S,
-    C
-  > dailyTimeWindow(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      LocalTime
-    > startTime,
-    final ReporterFactory<? super S, ? super C, ? super Void, LocalTime> endTime
+  public static <C> DailyTimeWindowFactory<C> dailyTimeWindow(
+    final ReporterFactory<? super C, ? super Void, LocalTime> startTime,
+    final ReporterFactory<? super C, ? super Void, LocalTime> endTime
   ) {
     return new DailyTimeWindowFactory<>(startTime, endTime);
   }
@@ -87,10 +79,7 @@ public final class Factories {
    * @return a factory for a {@link YearlyTimeWindow} over fixed days
    * @see YearlyTimeWindow
    */
-  public static <S extends Scope, C> YearlyTimeWindowFactory<
-    S,
-    C
-  > yearlyTimeWindow(
+  public static <C> YearlyTimeWindowFactory<C> yearlyTimeWindow(
     final MonthDayFactory startDay,
     final MonthDayFactory endDay
   ) {
@@ -106,17 +95,9 @@ public final class Factories {
    * @return a factory for a {@link YearlyTimeWindow}
    * @see YearlyTimeWindow
    */
-  public static <S extends Scope, C> YearlyTimeWindowFactory<
-    S,
-    C
-  > yearlyTimeWindow(
-    final ReporterFactory<
-      ? super S,
-      ? super C,
-      ? super Void,
-      MonthDay
-    > startDay,
-    final ReporterFactory<? super S, ? super C, ? super Void, MonthDay> endDay
+  public static <C> YearlyTimeWindowFactory<C> yearlyTimeWindow(
+    final ReporterFactory<? super C, ? super Void, MonthDay> startDay,
+    final ReporterFactory<? super C, ? super Void, MonthDay> endDay
   ) {
     return new YearlyTimeWindowFactory<>(startDay, endDay);
   }
@@ -127,11 +108,11 @@ public final class Factories {
    *         predicate of a date-time, for use as the predicate of a condition
    * @see WithinTimeWindow
    */
-  public static <S extends Scope, C> WithinTimeWindowFactory<
-    S,
-    C
-  > withinTimeWindow(
-    final Factory<? super S, ? extends TimeWindow<? super C>> timeWindow
+  public static <C> WithinTimeWindowFactory<C> withinTimeWindow(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends TimeWindow<? super C>
+    > timeWindow
   ) {
     return new WithinTimeWindowFactory<>(timeWindow);
   }
@@ -143,18 +124,19 @@ public final class Factories {
    * @return a {@link ReporterFactory} for a {@link DurationUntilTimeWindowOpens}
    * @see DurationUntilTimeWindowOpens
    */
-  public static <S extends Scope, C, T> DurationUntilTimeWindowOpensFactory<
-    S,
+  public static <C, T> DurationUntilTimeWindowOpensFactory<
     C,
     T
   > durationUntilTimeWindowOpens(
     final ReporterFactory<
-      ? super S,
       ? super C,
       ? super T,
       ? extends LocalDateTime
     > dateTime,
-    final Factory<? super S, ? extends TimeWindow<? super C>> timeWindow
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends TimeWindow<? super C>
+    > timeWindow
   ) {
     return new DurationUntilTimeWindowOpensFactory<>(dateTime, timeWindow);
   }

@@ -60,16 +60,12 @@ class FactoriesTest {
   private final Factory<Scope, LocalDateTime> dateTimeFactory = globally(
     DATE_TIME
   );
-  private final ReporterFactory<Scope, Object, Object, LocalDate> dateValue =
+  private final ReporterFactory<Object, Object, LocalDate> dateValue =
     globalReporter((context, _) -> DATE);
-  private final ReporterFactory<Scope, Object, Object, LocalTime> timeValue =
+  private final ReporterFactory<Object, Object, LocalTime> timeValue =
     globalReporter((context, _) -> TIME);
-  private final ReporterFactory<
-    Scope,
-    Object,
-    Object,
-    LocalDateTime
-  > dateTimeValue = globalReporter((context, _) -> DATE_TIME);
+  private final ReporterFactory<Object, Object, LocalDateTime> dateTimeValue =
+    globalReporter((context, _) -> DATE_TIME);
 
   @Test
   void afterTimeFromAConstantFactoryIsTrueOnlyAfterTheReference() {

@@ -43,26 +43,16 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DailyTimeWindowFactory<
-  S extends Scope,
-  C
-> extends DerivedLevelFactory<S, TimeWindow<C>> {
+public class DailyTimeWindowFactory<C> extends DerivedLevelFactory<
+  Scope,
+  TimeWindow<C>
+> {
 
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    LocalTime
-  > startTime;
-  private final ReporterFactory<
-    ? super S,
-    ? super C,
-    ? super Void,
-    LocalTime
-  > endTime;
+  private final ReporterFactory<? super C, ? super Void, LocalTime> startTime;
+  private final ReporterFactory<? super C, ? super Void, LocalTime> endTime;
 
   @Override
-  protected TimeWindow<C> newInstance(final S scope) {
+  protected TimeWindow<C> newInstance(final Scope scope) {
     return new DailyTimeWindow<>(
       resolve(startTime, scope).get(),
       resolve(endTime, scope).get()

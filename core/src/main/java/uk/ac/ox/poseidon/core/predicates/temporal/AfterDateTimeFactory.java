@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.core.predicates.temporal;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -44,20 +42,20 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class AfterDateTimeFactory<S extends Scope, C>
-  extends DerivedLevelFactory<S, Reporter<C, LocalDateTime, Boolean>>
-  implements ReporterFactory<S, C, LocalDateTime, Boolean>
-{
+public class AfterDateTimeFactory<C> extends ReporterFactory<
+  C,
+  LocalDateTime,
+  Boolean
+> {
 
   private final ReporterFactory<
-    ? super S,
     ? super C,
     ? super Void,
     ? extends LocalDateTime
   > referenceDateTime;
 
   @Override
-  protected Reporter<C, LocalDateTime, Boolean> newInstance(final S scope) {
+  protected Reporter<C, LocalDateTime, Boolean> newInstance(final Scope scope) {
     return new AfterDateTime<>(resolve(referenceDateTime, scope).get());
   }
 }
