@@ -136,12 +136,13 @@ public class GreedyPicker<O> implements Reporter<Object, Object, Optional<O>> {
     final int end
   ) {
     final double groupValue = values.getDouble(order[end - 1]);
-    return (
-      IntStream.iterate(end - 2, i -> i >= 0, i -> i - 1)
-        .filter(i -> values.getDouble(order[i]) != groupValue)
-        .findFirst()
-        .orElse(-1) + 1
-    );
+    // For performance, a loop rather than a stream: this runs twice for every
+    // group tested when no best option is eligible
+    int start = end - 1;
+    while (start > 0 && values.getDouble(order[start - 1]) == groupValue) {
+      start--;
+    }
+    return start;
   }
 
   private Optional<O> pickAmongTied(final List<O> tied) {
