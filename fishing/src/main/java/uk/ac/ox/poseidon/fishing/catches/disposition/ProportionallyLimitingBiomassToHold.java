@@ -50,8 +50,6 @@ public class ProportionallyLimitingBiomassToHold implements CatchSorting {
       catchInKg <= freeCapacityInKg ? 1 : freeCapacityInKg / catchInKg;
     return catchInKg <= freeCapacityInKg
       ? catches
-      : catches.mapContent((species, content) ->
-          content.multiply(proportionToKeep)
-        );
+      : catches.mapBiomassValue((_, kg) -> kg * proportionToKeep);
   }
 }

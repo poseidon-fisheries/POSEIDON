@@ -42,8 +42,6 @@ public final class UniformDiscardMortality implements DiscardMortality {
     final Bucket discards,
     final ExtendedFishingAction action
   ) {
-    return discards.mapContent((species, content) ->
-      content.multiply(mortalityRate)
-    );
+    return discards.mapBiomassValue((_, kg) -> kg * mortalityRate);
   }
 }
