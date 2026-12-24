@@ -60,12 +60,16 @@ public abstract class ReporterFactory<
   R
 > extends DerivedLevelFactory<Scope, Reporter<C, T, R>> {
 
-  // An input that gives this reporter an agent's level, or one that depends on
-  // who asks, is refused here, before a build and by its own name.
+  /**
+   * @return the narrowest level of this factory's inputs, which is never an
+   *         agent's
+   * @throws IllegalArgumentException if an input is an agent's
+   */
   @Override
-  final Class<? extends Scope> levelFor(final Scope scope) {
-    final Class<? extends Scope> level = super.levelFor(scope);
-    if (levelDependsOnAskingScope() || level == AgentScope.class) {
+  protected final Class<? extends Scope> level() {
+    // Refused here, an input is named before anything is built.
+    final Class<? extends Scope> level = super.level();
+    if (level == AgentScope.class) {
       inputs().forEach(input ->
         checkIsNotAgentLevel((ComponentFactory<?, ?, ?>) input)
       );
@@ -82,8 +86,7 @@ public abstract class ReporterFactory<
    * @param scope the scope the build receives
    * @param <P>   the type of the input's component
    * @return a supplier of the input's component
-   * @throws IllegalArgumentException if the input is an agent's, or its level
-   *                                  depends on who asks for it
+   * @throws IllegalArgumentException if the input is an agent's
    */
   @SuppressWarnings("unchecked")
   protected static <P> Supplier<P> resolve(
@@ -108,8 +111,7 @@ public abstract class ReporterFactory<
    * @param <P>    the type of the component
    * @return a function giving an agent's component
    * @throws IllegalArgumentException if the source, or an entry of a selector,
-   *                                  gives a component that is not an agent's,
-   *                                  or whose level depends on who asks for it
+   *                                  gives a component that is not an agent's
    */
   protected static <A extends Agent, P> Function<A, P> componentFromContext(
     final ComponentSource<? super AgentScope<A>, ? extends P> source
@@ -137,15 +139,12 @@ public abstract class ReporterFactory<
         .getEntries()
         .values()
         .forEach(ReporterFactory::checkIsAgentLevel);
-      case final ComponentFactory<?, ?, ?> factory -> {
-        checkLevelDoesNotDependOnAskingScope(factory);
-        checkArgument(
-          factory.levelFor(Scope.GLOBAL_SCOPE) == AgentScope.class,
-          "The component from %s is shared by a run or by every run: a " +
-            "reporter cannot look it up on the agent it is asked about.",
-          nameOf(factory)
-        );
-      }
+      case final ComponentFactory<?, ?, ?> factory -> checkArgument(
+        factory.level() == AgentScope.class,
+        "The component from %s is shared by a run or by every run: a " +
+          "reporter cannot look it up on the agent it is asked about.",
+        nameOf(factory)
+      );
       default -> throw new IllegalArgumentException(
         "Unknown component source: " + nameOf(source)
       );
@@ -157,22 +156,10 @@ public abstract class ReporterFactory<
   private static void checkIsNotAgentLevel(
     final ComponentFactory<?, ?, ?> factory
   ) {
-    checkLevelDoesNotDependOnAskingScope(factory);
     checkArgument(
-      factory.levelFor(Scope.GLOBAL_SCOPE) != AgentScope.class,
+      factory.level() != AgentScope.class,
       "The component from %s is an agent's: a reporter cannot take it as an " +
         "input, only look it up on the agent it is asked about.",
-      nameOf(factory)
-    );
-  }
-
-  private static void checkLevelDoesNotDependOnAskingScope(
-    final ComponentFactory<?, ?, ?> factory
-  ) {
-    checkArgument(
-      !factory.levelDependsOnAskingScope(),
-      "The level of %s depends on who asks for it: a reporter cannot use it, " +
-        "since it would not say whose component it gives.",
       nameOf(factory)
     );
   }

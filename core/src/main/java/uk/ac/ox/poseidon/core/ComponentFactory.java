@@ -38,7 +38,7 @@ import lombok.experimental.SuperBuilder;
  * objects never share a product, however equal their values. A factory's
  * level says which owner it builds for: declared by a level base class
  * such as {@link GlobalLevelFactory}, {@link SimulationLevelFactory} or
- * {@link ContextLevelFactory}, or derived from its inputs by
+ * {@link AgentLevelFactory}, or derived from its inputs by
  * {@link DerivedLevelFactory}.
  * Subclasses extend a level base class or {@link DerivedLevelFactory} and
  * supply the construction logic in {@link #newInstance}.
@@ -93,7 +93,7 @@ public abstract class ComponentFactory<
    *                                  factory's level
    */
   final C get(@NonNull final S scope) {
-    final Class<? extends Scope> level = levelFor(scope);
+    final Class<? extends Scope> level = level();
     checkArgument(
       level.isInstance(scope),
       "%s is at the level of %s, but was asked for its product with a " +
@@ -117,8 +117,7 @@ public abstract class ComponentFactory<
     return product;
   }
 
-  // The scope was widened to the level the factory declares. A context-level
-  // factory keeps the asking scope, which accepts the context its build uses.
+  // The scope was widened to this factory's level.
   @SuppressWarnings("unchecked")
   B buildScope(final Scope scope) {
     return (B) scope;
@@ -144,23 +143,6 @@ public abstract class ComponentFactory<
   }
 
   /**
-   * @param scope the scope a product is asked for with
-   * @return this factory's level, the class of the scope its build receives:
-   *         its declared level, unless it derives one
-   */
-  Class<? extends Scope> levelFor(final Scope scope) {
-    return scopeClass();
-  }
-
-  /**
-   * @return whether this factory's level depends on the scope that asks, so
-   *         that the factory alone does not say whose its product is
-   */
-  boolean levelDependsOnAskingScope() {
-    return false;
-  }
-
-  /**
    * @param scope the scope being resolved against, of exactly this factory's
    *              level
    * @return a freshly built {@code C}, called at most once per owner
@@ -168,8 +150,8 @@ public abstract class ComponentFactory<
   protected abstract C newInstance(B scope);
 
   /**
-   * @return the level this factory declares: the concrete {@link Scope}
-   *         subclass it resolves against
+   * @return this factory's level, declared or derived: the class of the
+   *         scope its product is built and kept for
    */
-  protected abstract Class<? extends Scope> scopeClass();
+  protected abstract Class<? extends Scope> level();
 }

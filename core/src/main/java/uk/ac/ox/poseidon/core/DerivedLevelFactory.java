@@ -46,8 +46,7 @@ import uk.ac.ox.poseidon.core.utils.Literals;
 
 /**
  * A {@link Factory} whose level is derived from its inputs. It takes their
- * narrowest level, or global if it has none. A context-level input, directly
- * or through other derived factories, keeps the asking scope.
+ * narrowest level, or global if it has none.
  * <p>
  * Use it for a product that is nobody's in the world being modelled: a value, a
  * calculation or a fixed description of the world. What is an agent's or a
@@ -95,23 +94,11 @@ public abstract class DerivedLevelFactory<
   // Read the inputs only after construction, once per factory.
   // Transient keeps these caches out of the scenario's properties.
   @SuppressWarnings("this-escape")
-  private final transient Supplier<Class<? extends Scope>> inputLevel =
+  private final transient Supplier<Class<? extends Scope>> derivedLevel =
     Suppliers.memoize(() ->
       inputs()
-        .map(DerivedLevelFactory::levelOf)
-        .filter(Objects::nonNull)
-        .reduce(DerivedLevelFactory::narrower)
-        .orElse(null)
-    );
-
-  @SuppressWarnings("this-escape")
-  private final transient Supplier<Boolean> levelDependsOnAskingScope =
-    Suppliers.memoize(() ->
-      inputs().anyMatch(
-        input ->
-          input instanceof final ComponentFactory<?, ?, ?> factory &&
-          factory.levelDependsOnAskingScope()
-      )
+        .<Class<? extends Scope>>map(DerivedLevelFactory::levelOf)
+        .reduce(Scope.class, DerivedLevelFactory::narrower)
     );
 
   /**
@@ -128,44 +115,18 @@ public abstract class DerivedLevelFactory<
 
   /**
    * @return the narrowest level of this factory's inputs, or global if it has
-   *         none; at least the level of {@code scope} if an input needs the
-   *         asking scope
+   *         none
    * @throws IllegalStateException if two inputs are at levels neither of
    *                               which is narrower than the other
    */
   @Override
-  Class<? extends Scope> levelFor(final Scope scope) {
-    final Class<? extends Scope> level = Objects.requireNonNullElse(
-      inputLevel.get(),
-      Scope.class
-    );
-    return levelDependsOnAskingScope.get()
-      ? narrower(level, scope.getClass())
-      : level;
-  }
-
-  @Override
-  final boolean levelDependsOnAskingScope() {
-    return levelDependsOnAskingScope.get();
-  }
-
-  /**
-   * @throws UnsupportedOperationException always: a derived factory's level
-   *                                       is derived from its inputs (see
-   *                                       {@link #levelFor}), not declared
-   */
-  @Override
-  protected Class<? extends Scope> scopeClass() {
-    throw new UnsupportedOperationException(
-      "Derived factories do not declare a level"
-    );
+  protected Class<? extends Scope> level() {
+    return derivedLevel.get();
   }
 
   private static Class<? extends Scope> levelOf(final Object input) {
     return switch (input) {
-      case final DerivedLevelFactory<?, ?> derived -> derived.inputLevel.get();
-      case ContextLevelFactory<?, ?> _ -> SimulationScope.class;
-      case final ComponentFactory<?, ?, ?> declared -> declared.scopeClass();
+      case final ComponentFactory<?, ?, ?> factory -> factory.level();
       case ComponentSelector<?, ?> _ -> AgentScope.class;
       default -> throw new IllegalStateException(
         "Unknown component source: " + input.getClass().getName()
@@ -240,8 +201,8 @@ public abstract class DerivedLevelFactory<
         (scopeVariable instanceof final TypeVariable<?> variable &&
           Arrays.equals(variable.getBounds(), new Type[] { Scope.class })),
       "%s declares derived scope %s. Use Scope or a type variable bounded " +
-        "by Scope itself, or extend GlobalLevelFactory, SimulationLevelFactory, " +
-        "AgentLevelFactory or ContextLevelFactory to declare a level.",
+        "by Scope itself, or extend GlobalLevelFactory, SimulationLevelFactory " +
+        "or AgentLevelFactory to declare a level.",
       factoryClass.getName(),
       scopeVariable.getTypeName()
     );

@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.google.common.collect.ImmutableList;
@@ -40,8 +40,10 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -78,7 +80,7 @@ class VesselSpecificationTest {
     fleet,
     schedule,
     vesselComponentFactory(scope -> {
-      events.add("behaviour " + vesselOf(scope).getId());
+      events.add("behaviour " + scope.getAgentLabel());
       return new RecordingTask();
     }),
     ImmutableList.of(recordedComponent("gear"), recordedComponent("hold"))
@@ -105,7 +107,7 @@ class VesselSpecificationTest {
     final String name
   ) {
     return vesselComponentFactory(scope -> {
-      events.add(name + " " + vesselOf(scope).getId());
+      events.add(name + " " + scope.getAgentLabel());
       return new Object();
     });
   }
@@ -158,14 +160,19 @@ class VesselSpecificationTest {
       SimulationScope.of(mock(Simulation.class)),
       fleet,
       schedule,
-      vesselComponentFactory(scope -> {
-        final Vessel vessel = vesselOf(scope);
-        assertThat(vessel.getAttributes()).containsEntry("gear", "PS");
-        assertThat(vessel.getHomePort()).containsSame(port);
-        assertThat(vessel.getAccount()).isNotNull();
-        vesselsBuilt.add(vessel);
-        return new RecordingTask();
-      }),
+      new AgentLevelFactory<Vessel, RecordingTask>() {
+        @Override
+        protected RecordingTask newInstance(final AgentScope<Vessel> scope) {
+          final Reporter<Vessel, Object, Boolean> check = (vessel, _) -> {
+            assertThat(vessel.getAttributes()).containsEntry("gear", "PS");
+            assertThat(vessel.getHomePort()).containsSame(port);
+            assertThat(vessel.getAccount()).isNotNull();
+            return vesselsBuilt.add(vessel);
+          };
+          contextualised(scope, globalReporter(check)).apply(null);
+          return new RecordingTask();
+        }
+      },
       ImmutableList.of()
     );
 

@@ -201,7 +201,7 @@ class BuilderConstructorTest {
   > {
 
     @Override
-    protected Class<Scope> scopeClass() {
+    protected Class<Scope> level() {
       return Scope.class;
     }
   }

@@ -45,7 +45,7 @@ public abstract class GlobalLevelFactory<P> extends ComponentFactory<
 > {
 
   @Override
-  protected Class<Scope> scopeClass() {
+  protected Class<Scope> level() {
     return Scope.class;
   }
 }

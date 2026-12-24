@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.core;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
@@ -56,7 +55,6 @@ import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
@@ -177,31 +175,20 @@ class ReporterFactoryTest {
     assertThat(component).isSameAs(agent.factoryComponents.get(factory));
   }
 
-  static Stream<Arguments> sourcesThatAreNotAnAgents() {
-    final String belongsToRuns = "shared by a run or by every run";
-    final String dependsOnWhoAsks = "depends on who asks";
+  static Stream<
+    ComponentSource<? super AgentScope<TestAgent>, String>
+  > sourcesThatAreNotAnAgents() {
     return Stream.of(
-      arguments(globally("global"), belongsToRuns),
-      arguments(new RunFactory(), belongsToRuns),
-      arguments(new AskersFactory(), dependsOnWhoAsks),
-      arguments(
-        new DerivedFactory<>(List.of(new AskersFactory())),
-        dependsOnWhoAsks
-      ),
-      arguments(
-        new DerivedFactory<AgentScope<TestAgent>>(
-          List.of(new SizeFactory(), new AskersFactory())
-        ),
-        dependsOnWhoAsks
-      )
+      globally("global"),
+      new RunFactory(),
+      new DerivedFactory<SimulationScope<?>>(List.of(new RunFactory()))
     );
   }
 
   @ParameterizedTest
   @MethodSource("sourcesThatAreNotAnAgents")
   void refusesASourceThatIsNotAnAgentsWhenBuilt(
-    final ComponentSource<? super AgentScope<TestAgent>, String> source,
-    final String reason
+    final ComponentSource<? super AgentScope<TestAgent>, String> source
   ) {
     final var selector = selectedBy(
       "size",
@@ -216,7 +203,7 @@ class ReporterFactoryTest {
       assertThatThrownBy(() -> resolve(new LookupFactory(refusedSource), scope))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining(source.getClass().getName())
-        .hasMessageContaining(reason)
+        .hasMessageContaining("shared by a run or by every run")
     );
   }
 
@@ -230,16 +217,6 @@ class ReporterFactoryTest {
     assertThat(
       resolve(new LookupFactory(derived), scope).get().apply(agent, null)
     ).isEqualTo("derived");
-  }
-
-  @Test
-  void refusesAFixedInputWhoseLevelDependsOnWhoAsks() {
-    final var factory = new FixedInputFactory(new AskersFactory());
-
-    assertThatThrownBy(() -> resolve(factory, scope))
-      .isInstanceOf(IllegalArgumentException.class)
-      .hasMessageContaining(AskersFactory.class.getName())
-      .hasMessageContaining("depends on who asks");
   }
 
   @Test
@@ -497,14 +474,6 @@ class ReporterFactoryTest {
     @Override
     protected String newInstance(final SimulationScope<Void> scope) {
       return "the run's";
-    }
-  }
-
-  static final class AskersFactory extends ContextLevelFactory<Object, String> {
-
-    @Override
-    protected String newInstance(final SimulationScope<Object> scope) {
-      return "the asker's";
     }
   }
 

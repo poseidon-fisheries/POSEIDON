@@ -49,8 +49,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
  * with the same model of engine have two engines. A component that holds
  * mutable state for an agent, or whose build registers for it, is the agent's
  * too. A value or calculation that is nobody's is a
- * {@link DerivedLevelFactory}, per agent when an input is, or, when it
- * contextualises, a {@link ContextLevelFactory}.
+ * {@link DerivedLevelFactory}, per agent when an input is.
  * <p>
  * It accepts the scope of any agent of type {@code A} or narrower, and its
  * build receives that scope as an {@code AgentScope<A>}: a factory generic in
@@ -116,7 +115,7 @@ public abstract class AgentLevelFactory<
   }
 
   @Override
-  protected Class<? extends Scope> scopeClass() {
+  protected Class<? extends Scope> level() {
     return AgentScope.class;
   }
 }

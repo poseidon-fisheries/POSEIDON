@@ -47,7 +47,7 @@ public abstract class SchedulingFactory<P> extends ComponentFactory<
   }
 
   @Override
-  protected Class<? extends Scope> scopeClass() {
+  protected Class<? extends Scope> level() {
     return SimulationScope.class;
   }
 }

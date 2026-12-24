@@ -32,7 +32,6 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 import static uk.ac.ox.poseidon.core.utils.Factories.pair;
 
 import java.util.function.Function;
-import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -50,12 +49,30 @@ class LevelsTest {
   private final Simulation second = newSimulation();
   private final SimulationScope<Void> firstScope = SimulationScope.of(first);
   private final SimulationScope<Void> secondScope = SimulationScope.of(second);
+  // Kept in fields: a scope holds its agent weakly
+  private final Agent firstAgent = newAgent();
+  private final Agent secondAgent = newAgent();
+  private final AgentScope<Agent> firstAgentScope = AgentScope.of(
+    firstScope,
+    firstAgent
+  );
+  private final AgentScope<Agent> secondAgentScope = AgentScope.of(
+    firstScope,
+    secondAgent
+  );
 
   private static Simulation newSimulation() {
     return Scenario.builder()
       .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
       .build()
       .startNewSimulation();
+  }
+
+  private static Agent newAgent() {
+    final Components components = new Components();
+    final Agent agent = mock(Agent.class);
+    when(agent.getFactoryComponents()).thenReturn(components);
+    return agent;
   }
 
   @AfterEach
@@ -104,31 +121,9 @@ class LevelsTest {
   }
 
   @Test
-  void aContextLevelFactoryBuildsAndStoresInEachAskingScope() {
-    final var bow = new TestContextScope(firstScope, "bow");
-    final var stern = new TestContextScope(firstScope, "stern");
-    final var factory = new ContextProductFactory();
-
-    final var bowProduct = factory.get(bow);
-    final var sternProduct = factory.get(stern);
-
-    assertThat(factory.get(bow)).isSameAs(bowProduct);
-    assertThat(factory.get(stern)).isSameAs(sternProduct);
-    assertThat(sternProduct).isNotSameAs(bowProduct);
-    assertThat(bowProduct.apply(1)).isEqualTo("bow:1");
-    assertThat(sternProduct.apply(2)).isEqualTo("stern:2");
-  }
-
-  @Test
-  void derivedFactoriesKeepTheAskingScopeThroughNestedInputs() {
-    final var firstAgent = mock(Agent.class);
-    final var secondAgent = mock(Agent.class);
-    when(firstAgent.getFactoryComponents()).thenReturn(new Components());
-    when(secondAgent.getFactoryComponents()).thenReturn(new Components());
-    final var firstAgentScope = AgentScope.of(firstScope, firstAgent);
-    final var secondAgentScope = AgentScope.of(firstScope, secondAgent);
+  void whatIsDerivedAtAnyDepthFromAnAgentsProductIsTheAgents() {
     final var factory = pair(
-      pair(new ContextProductFactory(), new GlobalProductFactory()),
+      pair(new AgentProductFactory(), new GlobalProductFactory()),
       new SimulationProductFactory()
     );
 
@@ -137,18 +132,14 @@ class LevelsTest {
 
     assertThat(firstProduct).isSameAs(resolve(factory, firstAgentScope).get());
     assertThat(secondProduct).isNotSameAs(firstProduct);
-    assertThat(resolve(factory, firstScope).get()).isNotSameAs(firstProduct);
     assertThat(secondProduct.getSecond()).isSameAs(firstProduct.getSecond());
-    java.lang.ref.Reference.reachabilityFence(firstAgent);
-    java.lang.ref.Reference.reachabilityFence(secondAgent);
   }
 
   @Test
-  void aSimulationLevelFactoryContextualisesWithVoidFromANarrowerScope() {
-    final var narrowerScope = new TestContextScope(firstScope, "bow");
+  void aSimulationLevelFactoryContextualisesWithVoidFromAnAgentsScope() {
     final var factory = new VoidContextProductFactory();
 
-    final var product = resolve(factory, narrowerScope).get();
+    final var product = resolve(factory, firstAgentScope).get();
 
     assertThat(product).isSameAs(resolve(factory, firstScope).get());
     assertThat(product.apply(1)).isEqualTo("null:1");
@@ -244,35 +235,13 @@ class LevelsTest {
     }
   }
 
-  @EqualsAndHashCode(callSuper = true)
-  static final class TestContextScope extends SimulationScope<String> {
-
-    private final Components factoryComponents = new Components();
-
-    TestContextScope(final SimulationScope<?> scope, final String context) {
-      super(scope, () -> context);
-    }
-
-    @Override
-    protected Components getFactoryComponents() {
-      return factoryComponents;
-    }
-  }
-
-  static final class ContextProductFactory
-    extends ContextLevelFactory<Object, Function<Integer, String>>
+  static final class AgentProductFactory
+    extends AgentLevelFactory<Object, Product>
   {
 
     @Override
-    protected Function<Integer, String> newInstance(
-      final SimulationScope<Object> scope
-    ) {
-      return contextualised(
-        scope,
-        globalReporter((context, argument) ->
-          "%s:%d".formatted(context, argument)
-        )
-      );
+    protected Product newInstance(final AgentScope<Object> scope) {
+      return new Product(scope.getClass());
     }
   }
 

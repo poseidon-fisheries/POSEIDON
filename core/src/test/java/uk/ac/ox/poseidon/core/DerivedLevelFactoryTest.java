@@ -95,7 +95,7 @@ class DerivedLevelFactoryTest {
       new RightLevelFactory() {}
     );
 
-    assertThatThrownBy(() -> factory.levelFor(Scope.GLOBAL_SCOPE))
+    assertThatThrownBy(() -> factory.level())
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("neither of which is narrower");
   }
@@ -340,7 +340,7 @@ class DerivedLevelFactoryTest {
   {
 
     @Override
-    protected Class<LeftScope> scopeClass() {
+    protected Class<LeftScope> level() {
       return LeftScope.class;
     }
 
@@ -355,7 +355,7 @@ class DerivedLevelFactoryTest {
   {
 
     @Override
-    protected Class<RightScope> scopeClass() {
+    protected Class<RightScope> level() {
       return RightScope.class;
     }
 

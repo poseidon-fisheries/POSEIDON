@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.fishing.vessels.ContextVesselFactory.vesselOf;
+import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -33,6 +33,7 @@ import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Components;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
@@ -84,7 +85,11 @@ public final class GivenComponents {
 
     @Override
     protected T newInstance(final AgentScope<Vessel> scope) {
-      return components.get(vesselOf(scope));
+      final Reporter<Vessel, Object, T> componentOfVessel = (vessel, _) ->
+        components.get(vessel);
+      return contextualised(scope, globalReporter(componentOfVessel)).apply(
+        null
+      );
     }
   }
 }

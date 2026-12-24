@@ -27,15 +27,14 @@ a simulation (`SimulationScope`) or an agent such as a vessel
 declares it, and binds the two scope types a factory has: the scope that may
 resolve it (S) and the scope its build receives (B), which `newInstance` takes.
 
-| Level class                 | Resolvable from                | Build receives          | Component held                          |
-| --------------------------- | ------------------------------ | ----------------------- | --------------------------------------- |
-| `GlobalLevelFactory<C>`     | `Scope`                        | `Scope`                 | once, in the factory's own `Components` |
-| `SimulationLevelFactory<C>` | `SimulationScope<?>`           | `SimulationScope<Void>` | once per simulation                     |
-| `SchedulingFactory<C>`      | `SimulationScope<?>`           | `SchedulingScope`       | once per simulation                     |
-| `AgentLevelFactory<A, C>`   | `AgentScope<? extends A>`      | `AgentScope<A>`         | once per agent                          |
-| `ContextLevelFactory<X, C>` | `SimulationScope<? extends X>` | `SimulationScope<X>`    | once per context of the asking scope    |
-| `DerivedLevelFactory<S, C>` | `S`                            | `S`                     | at the narrowest of its inputs' levels  |
-| `ReporterFactory<C, T, R>`  | `Scope`                        | `Scope`                 | once per simulation, or as global       |
+| Level class                 | Resolvable from           | Build receives          | Component held                          |
+| --------------------------- | ------------------------- | ----------------------- | --------------------------------------- |
+| `GlobalLevelFactory<C>`     | `Scope`                   | `Scope`                 | once, in the factory's own `Components` |
+| `SimulationLevelFactory<C>` | `SimulationScope<?>`      | `SimulationScope<Void>` | once per simulation                     |
+| `SchedulingFactory<C>`      | `SimulationScope<?>`      | `SchedulingScope`       | once per simulation                     |
+| `AgentLevelFactory<A, C>`   | `AgentScope<? extends A>` | `AgentScope<A>`         | once per agent                          |
+| `DerivedLevelFactory<S, C>` | `S`                       | `S`                     | at the narrowest of its inputs' levels  |
+| `ReporterFactory<C, T, R>`  | `Scope`                   | `Scope`                 | once per simulation, or as global       |
 
 In the last row, `C` is the type of the context the reporter is asked about, not
 of the component, which is a `Reporter<C, T, R>`.
@@ -46,13 +45,11 @@ simulation's own scope, and `SchedulingScope`, have `Void`, and an
 which is why a generic factory's build can receive a vessel's
 `AgentScope<Vessel>` as an `AgentScope<A>`; their Javadoc states the rule.
 
-Every factory answers `levelFor(scope)`: a level class returns its constant
-level, a `ContextLevelFactory` the asking scope's, and a `DerivedLevelFactory`
+A level class declares its factory's level, and a `DerivedLevelFactory` takes
 the narrowest of its inputs'. A `ComponentSelector` is not a factory and has no
 level of its own; where core needs one, it counts as agent level, since its
 selection reads each agent's attributes, so a derived factory over a selector is
-held per vessel while each entry is held at its own level. A factory holding a
-contextualising input, at any depth, is built in the scope it is asked in.
+held per vessel while each entry is held at its own level.
 
 `ReporterFactory` is the derived factory that every reporter's factory extends.
 Its build receives a plain `Scope`, never a vessel's, so a reporter cannot keep
@@ -104,10 +101,9 @@ about, with `componentFromContext(source)`, each time it is asked:
 `componentProperty(hold, "availableCapacityInKg")` reads that vessel's hold, and
 `expectedFishingEventDuration(gear)`, over a selector, reads that vessel's
 current selection. The lookup never builds, so asking gives a vessel nothing. A
-source whose component is not a vessel's own (shared by a run or by every run,
-or at a level that depends on who asks) is refused when the reporter is built. A
-vessel without the component stops the run, with an error naming the vessel and
-the source.
+source whose component is not a vessel's own (shared by a run or by every run)
+is refused when the reporter is built. A vessel without the component stops the
+run, with an error naming the vessel and the source.
 
 > Every vessel a reporter is asked about must have the components the reporter
 > reads. A vessel absent since its creation, or one that has never selected the
@@ -295,9 +291,8 @@ fixes where they register; the scopes' own methods are package-private. An
 agent's `Components`. A `SimulationLevelFactory` has `addListener`, on the
 simulation's event manager with no teardown, since the simulation's `Components`
 end only at the finish, which takes nothing back, and `addFinalProcess`, run
-once at the finish. No other factory, a `ContextLevelFactory` or
-`DerivedLevelFactory` included, can register a listener. The global scope offers
-no way to register.
+once at the finish. No other factory, a `DerivedLevelFactory` included, can
+register a listener. The global scope offers no way to register.
 
 ## Simulation services
 
