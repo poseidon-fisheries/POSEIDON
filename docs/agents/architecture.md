@@ -392,9 +392,9 @@ A component that reads a field off a mutable object (a vessel, a trip, market
 state) resolves it inside the method that needs it (`receive(event)`), not at
 construction or registration. A value that can legitimately be absent when the
 component is built, or corrected later in the object's life
-(`Vessel.getHomePort()` is null until a later `FleetEvent` modification sets
-it), would otherwise be cached too early, and the bug surfaces far from where
-the value was captured. Failing loudly and early is no reason to resolve early.
+(`Vessel.getHomePort()` is empty until a later `HomePortUpdate` sets it), would
+otherwise be cached too early, and the bug surfaces far from where the value was
+captured. Failing loudly and early is no reason to resolve early.
 
 ## Reading input tables
 

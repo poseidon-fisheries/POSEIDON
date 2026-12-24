@@ -287,9 +287,9 @@ clock (`clock()`, `now()`, `startingDateTime()`), its event publisher
 only) and the run's id (`runId()`). A scope does not offer the simulation to a
 build: `SimulationScope`'s accessor is package-private, and the only readers,
 all in `core`, are the services' own factories, the routing to the owner's
-`Components` (`SimulationLevelFactory`, `PerSimulationFactory`), the scope's
-registration methods, `AgentLevelFactory`'s registration of an agent's listener
-on the simulation's event manager, and the `SchedulingScope`. A service is
+`Components` (`SimulationScope.getFactoryComponents`), the scope's registration
+methods, `AgentLevelFactory`'s registration of an agent's listener on the
+simulation's event manager, and the `SchedulingScope`. A service is
 simulation-level, so a derived factory that takes one is at least
 simulation-level.
 
