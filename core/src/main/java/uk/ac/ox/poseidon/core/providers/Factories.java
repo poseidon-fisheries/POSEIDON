@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.core.providers;
 
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 
 /**
@@ -35,7 +36,7 @@ public final class Factories {
   /**
    * @param delegate factory for the reporter of the integer to shift
    * @param shift    the amount to add to the delegate's result
-   * @return a {@link ReporterFactory} for the shifted integer
+   * @return a {@link DerivedLevelFactory} for the shifted integer
    * @see ShiftedIntFactory
    */
   public static <C> ShiftedIntFactory<C> shiftedInt(

@@ -100,8 +100,9 @@ The model is built around a declarative configuration → runtime object pattern
 
   Contextualising a reporter does not decide the level either. A product that is
   an agent's or the run's contextualises through its owner's level class: a gear
-  binds its fishing duration to its vessel. A product that is nobody's has no
-  context to bind, so its factory cannot contextualise.
+  binds its fishing duration to its vessel. The factory of a product that is
+  nobody's cannot contextualise. When it has to ask a reporter, as an
+  allocator's may, it is a `SimulationLevelFactory` instead of a derived one.
 
   A derived factory takes the narrowest level of its inputs, global if it has
   none. See `DerivedLevelFactory` for which properties count as inputs. Use

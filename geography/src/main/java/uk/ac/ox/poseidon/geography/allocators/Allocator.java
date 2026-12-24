@@ -26,8 +26,10 @@ import java.util.function.ToDoubleFunction;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * Assigns a weight to a grid cell, e.g. for weighted random placement. Built
- * via {@link uk.ac.ox.poseidon.geography.allocators.Factories}.
+ * Assigns a weight to a grid cell, e.g. to lay out a grid or for weighted
+ * random placement. It is nobody's: a rule for the cells, whether its weights
+ * are read from data or drawn at random. Built via
+ * {@link uk.ac.ox.poseidon.geography.allocators.Factories}.
  */
 public interface Allocator extends ToDoubleFunction<Cell> {
   /**

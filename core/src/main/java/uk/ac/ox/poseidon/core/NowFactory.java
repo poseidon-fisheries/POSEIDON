@@ -31,8 +31,7 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.providers.temporal.Now;
 
 /**
- * A {@link ReporterFactory} for a {@link Now}: the present date-time, read from
- * the simulation's clock. Built via
+ * A {@link DerivedLevelFactory} counterpart of {@link Now}, built via
  * {@link uk.ac.ox.poseidon.core.providers.temporal.Factories#now()}.
  */
 @Getter

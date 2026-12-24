@@ -27,6 +27,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.MonthDay;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -104,7 +105,7 @@ public final class Factories {
 
   /**
    * @param timeWindow the window tested against
-   * @return a {@link ReporterFactory} for a {@link WithinTimeWindow}: a
+   * @return a {@link DerivedLevelFactory} for a {@link WithinTimeWindow}: a
    *         predicate of a date-time, for use as the predicate of a condition
    * @see WithinTimeWindow
    */
@@ -121,7 +122,8 @@ public final class Factories {
    * @param dateTime   the date-time the duration is counted from, such as an
    *                   arrival time
    * @param timeWindow the window waited for
-   * @return a {@link ReporterFactory} for a {@link DurationUntilTimeWindowOpens}
+   * @return a {@link DerivedLevelFactory} for a
+   *         {@link DurationUntilTimeWindowOpens}
    * @see DurationUntilTimeWindowOpens
    */
   public static <C, T> DurationUntilTimeWindowOpensFactory<

@@ -108,8 +108,9 @@ public final class Factories {
    * @param modelGrid factory for the model grid the cells belong to
    * @param code      factory for the code of the port on a cell, called once
    *                  per cell
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the list
-   *         of (port, coordinate) pairs, one per cell, at the cell's centre
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
+   *         list of (port, coordinate) pairs, one per cell, at the cell's
+   *         centre
    * @see PortsFromCellsFactory
    */
   public static PortsFromCellsFactory portsFromCells(

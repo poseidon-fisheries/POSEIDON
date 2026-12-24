@@ -38,7 +38,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link ForbiddenIf}
    * @see ForbiddenIfFactory
    */
@@ -49,7 +49,7 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link PermittedIf}
    * @see PermittedIfFactory
    */

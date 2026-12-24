@@ -39,7 +39,7 @@ public final class Factories {
 
   /**
    * @param threshold the value the resulting predicate tests against
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link LessThan} predicate over the given literal threshold
    * @see LessThan
    */
@@ -63,7 +63,7 @@ public final class Factories {
 
   /**
    * @param threshold factory for the threshold to test against
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link LessThan} predicate over the resolved threshold
    * @see LessThan
    */
@@ -75,7 +75,7 @@ public final class Factories {
 
   /**
    * @param threshold the threshold the resulting predicate tests against
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link GreaterThan} predicate over the given literal threshold
    * @see GreaterThan
    */
@@ -101,7 +101,7 @@ public final class Factories {
 
   /**
    * @param threshold factory for the threshold to test against
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link GreaterThan} predicate over the resolved threshold
    * @see GreaterThan
    */
@@ -114,7 +114,7 @@ public final class Factories {
   /**
    * @param minimum inclusive lower bound
    * @param maximum inclusive upper bound
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Between} predicate over the given literal bounds
    * @see Between
    */
@@ -132,7 +132,7 @@ public final class Factories {
    *                       resulting predicate
    * @param includeMaximum whether {@code maximum} itself satisfies the
    *                       resulting predicate
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Between} predicate over the given literal bounds
    * @see Between
    */
@@ -153,7 +153,7 @@ public final class Factories {
   /**
    * @param minimum factory for the inclusive lower bound
    * @param maximum factory for the inclusive upper bound
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Between} predicate over the resolved bounds
    * @see Between
    */
@@ -171,7 +171,7 @@ public final class Factories {
    *                       resulting predicate
    * @param includeMaximum whether {@code maximum} itself satisfies the
    *                       resulting predicate
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Between} predicate over the resolved bounds
    * @see Between
    */

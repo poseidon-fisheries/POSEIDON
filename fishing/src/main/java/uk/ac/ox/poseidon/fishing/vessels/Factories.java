@@ -35,6 +35,7 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SchedulingFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.Listener;
@@ -56,7 +57,7 @@ public final class Factories {
   /**
    * @param vesselField the field vessels move within
    * @param portGrid    the fleet's ports
-   * @return a {@link SimulationLevelFactory} for a {@link Fleet}
+   * @return a {@link SchedulingFactory} for a {@link Fleet}
    * @see Fleet
    */
   public static FleetFactory fleet(
@@ -74,7 +75,7 @@ public final class Factories {
    * @param behaviour            the root task or selector for each vessel
    * @param additionalComponents factories or selectors resolved at each
    *                             vessel's creation
-   * @return a factory for a {@link VesselSpecification}
+   * @return a {@link SimulationLevelFactory} for a {@link VesselSpecification}
    * @see VesselSpecification
    */
   @SafeVarargs

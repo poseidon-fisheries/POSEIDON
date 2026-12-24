@@ -40,7 +40,7 @@ public final class Factories {
   /**
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MaxDouble}
    * @see MaxDouble
    */
@@ -67,7 +67,7 @@ public final class Factories {
   /**
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MaxInt}
    * @see MaxInt
    */
@@ -81,7 +81,7 @@ public final class Factories {
   /**
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MinDouble}
    * @see MinDouble
    */
@@ -108,7 +108,7 @@ public final class Factories {
   /**
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MinInt}
    * @see MinInt
    */

@@ -103,7 +103,7 @@ public final class Factories {
 
   /**
    * @param prefix the prefix prepended to every id
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link PrefixedId} over the run's own sequence of ids with that
    *         prefix
    * @see PrefixedId

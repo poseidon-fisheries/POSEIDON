@@ -36,7 +36,7 @@ public final class Factories {
 
   /**
    * @param value the value
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Constant} of the given value
    * @see Constant
    */
@@ -46,7 +46,7 @@ public final class Factories {
 
   /**
    * @param value factory for the value
-   * @return a {@link uk.ac.ox.poseidon.core.ReporterFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Constant} of the resolved value
    * @see Constant
    */

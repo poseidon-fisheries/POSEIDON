@@ -60,7 +60,7 @@ public final class Factories {
   /**
    * @param weightSupplier the reporter of every cell's weight, asked with no
    *                       context
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link SupplierAllocator}
    * @see SupplierAllocator
    */

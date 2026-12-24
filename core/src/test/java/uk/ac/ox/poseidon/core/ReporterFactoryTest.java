@@ -208,6 +208,16 @@ class ReporterFactoryTest {
   }
 
   @Test
+  void refusesASourceThatIsNeitherAFactoryNorASelector() {
+    final var source = new ComponentSource<AgentScope<TestAgent>, String>() {};
+
+    assertThatThrownBy(() -> resolve(new LookupFactory(source), scope))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining("Unknown component source")
+      .hasMessageContaining(source.getClass().getName());
+  }
+
+  @Test
   void looksUpADerivedComponentThatIsAnAgents() {
     final var derived = new DerivedFactory<AgentScope<TestAgent>>(
       List.of(size)
@@ -225,11 +235,13 @@ class ReporterFactoryTest {
       new PlainlyScopedAgentsFactory(size)
     );
 
-    Stream.of(scope, AgentScope.of(scope, agent)).forEach(askingScope ->
-      assertThatThrownBy(() -> resolve(factory, askingScope))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining(PlainlyScopedAgentsFactory.class.getName())
-        .hasMessageContaining("is an agent's")
+    Stream.of(factory, not(factory)).forEach(refusedFactory ->
+      Stream.of(scope, AgentScope.of(scope, agent)).forEach(askingScope ->
+        assertThatThrownBy(() -> resolve(refusedFactory, askingScope))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining(PlainlyScopedAgentsFactory.class.getName())
+          .hasMessageContaining("is an agent's")
+      )
     );
     assertThat(size.buildCount).isZero();
   }

@@ -44,7 +44,7 @@ public final class Factories {
   /**
    * @param subject   the reporter that reads the subject from the thing tested
    * @param predicate the yes/no reporter the subject is tested against
-   * @return a {@link ReporterFactory} for a {@link Condition} stating the
+   * @return a {@link DerivedLevelFactory} for a {@link Condition} stating the
    *         predicate of the subject
    * @see Condition
    */
@@ -77,8 +77,8 @@ public final class Factories {
 
   /**
    * @param reference the reference the resulting predicate tests against
-   * @return a {@link ReporterFactory} for an {@link Equal} predicate over the
-   *         given literal reference
+   * @return a {@link DerivedLevelFactory} for an {@link Equal} predicate over
+   *         the given literal reference
    * @see Equal
    */
   public static EqualFactory<Object, String> equal(final String reference) {
@@ -87,8 +87,8 @@ public final class Factories {
 
   /**
    * @param reference factory for the reference to test against
-   * @return a {@link ReporterFactory} for an {@link Equal} predicate over the
-   *         resolved reference
+   * @return a {@link DerivedLevelFactory} for an {@link Equal} predicate over
+   *         the resolved reference
    * @see Equal
    */
   public static <C, T> EqualFactory<C, T> equal(
@@ -100,7 +100,7 @@ public final class Factories {
   /**
    * @param members factory for the collection the resulting predicate tests
    *               membership against
-   * @return a {@link ReporterFactory} for an {@link In} predicate over the
+   * @return a {@link DerivedLevelFactory} for an {@link In} predicate over the
    *         resolved collection
    * @see In
    */

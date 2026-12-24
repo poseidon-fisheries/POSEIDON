@@ -388,7 +388,7 @@ public final class Factories {
    *                        map key
    * @param rowValueBuilder factory for the function deriving each table row's
    *                        map value
-   * @return a {@link ReporterFactory} for a
+   * @return a {@link DerivedLevelFactory} for a
    *         {@link uk.ac.ox.poseidon.core.functions.MapLookup} of the key in
    *         the map built from the resolved table, which throws if the key has no
    *         entry
@@ -418,7 +418,7 @@ public final class Factories {
    * @param rowValueBuilder factory for the function deriving each table row's
    *                        map value
    * @param defaultValue    the value to return for a key with no entry
-   * @return a {@link ReporterFactory} for a
+   * @return a {@link DerivedLevelFactory} for a
    *         {@link uk.ac.ox.poseidon.core.functions.MapLookup} of the key in
    *         the map built from the resolved table, which returns
    *         {@code defaultValue} if the key has no entry

@@ -30,9 +30,11 @@ import java.time.LocalTime;
 import java.time.temporal.TemporalAmount;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.ClockFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.NowFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.StartingDateTimeFactory;
 import uk.ac.ox.poseidon.core.time.DurationFactory;
@@ -48,8 +50,8 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @return a {@link ClockFactory} for the simulation's {@link Clock}, which
-   *         components hold to read the present
+   * @return a {@link SimulationLevelFactory} for the simulation's
+   *         {@link Clock}, which components hold to read the present
    * @see ClockFactory
    */
   public static ClockFactory clock() {
@@ -57,7 +59,8 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link ReporterFactory} for a {@link Now}: the present date-time
+   * @return a {@link DerivedLevelFactory} for a {@link Now}: the present
+   *         date-time
    * @see Now
    */
   public static NowFactory now() {
@@ -66,7 +69,7 @@ public final class Factories {
 
   /**
    * @param dateTime the date-time to take the date of
-   * @return a {@link ReporterFactory} for a {@link DateOf}
+   * @return a {@link DerivedLevelFactory} for a {@link DateOf}
    * @see DateOf
    */
   public static <C> DateOfFactory<C> dateOf(
@@ -77,7 +80,7 @@ public final class Factories {
 
   /**
    * @param dateTime the date-time to take the year of
-   * @return a {@link ReporterFactory} for a {@link YearOf}
+   * @return a {@link DerivedLevelFactory} for a {@link YearOf}
    * @see YearOf
    */
   public static <C> YearOfFactory<C> yearOf(
@@ -88,7 +91,7 @@ public final class Factories {
 
   /**
    * @param dateTime the date-time to take the time of day of
-   * @return a {@link ReporterFactory} for a {@link TimeOfDayOf}
+   * @return a {@link DerivedLevelFactory} for a {@link TimeOfDayOf}
    * @see TimeOfDayOf
    */
   public static <C> TimeOfDayOfFactory<C> timeOfDayOf(
@@ -99,7 +102,7 @@ public final class Factories {
 
   /**
    * @param dateTime the date-time to take the day of the week of
-   * @return a {@link ReporterFactory} for a {@link DayOfWeekOf}
+   * @return a {@link DerivedLevelFactory} for a {@link DayOfWeekOf}
    * @see DayOfWeekOf
    */
   public static <C> DayOfWeekOfFactory<C> dayOfWeekOf(
@@ -141,7 +144,7 @@ public final class Factories {
    * @param referenceDateTime the date-time the occurrence must be
    *                          strictly after
    * @param times             the times of day
-   * @return a {@link ReporterFactory} for a
+   * @return a {@link DerivedLevelFactory} for a
    *         {@link NextOccurrenceAfter} of the given times strictly after
    *         the reference
    * @see NextOccurrenceAfter
@@ -165,7 +168,7 @@ public final class Factories {
    * @param startDateTime the date-time to count from
    * @param endDateTime   the date-time to count to; the result is negative once
    *                      it is before the start
-   * @return a {@link ReporterFactory} for a
+   * @return a {@link DerivedLevelFactory} for a
    *         {@link DurationBetween}
    * @see DurationBetween
    */
@@ -179,7 +182,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to add to
    * @param amountToAdd       the amount to add
-   * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
+   * @return a {@link DerivedLevelFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
   public static <C, T> DateTimeAfterFactory<C, T> dateTimeAfter(
@@ -200,7 +203,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to add to
    * @param amountToAdd       the fixed duration to add
-   * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
+   * @return a {@link DerivedLevelFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
   public static <C, T> DateTimeAfterFactory<C, T> dateTimeAfter(
@@ -217,7 +220,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to add to
    * @param amountToAdd       the fixed period to add
-   * @return a {@link ReporterFactory} for a {@link DateTimeAfter}
+   * @return a {@link DerivedLevelFactory} for a {@link DateTimeAfter}
    * @see DateTimeAfter
    */
   public static <C, T> DateTimeAfterFactory<C, T> dateTimeAfter(
@@ -234,7 +237,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
-   * @return a {@link ReporterFactory} for a
+   * @return a {@link DerivedLevelFactory} for a
    *         {@link DateTimeBefore}
    * @see DateTimeBefore
    */
@@ -256,7 +259,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
-   * @return a {@link ReporterFactory} for a
+   * @return a {@link DerivedLevelFactory} for a
    *         {@link DateTimeBefore} over a constant amount
    * @see DateTimeBefore
    */
@@ -274,7 +277,7 @@ public final class Factories {
   /**
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
-   * @return a {@link ReporterFactory} for a
+   * @return a {@link DerivedLevelFactory} for a
    *         {@link DateTimeBefore} over a constant amount
    * @see DateTimeBefore
    */

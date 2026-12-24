@@ -121,7 +121,7 @@ class LevelsTest {
   }
 
   @Test
-  void whatIsDerivedAtAnyDepthFromAnAgentsProductIsTheAgents() {
+  void aProductDerivedAtAnyDepthFromAnAgentsIsTheAgents() {
     final var factory = pair(
       pair(new AgentProductFactory(), new GlobalProductFactory()),
       new SimulationProductFactory()

@@ -66,8 +66,8 @@ public final class Factories {
 
   /**
    * @param predicate factory for the reporter to negate
-   * @return a {@link ReporterFactory} for a {@link Not} wrapping the resolved
-   *         reporter
+   * @return a {@link DerivedLevelFactory} for a {@link Not} wrapping the
+   *         resolved reporter
    * @see Not
    */
   public static <C, T> NotFactory<C, T> not(

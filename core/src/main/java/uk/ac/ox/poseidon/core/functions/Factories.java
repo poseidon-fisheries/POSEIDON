@@ -27,6 +27,7 @@ import com.google.common.collect.ImmutableMap;
 import java.time.Duration;
 import java.util.Map;
 import java.util.NavigableMap;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -43,8 +44,8 @@ public final class Factories {
   /**
    * @param key factory for the reporter that reads the key from the input
    * @param map factory for the map to look the key up in
-   * @return a {@link ReporterFactory} for a {@link MapLookup} of the key in the
-   *         resolved map, which throws if the key has no entry
+   * @return a {@link DerivedLevelFactory} for a {@link MapLookup} of the key in
+   *         the resolved map, which throws if the key has no entry
    * @see MapLookup
    */
   public static <C, T, K, V> MapLookupFactory<C, T, K, V> mapLookup(
@@ -62,9 +63,9 @@ public final class Factories {
    *                     input
    * @param map          factory for the map to look the key up in
    * @param defaultValue the value to return for a key with no entry
-   * @return a {@link ReporterFactory} for a {@link MapLookup} of the key in the
-   *         resolved map, which returns {@code defaultValue} if the key has no
-   *         entry
+   * @return a {@link DerivedLevelFactory} for a {@link MapLookup} of the key in
+   *         the resolved map, which returns {@code defaultValue} if the key has
+   *         no entry
    * @see MapLookup
    */
   public static <C, T, K, V> MapLookupFactory<C, T, K, V> mapLookup(
@@ -85,8 +86,8 @@ public final class Factories {
   /**
    * @param key factory for the reporter that reads the key from the input
    * @param map factory for the sorted map to look the key up in
-   * @return a {@link ReporterFactory} for a {@link FloorMapLookup} of the key
-   *         in the resolved map, which gives the entry with the nearest
+   * @return a {@link DerivedLevelFactory} for a {@link FloorMapLookup} of the
+   *         key in the resolved map, which gives the entry with the nearest
    *         earlier key and throws if the key is below every entry
    * @see FloorMapLookup
    */
@@ -117,7 +118,7 @@ public final class Factories {
 
   /**
    * @param durations the duration-producing reporters to sum
-   * @return a {@link ReporterFactory} for a {@link CombinedDuration} of the
+   * @return a {@link DerivedLevelFactory} for a {@link CombinedDuration} of the
    *         resolved reporters
    * @see CombinedDuration
    */
@@ -131,8 +132,8 @@ public final class Factories {
   /**
    * @param functions the reporters to apply to the same input and join into
    *                  one key
-   * @return a {@link ReporterFactory} for a {@link MultiStringKeyFromFunctions}
-   *         of the resolved reporters
+   * @return a {@link DerivedLevelFactory} for a
+   *         {@link MultiStringKeyFromFunctions} of the resolved reporters
    * @see MultiStringKeyFromFunctions
    */
   @SafeVarargs
@@ -153,8 +154,8 @@ public final class Factories {
    *               {@code entry(label, lowerBound)}; an interval runs up to the
    *               next lower bound in numerical order, and the last has no
    *               upper bound
-   * @return a {@link ReporterFactory} for an {@link IntervalLabel} of the number
-   *         among the given intervals
+   * @return a {@link DerivedLevelFactory} for an {@link IntervalLabel} of the
+   *         number among the given intervals
    * @see IntervalLabel
    */
   @SafeVarargs
