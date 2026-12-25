@@ -35,11 +35,14 @@ import io.jenetics.DoubleGene;
 import io.jenetics.Genotype;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.SequencedMap;
 import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeoutException;
 import java.util.function.ToDoubleFunction;
@@ -109,6 +112,24 @@ class CalibrationProblemTest {
     );
 
     assertThat(evaluate(problem)).isEqualTo(1.5);
+  }
+
+  @Test
+  void scoresEachSimulationAfterRunningItForTheWholeDuration() {
+    final List<LocalDateTime> scoredAt = new CopyOnWriteArrayList<>();
+    final CalibrationProblem problem = problem(
+      simulation -> {
+        scoredAt.add(simulation.getTemporalSchedule().now());
+        return 0;
+      },
+      1,
+      2
+    );
+
+    evaluate(problem);
+
+    final LocalDateTime endOfRun = LocalDate.of(2020, 1, 2).atStartOfDay();
+    assertThat(scoredAt).containsExactly(endOfRun, endOfRun);
   }
 
   @Test
