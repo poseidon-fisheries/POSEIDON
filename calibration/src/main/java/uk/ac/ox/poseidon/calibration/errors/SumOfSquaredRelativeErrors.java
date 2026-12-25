@@ -83,7 +83,8 @@ public class SumOfSquaredRelativeErrors<K> implements
    * @param simulatedValuesByRun each run's simulated values, in an order that is the
    *                          same for every candidate
    * @return the sum of the squared relative errors of the runs' mean values
-   * @throws IllegalArgumentException if a run has no value for a target
+   * @throws IllegalArgumentException if a run has no value for a target, or
+   *                                  one that is {@code NaN} or infinite
    */
   @Override
   public double applyAsDouble(final List<Map<K, Double>> simulatedValuesByRun) {
@@ -99,6 +100,12 @@ public class SumOfSquaredRelativeErrors<K> implements
               simulatedValue != null,
               "A run has no value for the target %s",
               target.getKey()
+            );
+            checkArgument(
+              Double.isFinite(simulatedValue),
+              "A run's value for the target %s is not finite: %s",
+              target.getKey(),
+              simulatedValue
             );
             return simulatedValue;
           })

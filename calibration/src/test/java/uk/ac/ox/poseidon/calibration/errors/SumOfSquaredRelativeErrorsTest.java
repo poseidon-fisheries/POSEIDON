@@ -92,4 +92,22 @@ class SumOfSquaredRelativeErrorsTest {
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("a");
   }
+
+  @Test
+  void refusesARunWhoseValueForATargetIsNotFinite() {
+    final var objective = new SumOfSquaredRelativeErrors<>(Map.of("a", 2.0));
+
+    assertThat(
+      List.of(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY)
+    ).allSatisfy(simulatedValue ->
+      assertThatThrownBy(() ->
+        objective.applyAsDouble(
+          List.of(Map.of("a", 2.0), Map.of("a", simulatedValue))
+        )
+      )
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("target a")
+        .hasMessageContaining(simulatedValue.toString())
+    );
+  }
 }
