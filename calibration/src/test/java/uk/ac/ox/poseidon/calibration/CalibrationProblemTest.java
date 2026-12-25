@@ -269,6 +269,21 @@ class CalibrationProblemTest {
     );
   }
 
+  @Test
+  void aCalibrationWithoutSeedsIsRefused() {
+    assertThatIllegalArgumentException()
+      .isThrownBy(() ->
+        new CalibrationProblem(
+          new Scenario(LocalDate.of(2020, 1, 1), Map.of()),
+          Period.ofDays(1),
+          ImmutableMap.of(),
+          Simulation::seed,
+          ImmutableLongArray.of()
+        )
+      )
+      .withMessageContaining("seed");
+  }
+
   private static CalibrationProblem problemWithRanges(
     final ImmutableMap<String, ParameterRange> parameterRanges
   ) {

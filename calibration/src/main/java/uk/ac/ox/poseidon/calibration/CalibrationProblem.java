@@ -93,6 +93,7 @@ public class CalibrationProblem
    * @param evaluator       scores a simulation that has run for
    *                        {@code duration}
    * @param seeds           the seeds every candidate runs with
+   * @throws IllegalArgumentException if there are no seeds
    */
   public CalibrationProblem(
     final Scenario scenario,
@@ -131,6 +132,7 @@ public class CalibrationProblem
    * @param objective       turns what was extracted for each seed, in the order
    *                        of {@code seeds}, into the candidate's score
    * @param seeds           the seeds every candidate runs with
+   * @throws IllegalArgumentException if there are no seeds
    */
   @SuppressFBWarnings(
     value = "EI_EXPOSE_REP2",
@@ -144,6 +146,7 @@ public class CalibrationProblem
     final @NonNull ToDoubleFunction<List<T>> objective,
     final @NonNull ImmutableLongArray seeds
   ) {
+    checkArgument(!seeds.isEmpty(), "A calibration needs at least one seed");
     this.scenario = scenario;
     this.duration = duration;
     this.parameterRanges = parameterRanges;
