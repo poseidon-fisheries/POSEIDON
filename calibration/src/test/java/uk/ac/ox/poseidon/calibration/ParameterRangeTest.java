@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ParameterRangeTest {
@@ -152,5 +153,88 @@ class ParameterRangeTest {
         );
       }
     }
+  }
+
+  @Test
+  void encodingUndoesDecoding() {
+    final List<ParameterRange> ranges = List.of(
+      new LinearParameterRange(-10, 30),
+      new LinearParameterRange(-Double.MAX_VALUE, Double.MAX_VALUE),
+      new LogarithmicParameterRange(0.001, 10)
+    );
+
+    assertThat(ranges).allSatisfy(range -> {
+      for (final double allele : new double[] { 0, 0.25, 0.5, 0.75, 1 }) {
+        assertThat(range.encode(range.decode(allele))).isCloseTo(
+          allele,
+          within(1e-15)
+        );
+      }
+    });
+  }
+
+  @Test
+  void anIntegerIsEncodedAsTheCentreOfItsBin() {
+    final var range = new IntegerParameterRange(-2, 2);
+
+    for (int integer = -2; integer <= 2; integer++) {
+      assertThat(range.encode(integer)).isCloseTo(
+        (integer + 2.5) / 5,
+        within(1e-15)
+      );
+    }
+  }
+
+  @Test
+  void theFullIntDomainCanBeEncoded() {
+    final var range = new IntegerParameterRange(
+      Integer.MIN_VALUE,
+      Integer.MAX_VALUE
+    );
+
+    for (final int integer : new int[] {
+      Integer.MIN_VALUE,
+      0,
+      Integer.MAX_VALUE
+    }) {
+      assertThat(range.decode(range.encode(integer))).isEqualTo(integer);
+    }
+  }
+
+  @Test
+  void theOnlyValueOfARangeCanBeEncoded() {
+    final List<ParameterRange> ranges = List.of(
+      new LinearParameterRange(3, 3),
+      new LogarithmicParameterRange(3, 3),
+      new IntegerParameterRange(3, 3)
+    );
+
+    assertThat(ranges).allSatisfy(range ->
+      assertThat(range.encode(3)).isBetween(0.0, 1.0)
+    );
+  }
+
+  @Test
+  void aValueOutsideTheRangeCannotBeEncoded() {
+    final List<ParameterRange> ranges = List.of(
+      new LinearParameterRange(1, 10),
+      new LogarithmicParameterRange(1, 10),
+      new IntegerParameterRange(1, 10)
+    );
+
+    assertThat(ranges).allSatisfy(range -> {
+      for (final double number : new double[] { 0, 11, Double.NaN }) {
+        assertThatIllegalArgumentException().isThrownBy(() ->
+          range.encode(number)
+        );
+      }
+    });
+  }
+
+  @Test
+  void aFractionCannotBeEncodedInAnIntegerRange() {
+    final var range = new IntegerParameterRange(1, 10);
+
+    assertThatIllegalArgumentException().isThrownBy(() -> range.encode(2.5));
   }
 }

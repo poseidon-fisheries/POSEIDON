@@ -31,11 +31,24 @@ import static uk.ac.ox.poseidon.calibration.CalibrationRunner.formatReport;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.primitives.ImmutableLongArray;
 import io.jenetics.AltererResult;
+import io.jenetics.DoubleChromosome;
+import io.jenetics.DoubleGene;
+import io.jenetics.Genotype;
+import io.jenetics.Optimize;
+import io.jenetics.Phenotype;
+import io.jenetics.engine.EvolutionDurations;
+import io.jenetics.engine.EvolutionResult;
 import io.jenetics.util.ISeq;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.SequencedMap;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeoutException;
@@ -155,5 +168,92 @@ class CalibrationRunnerTest {
     evaluateSeparately(ISeq.of(evaluation, evaluation, evaluation, evaluation));
 
     assertThat(evaluated).hasValue(4);
+  }
+
+  // The other candidates of so wide a range would find the target only by
+  // luck, so the best parameters are the starting candidate's
+  @Test
+  void theSearchStartsFromTheStartingCandidateAndReportsTheBestParameters() {
+    final var problem = periodProblem(100_000);
+    final SequencedMap<String, Number> startingCandidate =
+      new LinkedHashMap<>();
+    startingCandidate.put("period.days", 3);
+
+    final List<String> lines = linesPrintedBy(() ->
+      CalibrationRunner.minimize(
+        problem,
+        new CalibrationRunner.Options(4, 2, 0, 0, 0, 1),
+        startingCandidate
+      )
+    );
+
+    assertThat(lines).hasSize(4);
+    assertThat(lines.get(0)).startsWith("generation=1 best_fitness=0.00000 ");
+    assertThat(lines.get(1)).isEqualTo("best_parameters={period.days=3}");
+    assertThat(lines.get(2)).startsWith("generation=2 best_fitness=0.00000 ");
+    assertThat(lines.get(3)).isEqualTo("best_parameters={period.days=3}");
+  }
+
+  @Test
+  void theReportKeepsTheBestParametersOfAnEarlierGeneration() {
+    final var reporter = new CalibrationRunner.Reporter(periodProblem(4), 1, 1);
+
+    final List<String> lines = linesPrintedBy(() -> {
+      reporter.report(evolutionResult(1, 0.3, 1));
+      reporter.report(evolutionResult(2, 0.7, 5));
+    });
+
+    assertThat(lines).hasSize(4);
+    assertThat(lines.get(2)).startsWith("generation=2 best_fitness=1.00000 ");
+    assertThat(lines.get(3)).isEqualTo("best_parameters={period.days=1}");
+  }
+
+  private static List<String> linesPrintedBy(final Runnable runnable) {
+    final PrintStream standardOutput = System.out;
+    final var printedBytes = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(printedBytes, true, StandardCharsets.UTF_8));
+    try {
+      runnable.run();
+    } finally {
+      System.setOut(standardOutput);
+    }
+    return printedBytes.toString(StandardCharsets.UTF_8).lines().toList();
+  }
+
+  /** The best candidate has a period of three days. */
+  private static CalibrationProblem periodProblem(final int maxDays) {
+    return new CalibrationProblem(
+      new Scenario(
+        LocalDate.of(2020, 1, 1),
+        Map.of("period", new PeriodFactory(0, 0, 1))
+      ),
+      Period.ofDays(1),
+      ImmutableMap.of("period.days", new IntegerParameterRange(0, maxDays)),
+      simulation ->
+        Math.abs(simulation.getComponent(Period.class).getDays() - 3),
+      ImmutableLongArray.of(1)
+    );
+  }
+
+  private static EvolutionResult<DoubleGene, Double> evolutionResult(
+    final long generation,
+    final double allele,
+    final double fitness
+  ) {
+    return EvolutionResult.of(
+      Optimize.MINIMUM,
+      ISeq.of(
+        Phenotype.of(
+          Genotype.of(DoubleChromosome.of(DoubleGene.of(allele, 0.0, 1.0))),
+          generation,
+          fitness
+        )
+      ),
+      generation,
+      EvolutionDurations.ZERO,
+      0,
+      0,
+      0
+    );
   }
 }

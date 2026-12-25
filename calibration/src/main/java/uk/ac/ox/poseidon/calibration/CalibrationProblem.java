@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.calibration;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.stream.Collectors.toMap;
 
 import com.google.common.collect.ImmutableMap;
@@ -30,7 +31,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.jenetics.DoubleChromosome;
 import io.jenetics.DoubleGene;
 import io.jenetics.Genotype;
-import io.jenetics.engine.Codec;
+import io.jenetics.engine.InvertibleCodec;
 import io.jenetics.engine.Problem;
 import java.time.Duration;
 import java.time.temporal.TemporalAmount;
@@ -153,34 +154,59 @@ public class CalibrationProblem
 
   /**
    * Encodes/decodes a genotype of {@code parameterRanges.size()} alleles in
-   * {@code [0.0, 1.0]} to/from a map of address to value, by decoding
-   * each allele through its corresponding entry in
-   * {@code parameterRanges}. Computed lazily, once, on first access.
+   * {@code [0.0, 1.0]} to/from a map of address to value, each allele
+   * through its corresponding entry in {@code parameterRanges}. Computed
+   * lazily, once, on first access.
    */
   @Getter(lazy = true)
-  private final Codec<SequencedMap<String, Number>, DoubleGene> codec =
-    Codec.of(
-      Genotype.of(DoubleChromosome.of(0.0, 1.0, this.parameterRanges.size())),
-      genotype -> {
-        final var entries = this.parameterRanges.entrySet().stream().toList();
-        final var chromosome = genotype.chromosome();
-        return IntStream.range(0, this.parameterRanges.size())
-          .mapToObj(i -> {
-            final var entry = entries.get(i);
-            final ParameterRange range = entry.getValue();
-            final double allele = chromosome.get(i).allele();
-            return java.util.Map.entry(entry.getKey(), range.decode(allele));
-          })
-          .collect(
-            toMap(
-              java.util.Map.Entry::getKey,
-              java.util.Map.Entry::getValue,
-              (_, b) -> b,
-              LinkedHashMap::new
+  private final InvertibleCodec<
+    SequencedMap<String, Number>,
+    DoubleGene
+  > codec = InvertibleCodec.of(
+    Genotype.of(DoubleChromosome.of(0.0, 1.0, this.parameterRanges.size())),
+    genotype -> {
+      final var entries = this.parameterRanges.entrySet().stream().toList();
+      final var chromosome = genotype.chromosome();
+      return IntStream.range(0, this.parameterRanges.size())
+        .mapToObj(i -> {
+          final var entry = entries.get(i);
+          final ParameterRange range = entry.getValue();
+          final double allele = chromosome.get(i).allele();
+          return java.util.Map.entry(entry.getKey(), range.decode(allele));
+        })
+        .collect(
+          toMap(
+            java.util.Map.Entry::getKey,
+            java.util.Map.Entry::getValue,
+            (_, b) -> b,
+            LinkedHashMap::new
+          )
+        );
+    },
+    parameters -> {
+      checkArgument(
+        parameters.keySet().equals(this.parameterRanges.keySet()),
+        "A candidate must have a value for each of %s, but has %s",
+        this.parameterRanges.keySet(),
+        parameters.keySet()
+      );
+      // Jenetics takes a gene's upper bound as exclusive, and replaces a
+      // candidate that has a gene at that bound with a random one
+      return Genotype.of(
+        DoubleChromosome.of(
+          this.parameterRanges
+            .entrySet()
+            .stream()
+            .mapToDouble(entry ->
+              entry.getValue().encode(parameters.get(entry.getKey()))
             )
-          );
-      }
-    );
+            .map(allele -> Math.clamp(allele, 0.0, Math.nextDown(1.0)))
+            .mapToObj(allele -> DoubleGene.of(allele, 0.0, 1.0))
+            .toArray(DoubleGene[]::new)
+        )
+      );
+    }
+  );
 
   /**
    * @return a function that derives a scenario from {@link #scenario} with

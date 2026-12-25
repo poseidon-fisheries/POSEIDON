@@ -30,6 +30,7 @@ import io.jenetics.engine.Engine;
 import io.jenetics.engine.EvolutionResult;
 import io.jenetics.engine.EvolutionStream;
 import io.jenetics.util.BaseSeq;
+import io.jenetics.util.ISeq;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -70,6 +71,37 @@ public final class CalibrationRunner {
     final CalibrationProblem problem,
     final Options options
   ) {
+    return minimize(problem, options, ISeq.empty());
+  }
+
+  /**
+   * @param problem           the calibration problem to minimize
+   * @param options           the genetic-algorithm parameters to run it with
+   * @param startingCandidate a value for each calibrated address; the first
+   *                          generation holds it as well as random candidates
+   * @return the best solution found
+   * @throws IllegalArgumentException if {@code startingCandidate} has other
+   *                                  addresses than the calibrated ones, or a
+   *                                  value outside its range
+   */
+  public static Result minimize(
+    final CalibrationProblem problem,
+    final Options options,
+    final SequencedMap<String, Number> startingCandidate
+  ) {
+    return minimize(
+      problem,
+      options,
+      ISeq.<Genotype<DoubleGene>>of(problem.codec().encode(startingCandidate))
+    );
+  }
+
+  // Jenetics fills the first generation up with random candidates
+  private static Result minimize(
+    final CalibrationProblem problem,
+    final Options options,
+    final ISeq<Genotype<DoubleGene>> startingGenotypes
+  ) {
     final Engine<DoubleGene, Double> engine = Engine.builder(problem)
       .minimizing()
       .populationSize(options.getPopulationSize())
@@ -87,7 +119,7 @@ public final class CalibrationRunner {
       Runtime.getRuntime().availableProcessors()
     );
     EvolutionStream<DoubleGene, Double> stream = engine
-      .stream()
+      .stream(startingGenotypes)
       .limit(byFixedGeneration(options.getGenerations()));
 
     if (options.getSteadyGenerations() > 0) {
@@ -127,10 +159,11 @@ public final class CalibrationRunner {
     int steadyGenerations;
 
     /**
-     * If greater than {@code 0}, print a progress line every this many
-     * generations: the best fitness and, since the previous line, the wall
-     * time, the simulations run, their time and the share of the processors
-     * they used; {@code 0} disables reporting.
+     * If greater than {@code 0}, print two lines every this many generations:
+     * the best fitness so far with, since the previous report, the wall time,
+     * the simulations run, their time and the share of the processors they
+     * used; then the best parameters so far, by address, so that a run that is
+     * stopped leaves its best candidate behind. {@code 0} disables reporting.
      */
     int reportEveryGenerations;
 
@@ -319,15 +352,20 @@ public final class CalibrationRunner {
     );
   }
 
-  /** Prints {@link #formatReport} lines, measuring the time between them. */
-  private static final class Reporter {
+  /**
+   * Prints {@link #formatReport} lines, measuring the time between them, each
+   * followed by the best parameters so far.
+   */
+  static final class Reporter {
 
     private final CalibrationProblem problem;
     private final int everyGenerations;
     private final int processors;
     private long previousNanos = System.nanoTime();
+    // Jenetics drops even the best candidate once it is 70 generations old
+    private EvolutionResult<DoubleGene, Double> bestResult;
 
-    private Reporter(
+    Reporter(
       final CalibrationProblem problem,
       final int everyGenerations,
       final int processors
@@ -337,17 +375,24 @@ public final class CalibrationRunner {
       this.processors = processors;
     }
 
-    private void report(final EvolutionResult<DoubleGene, Double> result) {
+    void report(final EvolutionResult<DoubleGene, Double> result) {
+      if (bestResult == null || result.compareTo(bestResult) > 0) {
+        bestResult = result;
+      }
       if (everyGenerations > 0 && result.generation() % everyGenerations == 0) {
         final long now = System.nanoTime();
         System.out.println(
           formatReport(
             result.generation(),
-            result.bestFitness(),
+            bestResult.bestFitness(),
             Duration.ofNanos(now - previousNanos),
             problem.takeSimulationTimes(),
             processors
           )
+        );
+        System.out.println(
+          "best_parameters=" +
+            problem.codec().decode(bestResult.bestPhenotype().genotype())
         );
         previousNanos = now;
       }

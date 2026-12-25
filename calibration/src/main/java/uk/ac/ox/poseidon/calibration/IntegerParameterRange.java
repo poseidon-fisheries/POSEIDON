@@ -68,4 +68,22 @@ public class IntegerParameterRange implements ParameterRange {
       (long) min + (long) Math.floor(allele * ((long) max - min + 1))
     );
   }
+
+  /**
+   * {@inheritDoc}
+   * <p>
+   * The coordinate is the centre of the integer's bin.
+   */
+  @Override
+  public double encode(final Number value) {
+    final double integer = value.doubleValue();
+    checkArgument(
+      integer >= min && integer <= max && integer == Math.rint(integer),
+      "Value must be an integer within [%s, %s]: %s",
+      min,
+      max,
+      value
+    );
+    return (integer - min + 0.5) / ((double) max - min + 1);
+  }
 }

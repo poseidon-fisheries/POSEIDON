@@ -81,4 +81,20 @@ public class LogarithmicParameterRange implements ParameterRange {
     }
     return value;
   }
+
+  @Override
+  public double encode(final Number value) {
+    checkArgument(
+      value.doubleValue() >= min && value.doubleValue() <= max,
+      "Value must be within [%s, %s]: %s",
+      min,
+      max,
+      value
+    );
+    final double logMin = Math.log(min);
+    final double logMax = Math.log(max);
+    return logMin == logMax
+      ? 0
+      : (Math.log(value.doubleValue()) - logMin) / (logMax - logMin);
+  }
 }

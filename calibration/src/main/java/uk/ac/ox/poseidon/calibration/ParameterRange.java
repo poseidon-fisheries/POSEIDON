@@ -23,9 +23,9 @@
 package uk.ac.ox.poseidon.calibration;
 
 /**
- * A parameter's permitted values and the mapping from a normalized search
- * coordinate to one of those values. The decoded numeric type is preserved
- * when applying the value to a scenario.
+ * A parameter's permitted values and the mapping between a normalized search
+ * coordinate in {@code [0, 1]} and one of those values. The decoded numeric
+ * type is preserved when applying the value to a scenario.
  */
 public interface ParameterRange {
   /**
@@ -34,4 +34,12 @@ public interface ParameterRange {
    * @throws IllegalArgumentException if the coordinate is outside [0, 1]
    */
   Number decode(double allele);
+
+  /**
+   * @param value a value in this range
+   * @return a normalized search coordinate in the closed interval [0, 1] that
+   *         {@link #decode} turns back into {@code value}, to within rounding
+   * @throws IllegalArgumentException if {@code value} is not in this range
+   */
+  double encode(Number value);
 }

@@ -78,4 +78,19 @@ public class LinearParameterRange implements ParameterRange {
     }
     return value;
   }
+
+  @Override
+  public double encode(final Number value) {
+    checkArgument(
+      value.doubleValue() >= min && value.doubleValue() <= max,
+      "Value must be within [%s, %s]: %s",
+      min,
+      max,
+      value
+    );
+    // Halved, so that the width of the widest ranges does not overflow
+    return min == max
+      ? 0
+      : (value.doubleValue() / 2 - min / 2) / (max / 2 - min / 2);
+  }
 }

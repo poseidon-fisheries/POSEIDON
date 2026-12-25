@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.calibration;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
@@ -206,6 +207,78 @@ class CalibrationProblemTest {
       within(1e-15)
     );
     assertThat(parameters.get("integer")).isEqualTo(2);
+  }
+
+  // Jenetics replaces a candidate that has an invalid gene with a random one
+  @Test
+  void aCandidateAtTheEndsOfItsRangesIsEncodedAsValidGenes() {
+    final var problem = problemWithRanges(
+      ImmutableMap.of(
+        "a",
+        new LinearParameterRange(0, 10),
+        "b",
+        new LogarithmicParameterRange(0.01, 1),
+        "c",
+        new IntegerParameterRange(0, 4)
+      )
+    );
+    final SequencedMap<String, Number> candidate = new LinkedHashMap<>();
+    candidate.put("c", 4);
+    candidate.put("b", 0.01);
+    candidate.put("a", 10.0);
+
+    final var genotype = problem.codec().encode(candidate);
+    final var decodedCandidate = problem.codec().decode(genotype);
+
+    assertThat(genotype.isValid()).isTrue();
+    assertThat(decodedCandidate.get("a").doubleValue()).isCloseTo(
+      10,
+      within(1e-12)
+    );
+    assertThat(decodedCandidate).containsEntry("b", 0.01).containsEntry("c", 4);
+  }
+
+  // Jenetics takes -0.0 as below 0.0
+  @Test
+  void aNegativeZeroIsEncodedAsAValidGene() {
+    final var problem = problemWithRanges(
+      ImmutableMap.of("a", new LinearParameterRange(0, 10))
+    );
+    final SequencedMap<String, Number> candidate = new LinkedHashMap<>();
+    candidate.put("a", -0.0);
+
+    assertThat(problem.codec().encode(candidate).isValid()).isTrue();
+  }
+
+  @Test
+  void aCandidateMustHaveTheCalibratedAddresses() {
+    final var problem = problemWithRanges(
+      ImmutableMap.of("a", new LinearParameterRange(0, 10))
+    );
+    final SequencedMap<String, Number> candidate = new LinkedHashMap<>();
+
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      problem.codec().encode(candidate)
+    );
+
+    candidate.put("a", 5.0);
+    candidate.put("b", 1.0);
+
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      problem.codec().encode(candidate)
+    );
+  }
+
+  private static CalibrationProblem problemWithRanges(
+    final ImmutableMap<String, ParameterRange> parameterRanges
+  ) {
+    return new CalibrationProblem(
+      new Scenario(LocalDate.of(2020, 1, 1), Map.of()),
+      Period.ofDays(1),
+      parameterRanges,
+      Simulation::seed,
+      ImmutableLongArray.of(1)
+    );
   }
 
   @Test
