@@ -33,6 +33,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
@@ -81,6 +82,7 @@ class FishingAtCellIsPermittedTest {
     when(vesselField.getModelGrid()).thenReturn(MODEL_GRID);
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     when(vessel.getVesselField()).thenReturn(vesselField);
+    when(vessel.getAttributes()).thenReturn(Map.of("main_fishing_gear", "OTB"));
     when(gear.getExpectedFishingEventDuration()).thenReturn(EXPECTED_SET);
   }
 
@@ -120,6 +122,9 @@ class FishingAtCellIsPermittedTest {
         assertThat(action.getEndDateTime()).isEqualTo(
           LocalDateTime.of(2013, 1, 19, 23, 30)
         );
+        assertThat(action.getAttributes()).containsExactlyEntriesOf(
+          Map.of("main_fishing_gear", "OTB")
+        );
       });
   }
 
@@ -127,6 +132,9 @@ class FishingAtCellIsPermittedTest {
   void readsTheStartAndTheGearForTheVesselAndCellGiven() {
     final Vessel otherVessel = mock(Vessel.class);
     when(otherVessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(otherVessel.getAttributes()).thenReturn(
+      Map.of("main_fishing_gear", "PS")
+    );
     final Gear otherGear = mock(Gear.class);
     when(otherGear.getExpectedFishingEventDuration()).thenReturn(
       Duration.ofHours(3)
@@ -165,6 +173,12 @@ class FishingAtCellIsPermittedTest {
     assertThat(checked)
       .extracting(ExtendedFishingAction::getEndDateTime)
       .containsExactly(midnight.plusHours(3), midnight.plusHours(14));
+    assertThat(checked)
+      .extracting(ExtendedFishingAction::getAttributes)
+      .containsExactly(
+        Map.of("main_fishing_gear", "OTB"),
+        Map.of("main_fishing_gear", "PS")
+      );
   }
 
   @Test

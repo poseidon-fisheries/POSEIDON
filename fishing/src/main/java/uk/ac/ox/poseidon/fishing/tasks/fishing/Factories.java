@@ -29,12 +29,10 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
 import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
-import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
-import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
  * Factories for fishing behavior-tree tasks and their supporting event
@@ -43,24 +41,6 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 public final class Factories {
 
   private Factories() {}
-
-  /**
-   * @param gear        the gear the vessel would fish with
-   * @param regulations the regulations a fishing action started now, here, is
-   *                    checked against
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
-   *         {@link CheckIfFishingHereAndNowIsLegal}
-   * @see CheckIfFishingHereAndNowIsLegal
-   */
-  public static CheckIfFishingHereAndNowIsLegalFactory checkIfFishingHereAndNowIsLegal(
-    final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear,
-    final Factory<
-      ? super AgentScope<Vessel>,
-      ? extends Regulations<? super ExtendedFishingAction>
-    > regulations
-  ) {
-    return new CheckIfFishingHereAndNowIsLegalFactory(gear, regulations);
-  }
 
   /**
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
