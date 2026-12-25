@@ -26,7 +26,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -59,6 +61,33 @@ class CoordinateBasedDistanceCalculatorTest {
         }
       }
     });
+  }
+
+  /** The columns and rows are tested apart, as either makes a cell distant. */
+  @Test
+  void cellsFurtherApartAreAsFarApartAsTheirCentres() {
+    for (final int columns : List.of(2, 3)) {
+      assertThat(
+        calculator.distanceInKm(new Cell(0, 2), new Cell(columns, 2))
+      ).isCloseTo(
+        calculator.distanceInKm(
+          new Coordinate(0.5, 42.5),
+          new Coordinate(0.5 + columns, 42.5)
+        ),
+        within(1e-9)
+      );
+    }
+    for (final int rows : List.of(2, 3)) {
+      assertThat(
+        calculator.distanceInKm(new Cell(1, 1), new Cell(1, 1 + rows))
+      ).isCloseTo(
+        calculator.distanceInKm(
+          new Coordinate(1.5, 43.5),
+          new Coordinate(1.5, 43.5 - rows)
+        ),
+        within(1e-9)
+      );
+    }
   }
 
   @Test
