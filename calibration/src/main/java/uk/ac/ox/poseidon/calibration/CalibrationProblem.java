@@ -26,6 +26,7 @@ import static java.util.stream.Collectors.toMap;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.primitives.ImmutableLongArray;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.jenetics.DoubleChromosome;
 import io.jenetics.DoubleGene;
 import io.jenetics.Genotype;
@@ -33,8 +34,8 @@ import io.jenetics.engine.Codec;
 import io.jenetics.engine.Problem;
 import java.time.Duration;
 import java.time.temporal.TemporalAmount;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.SequencedMap;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.Function;
@@ -42,7 +43,6 @@ import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
 import lombok.Getter;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.Accessors;
 import uk.ac.ox.poseidon.core.Scenario;
@@ -52,18 +52,18 @@ import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 /**
  * A jenetics {@link Problem} that calibrates some of a {@link Scenario}'s
  * values by running it forward for a fixed duration, once per seed, and
- * scoring the outcome with an {@code evaluator}. A candidate solution is a map
- * of address to value, each value encoded as an allele in {@code [0.0, 1.0]}
- * that {@link #codec()} decodes through that address's {@code parameterRanges}
- * entry; {@link #fitness()} derives a scenario with those values (see
- * {@link Scenario#with}), runs it for every seed in {@code seeds} and returns
- * the average evaluator score. The seeds of one evaluation run in parallel, on the
- * common fork-join pool (where jenetics also evaluates the population), so the
+ * scoring the outcome. A candidate solution is a map of address to value, each
+ * value encoded as an allele in {@code [0.0, 1.0]} that {@link #codec()}
+ * decodes through that address's {@code parameterRanges} entry;
+ * {@link #fitness()} derives a scenario with those values (see
+ * {@link Scenario#with}), runs it for every seed in {@code seeds} and scores
+ * the runs, either each on its own, averaging the scores, or all together with
+ * an objective. The seeds of one evaluation run in parallel, on the common
+ * fork-join pool (where jenetics also evaluates the population), so the
  * simulations running at once are bounded by the processors. It counts the
  * simulations it runs and how long they take; see
  * {@link #takeSimulationTimes()}.
  */
-@RequiredArgsConstructor
 @Accessors(fluent = true)
 public class CalibrationProblem
   implements Problem<SequencedMap<String, Number>, DoubleGene, Double>
@@ -75,11 +75,81 @@ public class CalibrationProblem
   protected final @NonNull Scenario scenario;
   private final @NonNull TemporalAmount duration;
   private final @NonNull ImmutableMap<String, ParameterRange> parameterRanges;
-  private final @NonNull ToDoubleFunction<Simulation> evaluator;
   private final @NonNull ImmutableLongArray seeds;
+  private final ToDoubleFunction<Scenario> scoreByCandidate;
   private final LongAdder simulations = new LongAdder();
   private final LongAdder simulationNanos = new LongAdder();
   private final LongAdder buildingNanos = new LongAdder();
+
+  /**
+   * A problem that scores each run on its own and averages the scores across
+   * seeds.
+   *
+   * @param scenario        the scenario being calibrated
+   * @param duration        how long each simulation runs for
+   * @param parameterRanges the range of each calibrated value, by its address
+   *                        in the scenario
+   * @param evaluator       scores a simulation that has run for
+   *                        {@code duration}
+   * @param seeds           the seeds every candidate runs with
+   */
+  public CalibrationProblem(
+    final Scenario scenario,
+    final TemporalAmount duration,
+    final ImmutableMap<String, ParameterRange> parameterRanges,
+    final @NonNull ToDoubleFunction<Simulation> evaluator,
+    final ImmutableLongArray seeds
+  ) {
+    this(
+      scenario,
+      duration,
+      parameterRanges,
+      evaluator::applyAsDouble,
+      scores ->
+        scores
+          .stream()
+          .mapToDouble(Double::doubleValue)
+          .average()
+          .orElseThrow(),
+      seeds
+    );
+  }
+
+  /**
+   * A problem that scores the runs of all seeds together.
+   *
+   * @param <T>             the type of what is extracted from a simulation
+   * @param scenario        the scenario being calibrated
+   * @param duration        how long each simulation runs for
+   * @param parameterRanges the range of each calibrated value, by its address
+   *                        in the scenario
+   * @param extractor       takes what {@code objective} needs out of a
+   *                        simulation that has run for {@code duration} and is
+   *                        not finished yet; its result must not change when
+   *                        the simulation finishes
+   * @param objective       turns what was extracted for each seed, in the order
+   *                        of {@code seeds}, into the candidate's score
+   * @param seeds           the seeds every candidate runs with
+   */
+  @SuppressFBWarnings(
+    value = "EI_EXPOSE_REP2",
+    justification = "The JDK's own amounts, Period and Duration, are immutable"
+  )
+  public <T> CalibrationProblem(
+    final @NonNull Scenario scenario,
+    final @NonNull TemporalAmount duration,
+    final @NonNull ImmutableMap<String, ParameterRange> parameterRanges,
+    final @NonNull Function<Simulation, T> extractor,
+    final @NonNull ToDoubleFunction<List<T>> objective,
+    final @NonNull ImmutableLongArray seeds
+  ) {
+    this.scenario = scenario;
+    this.duration = duration;
+    this.parameterRanges = parameterRanges;
+    this.seeds = seeds;
+    this.scoreByCandidate = candidate ->
+      objective.applyAsDouble(run(candidate, extractor));
+  }
 
   /**
    * Encodes/decodes a genotype of {@code parameterRanges.size()} alleles in
@@ -115,7 +185,7 @@ public class CalibrationProblem
   /**
    * @return a function that derives a scenario from {@link #scenario} with
    *         the given values, runs it once per seed in {@code seeds}, and
-   *         returns the average of {@code evaluator}'s score across seeds
+   *         returns the score of those runs
    */
   public Function<SequencedMap<String, Number>, Double> fitness() {
     return this::evaluate;
@@ -139,18 +209,27 @@ public class CalibrationProblem
     for (final var parameter : parameters.entrySet()) {
       candidate = candidate.with(parameter.getKey(), parameter.getValue());
     }
-    final Scenario derived = candidate;
-    // Scores are collected in seed order and averaged sequentially, so the
-    // result does not depend on which simulation finishes first
-    final double[] scores = seeds
-      .stream()
-      .parallel()
-      .mapToDouble(seed -> evaluate(derived, seed))
-      .toArray();
-    return Arrays.stream(scores).average().orElseThrow();
+    return scoreByCandidate.applyAsDouble(candidate);
   }
 
-  private double evaluate(final Scenario candidate, final long seed) {
+  // The results are in seed order, so the score does not depend on which
+  // simulation finishes first
+  private <T> List<T> run(
+    final Scenario candidate,
+    final Function<Simulation, T> extractor
+  ) {
+    return seeds
+      .stream()
+      .parallel()
+      .mapToObj(seed -> run(candidate, extractor, seed))
+      .toList();
+  }
+
+  private <T> T run(
+    final Scenario candidate,
+    final Function<Simulation, T> extractor,
+    final long seed
+  ) {
     final long start = System.nanoTime();
     try {
       final Simulation simulation = candidate.startNewSimulation(seed);
@@ -159,7 +238,7 @@ public class CalibrationProblem
         final TemporalSchedule temporalSchedule =
           simulation.getTemporalSchedule();
         temporalSchedule.stepFor(simulation, duration);
-        return evaluator.applyAsDouble(simulation);
+        return extractor.apply(simulation);
       } finally {
         simulation.finish();
       }

@@ -41,12 +41,12 @@ import uk.ac.ox.poseidon.calibration.CalibrationProblem.SimulationTimes;
 
 /**
  * Runs a {@link CalibrationProblem} through a jenetics genetic-algorithm
- * {@link Engine} (Gaussian mutation, mean-value recombination, single-elite
- * tournament selection) and returns the best solution found. Each individual is
- * evaluated in its own task on the common fork-join pool: by default jenetics
- * runs the individuals of a generation in batches of up to five, one after
- * another within a batch, which suits cheap fitness functions but not
- * simulations.
+ * {@link Engine} (single-elite tournament selection, with the mutation and
+ * recombination its {@link Options} give) and returns the best solution found.
+ * Each individual is evaluated in its own task on the common fork-join pool: by
+ * default jenetics runs the individuals of a generation in batches of up to
+ * five, one after another within a batch, which suits cheap fitness functions
+ * but not simulations.
  */
 public final class CalibrationRunner {
 
@@ -78,16 +78,7 @@ public final class CalibrationRunner {
       )
       .offspringSelector(new TournamentSelector<>(3))
       .fitnessExecutor(CalibrationRunner::evaluateSeparately)
-      .alterers(
-        new GaussianMutator<>(
-          options.getMutationProbability(),
-          new GaussianMutator.Shape(
-            options.getMutatorShapeShift(),
-            options.getMutatorShapeSigma()
-          )
-        ),
-        new MeanAlterer<>(options.getRecombinationProbability())
-      )
+      .alterers(options.getAlterer())
       .build();
 
     final Reporter reporter = new Reporter(
@@ -128,12 +119,6 @@ public final class CalibrationRunner {
     /** Hard cap on the number of generations to run. */
     long generations;
 
-    /** Per-allele probability of Gaussian mutation. */
-    double mutationProbability;
-
-    /** Probability of mean-value recombination between parents. */
-    double recombinationProbability;
-
     /**
      * If greater than {@code 0}, stop early once the best fitness hasn't
      * improved for this many consecutive generations; {@code 0} disables early
@@ -149,15 +134,56 @@ public final class CalibrationRunner {
      */
     int reportEveryGenerations;
 
-    /** Shift parameter of the Gaussian mutator's shape. */
-    double mutatorShapeShift;
-
-    /** Sigma (spread) parameter of the Gaussian mutator's shape. */
-    double mutatorShapeSigma;
+    /**
+     * What mutates and recombines the offspring of each generation; combine
+     * several, in the order they apply, with {@link Alterer#of}.
+     */
+    Alterer<DoubleGene, Double> alterer;
 
     /**
-     * Shorthand for the full constructor with early stopping, reporting and
-     * mutator shaping disabled/left at their neutral defaults.
+     * Options with Gaussian mutation and mean-value recombination.
+     *
+     * @param populationSize           see {@link #populationSize}
+     * @param generations              see {@link #generations}
+     * @param mutationProbability      per-allele probability of Gaussian
+     *                                 mutation
+     * @param recombinationProbability probability of mean-value recombination
+     *                                 between parents
+     * @param steadyGenerations        see {@link #steadyGenerations}
+     * @param reportEveryGenerations   see {@link #reportEveryGenerations}
+     * @param mutatorShapeShift        shift parameter of the Gaussian mutator's
+     *                                 shape
+     * @param mutatorShapeSigma        sigma (spread) parameter of the Gaussian
+     *                                 mutator's shape
+     */
+    public Options(
+      final int populationSize,
+      final long generations,
+      final double mutationProbability,
+      final double recombinationProbability,
+      final int steadyGenerations,
+      final int reportEveryGenerations,
+      final double mutatorShapeShift,
+      final double mutatorShapeSigma
+    ) {
+      this(
+        populationSize,
+        generations,
+        steadyGenerations,
+        reportEveryGenerations,
+        Alterer.of(
+          new GaussianMutator<DoubleGene, Double>(
+            mutationProbability,
+            new GaussianMutator.Shape(mutatorShapeShift, mutatorShapeSigma)
+          ),
+          new MeanAlterer<>(recombinationProbability)
+        )
+      );
+    }
+
+    /**
+     * Shorthand for the Gaussian constructor with early stopping, reporting
+     * and mutator shaping disabled/left at their neutral defaults.
      */
     public Options(
       final int populationSize,
@@ -178,7 +204,7 @@ public final class CalibrationRunner {
     }
 
     /**
-     * Shorthand for the full constructor with mutator shaping left at its
+     * Shorthand for the Gaussian constructor with mutator shaping left at its
      * neutral default.
      */
     public Options(

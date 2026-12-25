@@ -37,6 +37,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,6 +80,25 @@ class CalibrationProblemTest {
   @Test
   void theFitnessIsTheMeanScoreOverTheSeeds() {
     assertThat(evaluate(problem(Simulation::seed, 1, 2, 6))).isEqualTo(3.0);
+  }
+
+  @Test
+  void anObjectiveScoresTheValuesOfAllSeedsTogetherInTheirOrder() {
+    final List<List<Long>> scoredSeeds = new ArrayList<>();
+    final CalibrationProblem problem = new CalibrationProblem(
+      new Scenario(LocalDate.of(2020, 1, 1), Map.of()),
+      Period.ofDays(1),
+      ImmutableMap.of(),
+      Simulation::seed,
+      seeds -> {
+        scoredSeeds.add(seeds);
+        return 42.0;
+      },
+      ImmutableLongArray.of(6, 1, 2)
+    );
+
+    assertThat(evaluate(problem)).isEqualTo(42.0);
+    assertThat(scoredSeeds).containsExactly(List.of(6L, 1L, 2L));
   }
 
   /**

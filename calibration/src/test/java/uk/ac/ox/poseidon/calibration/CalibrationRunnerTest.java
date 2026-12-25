@@ -30,6 +30,7 @@ import static uk.ac.ox.poseidon.calibration.CalibrationRunner.formatReport;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.primitives.ImmutableLongArray;
+import io.jenetics.AltererResult;
 import io.jenetics.util.ISeq;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -68,6 +69,31 @@ class CalibrationRunnerTest {
 
     assertThat(result.getParameters()).containsEntry("period.days", 2);
     assertThat(problem.fitness().apply(result.getParameters())).isEqualTo(2.0);
+  }
+
+  @Test
+  void altersThePopulationWithTheGivenAlterer() {
+    final var problem = new CalibrationProblem(
+      new Scenario(
+        LocalDate.of(2020, 1, 1),
+        Map.of("period", new PeriodFactory(0, 0, 1))
+      ),
+      Period.ofDays(1),
+      ImmutableMap.of("period.days", new IntegerParameterRange(0, 4)),
+      simulation -> simulation.getComponent(Period.class).getDays(),
+      ImmutableLongArray.of(1)
+    );
+    final AtomicInteger alterations = new AtomicInteger();
+
+    CalibrationRunner.minimize(
+      problem,
+      new CalibrationRunner.Options(4, 2, 0, 0, (population, _) -> {
+        alterations.incrementAndGet();
+        return new AltererResult<>(population.asISeq());
+      })
+    );
+
+    assertThat(alterations).hasPositiveValue();
   }
 
   @Test

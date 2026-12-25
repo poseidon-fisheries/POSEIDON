@@ -21,11 +21,11 @@
  */
 
 /**
- * Error metrics for calibration, expressed as
- * {@link java.util.function.ToDoubleFunction}s over a
- * {@link uk.ac.ox.poseidon.core.Simulation}. Currently just
- * {@link uk.ac.ox.poseidon.calibration.errors.SumSquaredErrors}, which compares
- * a map of target values against a map of values extracted from the simulation,
- * keyed by an arbitrary type.
+ * Error metrics for calibration, comparing target values with the values runs
+ * give, keyed by an arbitrary type:
+ * {@link uk.ac.ox.poseidon.calibration.errors.SumSquaredErrors} scores one run,
+ * in the targets' own units, and
+ * {@link uk.ac.ox.poseidon.calibration.errors.SumOfSquaredRelativeErrors} scores
+ * the mean of several runs, relative to the targets.
  */
 package uk.ac.ox.poseidon.calibration.errors;
