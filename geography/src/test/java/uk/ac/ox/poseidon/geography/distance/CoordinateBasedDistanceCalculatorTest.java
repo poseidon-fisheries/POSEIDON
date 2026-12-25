@@ -63,28 +63,41 @@ class CoordinateBasedDistanceCalculatorTest {
     });
   }
 
-  /** The columns and rows are tested apart, as either makes a cell distant. */
+  /**
+   * The columns and rows are tested apart, as either makes a cell distant, and
+   * each in both directions.
+   */
   @Test
   void cellsFurtherApartAreAsFarApartAsTheirCentres() {
     for (final int columns : List.of(2, 3)) {
-      assertThat(
-        calculator.distanceInKm(new Cell(0, 2), new Cell(columns, 2))
-      ).isCloseTo(
-        calculator.distanceInKm(
-          new Coordinate(0.5, 42.5),
-          new Coordinate(0.5 + columns, 42.5)
-        ),
+      final Cell west = new Cell(0, 2);
+      final Cell east = new Cell(columns, 2);
+      final double distanceInKm = calculator.distanceInKm(
+        new Coordinate(0.5, 42.5),
+        new Coordinate(0.5 + columns, 42.5)
+      );
+      assertThat(calculator.distanceInKm(west, east)).isCloseTo(
+        distanceInKm,
+        within(1e-9)
+      );
+      assertThat(calculator.distanceInKm(east, west)).isCloseTo(
+        distanceInKm,
         within(1e-9)
       );
     }
     for (final int rows : List.of(2, 3)) {
-      assertThat(
-        calculator.distanceInKm(new Cell(1, 1), new Cell(1, 1 + rows))
-      ).isCloseTo(
-        calculator.distanceInKm(
-          new Coordinate(1.5, 43.5),
-          new Coordinate(1.5, 43.5 - rows)
-        ),
+      final Cell north = new Cell(1, 1);
+      final Cell south = new Cell(1, 1 + rows);
+      final double distanceInKm = calculator.distanceInKm(
+        new Coordinate(1.5, 43.5),
+        new Coordinate(1.5, 43.5 - rows)
+      );
+      assertThat(calculator.distanceInKm(north, south)).isCloseTo(
+        distanceInKm,
+        within(1e-9)
+      );
+      assertThat(calculator.distanceInKm(south, north)).isCloseTo(
+        distanceInKm,
         within(1e-9)
       );
     }
