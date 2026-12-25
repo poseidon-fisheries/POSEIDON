@@ -25,21 +25,28 @@ package uk.ac.ox.poseidon.regulations.predicates.temporal;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.MonthDay;
+import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.time.windows.YearlyTimeWindow;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
 /**
- * Predicate matching temporal actions whose start or end date falls within an
- * inclusive {@code [start, end]} range of {@link MonthDay}s that repeats every
- * calendar year, or whose duration fully covers the range. A range where
- * {@code end} is before {@code start} (e.g. November 1 to February 28) is
- * treated as spanning the year boundary rather than empty.
+ * Predicate matching temporal actions with at least one day, from their start
+ * date to their end date, both included, in an inclusive {@code [start, end]}
+ * range of {@link MonthDay}s that repeats every calendar year. An action that
+ * covers a whole range therefore matches, whatever years it starts and ends
+ * in. A range where {@code end} is before {@code start} (e.g. November 1 to
+ * February 28) is treated as spanning the year boundary rather than empty.
+ * <p>
+ * The range is a {@link YearlyTimeWindow}, which says what a start or an end on
+ * 29 February means in a year without one.
  */
 @Getter
 @ToString
@@ -54,7 +61,10 @@ public class BetweenYearlyDates
   @NonNull
   private final MonthDay end;
 
-  private final boolean yearSpanning;
+  @Getter(AccessLevel.NONE)
+  @ToString.Exclude
+  @EqualsAndHashCode.Exclude
+  private final YearlyTimeWindow<Object> yearlyTimeWindow;
 
   /**
    * @param start the inclusive start of the range; {@code end} before
@@ -65,47 +75,21 @@ public class BetweenYearlyDates
   public BetweenYearlyDates(final MonthDay start, final MonthDay end) {
     this.start = checkNotNull(start);
     this.end = checkNotNull(end);
-    this.yearSpanning = end.isBefore(start);
+    this.yearlyTimeWindow = new YearlyTimeWindow<>(
+      (_, _) -> start,
+      (_, _) -> end
+    );
   }
 
   @Override
   public Boolean apply(final Object context, final TemporalAction<?> action) {
     checkArgument(!action.getStartDateTime().isAfter(action.getEndDateTime()));
-    return (
-      insideRange(action.getStartDateTime()) ||
-      insideRange(action.getEndDateTime()) ||
-      coversRange(action.getStartDateTime(), action.getEndDateTime())
-    );
-  }
-
-  /**
-   * Whether the action's duration fully covers the range, e.g. a multi-month
-   * trip encompassing a whole month-long closure.
-   */
-  private boolean coversRange(
-    final LocalDateTime actionStart,
-    final LocalDateTime actionEnd
-  ) {
-    final MonthDay startDay = MonthDay.from(actionStart);
-    final MonthDay endDay = MonthDay.from(actionEnd);
-    return switch (actionEnd.getYear() - actionStart.getYear()) {
-      // If the action is within a single year, it can only cover a range that
-      // isn't year spanning
-      case 0 -> !yearSpanning &&
-        startDay.isBefore(start) &&
-        endDay.isAfter(end);
-      // action spans year boundary, it can only cover a range that is year
-      // spanning
-      case 1 -> yearSpanning && startDay.isBefore(start) && endDay.isAfter(end);
-      // if action spans more than a year, it necessarily covers any range
-      default -> true;
-    };
-  }
-
-  private boolean insideRange(final LocalDateTime dateTime) {
-    final MonthDay monthDay = MonthDay.from(dateTime);
-    return yearSpanning
-      ? !monthDay.isAfter(end) || !monthDay.isBefore(start)
-      : !monthDay.isBefore(start) && !monthDay.isAfter(end);
+    final LocalDate firstDay = action.getStartDateTime().toLocalDate();
+    final LocalDate lastDay = action.getEndDateTime().toLocalDate();
+    return yearlyTimeWindow
+      .earliestOpenDateTime(context, firstDay.atStartOfDay())
+      .map(LocalDateTime::toLocalDate)
+      .filter(firstDayInRange -> !firstDayInRange.isAfter(lastDay))
+      .isPresent();
   }
 }

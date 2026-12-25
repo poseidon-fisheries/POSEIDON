@@ -23,13 +23,19 @@
 package uk.ac.ox.poseidon.regulations.predicates.temporal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.MonthDay;
+import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import uk.ac.ox.poseidon.regulations.ExtendedAction;
+import uk.ac.ox.poseidon.regulations.TemporalAction;
 
 class BetweenYearlyDatesTest {
 
@@ -286,5 +292,163 @@ class BetweenYearlyDatesTest {
     );
 
     assertThat(predicate.apply(null, extendedAction)).isFalse();
+  }
+
+  /** An action from midday on the first day to midday on the last. */
+  private static TemporalAction<?> action(
+    final LocalDate firstDay,
+    final LocalDate lastDay
+  ) {
+    return new ExtendedAction<>(
+      null,
+      firstDay.atTime(12, 0),
+      lastDay.atTime(12, 0),
+      null
+    ) {};
+  }
+
+  @Test
+  void matchesAnActionCoveringADecemberRangeAndEndingInTheNewYear() {
+    final BetweenYearlyDates predicate = new BetweenYearlyDates(
+      MonthDay.of(Month.DECEMBER, 1),
+      MonthDay.of(Month.DECEMBER, 20)
+    );
+
+    assertThat(
+      predicate.apply(
+        null,
+        action(LocalDate.of(2022, 11, 25), LocalDate.of(2023, 1, 5))
+      )
+    ).isTrue();
+  }
+
+  @Test
+  void matchesAnActionStartingInTheOldYearAndCoveringAJanuaryRange() {
+    final BetweenYearlyDates predicate = new BetweenYearlyDates(
+      MonthDay.of(Month.JANUARY, 10),
+      MonthDay.of(Month.JANUARY, 20)
+    );
+
+    assertThat(
+      predicate.apply(
+        null,
+        action(LocalDate.of(2022, 12, 15), LocalDate.of(2023, 2, 5))
+      )
+    ).isTrue();
+  }
+
+  @Test
+  void matchesAnActionLongerThanAYearThatEndsBeforeTheRangeComesBack() {
+    final BetweenYearlyDates predicate = new BetweenYearlyDates(
+      MonthDay.of(Month.DECEMBER, 20),
+      MonthDay.of(Month.DECEMBER, 31)
+    );
+
+    assertThat(
+      predicate.apply(
+        null,
+        action(LocalDate.of(2022, 1, 5), LocalDate.of(2023, 12, 10))
+      )
+    ).isTrue();
+  }
+
+  @Test
+  void aRangeOfOnlyFebruary29DoesNotExistInOtherYears() {
+    final MonthDay february29 = MonthDay.of(Month.FEBRUARY, 29);
+    final BetweenYearlyDates predicate = new BetweenYearlyDates(
+      february29,
+      february29
+    );
+
+    assertThat(
+      predicate.apply(
+        null,
+        action(LocalDate.of(2023, 2, 20), LocalDate.of(2023, 3, 10))
+      )
+    ).isFalse();
+    assertThat(
+      predicate.apply(
+        null,
+        action(LocalDate.of(2021, 12, 25), LocalDate.of(2023, 1, 5))
+      )
+    ).isFalse();
+    assertThat(
+      predicate.apply(
+        null,
+        action(LocalDate.of(2024, 2, 20), LocalDate.of(2024, 3, 10))
+      )
+    ).isTrue();
+  }
+
+  /**
+   * Compares the predicate with a search of the action's days, for actions of
+   * up to four years that start and end around the ends of the ranges.
+   */
+  @Test
+  void matchesExactlyTheActionsWithADayInTheRange() {
+    final List<MonthDay> monthDays = List.of(
+      MonthDay.of(Month.JANUARY, 1),
+      MonthDay.of(Month.FEBRUARY, 28),
+      MonthDay.of(Month.FEBRUARY, 29),
+      MonthDay.of(Month.MARCH, 1),
+      MonthDay.of(Month.JULY, 15),
+      MonthDay.of(Month.DECEMBER, 31)
+    );
+    final List<LocalDate> days = IntStream.rangeClosed(2022, 2025)
+      .boxed()
+      .flatMap(year -> monthDays.stream().map(day -> day.atYear(year)))
+      .flatMap(day -> Stream.of(day.minusDays(1), day, day.plusDays(1)))
+      .distinct()
+      .toList();
+
+    for (final MonthDay start : monthDays) {
+      for (final MonthDay end : monthDays) {
+        final BetweenYearlyDates predicate = new BetweenYearlyDates(start, end);
+        for (final LocalDate firstDay : days) {
+          for (final LocalDate lastDay : days) {
+            if (!lastDay.isBefore(firstDay)) {
+              assertThat(predicate.apply(null, action(firstDay, lastDay)))
+                .as("%s to %s in %s to %s", firstDay, lastDay, start, end)
+                .isEqualTo(
+                  firstDay
+                    .datesUntil(lastDay.plusDays(1))
+                    .anyMatch(day -> isInRange(day, start, end))
+                );
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private static boolean isInRange(
+    final LocalDate day,
+    final MonthDay start,
+    final MonthDay end
+  ) {
+    final boolean isFromStart = MonthDay.from(day).compareTo(start) >= 0;
+    final boolean isUntilEnd = MonthDay.from(day).compareTo(end) <= 0;
+    return start.compareTo(end) <= 0
+      ? isFromStart && isUntilEnd
+      : isFromStart || isUntilEnd;
+  }
+
+  @Test
+  void refusesAnActionThatEndsBeforeItStarts() {
+    final BetweenYearlyDates predicate = new BetweenYearlyDates(
+      MonthDay.of(Month.JUNE, 1),
+      MonthDay.of(Month.JULY, 31)
+    );
+    final ExtendedAction<?> extendedAction = Mockito.mock(ExtendedAction.class);
+    Mockito.when(extendedAction.getStartDateTime()).thenReturn(
+      LocalDateTime.of(2023, 6, 15, 12, 0)
+    );
+    Mockito.when(extendedAction.getEndDateTime()).thenReturn(
+      LocalDateTime.of(2023, 6, 15, 11, 0)
+    );
+
+    assertThatThrownBy(() ->
+      predicate.apply(null, extendedAction)
+    ).isInstanceOf(IllegalArgumentException.class);
   }
 }
