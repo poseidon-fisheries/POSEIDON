@@ -315,8 +315,10 @@ public class TemporalSchedule extends Schedule implements Clock {
 
   /**
    * Schedules a collection of steppable entries at specified date-times.
-   * Entries dated before the clock are scheduled together at the clock, in date
-   * order, while others are scheduled at their respective specified date-times.
+   * Entries dated up to and including the clock are due: they are scheduled at
+   * the clock as one event, which runs them in date order, the latest last.
+   * Later entries are scheduled at their respective date-times. Entries with the
+   * same date-time run in their given order.
    *
    * @param steppablesByDateTime a collection of entries mapping
    *                             {@link LocalDateTime} to {@link Steppable}.
@@ -334,7 +336,7 @@ public class TemporalSchedule extends Schedule implements Clock {
     final Map<
       Boolean,
       List<Entry<LocalDateTime, Sequence>>
-    > entriesBeforeAndAfter = steppablesByDateTime
+    > entriesByWhetherDue = steppablesByDateTime
       .stream()
       .collect(
         groupingBy(
@@ -344,23 +346,24 @@ public class TemporalSchedule extends Schedule implements Clock {
       )
       .entrySet()
       .stream()
-      .collect(groupingBy(entry -> entry.getKey().isBefore(clock)));
+      .collect(groupingBy(entry -> !entry.getKey().isAfter(clock)));
 
-    // Schedule entries that are before the clock all at once, at the clock
-    Optional.ofNullable(entriesBeforeAndAfter.get(true))
-      .map(entriesBefore ->
-        entriesBefore
+    // Schedule the due entries as one event, at the clock: as separate events
+    // at the same time, they would run in random order
+    Optional.ofNullable(entriesByWhetherDue.get(true))
+      .map(dueEntries ->
+        dueEntries
           .stream()
           .sorted(comparingByKey())
           .map(Entry::getValue)
           .collect(collectingAndThen(toList(), Sequence::new))
       )
-      .ifPresent(entries -> scheduleOnce(getTime(), DEFAULT_ORDERING, entries));
+      .ifPresent(sequence -> scheduleOnce(now(), sequence));
 
-    // Schedule other entries at their respective date-times
-    Optional.ofNullable(entriesBeforeAndAfter.get(false)).ifPresent(
-      entriesAfter ->
-        entriesAfter.forEach(entry ->
+    // Schedule the later entries at their respective date-times
+    Optional.ofNullable(entriesByWhetherDue.get(false)).ifPresent(
+      laterEntries ->
+        laterEntries.forEach(entry ->
           scheduleOnce(entry.getKey(), entry.getValue())
         )
     );

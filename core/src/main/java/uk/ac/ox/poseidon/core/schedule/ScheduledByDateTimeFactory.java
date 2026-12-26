@@ -42,9 +42,10 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  * A {@link SchedulingFactory} that schedules each resolved steppable to
  * run once at its own date-time, via
  * {@link TemporalSchedule#scheduleByDateTime}, and returns those same dated
- * steppables. Steppables dated before the simulation's start all run at the
- * start, in date order. No separate plain component class here: scheduling is a
- * side effect of building the factory, not a distinct behavior class. Built via
+ * steppables. Steppables dated before or at the simulation's start all run at
+ * the start, in date order, so those dated at the start run last. No separate
+ * plain component class here: scheduling is a side effect of building the
+ * factory, not a distinct behaviour class. Built via
  * {@link Factories#scheduledByDateTime(Factory)}.
  */
 @Getter

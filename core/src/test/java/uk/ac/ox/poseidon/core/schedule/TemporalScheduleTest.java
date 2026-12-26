@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import sim.engine.Schedule;
 import sim.engine.Sequence;
@@ -871,6 +872,40 @@ class TemporalScheduleTest {
     );
     schedule.stepUntil(simState, start.plusDays(2));
     assertThat(firings).containsExactly(start, start.plusDays(1));
+  }
+
+  @Test
+  void runsEntriesDatedBeforeOrAtTheStartInDateOrderWhateverTheSeed() {
+    IntStream.range(0, 20).forEach(seed -> {
+      final TemporalSchedule scheduleForSeed = new TemporalSchedule(start);
+      final SimState simStateForSeed = new SimState(seed, scheduleForSeed) {};
+      final List<String> runsForSeed = new ArrayList<>();
+      scheduleForSeed.scheduleByDateTime(
+        List.of(
+          entry(start.plusDays(1), _ -> runsForSeed.add("day after")),
+          entry(start, _ -> runsForSeed.add("start")),
+          entry(start.minusMonths(1), _ -> runsForSeed.add("month before")),
+          entry(start.minusMonths(2), _ -> runsForSeed.add("two months before"))
+        )
+      );
+
+      scheduleForSeed.stepUntil(simStateForSeed, start.plusSeconds(1));
+
+      assertThat(runsForSeed)
+        .as("seed %d", seed)
+        .containsExactly("two months before", "month before", "start");
+
+      scheduleForSeed.stepUntil(simStateForSeed, start.plusDays(2));
+
+      assertThat(runsForSeed)
+        .as("seed %d", seed)
+        .containsExactly(
+          "two months before",
+          "month before",
+          "start",
+          "day after"
+        );
+    });
   }
 
   @Test
