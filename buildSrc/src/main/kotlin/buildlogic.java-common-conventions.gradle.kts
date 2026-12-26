@@ -82,6 +82,14 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Werror", "-Xlint:all,-serial"))
 }
 
+// Java's C2 compiler can read a field of a new object before it is written (JDK-8385993, Java 23 and
+// later), which has failed tests and could give wrong results without an error. Turn the
+// optimisation at fault off wherever simulations run, and drop this once the Java 25 update in use
+// has the fix
+val c2MergeBugArgs = listOf("-XX:+UnlockDiagnosticVMOptions", "-XX:-ReduceAllocationMerges")
+tasks.withType<Test>().configureEach { jvmArgs(c2MergeBugArgs) }
+tasks.withType<JavaExec>().configureEach { jvmArgs(c2MergeBugArgs) }
+
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
@@ -129,6 +137,7 @@ pitest {
     avoidCallsTo.set(setOf("lombok"))
     // These are Lombok- or IDE-generated all over the codebase and produce only junk mutants
     excludedMethods.set(setOf("toString", "equals", "hashCode"))
+    jvmArgs.addAll(c2MergeBugArgs)
     // PIT forks its own JVMs and doesn't inherit the test task's JVM argument providers, so the
     // Mockito agent isn't on board; mirror the -Xshare:off it comes with so inline mock-making
     // still works if the agent has to self-attach
