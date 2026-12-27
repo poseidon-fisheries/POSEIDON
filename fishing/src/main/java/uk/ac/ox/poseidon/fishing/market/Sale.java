@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import static java.math.RoundingMode.HALF_EVEN;
+
 import com.google.common.collect.ImmutableMap;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.LocalDateTime;
@@ -127,15 +129,7 @@ public class Sale implements HasAttributes, HasVessel {
     }
     final Map<CurrencyUnit, Money> result = new HashMap<>();
     totals.forEach((currencyUnit, total) ->
-      result.put(
-        currencyUnit,
-        Money.ofMinor(
-          currencyUnit,
-          (long) Math.rint(
-            total * Math.pow(10, currencyUnit.getDecimalPlaces())
-          )
-        )
-      )
+      result.put(currencyUnit, Money.of(currencyUnit, total, HALF_EVEN))
     );
     return result;
   }
@@ -161,7 +155,7 @@ public class Sale implements HasAttributes, HasVessel {
 
     /** The total value of this line, computed lazily on first access. */
     @Getter(lazy = true)
-    Money saleValue = price.roundValue(unroundedValue);
+    Money saleValue = price.valueFor(content);
 
     /**
      * @param category the item's catch category
@@ -179,7 +173,7 @@ public class Sale implements HasAttributes, HasVessel {
       this.species = species;
       this.content = content;
       this.price = price;
-      this.unroundedValue = price.valueForKgDouble(content.asKg());
+      this.unroundedValue = price.valueAsDouble(content);
     }
   }
 }

@@ -220,6 +220,34 @@ class BiomassMarketTest {
   }
 
   @Test
+  void roundsAQuoteAndSaleConsistentlyAtAHalfCentTie() {
+    final CatchCategory category = new CatchCategory("C1");
+    final Species species = new Species("S1", null, null);
+    final BiomassMarket market = marketWithPrices(
+      "M8",
+      Map.of(category, Map.of(species, eurosPerKg(1.0)))
+    );
+    final CategorisedCatch categorisedCatch = new CategorisedCatch(
+      Map.of(category, Bucket.of(species, 0.545))
+    );
+    final Money expectedTotal = Money.ofMinor(CurrencyUnit.EUR, 54);
+
+    final Sale sale = market.sell(
+      vesselWithAHomePort(),
+      categorisedCatch,
+      DATE_TIME
+    );
+    final Money quote = market.quote(categorisedCatch);
+
+    assertThat(sale.getItems())
+      .singleElement()
+      .extracting(Sale.Item::getSaleValue)
+      .isEqualTo(expectedTotal);
+    assertThat(sale.summary()).containsEntry(CurrencyUnit.EUR, expectedTotal);
+    assertThat(quote).isEqualTo(expectedTotal);
+  }
+
+  @Test
   void quotesAtTheNewPriceAfterAPriceChange() {
     final CatchCategory category = new CatchCategory("C1");
     final Species species = new Species("S1", null, null);
@@ -227,18 +255,18 @@ class BiomassMarketTest {
       "M8",
       Map.of(category, Map.of(species, eurosPerKg(2.0)))
     );
-    final CategorisedCatch categorisedCatch = new CategorisedCatch(
-      Map.of(category, Bucket.of(species, 10.0))
+    final Bucket bucket = Bucket.of(species, 10.0);
+    final CatchCategoriser catchCategoriser = catchBucket ->
+      new CategorisedCatch(Map.of(category, catchBucket));
+
+    assertThat(market.quote(bucket, catchCategoriser)).isEqualTo(
+      Money.of(CurrencyUnit.EUR, 20.0)
     );
-    market.quote(categorisedCatch);
 
     market.setPrice(category, species, eurosPerKg(3.0), DATE_TIME);
 
-    assertThat(market.quote(categorisedCatch)).isEqualTo(
+    assertThat(market.quote(bucket, catchCategoriser)).isEqualTo(
       Money.of(CurrencyUnit.EUR, 30.0)
-    );
-    assertThat(market.quote(categorisedCatch)).isEqualTo(
-      saleTotal(market, categorisedCatch)
     );
   }
 

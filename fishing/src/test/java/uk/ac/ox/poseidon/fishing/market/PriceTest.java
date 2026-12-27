@@ -37,7 +37,7 @@ final class PriceTest {
   void convertsAPricePerGramToAPricePerKilogram() {
     final Price price = new Price(Money.of(CurrencyUnit.EUR, 2.0), GRAM);
 
-    assertThat(price.valueForKgDouble(1.0)).isEqualTo(2000.0);
+    assertThat(price.valueAsDouble(Biomass.ofKg(1))).isEqualTo(2000.0);
     assertThat(
       price.valueFor(Biomass.ofKg(0.5)).getAmount()
     ).isEqualByComparingTo("1000.00");
@@ -47,6 +47,6 @@ final class PriceTest {
   void keepsAPricePerKilogramAsIs() {
     final Price price = new Price(Money.of(CurrencyUnit.EUR, 2.0), KILOGRAM);
 
-    assertThat(price.valueForKgDouble(3.0)).isEqualTo(6.0);
+    assertThat(price.valueAsDouble(Biomass.ofKg(3))).isEqualTo(6.0);
   }
 }

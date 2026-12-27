@@ -31,6 +31,7 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.biology.biomass.Biomass;
 
 final class PriceFactoryTest {
 
@@ -46,7 +47,10 @@ final class PriceFactoryTest {
     ).get();
 
     assertThat(price.getAmount()).isEqualTo(Money.of(CurrencyUnit.EUR, 2.5));
-    assertThat(price.valueForKgDouble(3)).isCloseTo(0.0075, within(1e-12));
+    assertThat(price.valueAsDouble(Biomass.ofKg(3))).isCloseTo(
+      0.0075,
+      within(1e-12)
+    );
   }
 
   @Test

@@ -74,19 +74,21 @@ public class Price {
 
   /** @return this price's value for {@code content}'s biomass */
   public Money valueFor(final Content content) {
-    return roundValue(valueForKgDouble(content.asKg()));
-  }
-
-  Money roundValue(final double unroundedValue) {
-    return Money.of(amount.getCurrencyUnit(), unroundedValue, HALF_EVEN);
+    return Money.of(
+      amount.getCurrencyUnit(),
+      valueAsDouble(content),
+      HALF_EVEN
+    );
   }
 
   /**
-   * @return this price's value for {@code kg} kilograms, as a raw double (no
-   *         rounding)
+   * Add these values before converting the total to {@link Money}.
+   *
+   * @return the value of {@code content} in this price's currency, before
+   *         rounding to the currency's minor unit
    */
-  public double valueForKgDouble(final double kg) {
-    return amountPerKg * kg;
+  double valueAsDouble(final Content content) {
+    return amountPerKg * content.asKg();
   }
 
   @Override
