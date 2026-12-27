@@ -79,7 +79,7 @@ public class BiomassMarket implements Market {
 
   @Getter(AccessLevel.NONE)
   @ToString.Exclude
-  private final Map<CatchCategoriser, Map<Bucket, Money>> catchQuotes =
+  private final Map<CatchCategoriser, Map<Bucket, Money>> quotesByCategoriser =
     new IdentityHashMap<>();
 
   // Absent until the first price is set.
@@ -172,7 +172,7 @@ public class BiomassMarket implements Market {
 
   @Override
   public Money quote(final CategorisedCatch categorisedCatch) {
-    return quoteTotal(categorisedCatch);
+    return calculateQuote(categorisedCatch);
   }
 
   /**
@@ -184,14 +184,14 @@ public class BiomassMarket implements Market {
     final Bucket bucket,
     final CatchCategoriser catchCategoriser
   ) {
-    final Map<Bucket, Money> quotesByCatch = catchQuotes.computeIfAbsent(
-      catchCategoriser,
-      _ -> new MapMaker().concurrencyLevel(1).weakKeys().makeMap()
-    );
+    final Map<Bucket, Money> quotesByCatch =
+      quotesByCategoriser.computeIfAbsent(catchCategoriser, _ ->
+        new MapMaker().concurrencyLevel(1).weakKeys().makeMap()
+      );
     final Money rememberedQuote = quotesByCatch.get(bucket);
     final Money quote;
     if (rememberedQuote == null) {
-      quote = quoteTotal(catchCategoriser.apply(bucket));
+      quote = calculateQuote(catchCategoriser.apply(bucket));
       quotesByCatch.put(bucket, quote);
     } else {
       quote = rememberedQuote;
@@ -199,7 +199,7 @@ public class BiomassMarket implements Market {
     return quote;
   }
 
-  private Money quoteTotal(final CategorisedCatch categorisedCatch) {
+  private Money calculateQuote(final CategorisedCatch categorisedCatch) {
     final double[] unroundedQuoteAmount = { 0.0 };
     matchCatchEntriesToPrices(
       categorisedCatch,
@@ -212,21 +212,21 @@ public class BiomassMarket implements Market {
 
   private PricedCatch priceCatch(final CategorisedCatch categorisedCatch) {
     final List<Sale.Item> items = new ArrayList<>();
-    final Map<CatchCategory, BucketBuilder> unsoldByCategory =
+    final Map<CatchCategory, BucketBuilder> unsoldCatchByCategory =
       new LinkedHashMap<>();
     matchCatchEntriesToPrices(
       categorisedCatch,
       (catchCategory, species, content, price) ->
         items.add(new Sale.Item(catchCategory, species, content, price)),
       (catchCategory, species, content) ->
-        unsoldByCategory
+        unsoldCatchByCategory
           .computeIfAbsent(catchCategory, _ -> Bucket.newBuilder())
           .add(species, content)
     );
-    final CategorisedCatch unsold = unsoldByCategory.isEmpty()
+    final CategorisedCatch unsold = unsoldCatchByCategory.isEmpty()
       ? CategorisedCatch.empty()
       : new CategorisedCatch(
-          unsoldByCategory
+          unsoldCatchByCategory
             .entrySet()
             .stream()
             .collect(
@@ -323,7 +323,7 @@ public class BiomassMarket implements Market {
       .computeIfAbsent(catchCategory, k -> new LinkedHashMap<>())
       .put(species, price);
     priceCache.remove(catchCategory);
-    catchQuotes.clear();
+    quotesByCategoriser.clear();
     lastPriceChangeDateTime = dateTime;
   }
 

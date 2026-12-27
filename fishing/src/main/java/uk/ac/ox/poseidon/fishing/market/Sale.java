@@ -127,11 +127,11 @@ public class Sale implements HasAttributes, HasVessel {
         .getCurrencyUnit();
       totals.merge(currencyUnit, item.getUnroundedValue(), Double::sum);
     }
-    final Map<CurrencyUnit, Money> result = new HashMap<>();
+    final Map<CurrencyUnit, Money> roundedTotals = new HashMap<>();
     totals.forEach((currencyUnit, total) ->
-      result.put(currencyUnit, Money.of(currencyUnit, total, HALF_EVEN))
+      roundedTotals.put(currencyUnit, Money.of(currencyUnit, total, HALF_EVEN))
     );
-    return result;
+    return roundedTotals;
   }
 
   /**
