@@ -24,11 +24,14 @@ package uk.ac.ox.poseidon.fishing.tasks.branches;
 
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.fishing.vessels.MakeFishingTripFactory;
 import uk.ac.ox.poseidon.fishing.vessels.MakeTripFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -73,20 +76,29 @@ class BranchTaskFactoryTest {
       .withMessage("MakeFishingTripFactory needs at least one task.");
   }
 
-  @ParameterizedTest
-  @ValueSource(
-    classes = {
+  static Stream<Arguments> emptyBranchesInYaml() {
+    return Stream.of(
       DoSequenceFactory.class,
       DoFallbackFactory.class,
       MakeTripFactory.class,
       MakeFishingTripFactory.class
-    }
-  )
-  void rejectsEmptyChildrenInYaml(final Class<?> factoryClass) {
-    final String yaml =
-      "components:%n  behaviour: !!%s {children: []}%n".formatted(
-        factoryClass.getName()
-      );
+    ).flatMap(factoryClass ->
+      Stream.of("{}", "{children: []}", "{children:}").map(properties ->
+        arguments(factoryClass, properties)
+      )
+    );
+  }
+
+  @ParameterizedTest
+  @MethodSource("emptyBranchesInYaml")
+  void rejectsEmptyChildrenInYaml(
+    final Class<?> factoryClass,
+    final String properties
+  ) {
+    final String yaml = "components:%n  behaviour: !!%s %s%n".formatted(
+      factoryClass.getName(),
+      properties
+    );
 
     assertThatThrownBy(() -> new ScenarioLoader().load(yaml))
       .hasRootCauseInstanceOf(IllegalArgumentException.class)

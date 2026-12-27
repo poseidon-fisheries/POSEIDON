@@ -23,7 +23,10 @@
 package uk.ac.ox.poseidon.fishing.tasks.branches;
 
 import com.badlogic.gdx.ai.btree.Task;
+import com.badlogic.gdx.ai.btree.branch.Selector;
+import com.badlogic.gdx.ai.btree.branch.Sequence;
 import com.google.common.collect.Lists;
+import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -37,9 +40,8 @@ public final class Factories {
   /**
    * @param firstTask  factory for the sequence's first task
    * @param otherTasks factories for any subsequent tasks in order
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
-   *         {@link com.badlogic.gdx.ai.btree.branch.Sequence}
-   * @see DoSequenceFactory
+   * @return an {@link AgentLevelFactory} for a {@link Sequence}
+   * @see Sequence
    */
   @SafeVarargs
   public static DoSequenceFactory doSequence(
@@ -57,9 +59,8 @@ public final class Factories {
   /**
    * @param firstTask  factory for the selector's first task
    * @param otherTasks factories for any subsequent tasks in order
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
-   *         {@link com.badlogic.gdx.ai.btree.branch.Selector}
-   * @see DoFallbackFactory
+   * @return an {@link AgentLevelFactory} for a {@link Selector}
+   * @see Selector
    */
   @SafeVarargs
   public static DoFallbackFactory doFallback(

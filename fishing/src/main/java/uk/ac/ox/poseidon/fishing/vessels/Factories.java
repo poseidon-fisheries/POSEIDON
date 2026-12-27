@@ -41,7 +41,6 @@ import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
-import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.PortGrid;
@@ -192,9 +191,9 @@ public final class Factories {
    * @param initialDestinationSupplier gives the vessel's initial destination
    * @param firstTask                  the first task during the trip
    * @param otherTasks                 any subsequent tasks in order
-   * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
-   *         runs the tasks in order and closes the trip, charging no cost
-   * @see MakeTripFactory
+   * @return an {@link AgentLevelFactory} for a {@link TripBlock} that opens
+   *         a trip, runs its tasks in order and closes it, charging no cost
+   * @see TripBlock
    */
   @SafeVarargs
   public static MakeTripFactory makeTrip(
@@ -223,10 +222,10 @@ public final class Factories {
    *                                   charged as the block closes it
    * @param firstTask                  the first task during the trip
    * @param otherTasks                 any subsequent tasks in order
-   * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
-   *         runs the tasks in order and closes the trip, charging
+   * @return an {@link AgentLevelFactory} for a {@link TripBlock}, which opens
+   *         a trip, runs the tasks in order and closes the trip, charging
    *         {@code tripCost}
-   * @see MakeTripFactory
+   * @see TripBlock
    */
   @SafeVarargs
   public static MakeTripFactory makeTrip(
@@ -260,10 +259,10 @@ public final class Factories {
    *                                   charged in order as the block closes it
    * @param firstTask                  the first task during the trip
    * @param otherTasks                 any subsequent tasks in order
-   * @return a {@link TaskFactory} for a {@link TripBlock} of {@link Trip}s,
-   *         which opens a trip, runs the tasks in order and closes it, charging
-   *         {@code tripCosts}
-   * @see MakeTripFactory
+   * @return an {@link AgentLevelFactory} for a {@link TripBlock} that opens
+   *         a {@link Trip}, runs its tasks in order and charges
+   *         {@code tripCosts} when it closes the trip
+   * @see TripBlock
    */
   @SafeVarargs
   public static MakeTripFactory makeTrip(
@@ -292,10 +291,10 @@ public final class Factories {
    * @param initialDestinationSupplier gives the vessel's initial destination
    * @param firstTask                  the first task during the trip
    * @param otherTasks                 any subsequent tasks in order
-   * @return a {@link TaskFactory} for a {@link TripBlock} of
+   * @return an {@link AgentLevelFactory} for a {@link TripBlock} of
    *         {@link FishingTrip}s, which opens a fishing trip, runs the tasks
    *         in order and closes the trip, charging no cost
-   * @see MakeFishingTripFactory
+   * @see TripBlock
    */
   @SafeVarargs
   public static MakeFishingTripFactory makeFishingTrip(
@@ -324,10 +323,10 @@ public final class Factories {
    *                                   charged as the block closes it
    * @param firstTask                  the first task during the trip
    * @param otherTasks                 any subsequent tasks in order
-   * @return a {@link TaskFactory} for a {@link TripBlock} of
+   * @return an {@link AgentLevelFactory} for a {@link TripBlock} of
    *         {@link FishingTrip}s, which opens a fishing trip, runs the tasks
    *         in order and closes the trip, charging {@code tripCost}
-   * @see MakeFishingTripFactory
+   * @see TripBlock
    */
   @SafeVarargs
   public static MakeFishingTripFactory makeFishingTrip(
@@ -361,10 +360,10 @@ public final class Factories {
    *                                   charged in order as the block closes it
    * @param firstTask                  the first task during the trip
    * @param otherTasks                 any subsequent tasks in order
-   * @return a {@link TaskFactory} for a {@link TripBlock} of {@link FishingTrip}s,
-   *         which opens a trip, runs the tasks in order and closes it, charging
-   *         {@code tripCosts}
-   * @see MakeFishingTripFactory
+   * @return an {@link AgentLevelFactory} for a {@link TripBlock} of
+   *         {@link FishingTrip}s, which opens a trip, runs the tasks in order
+   *         and closes it, charging {@code tripCosts}
+   * @see TripBlock
    */
   @SafeVarargs
   public static MakeFishingTripFactory makeFishingTrip(

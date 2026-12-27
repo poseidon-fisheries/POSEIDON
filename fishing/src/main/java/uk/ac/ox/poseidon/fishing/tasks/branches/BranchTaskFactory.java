@@ -48,7 +48,8 @@ public abstract class BranchTaskFactory
   extends TaskFactory<BranchTask<Vessel>>
 {
 
-  @Singular
+  // A bare YAML key contributes no children and is checked during construction.
+  @Singular(ignoreNullCollections = true)
   private final ImmutableList<
     ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
   > children;
