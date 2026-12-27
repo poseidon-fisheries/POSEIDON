@@ -56,8 +56,11 @@ them.
 ## Units
 
 A quantity held as a bare number names its unit (`freeCapacityInKg`,
-`getTotalBiomassInKg`). A quantity whose type carries the unit
-(`Quantity<Mass>`, `Biomass`, `Duration`) takes a plain name (`capacity`).
+`getTotalBiomassInKg`). When the unit is known only at run time, such as a
+currency, the name gives whatever part is fixed (`amountPerKg`), and the unit
+sits beside the number (`amount` with `currencyCode`) or the Javadoc says where
+it comes from. A quantity whose type carries the unit (`Quantity<Mass>`,
+`Biomass`, `Duration`) takes a plain name (`capacity`).
 
 ## Reporter arguments
 
