@@ -28,10 +28,9 @@ import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import com.badlogic.gdx.ai.btree.Task;
+import com.badlogic.gdx.utils.Array;
 import com.google.common.collect.ImmutableList;
 import java.util.function.Function;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
@@ -39,14 +38,13 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
+import uk.ac.ox.poseidon.fishing.tasks.branches.BranchTaskFactory;
 import uk.ac.ox.poseidon.geography.Destination;
 
 /**
- * The parts shared by the {@link TaskFactory factories} of a {@link TripBlock}
- * of each kind of trip, {@link MakeTripFactory} and
+ * The parts shared by the {@link BranchTaskFactory factories} of a
+ * {@link TripBlock} of each kind of trip, {@link MakeTripFactory} and
  * {@link MakeFishingTripFactory}, which differ only in the trip they open.
  *
  * @param <T> the kind of trip the block opens
@@ -54,11 +52,8 @@ import uk.ac.ox.poseidon.geography.Destination;
 @Getter
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
-@AllArgsConstructor(access = AccessLevel.PROTECTED)
 @SuperBuilder(toBuilder = true)
-public abstract class AbstractTripBlockFactory<T extends Trip> extends TaskFactory<
-  TripBlock<T>
-> {
+public abstract class AbstractTripBlockFactory<T extends Trip> extends BranchTaskFactory {
 
   private final ReporterFactory<
     ? super Vessel,
@@ -72,13 +67,11 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends TaskFacto
     ? extends ReporterFactory<? super Vessel, ? super T, ? extends Money>
   > tripCosts;
 
-  @Singular
-  private final ImmutableList<
-    ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
-  > children;
-
   @Override
-  protected TripBlock<T> newInstance(final AgentScope<Vessel> scope) {
+  protected TripBlock<T> newTask(
+    final AgentScope<Vessel> scope,
+    final Array<Task<Vessel>> childTasks
+  ) {
     return new TripBlock<>(
       toSupplier(contextualised(scope, initialDestinationSupplier)),
       resolve(clock(), scope).get(),
@@ -89,10 +82,7 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends TaskFacto
           contextualised(scope, tripCost)
         )
         .collect(toImmutableList()),
-      children
-        .stream()
-        .<Task<Vessel>>map(child -> resolve(child, scope).get())
-        .collect(toImmutableList())
+      ImmutableList.copyOf(childTasks)
     );
   }
 

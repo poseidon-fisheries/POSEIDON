@@ -24,14 +24,12 @@ package uk.ac.ox.poseidon.fishing.tasks.branches;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.badlogic.gdx.ai.btree.branch.Selector;
-import com.google.common.collect.ImmutableList;
-import java.util.List;
+import com.badlogic.gdx.utils.Array;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -43,22 +41,13 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 @ToString
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DoFallbackFactory extends BranchTaskFactory<Selector<Vessel>> {
-
-  /**
-   * @param children factories for the selector's child tasks, resolved and
-   *                 attached in order
-   */
-  public DoFallbackFactory(
-    final List<
-      ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
-    > children
-  ) {
-    super(ImmutableList.copyOf(children));
-  }
+public class DoFallbackFactory extends BranchTaskFactory {
 
   @Override
-  protected Selector<Vessel> newTask() {
-    return new Selector<>();
+  protected Selector<Vessel> newTask(
+    final AgentScope<Vessel> scope,
+    final Array<Task<Vessel>> childTasks
+  ) {
+    return new Selector<>(childTasks);
   }
 }

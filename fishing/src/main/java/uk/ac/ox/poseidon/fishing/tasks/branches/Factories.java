@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.fishing.tasks.branches;
 
 import com.badlogic.gdx.ai.btree.Task;
-import java.util.List;
+import com.google.common.collect.Lists;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -35,34 +35,42 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param children factories for the sequence's child tasks
+   * @param firstTask  factory for the sequence's first task
+   * @param otherTasks factories for any subsequent tasks in order
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link com.badlogic.gdx.ai.btree.branch.Sequence}
    * @see DoSequenceFactory
    */
   @SafeVarargs
   public static DoSequenceFactory doSequence(
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> firstTask,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
-    >... children
+    >... otherTasks
   ) {
-    return new DoSequenceFactory(List.of(children));
+    return DoSequenceFactory.builder()
+      .children(Lists.asList(firstTask, otherTasks))
+      .build();
   }
 
   /**
-   * @param children factories for the selector's child tasks
+   * @param firstTask  factory for the selector's first task
+   * @param otherTasks factories for any subsequent tasks in order
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link com.badlogic.gdx.ai.btree.branch.Selector}
    * @see DoFallbackFactory
    */
   @SafeVarargs
   public static DoFallbackFactory doFallback(
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> firstTask,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
-    >... children
+    >... otherTasks
   ) {
-    return new DoFallbackFactory(List.of(children));
+    return DoFallbackFactory.builder()
+      .children(Lists.asList(firstTask, otherTasks))
+      .build();
   }
 }

@@ -27,6 +27,7 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.startingDateTi
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import org.joda.money.Money;
 import tech.tablesaw.api.Table;
@@ -189,10 +190,10 @@ public final class Factories {
 
   /**
    * @param initialDestinationSupplier gives the vessel's initial destination
-   * @param children                   the tasks run in sequence during the
-   *                                   trip
+   * @param firstTask                  the first task during the trip
+   * @param otherTasks                 any subsequent tasks in order
    * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
-   *         runs {@code children} and closes the trip, charging no cost
+   *         runs the tasks in order and closes the trip, charging no cost
    * @see MakeTripFactory
    */
   @SafeVarargs
@@ -202,15 +203,17 @@ public final class Factories {
       ? super Void,
       ? extends Destination
     > initialDestinationSupplier,
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> firstTask,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
-    >... children
+    >... otherTasks
   ) {
-    return new MakeTripFactory(
+    return makeTrip(
       initialDestinationSupplier,
-      ImmutableList.of(),
-      ImmutableList.copyOf(children)
+      List.of(),
+      firstTask,
+      otherTasks
     );
   }
 
@@ -218,10 +221,10 @@ public final class Factories {
    * @param initialDestinationSupplier gives the vessel's initial destination
    * @param tripCost                   gives the cost of the finished trip,
    *                                   charged as the block closes it
-   * @param children                   the tasks run in sequence during the
-   *                                   trip
+   * @param firstTask                  the first task during the trip
+   * @param otherTasks                 any subsequent tasks in order
    * @return a {@link TaskFactory} for a {@link TripBlock}, which opens a trip,
-   *         runs {@code children} and closes the trip, charging
+   *         runs the tasks in order and closes the trip, charging
    *         {@code tripCost}
    * @see MakeTripFactory
    */
@@ -237,15 +240,17 @@ public final class Factories {
       ? super Trip,
       ? extends Money
     > tripCost,
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> firstTask,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
-    >... children
+    >... otherTasks
   ) {
-    return new MakeTripFactory(
+    return makeTrip(
       initialDestinationSupplier,
-      ImmutableList.of(tripCost),
-      ImmutableList.copyOf(children)
+      List.of(tripCost),
+      firstTask,
+      otherTasks
     );
   }
 
@@ -253,11 +258,11 @@ public final class Factories {
    * @param initialDestinationSupplier gives the vessel's initial destination
    * @param tripCosts                  give the costs of the finished trip,
    *                                   charged in order as the block closes it
-   * @param children                   the tasks run in sequence during the
-   *                                   trip
+   * @param firstTask                  the first task during the trip
+   * @param otherTasks                 any subsequent tasks in order
    * @return a {@link TaskFactory} for a {@link TripBlock} of {@link Trip}s,
-   *         which opens a trip, runs {@code children} and closes the trip,
-   *         charging {@code tripCosts}
+   *         which opens a trip, runs the tasks in order and closes it, charging
+   *         {@code tripCosts}
    * @see MakeTripFactory
    */
   @SafeVarargs
@@ -270,25 +275,26 @@ public final class Factories {
     final List<
       ? extends ReporterFactory<? super Vessel, ? super Trip, ? extends Money>
     > tripCosts,
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> firstTask,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
-    >... children
+    >... otherTasks
   ) {
-    return new MakeTripFactory(
-      initialDestinationSupplier,
-      ImmutableList.copyOf(tripCosts),
-      ImmutableList.copyOf(children)
-    );
+    return MakeTripFactory.builder()
+      .initialDestinationSupplier(initialDestinationSupplier)
+      .tripCosts(tripCosts)
+      .children(Lists.asList(firstTask, otherTasks))
+      .build();
   }
 
   /**
    * @param initialDestinationSupplier gives the vessel's initial destination
-   * @param children                   the tasks run in sequence during the
-   *                                   trip
+   * @param firstTask                  the first task during the trip
+   * @param otherTasks                 any subsequent tasks in order
    * @return a {@link TaskFactory} for a {@link TripBlock} of
-   *         {@link FishingTrip}s, which opens a fishing trip, runs {@code children} and closes the trip, charging
-   *         no cost
+   *         {@link FishingTrip}s, which opens a fishing trip, runs the tasks
+   *         in order and closes the trip, charging no cost
    * @see MakeFishingTripFactory
    */
   @SafeVarargs
@@ -298,15 +304,17 @@ public final class Factories {
       ? super Void,
       ? extends Destination
     > initialDestinationSupplier,
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> firstTask,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
-    >... children
+    >... otherTasks
   ) {
-    return new MakeFishingTripFactory(
+    return makeFishingTrip(
       initialDestinationSupplier,
-      ImmutableList.of(),
-      ImmutableList.copyOf(children)
+      List.of(),
+      firstTask,
+      otherTasks
     );
   }
 
@@ -314,11 +322,11 @@ public final class Factories {
    * @param initialDestinationSupplier gives the vessel's initial destination
    * @param tripCost                   gives the cost of the finished trip,
    *                                   charged as the block closes it
-   * @param children                   the tasks run in sequence during the
-   *                                   trip
+   * @param firstTask                  the first task during the trip
+   * @param otherTasks                 any subsequent tasks in order
    * @return a {@link TaskFactory} for a {@link TripBlock} of
-   *         {@link FishingTrip}s, which opens a fishing trip, runs {@code children} and closes the trip, charging
-   *         {@code tripCost}
+   *         {@link FishingTrip}s, which opens a fishing trip, runs the tasks
+   *         in order and closes the trip, charging {@code tripCost}
    * @see MakeFishingTripFactory
    */
   @SafeVarargs
@@ -333,15 +341,17 @@ public final class Factories {
       ? super Trip,
       ? extends Money
     > tripCost,
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> firstTask,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
-    >... children
+    >... otherTasks
   ) {
-    return new MakeFishingTripFactory(
+    return makeFishingTrip(
       initialDestinationSupplier,
-      ImmutableList.of(tripCost),
-      ImmutableList.copyOf(children)
+      List.of(tripCost),
+      firstTask,
+      otherTasks
     );
   }
 
@@ -349,11 +359,11 @@ public final class Factories {
    * @param initialDestinationSupplier gives the vessel's initial destination
    * @param tripCosts                  give the costs of the finished trip,
    *                                   charged in order as the block closes it
-   * @param children                   the tasks run in sequence during the
-   *                                   trip
+   * @param firstTask                  the first task during the trip
+   * @param otherTasks                 any subsequent tasks in order
    * @return a {@link TaskFactory} for a {@link TripBlock} of {@link FishingTrip}s,
-   *         which opens a trip, runs {@code children} and closes the trip,
-   *         charging {@code tripCosts}
+   *         which opens a trip, runs the tasks in order and closes it, charging
+   *         {@code tripCosts}
    * @see MakeFishingTripFactory
    */
   @SafeVarargs
@@ -370,16 +380,17 @@ public final class Factories {
         ? extends Money
       >
     > tripCosts,
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> firstTask,
     final Factory<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
-    >... children
+    >... otherTasks
   ) {
-    return new MakeFishingTripFactory(
-      initialDestinationSupplier,
-      ImmutableList.copyOf(tripCosts),
-      ImmutableList.copyOf(children)
-    );
+    return MakeFishingTripFactory.builder()
+      .initialDestinationSupplier(initialDestinationSupplier)
+      .tripCosts(tripCosts)
+      .children(Lists.asList(firstTask, otherTasks))
+      .build();
   }
 
   /**

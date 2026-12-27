@@ -22,13 +22,16 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.branches;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.badlogic.gdx.ai.btree.BranchTask;
 import com.badlogic.gdx.ai.btree.Task;
+import com.badlogic.gdx.utils.Array;
 import com.google.common.collect.ImmutableList;
-import lombok.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -36,21 +39,14 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
-/**
- * A {@link TaskFactory} for a gdx-ai {@link BranchTask}: builds the
- * branch node via {@link #newTask()} and attaches one child, resolved against
- * the current {@link AgentScope<Vessel>}, per entry in {@code children}. See
- * {@link DoSequenceFactory} and {@link DoFallbackFactory} for the concrete
- * branch types.
- *
- * @param <T> the concrete {@link BranchTask} type built
- */
+/** A {@link TaskFactory} for a {@link BranchTask} with at least one child. */
 @Getter
 @ToString
-@AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public abstract class BranchTaskFactory<T extends BranchTask<Vessel>> extends TaskFactory<T> {
+public abstract class BranchTaskFactory
+  extends TaskFactory<BranchTask<Vessel>>
+{
 
   @Singular
   private final ImmutableList<
@@ -58,21 +54,36 @@ public abstract class BranchTaskFactory<T extends BranchTask<Vessel>> extends Ta
   > children;
 
   /**
-   * @return a branch node built by {@link #newTask()} with every child in
-   *         {@code children} attached
+   * @param builder the factory's configuration
+   * @throws IllegalArgumentException if the factory has no child tasks
    */
-  @Override
-  protected T newInstance(final AgentScope<Vessel> scope) {
-    final T task = newTask();
-    if (children != null) {
-      this.children
-        .stream()
-        .map(t -> resolve(t, scope).get())
-        .forEach(task::addChild);
-    }
-    return task;
+  protected BranchTaskFactory(final BranchTaskFactoryBuilder<?, ?> builder) {
+    super(builder);
+    children =
+      builder.children == null ? ImmutableList.of() : builder.children.build();
+    checkArgument(
+      !children.isEmpty(),
+      "%s needs at least one task.",
+      getClass().getSimpleName()
+    );
   }
 
-  /** @return a freshly built, still childless branch node */
-  protected abstract T newTask();
+  @Override
+  protected BranchTask<Vessel> newInstance(final AgentScope<Vessel> scope) {
+    final Array<Task<Vessel>> childTasks = new Array<>(children.size());
+    children.forEach(childTaskFactory ->
+      childTasks.add(resolve(childTaskFactory, scope).get())
+    );
+    return newTask(scope, childTasks);
+  }
+
+  /**
+   * @param scope      the scope of the vessel that runs the branch
+   * @param childTasks the resolved child tasks in order
+   * @return a branch node with those children
+   */
+  protected abstract BranchTask<Vessel> newTask(
+    final AgentScope<Vessel> scope,
+    final Array<Task<Vessel>> childTasks
+  );
 }

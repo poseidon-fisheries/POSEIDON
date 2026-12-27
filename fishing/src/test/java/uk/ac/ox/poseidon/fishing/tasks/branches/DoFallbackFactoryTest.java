@@ -76,9 +76,11 @@ class DoFallbackFactoryTest {
   }
 
   private static BehaviorTree<Vessel> tree(final StubTask... children) {
-    final DoFallbackFactory factory = new DoFallbackFactory(
-      java.util.Arrays.stream(children).map(GlobalFactory::globally).toList()
-    );
+    final DoFallbackFactory factory = DoFallbackFactory.builder()
+      .children(
+        java.util.Arrays.stream(children).map(GlobalFactory::globally).toList()
+      )
+      .build();
     final Vessel vessel = mock(Vessel.class);
     final var scope = AgentScope.of(mock(SimulationScope.class), vessel);
     return new BehaviorTree<>(factory.newInstance(scope), vessel);

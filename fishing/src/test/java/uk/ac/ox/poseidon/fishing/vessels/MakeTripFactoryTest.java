@@ -27,10 +27,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.makeFishingTrip;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.makeTrip;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
+import com.badlogic.gdx.ai.btree.BranchTask;
 import com.badlogic.gdx.ai.btree.Task;
-import com.google.common.collect.ImmutableList;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
@@ -62,32 +64,29 @@ final class MakeTripFactoryTest {
 
   @Test
   void buildsATripBlockWithItsChildren() {
-    final MakeTripFactory factory = new MakeTripFactory(
+    final MakeTripFactory factory = makeTrip(
       globalReporter((_, _) -> new Cell(1, 2)),
-      ImmutableList.of(
-        globalReporter((_, _) -> Money.of(CurrencyUnit.EUR, 1.0))
-      ),
-      ImmutableList.of(vesselComponentFactory(_ -> child))
+      globalReporter((_, _) -> Money.of(CurrencyUnit.EUR, 1.0)),
+      vesselComponentFactory(_ -> child)
     );
 
-    final TripBlock<Trip> tripBlock = resolve(factory, scope).get();
+    final BranchTask<Vessel> tripBlock = resolve(factory, scope).get();
 
-    assertThat(tripBlock).isNotNull();
+    assertThat(tripBlock).isInstanceOf(TripBlock.class);
     assertThat(tripBlock.getChildCount()).isEqualTo(1);
     assertThat(tripBlock.getChild(0)).isSameAs(child);
   }
 
   @Test
   void buildsAFishingTripBlockWithItsChildren() {
-    final MakeFishingTripFactory factory = new MakeFishingTripFactory(
+    final MakeFishingTripFactory factory = makeFishingTrip(
       globalReporter((_, _) -> new Cell(1, 2)),
-      ImmutableList.of(),
-      ImmutableList.of(vesselComponentFactory(_ -> child))
+      vesselComponentFactory(_ -> child)
     );
 
-    final TripBlock<FishingTrip> tripBlock = resolve(factory, scope).get();
+    final BranchTask<Vessel> tripBlock = resolve(factory, scope).get();
 
-    assertThat(tripBlock).isNotNull();
+    assertThat(tripBlock).isInstanceOf(TripBlock.class);
     assertThat(tripBlock.getChildCount()).isEqualTo(1);
   }
 }

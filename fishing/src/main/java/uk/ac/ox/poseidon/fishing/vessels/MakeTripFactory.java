@@ -22,18 +22,11 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
-import com.badlogic.gdx.ai.btree.Task;
-import com.google.common.collect.ImmutableList;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import org.joda.money.Money;
-import uk.ac.ox.poseidon.core.AgentScope;
-import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
-import uk.ac.ox.poseidon.geography.Destination;
 
 /**
  * A {@link TaskFactory} for a {@link TripBlock} of a plain {@link Trip}. Built
@@ -44,30 +37,6 @@ import uk.ac.ox.poseidon.geography.Destination;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MakeTripFactory extends AbstractTripBlockFactory<Trip> {
-
-  /**
-   * @param initialDestinationSupplier gives the initial destination for the
-   *                                   vessel
-   * @param tripCosts                  give the costs of the finished trip,
-   *                                   charged in order; possibly none
-   * @param children                   the tasks run in sequence during the
-   *                                   trip
-   */
-  public MakeTripFactory(
-    final ReporterFactory<
-      ? super Vessel,
-      ? super Void,
-      ? extends Destination
-    > initialDestinationSupplier,
-    final ImmutableList<
-      ? extends ReporterFactory<? super Vessel, ? super Trip, ? extends Money>
-    > tripCosts,
-    final ImmutableList<
-      ? extends Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>>
-    > children
-  ) {
-    super(initialDestinationSupplier, tripCosts, children);
-  }
 
   @Override
   TripBlock.TripConstructor<Trip> tripConstructor() {
