@@ -29,6 +29,7 @@ dependencies {
     api(project(":core"))
     implementation(project(":io"))
     implementation(libs.gdx.ai)
+    implementation(libs.gdx.core)
     api(libs.jts.core)
     implementation(libs.gt.api)
     implementation(libs.gt.main)

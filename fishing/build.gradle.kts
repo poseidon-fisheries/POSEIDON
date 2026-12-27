@@ -32,6 +32,7 @@ dependencies {
     api(project(":io"))
     api(libs.joda.money)
     api(libs.gdx.ai)
+    api(libs.gdx.core)
     implementation(libs.streamex)
     implementation(libs.commons.beanutils)
     implementation(libs.fastutil.core)

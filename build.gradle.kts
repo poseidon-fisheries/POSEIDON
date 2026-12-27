@@ -157,6 +157,6 @@ tasks.register<Javadoc>("aggregateJavadoc") {
         "https://javadoc.io/static/com.google.guava/guava/${libs.versions.guava.get()}/",
         "https://javadoc.io/static/javax.measure/unit-api/${libs.versions.unit.api.get()}/",
         "https://javadoc.io/static/tech.tablesaw/tablesaw-core/${libs.versions.tablesaw.get()}/",
-        "https://javadoc.jitpack.io/com/github/Dgzt/gdx-ai/${libs.versions.gdxai.get()}/javadoc/"
+        "https://javadoc.io/static/com.badlogicgames.gdx/gdx-ai/${libs.versions.gdxai.get()}/"
     )
 }
