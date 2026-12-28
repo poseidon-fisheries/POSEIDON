@@ -26,23 +26,26 @@ import java.time.LocalDateTime;
 import lombok.Value;
 import uk.ac.ox.poseidon.core.events.ExtendedEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.routes.TimedRoute;
 
 /**
- * An {@link ExtendedEvent} recording one completed leg of travel between two
- * cells.
+ * An {@link ExtendedEvent} recording one completed leg of travel.
  */
 @Value
 public class TravelEvent implements ExtendedEvent {
 
   /** The vessel that travelled. */
   Vessel vessel;
-  /** When travel started. */
-  LocalDateTime startDateTime;
-  /** When travel ended. */
-  LocalDateTime endDateTime;
-  /** The cell travel started from. */
-  Cell origin;
-  /** The cell travel ended at. */
-  Cell destination;
+  /** The timed route travelled. */
+  TimedRoute timedRoute;
+
+  @Override
+  public LocalDateTime getStartDateTime() {
+    return timedRoute.getDepartureDateTime();
+  }
+
+  @Override
+  public LocalDateTime getEndDateTime() {
+    return timedRoute.getArrivalDateTime();
+  }
 }

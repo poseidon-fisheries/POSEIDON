@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.geography.ports;
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.lang.Math.*;
 import static java.util.Comparator.comparingDouble;
-import static uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculator.haversineDistanceInKm;
 
 import java.util.Comparator;
 import java.util.List;
@@ -101,20 +100,7 @@ final class PortPlacement {
         )
       );
 
-    final Cell travelCell = coastalLandCells.contains(harbourCell)
-      ? harbourCell
-      : coastalLandCells
-          .stream()
-          .min(
-            comparingDouble(landCell ->
-              haversineDistanceInKm(
-                harbourCoordinate,
-                modelGrid.toCoordinate(landCell)
-              )
-            )
-          )
-          .orElseThrow();
-    return new Port(code, name, portPoint, travelCell);
+    return new Port(code, name, portPoint);
   }
 
   private static Stream<Double2D> coastPointCandidates(

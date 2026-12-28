@@ -126,7 +126,8 @@ class VesselSpecificationTest {
   @BeforeEach
   void setUp() {
     when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
-    when(port.getCell()).thenReturn(PORT_CELL);
+    when(port.getCode()).thenReturn("P1");
+    when(port.getPoint()).thenReturn(PORT_CELL.getPoint());
     // Keeps the schedule from running out of events, which would stop it.
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
   }
@@ -221,7 +222,6 @@ class VesselSpecificationTest {
     );
 
     assertThat(vessel.getHomePort()).isEmpty();
-    assertThat(vessel.getHomePortCell()).isEmpty();
     assertThat(vessel.isPresent()).isFalse();
   }
 

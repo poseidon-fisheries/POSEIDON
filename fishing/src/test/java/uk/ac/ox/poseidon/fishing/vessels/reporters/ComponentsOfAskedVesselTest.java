@@ -50,6 +50,7 @@ import static uk.ac.ox.poseidon.regulations.predicates.Factories.isPermitted;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,9 +80,10 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.positions.Positions;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
@@ -168,15 +170,22 @@ class ComponentsOfAskedVesselTest {
     );
     engine.giveTo(otherVessel, engineGoing(20.0));
     buildForBoth(engine);
-    final PathLengthCalculator lengths = mock(PathLengthCalculator.class);
-    when(lengths.lengthInKm(any(), any())).thenReturn(20.0);
+    final RouteFinder routeFinder = mock(RouteFinder.class);
+    when(routeFinder.findRoute(any(), any())).thenAnswer(invocation ->
+      Optional.of(
+        new Route(
+          List.of(invocation.getArgument(0), invocation.getArgument(1)),
+          List.of(20.0)
+        )
+      )
+    );
 
     final var timeToCell = resolve(
-      travelTimeToCell(engine, globally(lengths)),
+      travelTimeToCell(engine, globally(routeFinder)),
       scope
     ).get();
     final var timeHome = resolve(
-      travelTimeHomeFromCell(engine, globally(lengths)),
+      travelTimeHomeFromCell(engine, globally(routeFinder)),
       scope
     ).get();
 
@@ -326,8 +335,9 @@ class ComponentsOfAskedVesselTest {
     when(vessel.getVesselPositions()).thenReturn(positions);
     when(vessel.getCell()).thenReturn(new Cell(0, 0));
     when(vessel.getPoint()).thenReturn(new Double2D(0.5, 0.5));
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
-    when(vessel.getHomePortCell()).thenReturn(Optional.of(new Cell(0, 0)));
+    final Port homePort = mock(Port.class);
+    when(homePort.getPoint()).thenReturn(new Double2D(0.5, 0.5));
+    when(vessel.getHomePort()).thenReturn(Optional.of(homePort));
     return vessel;
   }
 

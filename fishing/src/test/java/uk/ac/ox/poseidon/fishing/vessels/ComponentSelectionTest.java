@@ -125,7 +125,7 @@ class ComponentSelectionTest {
   void stubPorts() {
     final Port port = mock(Port.class);
     Mockito.when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
-    Mockito.when(port.getCell()).thenReturn(new Cell(1, 1));
+    Mockito.when(port.getPoint()).thenReturn(new Cell(1, 1).getPoint());
   }
 
   private void startSimulation(

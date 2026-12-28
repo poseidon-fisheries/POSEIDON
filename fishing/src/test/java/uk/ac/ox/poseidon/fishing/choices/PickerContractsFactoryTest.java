@@ -40,10 +40,8 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.randomPicker;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentCell;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.uniformBathymetricGrid;
-import static uk.ac.ox.poseidon.geography.distance.Factories.cartesianDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
-import static uk.ac.ox.poseidon.geography.ports.Factories.ports;
+import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 
 import ec.util.MersenneTwisterFast;
 import java.time.LocalDateTime;
@@ -60,7 +58,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.paths.PathFinderFactory;
+import uk.ac.ox.poseidon.geography.routes.ShortestRouteFinderFactory;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -174,26 +172,24 @@ class PickerContractsFactoryTest {
   @Test
   void nearbyCellPickerWithoutABoundFindsAnEligibleCellAtTheGridEdge() {
     final Cell edgeCell = new Cell(1, 6);
-    when(vessel.getCell()).thenReturn(new Cell(1, 1));
+    when(vessel.getPoint()).thenReturn(new Cell(1, 1).getPoint());
     final var picker = nearbyCellPicker(
-      rectangularWaterGridPathFinder(),
+      rectangularWaterGridRouteFinder(),
       globalReporter((final Vessel vessel, final Cell cell) ->
         cell.equals(edgeCell)
       ),
-      constant(0),
-      alwaysPick(currentCell())
+      constant(0)
     );
 
     assertThat(resolve(picker, scope).get().pick()).contains(edgeCell);
   }
 
   @Test
-  void nearbyCellPickerKeepsMaximumWideningAbsentThroughYamlRoundTrip() {
+  void nearbyCellPickerKeepsMaximumWideningAndSearchCentreAbsentThroughYamlRoundTrip() {
     final var picker = nearbyCellPicker(
-      rectangularWaterGridPathFinder(),
+      rectangularWaterGridRouteFinder(),
       constant(true),
-      constant(0),
-      alwaysPick(currentCell())
+      constant(0)
     );
     final Scenario scenario = scenarioHolding(picker);
 
@@ -202,20 +198,19 @@ class PickerContractsFactoryTest {
     final var specification = (VesselSpecificationFactory) loaded
       .getComponents()
       .get("specification");
-    final Object loadedPicker = specification
-      .getAdditionalComponents()
-      .getFirst();
-
     assertThat(picker.getMaximumWidening()).isNull();
+    assertThat(picker.getSearchCentrePicker()).isNull();
     assertThat(
-      ((NearbyCellPickerFactory<?>) loadedPicker).getMaximumWidening()
-    ).isNull();
+      specification.getAdditionalComponents().getFirst()
+    ).isInstanceOfSatisfying(NearbyCellPickerFactory.class, loadedPicker -> {
+      assertThat(loadedPicker.getMaximumWidening()).isNull();
+      assertThat(loadedPicker.getSearchCentrePicker()).isNull();
+    });
   }
 
-  private static PathFinderFactory rectangularWaterGridPathFinder() {
+  private static ShortestRouteFinderFactory<uk.ac.ox.poseidon.core.Scope> rectangularWaterGridRouteFinder() {
     final var grid = modelGrid(1, 0, 3, 0, 7);
     final var bathymetry = uniformBathymetricGrid(grid, 1);
-    final var distance = cartesianDistanceCalculator(grid, 1);
-    return pathFinder(bathymetry, ports(), distance);
+    return shortestRouteFinder(bathymetry);
   }
 }

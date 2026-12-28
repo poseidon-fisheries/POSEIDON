@@ -149,7 +149,7 @@ class VoyageHomeTest {
       destination = getVessel().getHomePort().orElseThrow();
       getVessel().undock(schedule.now());
       final var from = getVessel().getPoint();
-      final var to = modelGrid.toPoint(destination.getCell(ports));
+      final var to = destination.getPoint();
       final var route = new Route(List.of(from, to), List.of(1.0));
       final var timedRoute = new TimedRoute(
         route,
@@ -180,8 +180,7 @@ class VoyageHomeTest {
     final Port port = mock(Port.class);
     when(port.getCode()).thenReturn(code);
     when(ports.portWithCode(code)).thenReturn(Optional.of(port));
-    when(port.getCell()).thenReturn(cell);
-    when(port.getCell(ports)).thenReturn(cell);
+    when(port.getPoint()).thenReturn(cell.getPoint());
   }
 
   private void stepFor(final Duration duration) {

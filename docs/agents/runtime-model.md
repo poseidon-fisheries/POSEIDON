@@ -57,8 +57,8 @@ one vessel's component. Its own `resolve` takes only an input that is every
 run's or one run's, and refuses any other when the reporter is built. A property
 typed on an `AgentScope` is not an input: the reporter looks it up on the agent
 it is asked about (see "Vessel components"), so it does not count towards the
-level: `travelTimeToCell(engine, pathLengthCalculator)` has the level of its
-path-length calculator, though each vessel has its own engine.
+level: `travelTimeToCell(engine, routeFinder)` has the level of its route
+finder, though each vessel has its own engine.
 
 Components are obtained through `resolve`; `ComponentFactory.get(scope)` is
 package-private and called only by `Components` and core's scope code.
@@ -164,12 +164,11 @@ an id, an `Optional<String>` home-port code and attribute values for each
 vessel. Each source states the home port itself, and a vessel's label is its id.
 The vessel looks up the code in the fleet's `Ports` once, when given, and keeps
 the result as an `Optional<Port>`. A code with no match, or an absent code,
-leaves the vessel absent. While vessels travel from cell to cell, the vessel
-also keeps the port's travel cell as an `Optional<Cell>`. `createVesselsAtPort`
-requires the same port instance held by the fleet's `Ports`, then supplies its
-code. The `homePort()` reporter gives a plain `Port` and fails, naming the
-vessel, if there is none, as do `HomePortCatchValuation` and
-`TravelTimeHomeFromCell`: they run inside a present vessel's behaviour.
+leaves the vessel absent. `createVesselsAtPort` requires the same port instance
+held by the fleet's `Ports`, then supplies its code. The `homePort()` reporter
+gives a plain `Port` and fails, naming the vessel, if there is none, as do
+`HomePortCatchValuation` and `TravelTimeHomeFromCell`: they run inside a present
+vessel's behaviour.
 
 Creation runs in a fixed order: the vessel joins the fleet with an account,
 takes its home port and attributes (which place it at its home port if it is
@@ -205,7 +204,7 @@ Becoming absent stops the behaviour stepping. Components and listener
 registrations last until exit. The fishing event sharer delivers shared
 observations only to present recipients. At exit, the vessel checks that it is
 away from sea and ends its components, with teardowns in reverse registration
-order. A hold with catch refuses the exit. The vessel leaves the field and
+order. A hold with catch refuses the exit. The vessel leaves its positions and
 becomes absent, broadcasting `BecameAbsentEvent` if it was docked when the queue
 started. Then it leaves the fleet, which announces the exit to its exit
 listeners (`addExitListener`) and records the exit date against the id so later
@@ -218,13 +217,15 @@ and when the stay there began) or `AtSea`; `Positions` agrees, holding a vessel
 while it is present and removing it when it becomes absent. Docking and
 undocking leave its position alone. Absent is neither docked nor at sea: it has
 no position, so `getCell`, `getPoint` and `getCoordinate` fail on it, and
-`isPresent()` is the one check: true unless absent. A present vessel always has
-its behaviour, which it checks before stepping it. Every transition is checked
-against the current whereabouts: undock (docked to at sea, `UndockingEvent`),
-dock (at sea to docked, `DockingEvent`), docked to absent (`BecameAbsentEvent`)
-and absent to docked (`BecamePresentEvent`). At sea to absent is an error, and
-absent to at sea has no path. `isDocked()`, `isDockedAt(port)` and
-`getPortDockedAt()` read the whereabouts; the last fails unless docked.
+`isPresent()` is the one check: true unless absent. A docked vessel is at its
+port's point and in no cell, so `getCell` fails on it too, and `dockAt` requires
+the vessel to be at the port's point. A present vessel always has its behaviour,
+which it checks before stepping it. Every transition is checked against the
+current whereabouts: undock (docked to at sea, `UndockingEvent`), dock (at sea
+to docked, `DockingEvent`), docked to absent (`BecameAbsentEvent`) and absent to
+docked (`BecamePresentEvent`). At sea to absent is an error, and absent to at
+sea has no path. `isDocked()`, `isDockedAt(port)` and `getPortDockedAt()` read
+the whereabouts; the last fails unless docked.
 
 A vessel is present when its home-port code names one of the model's ports and
 its behaviour component has a factory for its attributes (asked without building

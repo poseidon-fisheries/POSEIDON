@@ -220,9 +220,36 @@ public interface ModelGrid {
     );
   }
 
+  /**
+   * @throws IllegalArgumentException if {@code point} is outside the grid,
+   *                                  its outer boundary included
+   */
+  default void checkIsInGrid(final Double2D point) {
+    checkArgument(
+      isInGrid(point),
+      "Point %s is outside of grid (width: %s, height: %s).",
+      point,
+      getGridWidth(),
+      getGridHeight()
+    );
+  }
+
   /** @return whether {@code coordinate} falls within the grid's envelope */
   default boolean isInGrid(final Coordinate coordinate) {
     return getEnvelope().intersects(coordinate);
+  }
+
+  /**
+   * @return whether {@code point} falls within the grid's bounds, its outer
+   *         boundary included
+   */
+  default boolean isInGrid(final Double2D point) {
+    return (
+      point.x >= 0.0 &&
+      point.x <= getGridWidth() &&
+      point.y >= 0.0 &&
+      point.y <= getGridHeight()
+    );
   }
 
   /**

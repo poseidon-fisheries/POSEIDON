@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2024-2026, University of Oxford.
+ * Copyright (c) 2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -33,23 +33,31 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
-import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
+import uk.ac.ox.poseidon.geography.Destination;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 /**
- * A {@link TaskFactory} counterpart of {@link TravelDirectly}, built via
- * {@link Factories#travelDirectly}.
+ * An {@link uk.ac.ox.poseidon.core.AgentLevelFactory} counterpart of
+ * {@link TravelTo}, built via {@link Factories#travelTo}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TravelDirectlyFactory extends TaskFactory<TravelDirectly> {
+public class TravelToFactory extends TaskFactory<TravelTo> {
 
+  private final ReporterFactory<
+    ? super Vessel,
+    ? super Void,
+    ? extends Destination
+  > destination;
   private final ComponentSource<
     ? super AgentScope<Vessel>,
     ? extends Engine
@@ -60,15 +68,22 @@ public class TravelDirectlyFactory extends TaskFactory<TravelDirectly> {
   > fuelTank;
   private final Factory<
     ? super AgentScope<Vessel>,
-    ? extends DistanceCalculator
-  > distance;
+    ? extends RouteFinder
+  > routeFinder;
+  private final ReporterFactory<
+    ? super Vessel,
+    ? super Void,
+    EventPublisher
+  > eventPublisher;
 
   @Override
-  protected TravelDirectly newInstance(final AgentScope<Vessel> scope) {
-    return new TravelDirectly(
+  protected TravelTo newInstance(final AgentScope<Vessel> scope) {
+    return new TravelTo(
+      resolve(destination, scope).get(),
       resolve(engine, scope),
       resolve(fuelTank, scope),
-      resolve(distance, scope).get(),
+      resolve(routeFinder, scope).get(),
+      resolve(eventPublisher, scope).get(),
       resolve(clock(), scope).get()
     );
   }

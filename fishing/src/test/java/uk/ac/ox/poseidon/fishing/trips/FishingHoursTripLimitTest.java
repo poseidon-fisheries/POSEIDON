@@ -40,12 +40,13 @@ import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.build;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
 
-import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Factory;
@@ -56,11 +57,11 @@ import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.Envelope;
-import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
-import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
+import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 /**
  * The time a trip to a candidate cell would take, as a scenario composes it
@@ -70,16 +71,17 @@ import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
  */
 class FishingHoursTripLimitTest {
 
-  private static final Cell PORT = new Cell(0, 0);
+  private static final Double2D PORT_POINT = new Double2D(1.0, 0.5);
   private static final Cell CANDIDATE = new Cell(2, 0);
 
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final Port homePort = mock(Port.class);
   private final Vessel vessel = mock(Vessel.class);
   private final Factory<? super AgentScope<Vessel>, Engine> engine =
     componentGiving(vessel, engineGoing10Kph());
-  private final Factory<Scope, PathLengthCalculator> pathLengths = globally(
-    pathLengthCalculator()
+  private final Factory<Scope, RouteFinder> routeFinder = globally(
+    stubRouteFinder()
   );
 
   private static Engine engineGoing10Kph() {
@@ -88,30 +90,30 @@ class FishingHoursTripLimitTest {
     return engine;
   }
 
-  private static PathLengthCalculator pathLengthCalculator() {
-    final GridPathFinder pathFinder = mock(GridPathFinder.class);
-    final DistanceCalculator distance = mock(DistanceCalculator.class);
+  private static RouteFinder stubRouteFinder() {
+    final RouteFinder finder = mock(RouteFinder.class);
     final ModelGrid grid = ModelGrid.create(3, 1, new Envelope(10, 13, 40, 41));
-    final ImmutableList<Cell> out = ImmutableList.of(
-      PORT,
-      new Cell(1, 0),
-      CANDIDATE
+    when(finder.getModelGrid()).thenReturn(grid);
+    when(finder.findRoute(PORT_POINT, CANDIDATE.getPoint())).thenReturn(
+      Optional.of(
+        new Route(List.of(PORT_POINT, CANDIDATE.getPoint()), List.of(20.0))
+      )
     );
-    final ImmutableList<Cell> home = out.reverse();
-    when(pathFinder.getModelGrid()).thenReturn(grid);
-    when(pathFinder.getPath(PORT, CANDIDATE)).thenReturn(Optional.of(out));
-    when(pathFinder.getPath(CANDIDATE, PORT)).thenReturn(Optional.of(home));
-    when(distance.distanceInKm(out)).thenReturn(20.0);
-    when(distance.distanceInKm(home)).thenReturn(20.0);
-    return new PathLengthCalculator(pathFinder, distance);
+    when(finder.findRoute(CANDIDATE.getPoint(), PORT_POINT)).thenReturn(
+      Optional.of(
+        new Route(List.of(CANDIDATE.getPoint(), PORT_POINT), List.of(20.0))
+      )
+    );
+    return finder;
   }
 
   @BeforeEach
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getFactoryComponents()).thenReturn(new Components());
-    when(vessel.getCell()).thenReturn(PORT);
-    when(vessel.getHomePortCell()).thenReturn(Optional.of(PORT));
+    when(homePort.getPoint()).thenReturn(PORT_POINT);
+    when(vessel.getPoint()).thenReturn(PORT_POINT);
+    when(vessel.getHomePort()).thenReturn(Optional.of(homePort));
     build(vessel, engine);
   }
 
@@ -123,7 +125,7 @@ class FishingHoursTripLimitTest {
 
   /** Travel out, wait from the arrival for the hours, set, travel home. */
   private Duration tripDurationWithFishingHours() {
-    final var travelTimeToCell = travelTimeToCell(engine, pathLengths);
+    final var travelTimeToCell = travelTimeToCell(engine, routeFinder);
     return resolve(
       combinedDuration(
         travelTimeToCell,
@@ -132,7 +134,7 @@ class FishingHoursTripLimitTest {
           dailyTimeWindow(time(20, 0, 0), time(6, 0, 0))
         ),
         constant(duration(0, 1, 0, 0)),
-        travelTimeHomeFromCell(engine, pathLengths)
+        travelTimeHomeFromCell(engine, routeFinder)
       ),
       AgentScope.of(scope, vessel)
     )
@@ -163,9 +165,9 @@ class FishingHoursTripLimitTest {
     assertThat(
       resolve(
         combinedDuration(
-          travelTimeToCell(engine, pathLengths),
+          travelTimeToCell(engine, routeFinder),
           constant(duration(0, 1, 0, 0)),
-          travelTimeHomeFromCell(engine, pathLengths)
+          travelTimeHomeFromCell(engine, routeFinder)
         ),
         AgentScope.of(scope, vessel)
       )

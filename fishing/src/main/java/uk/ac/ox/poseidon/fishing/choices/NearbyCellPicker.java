@@ -24,33 +24,44 @@ package uk.ac.ox.poseidon.fishing.choices;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.lang.Math.abs;
+import static java.lang.Math.ceil;
+import static java.lang.Math.floor;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static lombok.AccessLevel.PACKAGE;
 
 import ec.util.MersenneTwisterFast;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 /**
- * Picks, for its agent, a random accessible water cell in the neighbourhood of
- * a search centre, asked once on each pick. An absent centre gives no option.
- * Otherwise it grows the search radius until a cell satisfies the criteria. The
- * radius grows by at most {@code maximumWidening} cells beyond the initial one.
- * Widening stops at the grid's larger dimension; a supplied radius already
- * beyond that is searched once. An unbounded search would otherwise test every
- * water cell when none qualifies.
+ * Picks, for a located agent, a random eligible cell near a search
+ * point that the {@link RouteFinder} has a route to from the agent's current
+ * position. The search point is the centre of the cell given by
+ * {@code searchCentrePicker}, or the agent's current position when no picker is
+ * given or it gives nothing.
+ * <p>
+ * A cell is within a radius when its centre is at most that many cells away
+ * across and up or down; the cell whose centre is exactly the search point is
+ * left out. Candidates are drawn at random, and the route is checked before the
+ * eligibility criterion because eligibility tests often ask for travel times.
+ * When nothing qualifies, the radius grows one cell at a time by at most
+ * {@code maximumWidening} cells, stopping at the grid's larger dimension.
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class NearbyCellPicker implements Picker<Cell> {
 
-  private final GridPathFinder pathFinder;
+  private final Supplier<Double2D> agentPosition;
+  private final RouteFinder routeFinder;
   private final Function<? super Cell, Boolean> optionEligibilityCriterion;
   private final Supplier<Integer> searchRadiusSupplier;
   private final Supplier<Integer> maximumWidening;
@@ -58,22 +69,24 @@ public class NearbyCellPicker implements Picker<Cell> {
   private final MersenneTwisterFast rng;
 
   /**
-   * @return a uniformly random accessible water cell satisfying the option
-   *         predicate, within the smallest searched neighbourhood that has any;
-   *         an empty optional if none qualify within the largest neighbourhood
-   *         searched
+   * @return a uniformly random eligible cell reachable from the agent's
+   *         position within the smallest searched neighbourhood that has any,
+   *         or empty if none qualify within the largest neighbourhood searched
    */
   @Override
   public Optional<Cell> pick() {
-    return searchCentrePicker.pick().flatMap(this::pickAround);
+    final Double2D currentPosition = agentPosition.get();
+    final Double2D searchCentre =
+      searchCentrePicker == null
+        ? currentPosition
+        : searchCentrePicker.pick().map(Cell::getPoint).orElse(currentPosition);
+    return pickAround(currentPosition, searchCentre);
   }
 
-  /**
-   * @return a uniformly random accessible water cell satisfying the option
-   *         predicate, within the smallest neighbourhood of {@code centre}
-   *         that has any
-   */
-  private Optional<Cell> pickAround(final Cell centre) {
+  private Optional<Cell> pickAround(
+    final Double2D agentPosition,
+    final Double2D searchCentre
+  ) {
     final int initialSearchRadius = searchRadiusSupplier.get();
     final int widening = maximumWidening.get();
     checkArgument(
@@ -81,61 +94,83 @@ public class NearbyCellPicker implements Picker<Cell> {
       "searchRadius must not be negative."
     );
     checkArgument(widening >= 0, "maximumWidening must not be negative.");
+    final ModelGrid modelGrid = routeFinder.getModelGrid();
     final int gridExtent = max(
-      pathFinder.getModelGrid().getGridWidth(),
-      pathFinder.getModelGrid().getGridHeight()
+      modelGrid.getGridWidth(),
+      modelGrid.getGridHeight()
     );
     final int maximumSearchRadius =
       initialSearchRadius +
       min(widening, max(0, gridExtent - initialSearchRadius));
     return IntStream.rangeClosed(initialSearchRadius, maximumSearchRadius)
       .mapToObj(searchRadius ->
-        pickWithin(centre, searchRadius, searchRadius == initialSearchRadius)
+        pickWithin(
+          agentPosition,
+          searchCentre,
+          modelGrid,
+          searchRadius,
+          searchRadius == initialSearchRadius
+        )
       )
       .flatMap(Optional::stream)
       .findFirst();
   }
 
-  /**
-   * @return a uniformly random accessible water cell satisfying the option
-   *         predicate, among those {@code searchRadius} cells away from
-   *         {@code centre}, or closer if {@code isInitial}
-   */
   private Optional<Cell> pickWithin(
-    final Cell centre,
+    final Double2D agentPosition,
+    final Double2D searchCentre,
+    final ModelGrid modelGrid,
     final int searchRadius,
-    final boolean isInitial
+    final boolean includeInnerCells
   ) {
-    final List<Cell> neighbours = pathFinder.getAccessibleWaterNeighbours(
-      centre,
-      searchRadius
+    final List<Cell> candidates = candidatesWithin(
+      modelGrid,
+      searchCentre,
+      searchRadius,
+      includeInnerCells
     );
-    // Every cell of the previous neighbourhood has already failed the
-    // predicate
-    final List<Cell> candidates = isInitial
-      ? neighbours
-      : ring(neighbours, centre, searchRadius);
-    return RandomPicker.pickFrom(candidates, optionEligibilityCriterion, rng);
+    return RandomPicker.pickFrom(
+      candidates,
+      cell ->
+        routeFinder.findRoute(agentPosition, cell.getPoint()).isPresent() &&
+        optionEligibilityCriterion.apply(cell),
+      rng
+    );
   }
 
-  /**
-   * @return the cells of {@code neighbours} exactly {@code size} cells away
-   *         from the centre
-   */
-  private static List<Cell> ring(
-    final List<Cell> neighbours,
-    final Cell centre,
-    final int size
+  private static List<Cell> candidatesWithin(
+    final ModelGrid modelGrid,
+    final Double2D searchCentre,
+    final int searchRadius,
+    final boolean includeInnerCells
   ) {
-    return neighbours
-      .stream()
-      .filter(
-        cell ->
-          max(
-            abs(cell.getX() - centre.getX()),
-            abs(cell.getY() - centre.getY())
-          ) == size
-      )
-      .toList();
+    final int minX = max(0, (int) ceil(searchCentre.x - searchRadius - 0.5));
+    final int maxX = min(
+      modelGrid.getGridWidth() - 1,
+      (int) floor(searchCentre.x + searchRadius - 0.5)
+    );
+    final int minY = max(0, (int) ceil(searchCentre.y - searchRadius - 0.5));
+    final int maxY = min(
+      modelGrid.getGridHeight() - 1,
+      (int) floor(searchCentre.y + searchRadius - 0.5)
+    );
+    final int previousRadius = searchRadius - 1;
+    final List<Cell> candidates = new ArrayList<>();
+    for (int x = minX; x <= maxX; x++) {
+      final double dx = abs(x + 0.5 - searchCentre.x);
+      for (int y = minY; y <= maxY; y++) {
+        final double dy = abs(y + 0.5 - searchCentre.y);
+        final double offsetInCells = max(dx, dy);
+        final boolean isExcludedCentre = dx == 0.0 && dy == 0.0;
+        if (
+          !isExcludedCentre &&
+          offsetInCells <= searchRadius &&
+          (includeInnerCells || offsetInCells > previousRadius)
+        ) {
+          candidates.add(new Cell(x, y));
+        }
+      }
+    }
+    return candidates;
   }
 }

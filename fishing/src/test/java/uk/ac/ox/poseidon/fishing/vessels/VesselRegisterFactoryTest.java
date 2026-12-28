@@ -116,8 +116,8 @@ class VesselRegisterFactoryTest {
     when(ports.portWithCode("P1")).thenReturn(Optional.of(p1));
     when(ports.portWithCode("P2")).thenReturn(Optional.of(p2));
     when(ports.portWithCode("P3")).thenReturn(Optional.empty());
-    when(p1.getCell()).thenReturn(P1_CELL);
-    when(p2.getCell()).thenReturn(new Cell(2, 2));
+    when(p1.getPoint()).thenReturn(P1_CELL.getPoint());
+    when(p2.getPoint()).thenReturn(new Cell(2, 2).getPoint());
   }
 
   private static VesselRegisterFactory register(

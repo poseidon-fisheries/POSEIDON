@@ -77,7 +77,8 @@ public final class SpecificationFixtures {
     final Ports ports = mock(Ports.class);
     final Port port = mock(Port.class);
     when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(port.getCell()).thenReturn(new Cell(0, 0));
+    when(port.getCode()).thenReturn(HOME_PORT_CODE);
+    when(port.getPoint()).thenReturn(new Cell(0, 0).getPoint());
     return ports;
   }
 

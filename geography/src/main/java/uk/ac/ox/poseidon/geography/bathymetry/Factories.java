@@ -166,4 +166,19 @@ public final class Factories {
   ) {
     return new UniformBathymetricGridFactory<>(modelGrid, depth);
   }
+
+  /**
+   * @param bathymetricGrid factory for the map whose water cells are listed
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for
+   *         {@link WaterCells}
+   * @see WaterCells
+   */
+  public static WaterCellsFactory waterCells(
+    final Factory<
+      ? super SimulationScope<?>,
+      ? extends BathymetricGrid
+    > bathymetricGrid
+  ) {
+    return new WaterCellsFactory(bathymetricGrid);
+  }
 }

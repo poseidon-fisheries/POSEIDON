@@ -24,72 +24,73 @@ package uk.ac.ox.poseidon.fishing.travel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.google.common.collect.ImmutableList;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.Envelope;
-import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
-import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
+import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
+import uk.ac.ox.poseidon.geography.routes.TimedRoute;
 
 class TravelTimeHomeFromCellTest {
 
-  private final Cell origin = new Cell(0, 0);
+  private static final ModelGrid MODEL_GRID = ModelGrid.create(
+    4,
+    4,
+    new Envelope(0, 4, 0, 4)
+  );
   private final Cell cell = new Cell(1, 1);
-  private final Cell waypoint = new Cell(1, 2);
-  private final Cell portCell = new Cell(2, 2);
+  private final Double2D portPoint = new Double2D(2.0, 2.5);
+  private final Port homePort = mock(Port.class);
   private final Vessel vessel = mock(Vessel.class);
   private final Engine engine = mock(Engine.class);
-  private final GridPathFinder pathFinder = mock(GridPathFinder.class);
-  private final DistanceCalculator distanceCalculator = mock(
-    DistanceCalculator.class
-  );
+  private final RouteFinder routeFinder = mock(RouteFinder.class);
   private final Function<Vessel, Engine> engineComponent = _ -> engine;
   private final TravelTimeHomeFromCell travelTimeHomeFromCell =
-    new TravelTimeHomeFromCell(
-      engineComponent,
-      new PathLengthCalculator(pathFinder, distanceCalculator)
-    );
+    new TravelTimeHomeFromCell(engineComponent, routeFinder);
 
   @BeforeEach
   void setUp() {
-    when(pathFinder.getModelGrid()).thenReturn(
-      ModelGrid.create(4, 4, new Envelope(0, 4, 0, 4))
-    );
+    when(routeFinder.getModelGrid()).thenReturn(MODEL_GRID);
     when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
-    when(vessel.getCell()).thenReturn(origin);
-    when(vessel.getHomePortCell()).thenReturn(Optional.of(portCell));
-    when(
-      distanceCalculator.distanceInKm(any(Cell.class), any(Cell.class))
-    ).thenReturn(5.0);
-    when(distanceCalculator.distanceInKm(anyList())).thenCallRealMethod();
-    when(pathFinder.getPath(cell, portCell)).thenReturn(
-      Optional.of(ImmutableList.of(cell, waypoint, portCell))
+    when(homePort.getPoint()).thenReturn(portPoint);
+    when(vessel.getHomePort()).thenReturn(Optional.of(homePort));
+    when(routeFinder.findRoute(cell.getPoint(), portPoint)).thenReturn(
+      Optional.of(
+        new Route(
+          List.of(cell.getPoint(), new Double2D(1.5, 2.5), portPoint),
+          List.of(5.0, 5.0)
+        )
+      )
     );
   }
 
   @Test
-  void takesTheTimeToTravelFromTheCellToTheHomePort() {
+  void matchesTheTimedRouteDurationAtCruisingSpeed() {
+    final Route route = routeFinder
+      .findRoute(cell.getPoint(), portPoint)
+      .orElseThrow();
+
     assertThat(travelTimeHomeFromCell.apply(vessel, cell)).isEqualTo(
-      Duration.ofMinutes(60)
+      TimedRoute.durationAtSpeed(route, 10.0)
     );
   }
 
   @Test
   void doesNotDependOnWhereTheVesselIs() {
-    when(vessel.getCell()).thenReturn(portCell);
+    when(vessel.getPoint()).thenReturn(portPoint);
 
     assertThat(travelTimeHomeFromCell.apply(vessel, cell)).isEqualTo(
       Duration.ofMinutes(60)
@@ -99,13 +100,15 @@ class TravelTimeHomeFromCellTest {
   @Test
   void readsTheVesselsHomePortAndSpeedAtEachCall() {
     final Duration before = travelTimeHomeFromCell.apply(vessel, cell);
-
-    final Cell otherPortCell = new Cell(3, 3);
-    when(vessel.getHomePortCell()).thenReturn(Optional.of(otherPortCell));
+    final Port otherPort = mock(Port.class);
+    final Double2D otherPoint = new Double2D(3.0, 3.5);
+    when(otherPort.getPoint()).thenReturn(otherPoint);
+    when(vessel.getHomePort()).thenReturn(Optional.of(otherPort));
     when(engine.getCruisingSpeedInKph()).thenReturn(20.0);
-    when(pathFinder.getPath(cell, otherPortCell)).thenReturn(
-      Optional.of(ImmutableList.of(cell, otherPortCell))
+    when(routeFinder.findRoute(cell.getPoint(), otherPoint)).thenReturn(
+      Optional.of(new Route(List.of(cell.getPoint(), otherPoint), List.of(5.0)))
     );
+
     final Duration after = travelTimeHomeFromCell.apply(vessel, cell);
 
     assertThat(before).isEqualTo(Duration.ofMinutes(60));
@@ -117,11 +120,10 @@ class TravelTimeHomeFromCellTest {
     final Vessel otherVessel = mock(Vessel.class);
     final Engine otherEngine = mock(Engine.class);
     when(otherEngine.getCruisingSpeedInKph()).thenReturn(20.0);
-    when(otherVessel.getHomePortCell()).thenReturn(Optional.of(portCell));
-
+    when(otherVessel.getHomePort()).thenReturn(Optional.of(homePort));
     final var travelTime = new TravelTimeHomeFromCell(
       travellingVessel -> travellingVessel == vessel ? engine : otherEngine,
-      new PathLengthCalculator(pathFinder, distanceCalculator)
+      routeFinder
     );
 
     assertThat(travelTime.apply(vessel, cell)).isEqualTo(
@@ -133,28 +135,21 @@ class TravelTimeHomeFromCellTest {
   }
 
   @Test
-  void aCellThatIsTheHomePortTakesNoTime() {
-    when(pathFinder.getPath(portCell, portCell)).thenReturn(
-      Optional.of(ImmutableList.of(portCell))
+  void throwsNamingBothPlacesInDegreesWhenThereIsNoRoute() {
+    when(routeFinder.findRoute(cell.getPoint(), portPoint)).thenReturn(
+      Optional.empty()
     );
 
-    assertThat(travelTimeHomeFromCell.apply(vessel, portCell)).isEqualTo(
-      Duration.ZERO
-    );
-  }
-
-  @Test
-  void throwsWhenThereIsNoPath() {
-    when(pathFinder.getPath(cell, portCell)).thenReturn(Optional.empty());
-
-    assertThatThrownBy(() ->
-      travelTimeHomeFromCell.apply(vessel, cell)
-    ).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> travelTimeHomeFromCell.apply(vessel, cell))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining(MODEL_GRID.toCoordinate(cell.getPoint()).toString())
+      .hasMessageContaining(MODEL_GRID.toCoordinate(portPoint).toString())
+      .hasMessageContaining("land separates them");
   }
 
   @Test
   void throwsWhenTheVesselHasNoModelledHomePort() {
-    when(vessel.getHomePortCell()).thenReturn(Optional.empty());
+    when(vessel.getHomePort()).thenReturn(Optional.empty());
 
     assertThatThrownBy(() ->
       travelTimeHomeFromCell.apply(vessel, cell)

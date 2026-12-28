@@ -22,17 +22,13 @@
 
 package uk.ac.ox.poseidon.geography;
 
-import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.Ports;
+import sim.util.Double2D;
 
 /**
  * Where a vessel is headed on a leg of its trip: a cell of the model grid, or a
  * port.
  */
 public interface Destination {
-  /**
-   * @param ports the model's ports
-   * @return the cell reached by cell-to-cell travel to this destination
-   */
-  Cell getCell(Ports ports);
+  /** @return the point on the model grid reached by travelling here */
+  Double2D getPoint();
 }

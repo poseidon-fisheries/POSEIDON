@@ -93,7 +93,8 @@ final class CreateVesselsAtPortTest {
   @Test
   void createdVesselsAreDockedAtTheirHomePortWithNoAttributes() {
     final Cell portCell = new Cell(1, 2);
-    when(port.getCell()).thenReturn(portCell);
+    when(port.getCode()).thenReturn("P1");
+    when(port.getPoint()).thenReturn(portCell.getPoint());
     final ModelGrid modelGrid = ModelGrid.create(
       3,
       3,
@@ -127,7 +128,6 @@ final class CreateVesselsAtPortTest {
     assertThat(fleet.getVessels()).hasSize(2);
     for (final Vessel vessel : fleet.getVessels()) {
       assertThat(vessel.getHomePort()).containsSame(port);
-      assertThat(vessel.getHomePortCell()).contains(portCell);
       assertThat(vessel.isDockedAt(port)).isTrue();
       assertThat(vessel.getAttributes()).isEmpty();
       assertThat(positions.positionOf(vessel)).isEqualTo(

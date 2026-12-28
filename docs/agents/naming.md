@@ -96,7 +96,7 @@ published Checkstyle checks and their options.
 
 ## Cell and location
 
-Name anything that is a grid cell (`Int2D`) with "cell" (`getHomePortCell`,
+Name anything that is a grid cell (`Int2D`) with "cell" (`currentCell`,
 `fishingCell`). Keep "location" for the general notion that could be a
 continuous coordinate or a cell. Third-party APIs keep their own names (MASON's
 `setObjectLocation`).
@@ -131,10 +131,10 @@ parameters, factory fields, helper parameters and scenario variables.
   configure them, as in `fishingEventDurationSupplier`. Parameters on
   plain-value overloads name the quantity, as in `fishingEventDuration`.
 - Resolve results at the point of use where possible. When a component holds
-  both a callable and its result, give them distinct names, as in
-  `destinationSource` and `destination` in `TravelAlongPathTo`. When `Source`
-  only distinguishes two fields within a component, keep the quantity name in
-  the factory field and helper parameter, as in `destination`.
+  both a callable and its result, give them distinct names (such as
+  `destinationSource` and `destination`). When `Source` only distinguishes two
+  fields within a component, keep the quantity name in the factory field and
+  helper parameter, as in `destination`.
 - Keep similar concepts visibly distinct (the trip cost paid, the travel cost in
   the valuation, the route cost).
 

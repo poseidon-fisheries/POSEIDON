@@ -153,13 +153,14 @@ class EventRecorderFactoryTest {
 
   @Test
   void readsTheKeyAndObservationForTheReceivingVessel() {
-    when(vessel.getHomePortCell()).thenReturn(Optional.of(CELL));
+    final Cell cell = new Cell(2, 3);
+    when(vessel.getCell()).thenReturn(cell);
     final var recorder = fishingActionRecorder(
       globalReporter((Vessel vessel, FishingActionEvent event) ->
-        vessel.getHomePortCell()
+        Optional.of(vessel.getCell())
       ),
       globalReporter((Vessel vessel, FishingActionEvent event) ->
-        Bucket.of(SPECIES, vessel.getHomePortCell().orElseThrow().getX())
+        Bucket.of(SPECIES, vessel.getCell().getX())
       ),
       memory,
       keepLastReceived()
@@ -169,9 +170,9 @@ class EventRecorderFactoryTest {
 
     assertThat(
       contents(resolve(memory, scope).get().forCurrentPartition())
-        .get(CELL)
+        .get(cell)
         .getKg(SPECIES)
-    ).isEqualTo(CELL.getX());
+    ).isEqualTo(cell.getX());
   }
 
   @Test

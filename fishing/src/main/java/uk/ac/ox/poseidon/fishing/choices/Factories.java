@@ -35,9 +35,10 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
+import uk.ac.ox.poseidon.geography.Located;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 /**
  * Factories for a vessel's learned {@link OptionValues}, its {@link Memory} of
@@ -437,20 +438,23 @@ public final class Factories {
   }
 
   /**
-   * @param pathFinder              supplies accessible water neighbours
+   * @param routeFinder              checks whether the agent can reach each
+   *                                 candidate and supplies the grid
    * @param cellEligibilityCriterion which cells may be selected
-   * @param searchRadiusSupplier    supplies the starting radius in cells for
-   *                                each search
-   * @param maximumWidening         the live maximum additional radius in
-   *                                cells, read on each pick
-   * @param searchCentrePicker      picks the centre for each search; absence
-   *                                means no exploration
-   * @param <A>                     the type of the agents it builds for
-   * @return an agent-level factory for nearby-cell exploration
+   * @param searchRadiusSupplier     supplies the starting radius in cells for
+   *                                 each search
+   * @param maximumWidening          the live maximum additional radius in
+   *                                 cells, read on each pick
+   * @param searchCentrePicker       picks the cell whose centre each search
+   *                                 starts around; when empty, searches around
+   *                                 the agent's position
+   * @param <A>                      the type of the agents it builds for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link NearbyCellPicker}
    * @see NearbyCellPicker
    */
-  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
-    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
+  public static <A extends Located> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends RouteFinder> routeFinder,
     final ReporterFactory<
       ? super A,
       ? super Cell,
@@ -468,7 +472,7 @@ public final class Factories {
     > searchCentrePicker
   ) {
     return new NearbyCellPickerFactory<>(
-      pathFinder,
+      routeFinder,
       cellEligibilityCriterion,
       searchRadiusSupplier,
       maximumWidening,
@@ -478,19 +482,22 @@ public final class Factories {
   }
 
   /**
-   * @param pathFinder              supplies accessible water neighbours
+   * @param routeFinder              checks whether the agent can reach each
+   *                                 candidate and supplies the grid
    * @param cellEligibilityCriterion which cells may be selected
-   * @param searchRadiusSupplier    supplies the starting radius in cells for
-   *                                each search
-   * @param maximumWidening         the maximum additional radius in cells
-   * @param searchCentrePicker      picks the centre for each search; absence
-   *                                means no exploration
-   * @param <A>                     the type of the agents it builds for
-   * @return an agent-level factory for nearby-cell exploration
+   * @param searchRadiusSupplier     supplies the starting radius in cells for
+   *                                 each search
+   * @param maximumWidening          the maximum additional radius in cells
+   * @param searchCentrePicker       picks the cell whose centre each search
+   *                                 starts around; when empty, searches around
+   *                                 the agent's position
+   * @param <A>                      the type of the agents it builds for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link NearbyCellPicker}
    * @see NearbyCellPicker
    */
-  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
-    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
+  public static <A extends Located> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends RouteFinder> routeFinder,
     final ReporterFactory<
       ? super A,
       ? super Cell,
@@ -508,7 +515,7 @@ public final class Factories {
     > searchCentrePicker
   ) {
     return nearbyCellPicker(
-      pathFinder,
+      routeFinder,
       cellEligibilityCriterion,
       searchRadiusSupplier,
       constant(maximumWidening),
@@ -521,17 +528,21 @@ public final class Factories {
    * grid's edge. A scenario can supply a bound to limit the work of finding
    * an eligible cell on a large grid.
    *
-   * @param pathFinder              supplies accessible water neighbours
+   * @param routeFinder              checks whether the agent can reach each
+   *                                 candidate and supplies the grid
    * @param cellEligibilityCriterion which cells may be selected
-   * @param searchRadiusSupplier    supplies the starting radius in cells for
-   *                                each search
-   * @param searchCentrePicker      picks the centre for each search, if any
-   * @param <A>                     the type of the agents it builds for
-   * @return an agent-level factory for nearby-cell exploration
+   * @param searchRadiusSupplier     supplies the starting radius in cells for
+   *                                 each search
+   * @param searchCentrePicker       picks the cell whose centre each search
+   *                                 starts around; when empty, searches around
+   *                                 the agent's position
+   * @param <A>                      the type of the agents it builds for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link NearbyCellPicker}
    * @see NearbyCellPicker
    */
-  public static <A> NearbyCellPickerFactory<A> nearbyCellPicker(
-    final Factory<? super AgentScope<A>, ? extends GridPathFinder> pathFinder,
+  public static <A extends Located> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends RouteFinder> routeFinder,
     final ReporterFactory<
       ? super A,
       ? super Cell,
@@ -548,11 +559,118 @@ public final class Factories {
     > searchCentrePicker
   ) {
     return nearbyCellPicker(
-      pathFinder,
+      routeFinder,
       cellEligibilityCriterion,
       searchRadiusSupplier,
       null,
       searchCentrePicker
+    );
+  }
+
+  /**
+   * Searches around the agent's current position.
+   *
+   * @param routeFinder              checks whether the agent can reach each
+   *                                 candidate and supplies the grid
+   * @param cellEligibilityCriterion which cells may be selected
+   * @param searchRadiusSupplier     supplies the starting radius in cells for
+   *                                 each search
+   * @param maximumWidening          the live maximum additional radius in
+   *                                 cells, read on each pick
+   * @param <A>                      the type of the agents it builds for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link NearbyCellPicker}
+   * @see NearbyCellPicker
+   */
+  public static <A extends Located> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends RouteFinder> routeFinder,
+    final ReporterFactory<
+      ? super A,
+      ? super Cell,
+      Boolean
+    > cellEligibilityCriterion,
+    final ReporterFactory<
+      ? super A,
+      ? super Void,
+      Integer
+    > searchRadiusSupplier,
+    final ReporterFactory<? super A, ? super Void, Integer> maximumWidening
+  ) {
+    return nearbyCellPicker(
+      routeFinder,
+      cellEligibilityCriterion,
+      searchRadiusSupplier,
+      maximumWidening,
+      null
+    );
+  }
+
+  /**
+   * Searches around the agent's current position.
+   *
+   * @param routeFinder              checks whether the agent can reach each
+   *                                 candidate and supplies the grid
+   * @param cellEligibilityCriterion which cells may be selected
+   * @param searchRadiusSupplier     supplies the starting radius in cells for
+   *                                 each search
+   * @param maximumWidening          the maximum additional radius in cells
+   * @param <A>                      the type of the agents it builds for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link NearbyCellPicker}
+   * @see NearbyCellPicker
+   */
+  public static <A extends Located> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends RouteFinder> routeFinder,
+    final ReporterFactory<
+      ? super A,
+      ? super Cell,
+      Boolean
+    > cellEligibilityCriterion,
+    final ReporterFactory<
+      ? super A,
+      ? super Void,
+      Integer
+    > searchRadiusSupplier,
+    final int maximumWidening
+  ) {
+    return nearbyCellPicker(
+      routeFinder,
+      cellEligibilityCriterion,
+      searchRadiusSupplier,
+      constant(maximumWidening),
+      null
+    );
+  }
+
+  /**
+   * Searches around the agent's current position, with widening unbounded up to
+   * the grid's edge.
+   *
+   * @param routeFinder              checks whether the agent can reach each
+   *                                 candidate and supplies the grid
+   * @param cellEligibilityCriterion which cells may be selected
+   * @param searchRadiusSupplier     supplies the starting radius in cells for
+   *                                 each search
+   * @param <A>                      the type of the agents it builds for
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link NearbyCellPicker}
+   * @see NearbyCellPicker
+   */
+  public static <A extends Located> NearbyCellPickerFactory<A> nearbyCellPicker(
+    final Factory<? super AgentScope<A>, ? extends RouteFinder> routeFinder,
+    final ReporterFactory<
+      ? super A,
+      ? super Cell,
+      Boolean
+    > cellEligibilityCriterion,
+    final ReporterFactory<? super A, ? super Void, Integer> searchRadiusSupplier
+  ) {
+    return nearbyCellPicker(
+      routeFinder,
+      cellEligibilityCriterion,
+      searchRadiusSupplier,
+      null,
+      null
     );
   }
 

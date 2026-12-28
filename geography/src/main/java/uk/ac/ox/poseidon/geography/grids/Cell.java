@@ -23,8 +23,8 @@
 package uk.ac.ox.poseidon.geography.grids;
 
 import lombok.Value;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.geography.Destination;
-import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A cell of the model grid. Two cells are equal when they have the same
@@ -39,10 +39,11 @@ public final class Cell implements Destination {
   /** The cell's row, from the north. */
   int y;
 
-  /** @return this cell */
+  /** @return the point at the centre of this cell */
   @Override
-  public Cell getCell(final Ports ports) {
-    return this;
+  @SuppressWarnings("MagicNumber")
+  public Double2D getPoint() {
+    return new Double2D(x + 0.5, y + 0.5);
   }
 
   /** @return whether {@code other} is a cell with the same column and row */

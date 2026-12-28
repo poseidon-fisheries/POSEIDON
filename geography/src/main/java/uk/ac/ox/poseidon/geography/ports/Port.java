@@ -22,16 +22,13 @@
 
 package uk.ac.ox.poseidon.geography.ports;
 
-import static com.google.common.base.Preconditions.checkArgument;
-
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import lombok.NonNull;
 import lombok.Value;
 import sim.util.Double2D;
 import uk.ac.ox.poseidon.geography.Destination;
-import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.Located;
 
 /**
  * A named point on the coast, identified by its code within the model's
@@ -44,7 +41,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
  */
 @Value
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
-public class Port implements Destination {
+public class Port implements Located, Destination {
 
   @NonNull
   String code;
@@ -54,33 +51,4 @@ public class Port implements Destination {
 
   @NonNull
   Double2D point;
-
-  @NonNull
-  @Getter(AccessLevel.NONE)
-  Cell travelCell;
-
-  /**
-   * This method goes when vessels sail routes between points.
-   *
-   * @return the coastal land cell used by cell-to-cell travel
-   */
-  public Cell getCell() {
-    return travelCell;
-  }
-
-  /**
-   * This method goes when vessels sail routes between points.
-   *
-   * @throws IllegalArgumentException if the model does not have this port
-   */
-  @Override
-  public Cell getCell(final Ports ports) {
-    checkArgument(
-      ports.portWithCode(code).filter(this::equals).isPresent(),
-      "Port %s (%s) does not belong to this model's ports.",
-      name,
-      code
-    );
-    return getCell();
-  }
 }

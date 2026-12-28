@@ -30,14 +30,19 @@ import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.geography.Located;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 /**
  * An {@link AgentLevelFactory} counterpart of {@link NearbyCellPicker}, built
@@ -50,15 +55,15 @@ import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class NearbyCellPickerFactory<A> extends AgentLevelFactory<
+public class NearbyCellPickerFactory<A extends Located> extends AgentLevelFactory<
   A,
   Picker<Cell>
 > {
 
   private final Factory<
     ? super AgentScope<A>,
-    ? extends GridPathFinder
-  > pathFinder;
+    ? extends RouteFinder
+  > routeFinder;
   private final ReporterFactory<
     ? super A,
     ? super Cell,
@@ -79,6 +84,10 @@ public class NearbyCellPickerFactory<A> extends AgentLevelFactory<
     ? super Void,
     Integer
   > maximumWidening;
+  /**
+   * Picks the cell whose centre the search starts around. When absent, or when
+   * it gives nothing, the search starts around the agent's current position.
+   */
   private final Factory<
     ? super AgentScope<A>,
     ? extends Picker<Cell>
@@ -90,19 +99,42 @@ public class NearbyCellPickerFactory<A> extends AgentLevelFactory<
 
   @Override
   protected Picker<Cell> newInstance(final AgentScope<A> scope) {
-    final var gridPathFinder = resolve(pathFinder, scope).get();
+    final var resolvedRouteFinder = resolve(routeFinder, scope).get();
     return new NearbyCellPicker(
-      gridPathFinder,
+      toSupplier(contextualised(scope, new LocatedPointFactory())),
+      resolvedRouteFinder,
       contextualised(scope, cellEligibilityCriterion),
       toSupplier(contextualised(scope, searchRadiusSupplier)),
       maximumWidening == null
         ? () -> {
-            final var modelGrid = gridPathFinder.getModelGrid();
+            final var modelGrid = resolvedRouteFinder.getModelGrid();
             return max(modelGrid.getGridWidth(), modelGrid.getGridHeight());
           }
         : toSupplier(contextualised(scope, maximumWidening)),
-      resolve(searchCentrePicker, scope).get(),
+      searchCentrePicker == null
+        ? null
+        : resolve(searchCentrePicker, scope).get(),
       resolve(rng, scope).get()
     );
+  }
+
+  @Getter
+  @ToString
+  @NoArgsConstructor
+  @EqualsAndHashCode(callSuper = true)
+  @SuperBuilder(toBuilder = true)
+  static final class LocatedPointFactory
+    extends ReporterFactory<Located, Void, Double2D>
+  {
+
+    private static final Reporter<Located, Void, Double2D> LOCATED_POINT = (
+      thing,
+      _
+    ) -> thing.getPoint();
+
+    @Override
+    protected Reporter<Located, Void, Double2D> newInstance(final Scope scope) {
+      return LOCATED_POINT;
+    }
   }
 }

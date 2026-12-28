@@ -24,75 +24,81 @@ package uk.ac.ox.poseidon.fishing.travel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.google.common.collect.ImmutableList;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.Envelope;
-import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
-import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
+import uk.ac.ox.poseidon.geography.routes.TimedRoute;
 
 class TravelTimeToCellTest {
 
-  private final Cell vesselCell = new Cell(0, 0);
-  private final Cell waypoint = new Cell(1, 0);
+  private static final ModelGrid MODEL_GRID = ModelGrid.create(
+    4,
+    4,
+    new Envelope(0, 4, 0, 4)
+  );
+  private final Double2D vesselPoint = new Double2D(0.5, 0.5);
   private final Cell destination = new Cell(1, 1);
   private final Vessel vessel = mock(Vessel.class);
   private final Engine engine = mock(Engine.class);
-  private final GridPathFinder pathFinder = mock(GridPathFinder.class);
-  private final DistanceCalculator distanceCalculator = mock(
-    DistanceCalculator.class
-  );
+  private final RouteFinder routeFinder = mock(RouteFinder.class);
   private final Function<Vessel, Engine> engineComponent = _ -> engine;
   private final TravelTimeToCell travelTimeToCell = new TravelTimeToCell(
     engineComponent,
-    new PathLengthCalculator(pathFinder, distanceCalculator)
+    routeFinder
   );
 
   @BeforeEach
   void setUp() {
-    when(pathFinder.getModelGrid()).thenReturn(
-      ModelGrid.create(4, 4, new Envelope(0, 4, 0, 4))
-    );
+    when(routeFinder.getModelGrid()).thenReturn(MODEL_GRID);
     when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
-    when(vessel.getCell()).thenReturn(vesselCell);
-    when(
-      distanceCalculator.distanceInKm(any(Cell.class), any(Cell.class))
-    ).thenReturn(5.0);
-    when(distanceCalculator.distanceInKm(anyList())).thenCallRealMethod();
-    when(pathFinder.getPath(vesselCell, destination)).thenReturn(
-      Optional.of(ImmutableList.of(vesselCell, waypoint, destination))
+    when(vessel.getPoint()).thenReturn(vesselPoint);
+    when(routeFinder.findRoute(vesselPoint, destination.getPoint())).thenReturn(
+      Optional.of(
+        new Route(
+          List.of(vesselPoint, new Double2D(1.5, 0.5), destination.getPoint()),
+          List.of(5.0, 5.0)
+        )
+      )
     );
   }
 
   @Test
-  void takesTheTimeToTravelThePathAtTheCruisingSpeed() {
+  void matchesTheTimedRouteDurationAtCruisingSpeed() {
+    final Route route = routeFinder
+      .findRoute(vesselPoint, destination.getPoint())
+      .orElseThrow();
+
     assertThat(travelTimeToCell.apply(vessel, destination)).isEqualTo(
-      Duration.ofMinutes(60)
+      TimedRoute.durationAtSpeed(route, 10.0)
     );
   }
 
   @Test
-  void readsTheVesselsCurrentCellAndSpeedAtEachCall() {
+  void readsTheVesselsCurrentPositionAndSpeedAtEachCall() {
     final Duration before = travelTimeToCell.apply(vessel, destination);
-
-    when(vessel.getCell()).thenReturn(waypoint);
+    final Double2D newPoint = new Double2D(1.5, 0.5);
+    when(vessel.getPoint()).thenReturn(newPoint);
     when(engine.getCruisingSpeedInKph()).thenReturn(20.0);
-    when(pathFinder.getPath(waypoint, destination)).thenReturn(
-      Optional.of(ImmutableList.of(waypoint, destination))
+    when(routeFinder.findRoute(newPoint, destination.getPoint())).thenReturn(
+      Optional.of(
+        new Route(List.of(newPoint, destination.getPoint()), List.of(5.0))
+      )
     );
+
     final Duration after = travelTimeToCell.apply(vessel, destination);
 
     assertThat(before).isEqualTo(Duration.ofMinutes(60));
@@ -104,11 +110,10 @@ class TravelTimeToCellTest {
     final Vessel otherVessel = mock(Vessel.class);
     final Engine otherEngine = mock(Engine.class);
     when(otherEngine.getCruisingSpeedInKph()).thenReturn(20.0);
-    when(otherVessel.getCell()).thenReturn(vesselCell);
-
+    when(otherVessel.getPoint()).thenReturn(vesselPoint);
     final var travelTime = new TravelTimeToCell(
       travellingVessel -> travellingVessel == vessel ? engine : otherEngine,
-      new PathLengthCalculator(pathFinder, distanceCalculator)
+      routeFinder
     );
 
     assertThat(travelTime.apply(vessel, destination)).isEqualTo(
@@ -120,10 +125,12 @@ class TravelTimeToCellTest {
   }
 
   @Test
-  void aVesselAlreadyAtTheCellTakesNoTime() {
-    when(vessel.getCell()).thenReturn(destination);
-    when(pathFinder.getPath(destination, destination)).thenReturn(
-      Optional.of(ImmutableList.of(destination))
+  void aVesselAlreadyAtTheCellCentreTakesNoTime() {
+    when(vessel.getPoint()).thenReturn(destination.getPoint());
+    when(
+      routeFinder.findRoute(destination.getPoint(), destination.getPoint())
+    ).thenReturn(
+      Optional.of(new Route(List.of(destination.getPoint()), List.of()))
     );
 
     assertThat(travelTimeToCell.apply(vessel, destination)).isEqualTo(
@@ -132,13 +139,17 @@ class TravelTimeToCellTest {
   }
 
   @Test
-  void throwsWhenThereIsNoPath() {
-    when(pathFinder.getPath(vesselCell, destination)).thenReturn(
+  void throwsNamingBothPlacesInDegreesWhenThereIsNoRoute() {
+    when(routeFinder.findRoute(vesselPoint, destination.getPoint())).thenReturn(
       Optional.empty()
     );
 
-    assertThatThrownBy(() ->
-      travelTimeToCell.apply(vessel, destination)
-    ).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> travelTimeToCell.apply(vessel, destination))
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining(MODEL_GRID.toCoordinate(vesselPoint).toString())
+      .hasMessageContaining(
+        MODEL_GRID.toCoordinate(destination.getPoint()).toString()
+      )
+      .hasMessageContaining("land separates them");
   }
 }

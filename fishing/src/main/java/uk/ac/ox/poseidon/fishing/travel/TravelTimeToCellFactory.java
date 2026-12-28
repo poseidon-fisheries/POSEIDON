@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link TravelTimeToCell},
@@ -60,14 +60,14 @@ public class TravelTimeToCellFactory
   > engine;
   private final Factory<
     ? super SimulationScope<?>,
-    ? extends PathLengthCalculator
-  > pathLengthCalculator;
+    ? extends RouteFinder
+  > routeFinder;
 
   @Override
   protected Reporter<Vessel, Cell, Duration> newInstance(final Scope scope) {
     return new TravelTimeToCell(
       componentFromContext(engine),
-      resolve(pathLengthCalculator, scope).get()
+      resolve(routeFinder, scope).get()
     );
   }
 }

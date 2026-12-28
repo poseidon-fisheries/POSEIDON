@@ -136,11 +136,11 @@ class VesselWhereaboutsTest {
     when(ports.portWithCode(OTHER_PORT_CODE)).thenReturn(
       Optional.of(otherPort)
     );
-    when(homePort.getCell()).thenReturn(PORT_CELL);
-    when(homePort.getCell(ports)).thenReturn(PORT_CELL);
+    when(homePort.getCode()).thenReturn(HOME_PORT_CODE);
+    when(homePort.getPoint()).thenReturn(PORT_CELL.getPoint());
     when(positions.getModelGrid()).thenReturn(modelGrid);
-    when(otherPort.getCell()).thenReturn(new Cell(1, 0));
-    when(otherPort.getCell(ports)).thenReturn(new Cell(1, 0));
+    when(otherPort.getCode()).thenReturn(OTHER_PORT_CODE);
+    when(otherPort.getPoint()).thenReturn(new Cell(1, 0).getPoint());
     fleetEvents.addListener(new SimpleListener<>(HasVessel.class, heard::add));
     fleet.addExitListener(_ -> heard.add("exit"));
   }
@@ -288,7 +288,7 @@ class VesselWhereaboutsTest {
     );
     assertThat(portStayStartOf(vessel)).isEqualTo(START.plusHours(3));
     verify(positions, never()).remove(vessel);
-    verify(positions, times(1)).add(vessel, modelGrid.toPoint(PORT_CELL));
+    verify(positions, times(1)).add(vessel, PORT_CELL.getPoint());
   }
 
   @Test
@@ -307,7 +307,7 @@ class VesselWhereaboutsTest {
     );
     assertThat(portStayStartOf(vessel)).isEqualTo(START.plusHours(1));
     assertThat(vessel.isPresent()).isTrue();
-    verify(positions, times(2)).add(vessel, modelGrid.toPoint(PORT_CELL));
+    verify(positions, times(2)).add(vessel, PORT_CELL.getPoint());
 
     assertThat(heard).containsExactly(
       new BecameAbsentEvent(vessel, homePort, START),
@@ -370,7 +370,7 @@ class VesselWhereaboutsTest {
     assertThat(vessel.getHomePort()).containsSame(otherPort);
     assertThat(heard).isEmpty();
     verify(positions, never()).remove(vessel);
-    verify(positions, never()).add(vessel, modelGrid.toPoint(new Cell(1, 0)));
+    verify(positions, never()).add(vessel, new Cell(1, 0).getPoint());
   }
 
   private static Factory<

@@ -49,7 +49,6 @@ import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.fixedBiomassProp
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.leaf.Success;
-import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -86,8 +85,8 @@ import uk.ac.ox.poseidon.fishing.tasks.landings.LandCatches;
 import uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestination;
 import uk.ac.ox.poseidon.fishing.tasks.travel.Refuel;
 import uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOrigin;
-import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathTo;
-import uk.ac.ox.poseidon.fishing.tasks.travel.TravelAlongPathToFactory;
+import uk.ac.ox.poseidon.fishing.tasks.travel.TravelTo;
+import uk.ac.ox.poseidon.fishing.tasks.travel.TravelToFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.accounts.FixedCostCollector;
@@ -96,12 +95,12 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHold;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.SimpleFuelTank;
 import uk.ac.ox.poseidon.geography.Envelope;
-import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.paths.PathFinder;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 class TripBalanceTest {
 
@@ -138,8 +137,8 @@ class TripBalanceTest {
     final Port port = mock(Port.class);
     final Ports ports = mock(Ports.class);
     when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(port.getCell()).thenReturn(PORT_CELL);
-    when(port.getCell(ports)).thenReturn(PORT_CELL);
+    when(port.getCode()).thenReturn(HOME_PORT_CODE);
+    when(port.getPoint()).thenReturn(PORT_CELL.getPoint());
     final Engine engine = mock(Engine.class);
     when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
     when(engine.getLitresOfFuelConsumedPerKm()).thenReturn(2.0);
@@ -284,7 +283,7 @@ class TripBalanceTest {
     assertThat(nextStepDuration.get()).isNull();
     assertThat(vessel.getCurrentTrip()).isNull();
     assertThat(vessel.getPortDockedAt()).isSameAs(port);
-    assertThat(vessel.getCell()).isEqualTo(PORT_CELL);
+    assertThat(vessel.getPoint()).isEqualTo(PORT_CELL.getPoint());
     assertThat(hold.isEmpty()).isTrue();
     assertThat(completed).hasSize(1);
     assertThat(started).hasSize(1);
@@ -353,26 +352,34 @@ class TripBalanceTest {
     );
   }
 
-  private TravelAlongPathTo travel(
+  private TravelTo travel(
     final Vessel vessel,
     final Factory<? super AgentScope<Vessel>, Engine> engine,
     final Factory<? super AgentScope<Vessel>, SimpleFuelTank> tank,
     final SimulationScope<Void> scope
   ) {
-    final PathFinder<Cell> pathFinder = (origin, destination) ->
-      Optional.of(ImmutableList.of(origin, destination));
-    final DistanceCalculator distance = mock(DistanceCalculator.class);
-    when(distance.distanceInKm(PORT_CELL, FISHING_CELL)).thenReturn(10.0);
-    when(distance.distanceInKm(FISHING_CELL, PORT_CELL)).thenReturn(10.0);
+    final RouteFinder routeFinder = new RouteFinder() {
+      @Override
+      public Optional<Route> findRoute(
+        final sim.util.Double2D from,
+        final sim.util.Double2D to
+      ) {
+        return Optional.of(new Route(List.of(from, to), List.of(10.0)));
+      }
+
+      @Override
+      public ModelGrid getModelGrid() {
+        return vessel.getVesselPositions().getModelGrid();
+      }
+    };
     return resolve(
-      new TravelAlongPathToFactory(
-        engine,
-        tank,
-        vesselComponentFactory(_ -> pathFinder),
-        vesselComponentFactory(_ -> distance),
+      new TravelToFactory(
         globalReporter((givenVessel, _) ->
           givenVessel.getCurrentTrip().getDestination()
         ),
+        engine,
+        tank,
+        vesselComponentFactory(_ -> routeFinder),
         globalReporter((givenVessel, _) ->
           givenVessel.getCurrentTrip().getEventManager()
         )

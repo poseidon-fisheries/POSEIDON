@@ -33,7 +33,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
-import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 /**
  * Factories for how long vessels would travel, and what the time costs.
@@ -44,39 +44,33 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param engine               the engine whose speed gives the travel time,
-   *                             looked up on the vessel asked about
-   * @param pathLengthCalculator measures the path to the cell
+   * @param engine      the engine whose speed gives the travel time, looked up
+   *                    on the vessel asked about
+   * @param routeFinder finds the route to the cell's centre
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TravelTimeToCell}
    * @see TravelTimeToCell
    */
   public static TravelTimeToCellFactory travelTimeToCell(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
-    final Factory<
-      ? super SimulationScope<?>,
-      ? extends PathLengthCalculator
-    > pathLengthCalculator
+    final Factory<? super SimulationScope<?>, ? extends RouteFinder> routeFinder
   ) {
-    return new TravelTimeToCellFactory(engine, pathLengthCalculator);
+    return new TravelTimeToCellFactory(engine, routeFinder);
   }
 
   /**
-   * @param engine               the engine whose speed gives the travel time,
-   *                             looked up on the vessel asked about
-   * @param pathLengthCalculator measures the path home
+   * @param engine      the engine whose speed gives the travel time, looked up
+   *                    on the vessel asked about
+   * @param routeFinder finds the route home
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TravelTimeHomeFromCell}
    * @see TravelTimeHomeFromCell
    */
   public static TravelTimeHomeFromCellFactory travelTimeHomeFromCell(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
-    final Factory<
-      ? super SimulationScope<?>,
-      ? extends PathLengthCalculator
-    > pathLengthCalculator
+    final Factory<? super SimulationScope<?>, ? extends RouteFinder> routeFinder
   ) {
-    return new TravelTimeHomeFromCellFactory(engine, pathLengthCalculator);
+    return new TravelTimeHomeFromCellFactory(engine, routeFinder);
   }
 
   /**

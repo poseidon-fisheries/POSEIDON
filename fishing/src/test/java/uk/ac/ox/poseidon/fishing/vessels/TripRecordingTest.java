@@ -123,7 +123,7 @@ class TripRecordingTest {
     final Cell outside = new Cell(99, 99);
     doThrow(new IllegalArgumentException("outside"))
       .when(grid)
-      .checkIsInGrid(outside);
+      .checkIsInGrid(outside.getPoint());
     assertThatThrownBy(() -> trip.setDestination(outside)).isInstanceOf(
       IllegalArgumentException.class
     );

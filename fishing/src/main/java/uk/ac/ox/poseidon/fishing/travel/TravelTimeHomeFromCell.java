@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.travel;
 
+import static uk.ac.ox.poseidon.fishing.travel.TravelRoutes.requireRoute;
+
 import java.time.Duration;
 import java.util.function.Function;
 import lombok.AccessLevel;
@@ -30,14 +32,16 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
-import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
+import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
+import uk.ac.ox.poseidon.geography.routes.TimedRoute;
 
 /**
- * How long a vessel takes to travel from a cell to its home port, at its
- * cruising speed. The vessel's home port and cruising speed are read at each
- * call.
+ * How long a vessel takes to travel from a cell's centre to its home port's
+ * point, at its cruising speed. The vessel's home port and cruising speed are
+ * read at each call.
  * <p>
  * The vessel must have the engine this was built with. Where its behaviour may
  * not have built it, list it among the additional components of the vessel's
@@ -49,26 +53,32 @@ public class TravelTimeHomeFromCell
 {
 
   private final @NonNull Function<? super Vessel, ? extends Engine> engine;
-  private final @NonNull PathLengthCalculator pathLengthCalculator;
+  private final @NonNull RouteFinder routeFinder;
 
   /**
    * @param vessel the vessel that would travel
    * @param cell   the cell travelled from
-   * @return the time to travel from {@code cell} to the vessel's home port
-   * @throws IllegalStateException    if the vessel has no modelled home port
-   * @throws IllegalArgumentException if there is no path
+   * @return the time to travel from {@code cell}'s centre to the vessel's home
+   *         port's point, rounded up once to a whole second
+   * @throws IllegalStateException if the vessel has no modelled home port or
+   *                               land separates the two points
    */
   @Override
   public Duration apply(final Vessel vessel, final Cell cell) {
-    final Cell homePortCell = vessel
-      .getHomePortCell()
+    final Port homePort = vessel
+      .getHomePort()
       .orElseThrow(() ->
         new IllegalStateException(
           "Vessel %s has no modelled home port.".formatted(vessel.getId())
         )
       );
-    return DistanceCalculator.travelDuration(
-      pathLengthCalculator.lengthInKm(cell, homePortCell),
+    final Route route = requireRoute(
+      routeFinder,
+      cell.getPoint(),
+      homePort.getPoint()
+    );
+    return TimedRoute.durationAtSpeed(
+      route,
       engine.apply(vessel).getCruisingSpeedInKph()
     );
   }

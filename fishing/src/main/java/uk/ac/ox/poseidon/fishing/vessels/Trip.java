@@ -112,8 +112,8 @@ public class Trip implements HasVessel {
   /**
    * @param vessel        the vessel taking this trip
    * @param origin        the port the vessel undocked from to start the trip
-   * @param destination   where the trip is initially headed; must be on a cell
-   *                      in the vessel's grid
+   * @param destination   where the trip is initially headed; must be on the
+   *                      vessel's grid
    * @param startDateTime when the trip starts
    */
   Trip(
@@ -179,8 +179,7 @@ public class Trip implements HasVessel {
   }
 
   /**
-   * @param destination the new destination; must be on a cell in the vessel's
-   *                    grid
+   * @param destination the new destination; must be on the vessel's grid
    * @throws IllegalArgumentException if {@code destination} is outside the
    *                                  vessel's grid
    */
@@ -201,7 +200,7 @@ public class Trip implements HasVessel {
     vessel
       .getVesselPositions()
       .getModelGrid()
-      .checkIsInGrid(destination.getCell(vessel.getPorts()));
+      .checkIsInGrid(destination.getPoint());
     return destination;
   }
 

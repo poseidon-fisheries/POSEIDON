@@ -38,6 +38,7 @@ import java.util.List;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
@@ -80,7 +81,7 @@ class TripTest {
     final ModelGrid modelGrid = mock(ModelGrid.class);
     doThrow(new IllegalArgumentException("outside grid"))
       .when(modelGrid)
-      .checkIsInGrid(any(Cell.class));
+      .checkIsInGrid(any(Double2D.class));
     final Vessel vessel = newVessel(new Cell(0, 0), modelGrid);
 
     assertThatThrownBy(() ->
@@ -98,7 +99,7 @@ class TripTest {
 
     doThrow(new IllegalArgumentException("outside grid"))
       .when(modelGrid)
-      .checkIsInGrid(any(Cell.class));
+      .checkIsInGrid(any(Double2D.class));
 
     assertThatThrownBy(() -> trip.setDestination(new Cell(9, 9))).isInstanceOf(
       IllegalArgumentException.class

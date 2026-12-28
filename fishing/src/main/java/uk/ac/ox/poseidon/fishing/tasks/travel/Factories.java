@@ -32,9 +32,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.Destination;
-import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
-import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.paths.PathFinder;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 
 /**
  * Factories for a vessel's travel-related behavior-tree tasks: refuel, travel,
@@ -64,20 +62,25 @@ public final class Factories {
   }
 
   /**
-   * @param engine       the engine that sets the speed and the fuel burned
-   * @param fuelTank     the tank the fuel is taken from
-   * @param pathFinder   finds a path between two cells
-   * @param distance     computes the distance, and so the duration, of each
-   *                     hop
-   * @param destination  the destination to path to the cell of, read for the
-   *                     vessel once, at task start
+   * @param destination    the destination to travel to, read for the vessel
+   *                       when setting off
+   * @param engine         the engine that sets the speed and the fuel burned
+   * @param fuelTank       the tank the fuel is taken from
+   * @param routeFinder    finds the route from the vessel's position to the
+   *                       destination's point
    * @param eventPublisher the event publisher to broadcast the arrival
-   *                     {@link TravelEvent} on, read for the vessel on arrival
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
-   *         {@link TravelAlongPathTo}
-   * @see TravelAlongPathTo
+   *                       {@link TravelEvent} on, read for the vessel on
+   *                       arrival
+   * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
+   *         {@link TravelTo}
+   * @see TravelTo
    */
-  public static TravelAlongPathToFactory travelAlongPathTo(
+  public static TravelToFactory travelTo(
+    final ReporterFactory<
+      ? super Vessel,
+      ? super Void,
+      ? extends Destination
+    > destination,
     final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
     final ComponentSource<
       ? super AgentScope<Vessel>,
@@ -85,53 +88,21 @@ public final class Factories {
     > fuelTank,
     final Factory<
       ? super AgentScope<Vessel>,
-      ? extends PathFinder<Cell>
-    > pathFinder,
-    final Factory<
-      ? super AgentScope<Vessel>,
-      ? extends DistanceCalculator
-    > distance,
-    final ReporterFactory<
-      ? super Vessel,
-      ? super Void,
-      ? extends Destination
-    > destination,
+      ? extends RouteFinder
+    > routeFinder,
     final ReporterFactory<
       ? super Vessel,
       ? super Void,
       EventPublisher
     > eventPublisher
   ) {
-    return new TravelAlongPathToFactory(
+    return new TravelToFactory(
+      destination,
       engine,
       fuelTank,
-      pathFinder,
-      distance,
-      destination,
+      routeFinder,
       eventPublisher
     );
-  }
-
-  /**
-   * @param engine   the engine that sets the speed and the fuel burned
-   * @param fuelTank the tank the fuel is taken from
-   * @param distance computes the direct distance, and so the duration, to the
-   *                 trip's destination
-   * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a {@link TravelDirectly}
-   * @see TravelDirectly
-   */
-  public static TravelDirectlyFactory travelDirectly(
-    final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
-    final ComponentSource<
-      ? super AgentScope<Vessel>,
-      ? extends FuelTank
-    > fuelTank,
-    final Factory<
-      ? super AgentScope<Vessel>,
-      ? extends DistanceCalculator
-    > distance
-  ) {
-    return new TravelDirectlyFactory(engine, fuelTank, distance);
   }
 
   /**

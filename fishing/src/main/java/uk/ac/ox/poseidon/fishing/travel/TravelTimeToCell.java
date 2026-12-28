@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.travel;
 
+import static uk.ac.ox.poseidon.fishing.travel.TravelRoutes.requireRoute;
+
 import java.time.Duration;
 import java.util.function.Function;
 import lombok.AccessLevel;
@@ -30,13 +32,15 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
-import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.RouteFinder;
+import uk.ac.ox.poseidon.geography.routes.TimedRoute;
 
 /**
- * How long a vessel takes to travel from its current cell to a cell, at its
- * cruising speed. The vessel's cell and cruising speed are read at each call.
+ * How long a vessel takes to travel from its current position to a cell's
+ * centre, at its cruising speed. The vessel's position and cruising speed are
+ * read at each call.
  * <p>
  * The vessel must have the engine this was built with. Where its behaviour may
  * not have built it, list it among the additional components of the vessel's
@@ -46,18 +50,24 @@ import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 public class TravelTimeToCell implements Reporter<Vessel, Cell, Duration> {
 
   private final @NonNull Function<? super Vessel, ? extends Engine> engine;
-  private final @NonNull PathLengthCalculator pathLengthCalculator;
+  private final @NonNull RouteFinder routeFinder;
 
   /**
    * @param vessel the vessel that would travel
    * @param cell   the cell travelled to
-   * @return the time to travel from the vessel's current cell to {@code cell}
-   * @throws IllegalArgumentException if there is no path
+   * @return the time to travel from the vessel's current position to
+   *         {@code cell}'s centre, rounded up once to a whole second
+   * @throws IllegalStateException if land separates the two points
    */
   @Override
   public Duration apply(final Vessel vessel, final Cell cell) {
-    return DistanceCalculator.travelDuration(
-      pathLengthCalculator.lengthInKm(vessel.getCell(), cell),
+    final Route route = requireRoute(
+      routeFinder,
+      vessel.getPoint(),
+      cell.getPoint()
+    );
+    return TimedRoute.durationAtSpeed(
+      route,
       engine.apply(vessel).getCruisingSpeedInKph()
     );
   }

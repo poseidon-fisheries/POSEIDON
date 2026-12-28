@@ -61,6 +61,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.AtSea;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.fishing.vessels.accounts.Account;
 import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.Located;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
@@ -124,7 +125,7 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
  * and gives the vessel the dates it records, such as those of its trips.
  */
 @Getter
-public class Vessel implements Agent {
+public class Vessel implements Agent, Located {
 
   /** Puts this vessel's step on the schedule. */
   @Getter(NONE)
@@ -239,13 +240,6 @@ public class Vessel implements Agent {
    * a fishing option.
    */
   private Optional<Port> homePort = Optional.empty();
-
-  /**
-   * The cell {@link #homePort} is placed on, or nothing if there is no home
-   * port; looked up with it, since ports do not move and the cell is read on
-   * every route to a fishing option.
-   */
-  private Optional<Cell> homePortCell = Optional.empty();
 
   /** This vessel's running balance, which changes at once, from any call. */
   private final Account account = new Account();
@@ -384,7 +378,7 @@ public class Vessel implements Agent {
   /**
    * Makes {@code newWhereabouts} this vessel's whereabouts, keeping
    * {@link #vesselPositions} in step: an absent vessel is removed, and a vessel
-   * that becomes present docked is added at its port's cell centre.
+   * that becomes present docked is added at its port's point.
    */
   private void placeAt(final Whereabouts newWhereabouts) {
     if (!newWhereabouts.equals(whereabouts)) {
@@ -392,12 +386,7 @@ public class Vessel implements Agent {
         case final Absent _ -> vesselPositions.remove(this);
         case final Docked dockedWhereabouts -> {
           if (!isPresent()) {
-            vesselPositions.add(
-              this,
-              vesselPositions
-                .getModelGrid()
-                .toPoint(dockedWhereabouts.getPort().getCell())
-            );
+            vesselPositions.add(this, dockedWhereabouts.getPort().getPoint());
           }
         }
         case final AtSea _ -> throw new IllegalStateException(
@@ -561,6 +550,7 @@ public class Vessel implements Agent {
    * @return the vessel's continuous-space position
    * @throws IllegalStateException if the vessel is absent
    */
+  @Override
   public Double2D getPoint() {
     checkPresent();
     return vesselPositions.positionOf(this);
@@ -575,11 +565,17 @@ public class Vessel implements Agent {
   }
 
   /**
-   * @return the grid cell the vessel currently occupies
-   * @throws IllegalStateException if the vessel is absent
+   * @return the grid cell containing the vessel's current position at sea
+   * @throws IllegalStateException if the vessel is absent or docked
    */
   public Cell getCell() {
     checkPresent();
+    checkState(
+      !isDocked(),
+      "Vessel %s is docked at %s, so is in no cell.",
+      id,
+      whereabouts
+    );
     return vesselPositions.getModelGrid().toCell(getPoint());
   }
 
@@ -615,8 +611,8 @@ public class Vessel implements Agent {
    * @param port     the port to dock at
    * @param dateTime when the vessel docks
    * @throws IllegalArgumentException if the model does not have this port
-   * @throws IllegalStateException if the vessel is not at sea, or is not in
-   *                               {@code port}'s cell
+   * @throws IllegalStateException    if the vessel is not at sea, or is not at
+   *                                  {@code port}'s point
    */
   public void dockAt(final Port port, final LocalDateTime dateTime) {
     checkState(
@@ -626,14 +622,21 @@ public class Vessel implements Agent {
       port,
       whereabouts
     );
-    final Cell portCell = port.getCell(ports);
+    checkArgument(
+      ports.portWithCode(port.getCode()).filter(port::equals).isPresent(),
+      "Port %s (%s) does not belong to this model's ports.",
+      port.getName(),
+      port.getCode()
+    );
+    final Double2D position = getPoint();
+    final Double2D portPoint = port.getPoint();
     checkState(
-      getCell().equals(portCell),
-      "Vessel %s cannot dock at %s from %s, which is not the port's cell %s.",
+      position.equals(portPoint),
+      "Vessel %s cannot dock at %s from %s, which is not the port's point %s.",
       id,
       port,
-      getCell(),
-      portCell
+      position,
+      portPoint
     );
     this.whereabouts = new Docked(port, dateTime);
     currentEventManager().broadcast(new DockingEvent(this, port, dateTime));
@@ -718,7 +721,6 @@ public class Vessel implements Agent {
    */
   private void replaceHomePort(final Optional<String> homePortCode) {
     this.homePort = homePortCode.flatMap(ports::portWithCode);
-    this.homePortCell = homePort.map(Port::getCell);
   }
 
   /**

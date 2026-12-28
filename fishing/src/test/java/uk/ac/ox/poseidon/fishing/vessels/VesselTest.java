@@ -449,10 +449,10 @@ class VesselTest {
       new Envelope(0, 3, 0, 3)
     );
     when(positions.getModelGrid()).thenReturn(modelGrid);
-    when(positions.positionOf(vessel)).thenReturn(modelGrid.toPoint(PORT_CELL));
+    when(positions.positionOf(vessel)).thenReturn(PORT_CELL.getPoint());
     when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(port.getCell()).thenReturn(PORT_CELL);
-    when(port.getCell(ports)).thenReturn(PORT_CELL);
+    when(port.getCode()).thenReturn(HOME_PORT_CODE);
+    when(port.getPoint()).thenReturn(PORT_CELL.getPoint());
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     return vessel;
   }
@@ -462,8 +462,8 @@ class VesselTest {
     final Port homePort = mock(Port.class);
     final Ports ports = mock(Ports.class);
     when(ports.portWithCode("P1")).thenReturn(Optional.of(homePort));
-    when(homePort.getCell()).thenReturn(PORT_CELL);
-    when(homePort.getCell(ports)).thenReturn(PORT_CELL);
+    when(homePort.getCode()).thenReturn("P1");
+    when(homePort.getPoint()).thenReturn(PORT_CELL.getPoint());
     final Vessel vessel = newVessel(
       schedule,
       SpecificationFixtures.mockPositions(),
@@ -477,17 +477,31 @@ class VesselTest {
   }
 
   @Test
-  void aVesselDocksOnlyInThePortsCell() {
+  void aVesselDocksOnlyAtThePortsPoint() {
     final Port port = mock(Port.class);
     final Vessel vessel = vesselDockedAt(port);
     vessel.undock(START);
     final Port elsewhere = mock(Port.class);
-    when(elsewhere.getCell(vessel.getPorts())).thenReturn(new Cell(1, 0));
+    when(elsewhere.getCode()).thenReturn("P2");
+    when(elsewhere.getPoint()).thenReturn(new Cell(1, 0).getPoint());
+    when(vessel.getPorts().portWithCode("P2")).thenReturn(
+      Optional.of(elsewhere)
+    );
 
     assertThatThrownBy(() -> vessel.dockAt(elsewhere, START))
       .isInstanceOf(IllegalStateException.class)
-      .hasMessageContaining("not the port's cell");
+      .hasMessageContaining("not the port's point");
     assertThat(vessel.isDocked()).isFalse();
+  }
+
+  @Test
+  void aDockedVesselHasNoCell() {
+    final Port port = mock(Port.class);
+    final Vessel vessel = vesselDockedAt(port);
+
+    assertThatThrownBy(vessel::getCell)
+      .isInstanceOf(IllegalStateException.class)
+      .hasMessageContaining("docked");
   }
 
   @Test
@@ -650,7 +664,9 @@ class VesselTest {
     final Port port = mock(Port.class);
     when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
     final Cell portCell = new Cell(1, 0);
-    when(port.getCell()).thenReturn(portCell);
+    final Double2D portPoint = new Double2D(1, 0.25);
+    when(port.getCode()).thenReturn(HOME_PORT_CODE);
+    when(port.getPoint()).thenReturn(portPoint);
     final Vessel vessel = newVessel(
       schedule,
       positions,
@@ -658,16 +674,13 @@ class VesselTest {
       vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
-    final Double2D point = new Double2D(1, 0.25);
-    positions.remove(vessel);
-    positions.add(vessel, point);
     assertThat(vessel.isDocked()).isTrue();
 
     final var departure = new DepartureAction(vessel, START, mock(Gear.class));
 
     assertThat(departure.getModelGrid()).isSameAs(grid);
-    assertThat(departure.getStartPoint()).isEqualTo(point);
-    assertThat(departure.getEndPoint()).isEqualTo(point);
+    assertThat(departure.getStartPoint()).isEqualTo(portPoint);
+    assertThat(departure.getEndPoint()).isEqualTo(portPoint);
     assertThat(departure.getStartCoordinate()).isEqualTo(
       new Coordinate(11, 41.75)
     );
@@ -790,8 +803,8 @@ class VesselTest {
     final Port homePort = mock(Port.class);
     final Ports ports = mock(Ports.class);
     when(ports.portWithCode("P1")).thenReturn(Optional.of(homePort));
-    when(homePort.getCell()).thenReturn(PORT_CELL);
-    when(homePort.getCell(ports)).thenReturn(PORT_CELL);
+    when(homePort.getCode()).thenReturn("P1");
+    when(homePort.getPoint()).thenReturn(PORT_CELL.getPoint());
     final Vessel vessel = newVessel(
       schedule,
       positions,
@@ -805,7 +818,7 @@ class VesselTest {
     when(positions.getModelGrid().toCoordinate(point)).thenReturn(coordinate);
 
     assertThat(vessel.getCoordinate()).isEqualTo(coordinate);
-    assertThat(vessel.getHomePortCell()).contains(PORT_CELL);
+    assertThat(vessel.getHomePort()).containsSame(homePort);
   }
 
   /** Starts a plain trip for {@code vessel}, at {@link #START}. */

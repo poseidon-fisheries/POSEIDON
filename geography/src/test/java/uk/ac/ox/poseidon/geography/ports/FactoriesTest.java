@@ -121,28 +121,4 @@ final class FactoriesTest {
       )
       .withMessageContaining("A");
   }
-
-  @Test
-  void travelCellLookupRefusesAnotherPortWithTheSameCodeAndCell() {
-    final var portFactory = port(
-      "A",
-      "Alpha",
-      globally(new Coordinate(0.25, 1.25)),
-      globally(bathymetricGrid)
-    );
-    final var otherPortFactory = port(
-      "A",
-      "Another harbour",
-      globally(new Coordinate(0.75, 1.25)),
-      globally(bathymetricGrid)
-    );
-    final Ports ports = resolve(ports(portFactory), GLOBAL_SCOPE).get();
-    final Port port = ports.portWithCode("A").orElseThrow();
-    final Port otherPort = resolve(otherPortFactory, GLOBAL_SCOPE).get();
-
-    assertThat(port.getCell(ports)).isEqualTo(otherPort.getCell());
-    assertThatIllegalArgumentException()
-      .isThrownBy(() -> otherPort.getCell(ports))
-      .withMessageContaining("Another harbour");
-  }
 }

@@ -150,7 +150,7 @@ class FishingEventSharingRouteTest {
     when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
     when(modelGrid.toPoint(cell)).thenReturn(point);
     when(modelGrid.toCell(point)).thenReturn(cell);
-    when(port.getCell()).thenReturn(cell);
+    when(port.getPoint()).thenReturn(point);
   }
 
   private void startSimulation(

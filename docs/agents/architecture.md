@@ -77,13 +77,13 @@ The model is built around a declarative configuration → runtime object pattern
     account: the state belongs to whatever built that object. A cache is not
     state of a run: its values depend only on the factory's inputs, so a derived
     factory is right and gives the cache the level of its inputs
-    (`PathCacheFactory`). Everything the cached values depend on must then be an
-    input of the factory, even one it never reads, so that a derived scenario
-    gets a new cache, and the cache must be safe to use from several threads,
-    since the simulations sharing it may run in parallel. A shared cache lives
-    as long as its factory. A cache that is only fast from one thread, such as a
-    fastutil map, is nobody's too, but takes a fixed simulation level so that no
-    two threads share it (`PathLengthCalculatorFactory`);
+    (`ShortestRouteFinderFactory`). Everything the cached values depend on must
+    then be an input of the factory, even one it never reads, so that a derived
+    scenario gets a new cache, and the cache must be safe to use from several
+    threads, since the simulations sharing it may run in parallel. A shared
+    cache lives as long as its factory. A cache that is only fast from one
+    thread, such as a fastutil map, is nobody's too, but takes a fixed
+    simulation level so that no two threads share it;
   - **`newInstance` uses the scope itself**: it registers its product (a
     listener, `scope.register`, a final process). A derived factory with global
     inputs would build it once, from the first scope it was given. Registration
@@ -302,10 +302,11 @@ recorded with an action or event; a reporter of live vessel state, such as
 A picker is not a reporter but part of its vessel: a `Picker<O>`, whose `pick()`
 takes no arguments and returns an `Optional<O>`. Every picker factory builds one
 per agent. A position that chooses, such as the trip planner's initial
-destination or the search centre of a nearby-cell picker, takes a picker; where
-there is no choice to make, give it `alwaysPick(currentCell())`. A trip is told
-its destination, so it takes a reporter of a plain one, such as `homePort()` or
-`plannedInitialDestination(tripPlanner)`.
+destination, takes a picker; where there is no choice to make, give it
+`alwaysPick(currentCell())`. A nearby-cell picker takes an optional cell picker
+for its search centre and falls back to the agent's position when none is given
+or it picks nothing. A trip is told its destination, so it takes a reporter of a
+plain one, such as `homePort()` or `plannedInitialDestination(tripPlanner)`.
 
 A test relating the agent a call is for to another agent, such as a friendship
 condition, takes that other agent as its input and runs reporters for it with

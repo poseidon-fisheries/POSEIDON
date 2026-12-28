@@ -102,12 +102,10 @@ class TripBlockTest {
       ports,
       vesselComponentFactory(_ -> new ScriptedTask())
     );
-    when(
-      positions.getModelGrid().toCell(positions.positionOf(vessel))
-    ).thenReturn(PORT);
+    when(positions.positionOf(vessel)).thenReturn(PORT.getPoint());
     when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(port.getCell()).thenReturn(PORT);
-    when(port.getCell(ports)).thenReturn(PORT);
+    when(port.getCode()).thenReturn(HOME_PORT_CODE);
+    when(port.getPoint()).thenReturn(PORT.getPoint());
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), NOW);
   }
 

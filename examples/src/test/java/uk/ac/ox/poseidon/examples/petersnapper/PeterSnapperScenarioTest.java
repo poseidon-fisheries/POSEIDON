@@ -43,6 +43,11 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.DockingEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
+import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.routes.ShortestRouteFinder;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -154,11 +159,12 @@ class PeterSnapperScenarioTest {
   // and exponential durations began to round up to whole seconds, and when
   // overflow from the hold began to die rather than returning to the sea, and
   // again when a vessel began to draw a new search radius each time it explores
-  // instead of keeping one for the whole run.
+  // instead of keeping one for the whole run, and again when vessels began to
+  // sail shortest water routes between points from coastal port points.
   @Test
   void landingsMatchTheBaseline() {
     assertThat(landingsForAYear(new PeterSnapperScenario().get())).isEqualTo(
-      Map.of(1, 2.297721828488224E7)
+      Map.of(1, 2.297288639457167E7)
     );
   }
 
@@ -223,6 +229,57 @@ class PeterSnapperScenarioTest {
         )
       );
     assertThat(new ScenarioWriter().write(scenario)).isEqualTo(yaml);
+  }
+
+  @Test
+  void runsWithSeveralSeedsWithoutSendingVesselsIntoTheCutOffBay() {
+    final Scenario scenario = new PeterSnapperScenario().get();
+
+    for (int seed = 0; seed < 5; seed++) {
+      final Simulation simulation = scenario.startNewSimulation(seed);
+      try {
+        final BathymetricGrid bathymetricGrid = simulation.getComponent(
+          BathymetricGrid.class
+        );
+        final Ports ports = simulation.getComponent(Ports.class);
+        final ShortestRouteFinder routeFinder = new ShortestRouteFinder(
+          bathymetricGrid
+        );
+        final var portPoints = ports.stream().map(Port::getPoint).toList();
+        final List<Cell> unreachableWaterCells = bathymetricGrid
+          .getWaterCells()
+          .filter(cell ->
+            portPoints
+              .stream()
+              .allMatch(portPoint ->
+                routeFinder.findRoute(portPoint, cell.getPoint()).isEmpty()
+              )
+          )
+          .toList();
+        assertThat(unreachableWaterCells).isNotEmpty();
+
+        final List<Cell> visitedUnreachable = new ArrayList<>();
+        simulation.getEventManager().addListener(
+          new SimpleListener<>(FishingTripStartEvent.class, event -> {
+            final var destination = event
+              .getVessel()
+              .getCurrentTrip()
+              .getDestination();
+            if (
+              destination instanceof final Cell cell &&
+              unreachableWaterCells.contains(cell)
+            ) {
+              visitedUnreachable.add(cell);
+            }
+          })
+        );
+        simulation.getTemporalSchedule().stepFor(simulation, Period.ofYears(1));
+
+        assertThat(visitedUnreachable).isEmpty();
+      } finally {
+        simulation.finish();
+      }
+    }
   }
 
   private static Map<Integer, Double> landingsForAYear(

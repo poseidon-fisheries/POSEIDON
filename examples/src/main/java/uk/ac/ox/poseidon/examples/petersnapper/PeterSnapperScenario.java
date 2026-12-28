@@ -76,7 +76,6 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.fixedBiomassProportionGear;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
-import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.accessibleWaterCells;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentPortStayStartDateTime;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentTimeAtSea;
@@ -89,16 +88,16 @@ import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationTable;
-import static uk.ac.ox.poseidon.geography.distance.Factories.haversineDistanceCalculator;
+import static uk.ac.ox.poseidon.geography.bathymetry.Factories.waterCells;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridFromLonLatTable;
 import static uk.ac.ox.poseidon.geography.grids.Factories.normalisedDoubleGridFromAllocator;
 import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
 import static uk.ac.ox.poseidon.geography.grids.suppliers.Factories.gridSum;
-import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 import static uk.ac.ox.poseidon.geography.ports.Factories.ports;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inDepthRange;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
+import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.geography.utils.Factories.elevationTable;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
 import static uk.ac.ox.poseidon.io.sources.Factories.zipEntryDataSource;
@@ -265,7 +264,6 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       0
     );
 
-    final var distance = haversineDistanceCalculator(modelGrid);
     final var benoa = port(
       "P1",
       "Benoa",
@@ -304,7 +302,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
 
     final var vesselPositions = vesselPositions(modelGrid);
 
-    final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
+    final var routeFinder = shortestRouteFinder(bathymetricGrid);
 
     // The proportion is a scenario component, so that calibration can vary it
     final var gearProportion = object(0.000641964);
@@ -365,16 +363,13 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     final var destinationPicker = epsilonGreedyPicker(
       EXPLORATION_PROBABILITY,
       nearbyCellPicker(
-        pathFinder,
+        routeFinder,
         cellIsEligibleAsDestination,
         randomInt(1, 10),
         MAXIMUM_EXPLORATION_WIDENING,
         fallbackPicker(
           greedyPicker(cellValues),
-          randomPicker(
-            accessibleWaterCells(pathFinder),
-            cellIsEligibleAsDestination
-          )
+          randomPicker(waterCells(bathymetricGrid), cellIsEligibleAsDestination)
         )
       ),
       greedyPicker(cellValues, cellIsEligibleAsDestination)
@@ -382,12 +377,11 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
 
     final var tripPlanner = basicTripPlanner(destinationPicker, now());
 
-    final var travelToTripDestination = travelAlongPathTo(
+    final var travelToTripDestination = travelTo(
+      currentTripDestination(),
       engine,
       fuelTank,
-      pathFinder,
-      distance,
-      currentTripDestination(),
+      routeFinder,
       currentTripEventManager()
     );
 

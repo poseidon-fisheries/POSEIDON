@@ -36,7 +36,6 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
@@ -84,7 +83,7 @@ public class PathFinderFactory extends SimulationLevelFactory<GridPathFinder> {
     final var portCells = resolve(ports, scope)
       .get()
       .stream()
-      .map(Port::getCell)
+      .map(port -> bathymetricGrid.getModelGrid().toCell(port.getPoint()))
       .collect(toImmutableSet());
     return new CachingGridPathFinder(
       new FallbackGridPathfinder(
