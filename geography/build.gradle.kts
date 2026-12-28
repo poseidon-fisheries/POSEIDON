@@ -28,6 +28,7 @@ dependencies {
     testImplementation(testFixtures(project(":core")))
     api(project(":core"))
     implementation(project(":io"))
+    implementation(libs.caffeine)
     implementation(libs.gdx.ai)
     implementation(libs.gdx.core)
     api(libs.jts.core)
