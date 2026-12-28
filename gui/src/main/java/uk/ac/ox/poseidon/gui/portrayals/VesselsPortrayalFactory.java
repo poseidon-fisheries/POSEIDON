@@ -22,13 +22,22 @@
 
 package uk.ac.ox.poseidon.gui.portrayals;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-import static java.awt.Color.LIGHT_GRAY;
-import static sim.portrayal.simple.OrientedPortrayal2D.SHAPE_ARROW;
+import static java.awt.Color.BLACK;
+import static java.awt.Color.WHITE;
+import static java.awt.RenderingHints.KEY_ANTIALIASING;
+import static java.awt.RenderingHints.KEY_STROKE_CONTROL;
+import static java.awt.RenderingHints.VALUE_ANTIALIAS_ON;
+import static java.awt.RenderingHints.VALUE_STROKE_PURE;
+import static java.awt.geom.AffineTransform.getTranslateInstance;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
-import java.awt.Color;
+import java.awt.BasicStroke;
 import java.awt.Graphics2D;
+import java.awt.Shape;
+import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Path2D;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.AllArgsConstructor;
@@ -38,11 +47,8 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.field.continuous.Continuous2D;
 import sim.portrayal.DrawInfo2D;
-import sim.portrayal.Portrayal;
 import sim.portrayal.SimplePortrayal2D;
 import sim.portrayal.continuous.ContinuousPortrayal2D;
-import sim.portrayal.simple.OrientedPortrayal2D;
-import sim.portrayal.simple.OvalPortrayal2D;
 import sim.util.Bag;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
@@ -53,8 +59,9 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
  * A {@link SimulationLevelFactory} that portrays vessels from their
- * {@link Positions}: a moving vessel as an arrow pointing in its direction, and
- * a still vessel as a dot.
+ * {@link Positions}: a moving vessel as a triangle pointing in its direction,
+ * and a still vessel as a dot. Both are white with a black outline, so that
+ * they stand out on light and dark maps alike.
  */
 @Getter
 @ToString
@@ -64,9 +71,6 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
 public final class VesselsPortrayalFactory
   extends SimulationLevelFactory<ContinuousPortrayal2D>
 {
-
-  private static final double SCALE = 0.5;
-  private static final Color TRANSPARENT_COLOR = new Color(0, 0, 0, 0);
 
   private final Factory<
     ? super SimulationScope<Void>,
@@ -89,30 +93,6 @@ public final class VesselsPortrayalFactory
     private final Positions<Vessel> vesselPositions;
     private final Continuous2D field;
     private final Map<Object, Double> directionsInRadians = new HashMap<>();
-    private final SimplePortrayal2D stillVesselPortrayal = new OvalPortrayal2D(
-      LIGHT_GRAY,
-      SCALE
-    );
-    private final OrientedPortrayal2D movingVesselPortrayal =
-      new OrientedPortrayal2D(
-        new OvalPortrayal2D(TRANSPARENT_COLOR, SCALE),
-        0,
-        SCALE,
-        LIGHT_GRAY,
-        SHAPE_ARROW
-      ) {
-        @Override
-        public double getOrientation(
-          final Object object,
-          final DrawInfo2D info
-        ) {
-          return checkNotNull(
-            directionsInRadians.get(object),
-            "Vessel %s has no recorded direction.",
-            object
-          );
-        }
-      };
 
     VesselsPortrayal(final Positions<Vessel> vesselPositions) {
       this.vesselPositions = vesselPositions;
@@ -123,6 +103,7 @@ public final class VesselsPortrayalFactory
         modelGrid.getGridHeight()
       );
       setField(field);
+      setPortrayalForAll(new SingleVesselPortrayal());
     }
 
     @Override
@@ -140,13 +121,6 @@ public final class VesselsPortrayalFactory
       super.hitOrDraw(graphics, info, putInHere);
     }
 
-    @Override
-    public Portrayal getPortrayalForObject(final Object object) {
-      return directionsInRadians.containsKey(object)
-        ? movingVesselPortrayal
-        : stillVesselPortrayal;
-    }
-
     private void updateField() {
       field.clear();
       directionsInRadians.clear();
@@ -159,6 +133,98 @@ public final class VesselsPortrayalFactory
             directionsInRadians.put(vessel, directionInRadians)
           );
       });
+    }
+
+    /** Draws one vessel at a time, at a size that grows with zoom. */
+    private final class SingleVesselPortrayal extends SimplePortrayal2D {
+
+      private static final double TRIANGLE_LENGTH_IN_CELLS = 1.0;
+      private static final double TRIANGLE_WIDTH_IN_CELLS =
+        TRIANGLE_LENGTH_IN_CELLS / 2;
+      // Gives the dot the area of the triangle, so that neither looks bigger.
+      private static final double DOT_DIAMETER_IN_CELLS = Math.sqrt(
+        (2 * TRIANGLE_LENGTH_IN_CELLS * TRIANGLE_WIDTH_IN_CELLS) / Math.PI
+      );
+      private static final double CLICK_MARGIN_IN_PIXELS = 1;
+      private static final Stroke OUTLINE_STROKE = new BasicStroke(
+        1,
+        BasicStroke.CAP_ROUND,
+        BasicStroke.JOIN_ROUND
+      );
+
+      @Override
+      public void draw(
+        final Object object,
+        final Graphics2D graphics,
+        final DrawInfo2D info
+      ) {
+        final Shape vesselShape = vesselShape(object, info);
+        final Graphics2D smoothGraphics = (Graphics2D) graphics.create();
+        // At this size, a dot drawn without smoothing comes out square.
+        smoothGraphics.setRenderingHint(KEY_ANTIALIASING, VALUE_ANTIALIAS_ON);
+        smoothGraphics.setRenderingHint(KEY_STROKE_CONTROL, VALUE_STROKE_PURE);
+        smoothGraphics.setPaint(WHITE);
+        smoothGraphics.fill(vesselShape);
+        smoothGraphics.setPaint(BLACK);
+        smoothGraphics.setStroke(OUTLINE_STROKE);
+        smoothGraphics.draw(vesselShape);
+        smoothGraphics.dispose();
+      }
+
+      /**
+       * @return whether the vessel is drawn within a pixel of the clicked area,
+       *         as so small a mark is hard to click exactly
+       */
+      @Override
+      public boolean hitObject(final Object object, final DrawInfo2D range) {
+        return vesselShape(object, range).intersects(
+          range.clip.x - CLICK_MARGIN_IN_PIXELS,
+          range.clip.y - CLICK_MARGIN_IN_PIXELS,
+          range.clip.width + 2 * CLICK_MARGIN_IN_PIXELS,
+          range.clip.height + 2 * CLICK_MARGIN_IN_PIXELS
+        );
+      }
+
+      private Shape vesselShape(final Object vessel, final DrawInfo2D info) {
+        final double cellSizeInPixels = Math.min(
+          info.draw.width,
+          info.draw.height
+        );
+        final AffineTransform transform = getTranslateInstance(
+          info.draw.x,
+          info.draw.y
+        );
+        transform.scale(cellSizeInPixels, cellSizeInPixels);
+        final Double directionInRadians = directionsInRadians.get(vessel);
+        final Shape shapeInCells;
+        if (directionInRadians == null) {
+          shapeInCells = new Ellipse2D.Double(
+            -DOT_DIAMETER_IN_CELLS / 2,
+            -DOT_DIAMETER_IN_CELLS / 2,
+            DOT_DIAMETER_IN_CELLS,
+            DOT_DIAMETER_IN_CELLS
+          );
+        } else {
+          transform.rotate(directionInRadians);
+          shapeInCells = triangle();
+        }
+        return transform.createTransformedShape(shapeInCells);
+      }
+
+      private static Shape triangle() {
+        final Path2D triangle = new Path2D.Double();
+        triangle.moveTo(TRIANGLE_LENGTH_IN_CELLS / 2, 0);
+        triangle.lineTo(
+          -TRIANGLE_LENGTH_IN_CELLS / 2,
+          TRIANGLE_WIDTH_IN_CELLS / 2
+        );
+        triangle.lineTo(
+          -TRIANGLE_LENGTH_IN_CELLS / 2,
+          -TRIANGLE_WIDTH_IN_CELLS / 2
+        );
+        triangle.closePath();
+        return triangle;
+      }
     }
   }
 }
