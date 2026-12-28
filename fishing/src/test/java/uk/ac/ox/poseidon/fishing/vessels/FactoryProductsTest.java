@@ -40,9 +40,9 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.core.testing.FactoryProducts;
 import uk.ac.ox.poseidon.fishing.choices.EventRecorderFactory;
-import uk.ac.ox.poseidon.fishing.fuel.FuelStationGridFactory;
+import uk.ac.ox.poseidon.fishing.fuel.FuelStationsFactory;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarketFactory;
-import uk.ac.ox.poseidon.fishing.market.MarketGridFactory;
+import uk.ac.ox.poseidon.fishing.market.MarketsFactory;
 import uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory;
 import uk.ac.ox.poseidon.fishing.market.PriceFactory;
 import uk.ac.ox.poseidon.fishing.market.PriceUpdatesFromTableFactory;
@@ -77,11 +77,11 @@ final class FactoryProductsTest {
     // The minimum catch threshold must be positive, not a mock's 0.
     FixedBiomassProportionGearFactory.class,
     IndexedBiomassCatchabilityGearFactory.class,
-    // The grid is rejected for a mocked field with no width or height.
-    FuelStationGridFactory.class,
-    MarketGridFactory.class,
-    // The list is collected from a mocked grid's stream, which collects to
+    // The collection is constructed from a mocked list's stream, which returns
     // null.
+    FuelStationsFactory.class,
+    MarketsFactory.class,
+    // The list is collected from a mocked Markets' stream, which returns null.
     PriceUpdatesFromTableFactory.class,
     UniformMarketPricesFactory.class
   );

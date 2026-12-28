@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
@@ -60,10 +60,7 @@ public class LandCatchesFactory extends TaskFactory<LandCatches> {
     ? super Void,
     Duration
   > duration;
-  private final Factory<
-    ? super AgentScope<Vessel>,
-    ? extends MarketGrid
-  > marketGrid;
+  private final Factory<? super AgentScope<Vessel>, ? extends Markets> markets;
 
   @Override
   protected LandCatches newInstance(final AgentScope<Vessel> scope) {
@@ -71,7 +68,7 @@ public class LandCatchesFactory extends TaskFactory<LandCatches> {
       resolve(hold, scope),
       resolve(duration, scope).get(),
       resolve(clock(), scope).get(),
-      resolve(marketGrid, scope).get()
+      resolve(markets, scope).get()
     );
   }
 }

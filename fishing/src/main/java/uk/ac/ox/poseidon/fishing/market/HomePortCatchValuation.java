@@ -47,18 +47,17 @@ public class HomePortCatchValuation implements Valuation<Bucket> {
   // The vessel's home port, read when a comparison begins.
   private final Supplier<? extends Port> homePort;
   private final Supplier<? extends CatchCategoriser> catchCategoriser;
-  private final MarketGrid marketGrid;
+  private final Markets markets;
 
   /**
    * @return what a catch would sell for at the vessel's home port now, for one
    *         comparison only; model state must not change during it
    * @throws IllegalStateException if the vessel has no modelled home port, or
-   *                               its home port does not have exactly one
-   *                               market
+   *                               its home port has no market
    */
   @Override
   public ToDoubleFunction<Bucket> forCurrentCircumstances() {
-    final Market market = marketGrid.getMarket(homePort.get());
+    final Market market = markets.marketAt(homePort.get());
     return bucket ->
       market.quote(bucket, catchCategoriser.get()).getAmount().doubleValue();
   }

@@ -24,8 +24,8 @@
  * Fuel stations: {@link uk.ac.ox.poseidon.fishing.fuel.FuelStation} sells fuel
  * at a per-litre price and pump rate, broadcasting a
  * {@link uk.ac.ox.poseidon.fishing.fuel.FuelStation.Purchase} on each refill;
- * {@link uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid} locates stations
- * spatially. See {@link uk.ac.ox.poseidon.fishing.fuel.Factories} for the entry
+ * {@link uk.ac.ox.poseidon.fishing.fuel.FuelStations} holds a run's stations
+ * by port. See {@link uk.ac.ox.poseidon.fishing.fuel.Factories} for the entry
  * points.
  */
 package uk.ac.ox.poseidon.fishing.fuel;

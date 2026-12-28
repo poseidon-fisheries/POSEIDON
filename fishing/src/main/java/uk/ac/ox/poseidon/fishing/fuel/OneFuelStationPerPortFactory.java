@@ -40,9 +40,9 @@ import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
- * A {@link SimulationLevelFactory} creating one {@link FuelStation} per port in
- * {@code ports}, all sharing the same price per litre, which each station
- * reads for itself, and the same pump rate. Built via
+ * A {@link SimulationLevelFactory} creating {@link FuelStations} with one
+ * {@link FuelStation} per port in {@code ports}, all sharing the same price per
+ * litre, which each station reads for itself, and the same pump rate. Built via
  * {@link Factories#oneFuelStationPerPort}.
  */
 @Getter
@@ -51,7 +51,7 @@ import uk.ac.ox.poseidon.geography.ports.Ports;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class OneFuelStationPerPortFactory
-  extends SimulationLevelFactory<List<FuelStation>>
+  extends SimulationLevelFactory<FuelStations>
 {
 
   private final Factory<? super SimulationScope<Void>, ? extends Ports> ports;
@@ -67,7 +67,7 @@ public class OneFuelStationPerPortFactory
   > eventPublisher;
 
   @Override
-  protected List<FuelStation> newInstance(final SimulationScope<Void> scope) {
+  protected FuelStations newInstance(final SimulationScope<Void> scope) {
     final EventPublisher eventPublisher = resolve(
       this.eventPublisher,
       scope
@@ -76,7 +76,7 @@ public class OneFuelStationPerPortFactory
       scope,
       this.pricePerLitre
     );
-    return resolve(ports, scope)
+    final List<FuelStation> fuelStations = resolve(ports, scope)
       .get()
       .stream()
       .map(port ->
@@ -89,5 +89,6 @@ public class OneFuelStationPerPortFactory
         )
       )
       .toList();
+    return new FuelStations(fuelStations);
   }
 }

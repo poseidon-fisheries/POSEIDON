@@ -29,7 +29,7 @@ import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStation;
-import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
+import uk.ac.ox.poseidon.fishing.fuel.FuelStations;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTripTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
@@ -43,15 +43,15 @@ import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 public class Refuel extends ExtendedTripTask {
 
   private final @NonNull Supplier<? extends FuelTank> fuelTank;
-  private final @NonNull FuelStationGrid fuelStationGrid;
+  private final @NonNull FuelStations fuelStations;
   private Duration duration;
 
   /**
    * Buys fuel from the station of the port the vessel is docked at, charging
    * its price to the trip account and recording its duration.
    *
-   * @throws IllegalStateException if the vessel is not docked, or its port
-   *                               does not have exactly one station
+   * @throws IllegalStateException if the vessel is not docked, or its port has
+   *                               no fuel station
    */
   @Override
   public void start() {
@@ -64,9 +64,9 @@ public class Refuel extends ExtendedTripTask {
   }
 
   /**
-   * @return the one fuel station of the port the vessel is docked at
-   * @throws IllegalStateException if the vessel is not docked, or its port
-   *                               does not have exactly one station
+   * @return the fuel station of the port the vessel is docked at
+   * @throws IllegalStateException if the vessel is not docked, or its port has
+   *                               no fuel station
    */
   private FuelStation fuelStationFor(final Vessel vessel) {
     checkState(
@@ -74,7 +74,7 @@ public class Refuel extends ExtendedTripTask {
       "Vessel %s is refuelling while not docked.",
       vessel.getId()
     );
-    return fuelStationGrid.getFuelStation(vessel.getPortDockedAt());
+    return fuelStations.fuelStationAt(vessel.getPortDockedAt());
   }
 
   /** @return the purchase's duration, computed at {@link #start()} */

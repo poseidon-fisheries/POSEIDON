@@ -34,7 +34,6 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.uniformMarketPrices;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,8 +46,6 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
-import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class InitialPricesFactoryTest {
@@ -87,17 +84,11 @@ class InitialPricesFactoryTest {
   void appliesUniformPricesWhenBuilt() {
     final BiomassMarket m1 = market("M1");
     final BiomassMarket m2 = market("M2");
-    final ModelGrid modelGrid = mock(ModelGrid.class);
-    when(modelGrid.getGridWidth()).thenReturn(2);
-    when(modelGrid.getGridHeight()).thenReturn(1);
-    final MarketGrid marketGrid = new ImmutableMarketGrid(
-      modelGrid,
-      Map.of(m1, new Cell(0, 0), m2, new Cell(1, 0))
-    );
+    final Markets markets = new Markets(List.of(m1, m2));
 
     final List<MarketPrice> applied = resolve(
       initialPrices(
-        uniformMarketPrices(globally(marketGrid), globally(List.of(entry(3.0))))
+        uniformMarketPrices(globally(markets), globally(List.of(entry(3.0))))
       ),
       scope()
     ).get();

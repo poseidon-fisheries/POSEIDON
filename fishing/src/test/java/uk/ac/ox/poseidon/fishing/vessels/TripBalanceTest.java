@@ -77,8 +77,8 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.choices.ProfitPerHour;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStation;
-import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.fuel.FuelStations;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.market.Price;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.Fishing;
@@ -192,8 +192,8 @@ class TripBalanceTest {
       new Price(Money.of(CurrencyUnit.EUR, 5), KILOGRAM),
       START
     );
-    final MarketGrid markets = mock(MarketGrid.class);
-    when(markets.getMarket(port)).thenReturn(market);
+    final Markets markets = mock(Markets.class);
+    when(markets.marketAt(port)).thenReturn(market);
     final var station = new FuelStation(
       port,
       "fuel",
@@ -201,8 +201,8 @@ class TripBalanceTest {
       _ -> Money.of(CurrencyUnit.EUR, 2),
       46
     );
-    final FuelStationGrid stations = mock(FuelStationGrid.class);
-    when(stations.getFuelStation(port)).thenReturn(station);
+    final FuelStations stations = mock(FuelStations.class);
+    when(stations.fuelStationAt(port)).thenReturn(station);
     final List<Sale> sales = new ArrayList<>();
     final List<FuelStation.Purchase> purchases = new ArrayList<>();
     final List<FishingTripEndEvent> completed = new ArrayList<>();

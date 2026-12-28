@@ -40,9 +40,9 @@ import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
- * A {@link SimulationLevelFactory} that builds one {@link BiomassMarket} per
- * port in {@link #ports}, without prices, all trading in the currency whose
- * code is {@link #currencyCode}, built via
+ * A {@link SimulationLevelFactory} that builds {@link Markets} with one
+ * {@link BiomassMarket} per port in {@link #ports}, without prices, all trading
+ * in the currency whose code is {@link #currencyCode}, built via
  * {@link Factories#oneBiomassMarketPerPort}.
  */
 @Getter
@@ -51,7 +51,7 @@ import uk.ac.ox.poseidon.geography.ports.Ports;
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class OneBiomassMarketPerPortFactory
-  extends SimulationLevelFactory<List<BiomassMarket>>
+  extends SimulationLevelFactory<Markets>
 {
 
   private final Factory<? super SimulationScope<?>, ? extends Ports> ports;
@@ -62,14 +62,14 @@ public class OneBiomassMarketPerPortFactory
   > eventPublisher;
 
   @Override
-  protected List<BiomassMarket> newInstance(final SimulationScope<Void> scope) {
+  protected Markets newInstance(final SimulationScope<Void> scope) {
     checkNotNull(currencyCode, "currencyCode must not be null");
     final CurrencyUnit currencyUnit = CurrencyUnit.of(currencyCode);
     final EventPublisher eventPublisher = resolve(
       this.eventPublisher,
       scope
     ).get();
-    return resolve(ports, scope)
+    final List<BiomassMarket> markets = resolve(ports, scope)
       .get()
       .stream()
       .map(port -> {
@@ -83,5 +83,6 @@ public class OneBiomassMarketPerPortFactory
         );
       })
       .toList();
+    return new Markets(markets);
   }
 }

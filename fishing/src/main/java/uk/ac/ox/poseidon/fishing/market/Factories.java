@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
+import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
@@ -37,11 +38,10 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 
-/** Factories for markets, prices, and the grid that places markets in space. */
+/** Factories for markets and their prices. */
 @SuppressWarnings("varargs")
 public final class Factories {
 
@@ -82,7 +82,7 @@ public final class Factories {
    * @param catchCategoriser sorts the catch before pricing; give it the same
    *                         source as the vessel's hold, so that both sort the
    *                         catch the same way
-   * @param marketGrid       the markets whose prices value the catch, by port
+   * @param markets          the markets whose prices value the catch, by port
    * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link HomePortCatchValuation}
    * @see HomePortCatchValuation
@@ -92,9 +92,9 @@ public final class Factories {
       ? super AgentScope<Vessel>,
       ? extends CatchCategoriser
     > catchCategoriser,
-    final Factory<? super AgentScope<Vessel>, ? extends MarketGrid> marketGrid
+    final Factory<? super AgentScope<Vessel>, ? extends Markets> markets
   ) {
-    return new HomePortCatchValuationFactory(catchCategoriser, marketGrid);
+    return new HomePortCatchValuationFactory(catchCategoriser, markets);
   }
 
   /**
@@ -114,22 +114,15 @@ public final class Factories {
   }
 
   /**
-   * @param modelGrid the grid the markets are placed on
-   * @param ports the ports the markets may be placed at
-   * @param markets  the markets to place
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
-   *         {@link ImmutableMarketGrid}
-   * @see MarketGridFactory
+   * @param markets the markets the scenario specifies, in their given order
+   * @return a {@link SimulationLevelFactory} for the run's {@link Markets}
+   * @see Markets
    */
-  public static MarketGridFactory marketGrid(
-    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
-    final Factory<? super SimulationScope<Void>, ? extends Ports> ports,
-    final Factory<
-      ? super SimulationScope<Void>,
-      ? extends List<? extends Market>
-    > markets
+  @SafeVarargs
+  public static MarketsFactory markets(
+    final Factory<? super SimulationScope<Void>, ? extends Market>... markets
   ) {
-    return new MarketGridFactory(modelGrid, ports, markets);
+    return new MarketsFactory(listOf(markets));
   }
 
   /**
@@ -147,7 +140,7 @@ public final class Factories {
   }
 
   /**
-   * @param marketGrid   the markets the prices apply to
+   * @param markets      the markets the prices apply to
    * @param priceEntries the (category, species) prices, the same at every
    *                     market
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for one
@@ -155,17 +148,17 @@ public final class Factories {
    * @see UniformMarketPricesFactory
    */
   public static <S extends Scope> UniformMarketPricesFactory<S> uniformMarketPrices(
-    final Factory<? super S, ? extends MarketGrid> marketGrid,
+    final Factory<? super S, ? extends Markets> markets,
     final Factory<? super S, ? extends List<PriceEntry>> priceEntries
   ) {
-    return new UniformMarketPricesFactory<>(marketGrid, priceEntries);
+    return new UniformMarketPricesFactory<>(markets, priceEntries);
   }
 
   /**
-   * @param ports     the ports to build one market per
+   * @param ports        the ports to build one market per
    * @param currencyCode the code of the currency every market trades in
-   * @return a {@link SimulationLevelFactory} for a list of
-   *         {@link BiomassMarket}s, one per port, without prices
+   * @return a {@link SimulationLevelFactory} for {@link Markets} with one
+   *         {@link BiomassMarket} per port, without prices
    * @see OneBiomassMarketPerPortFactory
    */
   public static OneBiomassMarketPerPortFactory oneBiomassMarketPerPort(
@@ -188,7 +181,7 @@ public final class Factories {
    * @param priceColumn           column giving each row's price amount
    * @param currencyColumn        column giving each row's currency code
    * @param measurementUnitColumn column giving each row's unit of mass
-   * @param marketGrid            the markets whose prices the table updates
+   * @param markets               the markets whose prices the table updates
    * @param species               the species to match row species codes against
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for the
    *         table's price updates, each dated at its row's date
@@ -203,7 +196,7 @@ public final class Factories {
     final String priceColumn,
     final String currencyColumn,
     final String measurementUnitColumn,
-    final Factory<? super S, ? extends MarketGrid> marketGrid,
+    final Factory<? super S, ? extends Markets> markets,
     final Factory<? super S, ? extends Iterable<? extends Species>> species
   ) {
     return new PriceUpdatesFromTableFactory<>(
@@ -215,7 +208,7 @@ public final class Factories {
       priceColumn,
       currencyColumn,
       measurementUnitColumn,
-      marketGrid,
+      markets,
       species
     );
   }

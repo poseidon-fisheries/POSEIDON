@@ -42,8 +42,6 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 
@@ -53,18 +51,17 @@ final class MarketFactoriesTest {
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final EventManager eventManager = mock(EventManager.class);
   private final Ports ports = mock(Ports.class);
-  private final Port portA = port("A", new Cell(1, 2));
-  private final Port portB = port("B", new Cell(3, 4));
+  private final Port portA = port("A");
+  private final Port portB = port("B");
 
   @BeforeEach
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
   }
 
-  private Port port(final String code, final Cell cell) {
+  private Port port(final String code) {
     final Port port = mock(Port.class);
     when(port.getCode()).thenReturn(code);
-    when(port.getCell(ports)).thenReturn(cell);
     return port;
   }
 
@@ -72,7 +69,7 @@ final class MarketFactoriesTest {
   void createsOneBiomassMarketPerPortInTheGivenCurrency() {
     when(ports.stream()).thenReturn(Stream.of(portA, portB));
 
-    final List<BiomassMarket> markets = resolve(
+    final Markets markets = resolve(
       new OneBiomassMarketPerPortFactory(
         globally(ports),
         "EUR",
@@ -81,10 +78,11 @@ final class MarketFactoriesTest {
       scope
     ).get();
 
-    assertThat(markets)
-      .extracting(BiomassMarket::getPort, BiomassMarket::getCode)
+    assertThat(markets.stream())
+      .extracting(Market::getPort, Market::getCode)
       .containsExactly(tuple(portA, "A"), tuple(portB, "B"));
-    assertThat(markets)
+    assertThat(markets.stream())
+      .map(BiomassMarket.class::cast)
       .extracting(BiomassMarket::getCurrencyUnit)
       .containsOnly(CurrencyUnit.EUR);
   }
@@ -92,7 +90,7 @@ final class MarketFactoriesTest {
   @Test
   void numbersEachMarketsSalesUnderItsPortsCodeWithItsOwnCounter() {
     when(ports.stream()).thenReturn(Stream.of(portA, portB));
-    final List<BiomassMarket> markets = resolve(
+    final Markets markets = resolve(
       new OneBiomassMarketPerPortFactory(
         globally(ports),
         "EUR",
@@ -100,8 +98,8 @@ final class MarketFactoriesTest {
       ),
       scope
     ).get();
-    final BiomassMarket marketA = markets.get(0);
-    final BiomassMarket marketB = markets.get(1);
+    final BiomassMarket marketA = (BiomassMarket) markets.marketAt(portA);
+    final BiomassMarket marketB = (BiomassMarket) markets.marketAt(portB);
 
     assertThat(
       List.of(saleId(marketA), saleId(marketB), saleId(marketA))
@@ -121,24 +119,16 @@ final class MarketFactoriesTest {
   }
 
   @Test
-  void placesEachMarketAtItsPortsCell() {
-    final ModelGrid modelGrid = mock(ModelGrid.class);
-    when(modelGrid.getGridWidth()).thenReturn(10);
-    when(modelGrid.getGridHeight()).thenReturn(10);
-    final Market marketA = MarketGridTest.market(portA);
-    final Market marketB = MarketGridTest.market(portB);
+  void buildsMarketsInOrder() {
+    final Market marketA = MarketsTest.market(portA, "A");
+    final Market marketB = MarketsTest.market(portB, "B");
 
-    final MarketGrid grid = resolve(
-      new MarketGridFactory(
-        globally(modelGrid),
-        globally(ports),
-        globally(List.of(marketA, marketB))
-      ),
+    final Markets markets = resolve(
+      new MarketsFactory(globally(List.of(marketA, marketB))),
       scope
     ).get();
 
-    assertThat(grid.getCell(marketA)).isEqualTo(new Cell(1, 2));
-    assertThat(grid.getCell(marketB)).isEqualTo(new Cell(3, 4));
-    assertThat(grid.getMarket(portB)).isSameAs(marketB);
+    assertThat(markets.stream()).containsExactly(marketA, marketB);
+    assertThat(markets.marketAt(portB)).isSameAs(marketB);
   }
 }

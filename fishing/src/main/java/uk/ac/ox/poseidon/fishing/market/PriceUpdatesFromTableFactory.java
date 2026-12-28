@@ -57,11 +57,11 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 
 /**
  * Turns every row of a price table into a {@link PriceUpdate} on the
- * {@link BiomassMarket} of {@link #marketGrid} whose code the row names, dated
+ * {@link BiomassMarket} of {@link #markets} whose code the row names, dated
  * at the row's date. Nothing is scheduled here: pass the result to
  * {@link uk.ac.ox.poseidon.core.schedule.Factories#scheduledByDateTime(Factory)}
  * for prices to change over time as the table dictates. The markets must
- * already exist: a row naming a market code not found in {@link #marketGrid} is
+ * already exist: a row naming a market code not found in {@link #markets} is
  * an error, as is a row whose species code matches none of {@link #species}. A
  * species code that matches only species with life stages gets a generic,
  * life-stage-less {@link Species} created on the fly, since markets commonly
@@ -88,7 +88,7 @@ public class PriceUpdatesFromTableFactory<S extends Scope> extends DerivedLevelF
   private final String currencyColumn;
   private final String measurementUnitColumn;
 
-  private final Factory<? super S, ? extends MarketGrid> marketGrid;
+  private final Factory<? super S, ? extends Markets> markets;
   private final Factory<
     ? super S,
     ? extends Iterable<? extends Species>
@@ -107,12 +107,7 @@ public class PriceUpdatesFromTableFactory<S extends Scope> extends DerivedLevelF
       .map(Species::getCode)
       .collect(toSet());
 
-    final Map<String, BiomassMarket> marketsByCode = resolve(marketGrid, scope)
-      .get()
-      .stream()
-      .filter(BiomassMarket.class::isInstance)
-      .map(BiomassMarket.class::cast)
-      .collect(toMap(BiomassMarket::getCode, identity()));
+    final Markets markets = resolve(this.markets, scope).get();
     final Map<String, CatchCategory> catchCategories = new HashMap<>();
 
     return resolve(data, scope)
@@ -120,10 +115,14 @@ public class PriceUpdatesFromTableFactory<S extends Scope> extends DerivedLevelF
       .stream()
       .map(row -> {
         final String marketCode = row.getString(marketCodeColumn);
-        final BiomassMarket biomassMarket = marketsByCode.get(marketCode);
-        if (biomassMarket == null) {
+        final Market market = markets
+          .marketWithCode(marketCode)
+          .orElseThrow(() ->
+            new RuntimeException("Market " + marketCode + " not found.")
+          );
+        if (!(market instanceof final BiomassMarket biomassMarket)) {
           throw new RuntimeException(
-            "Market " + marketCode + " not found in market grid."
+            "Market " + marketCode + " is not a biomass market."
           );
         }
         final String speciesCode = row.getString(speciesCodeColumn);

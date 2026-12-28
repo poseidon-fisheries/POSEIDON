@@ -36,7 +36,7 @@ import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStation;
-import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
+import uk.ac.ox.poseidon.fishing.fuel.FuelStations;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
@@ -59,11 +59,9 @@ class RefuelTest {
     );
   }
 
-  private Refuel refuelAt(
-    final Vessel vessel,
-    final FuelStationGrid fuelStationGrid
-  ) throws Exception {
-    final Refuel refuel = new Refuel(travelTasks::fuelTank, fuelStationGrid);
+  private Refuel refuelAt(final Vessel vessel, final FuelStations fuelStations)
+    throws Exception {
+    final Refuel refuel = new Refuel(travelTasks::fuelTank, fuelStations);
     setTaskObject(refuel, vessel);
     return refuel;
   }
@@ -79,22 +77,22 @@ class RefuelTest {
   void buysFromTheStationOfThePortItIsDockedAt() throws Exception {
     final Port port = mock(Port.class);
     final EventManager eventManager = mock(EventManager.class);
-    final FuelStationGrid fuelStationGrid = mock(FuelStationGrid.class);
-    when(fuelStationGrid.getFuelStation(port)).thenReturn(
+    final FuelStations fuelStations = mock(FuelStations.class);
+    when(fuelStations.fuelStationAt(port)).thenReturn(
       station(port, eventManager)
     );
 
-    refuelAt(vesselDockedAt(port), fuelStationGrid).start();
+    refuelAt(vesselDockedAt(port), fuelStations).start();
 
     verify(eventManager).broadcast(any(FuelStation.Purchase.class));
   }
 
   @Test
   void aVesselNotDockedIsRejected() throws Exception {
-    final FuelStationGrid fuelStationGrid = mock(FuelStationGrid.class);
-    final Refuel refuel = refuelAt(vesselCruisingAtTenKph(), fuelStationGrid);
+    final FuelStations fuelStations = mock(FuelStations.class);
+    final Refuel refuel = refuelAt(vesselCruisingAtTenKph(), fuelStations);
 
     assertThatIllegalStateException().isThrownBy(refuel::start);
-    verify(fuelStationGrid, never()).getFuelStation(any());
+    verify(fuelStations, never()).fuelStationAt(any());
   }
 }

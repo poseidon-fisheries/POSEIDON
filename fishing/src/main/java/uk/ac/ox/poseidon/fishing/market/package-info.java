@@ -24,8 +24,8 @@
  * Where a vessel sells its catch:
  * {@link uk.ac.ox.poseidon.fishing.market.Market}s (concretely
  * {@link uk.ac.ox.poseidon.fishing.market.BiomassMarket}) priced per (catch
- * category, species), placed in space via
- * {@link uk.ac.ox.poseidon.fishing.market.MarketGrid}, and the
+ * category, species), held by
+ * {@link uk.ac.ox.poseidon.fishing.market.Markets}, and the
  * {@link uk.ac.ox.poseidon.fishing.market.Sale} record each sale produces. See
  * {@link uk.ac.ox.poseidon.fishing.market.Factories} for the entry points.
  */

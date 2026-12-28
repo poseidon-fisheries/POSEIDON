@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 /**
@@ -62,7 +62,7 @@ class VesselComponentWiringTest {
           return vesselHold;
         }),
         constant(globally(Duration.ZERO)),
-        globally(mock(MarketGrid.class))
+        globally(mock(Markets.class))
       )
     );
     final var simulation = Scenario.builder()

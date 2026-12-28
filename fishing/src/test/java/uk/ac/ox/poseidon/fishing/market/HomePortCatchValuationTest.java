@@ -34,11 +34,11 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.catches.Factories.catchCategory;
 import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategoriser;
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
-import static uk.ac.ox.poseidon.fishing.market.MarketGridTest.market;
-import static uk.ac.ox.poseidon.fishing.market.MarketGridTest.marketGrid;
+import static uk.ac.ox.poseidon.fishing.market.MarketsTest.market;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -98,8 +98,8 @@ class HomePortCatchValuationTest {
   }
 
   @Test
-  void valuesTheCatchAtTheHomePortsMarketWhenAnotherPortSharesItsCell() {
-    final Market otherMarket = market(mock(Port.class));
+  void valuesTheCatchAtTheHomePortsMarketWhenAnotherPortIsPresent() {
+    final Market otherMarket = market(mock(Port.class), "OTHER");
     valuation = valuationOver(market, otherMarket);
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     assertThat(
@@ -238,7 +238,7 @@ class HomePortCatchValuationTest {
         entry("OTB", uniformCatchCategoriser(catchCategory("Fresh"))),
         entry("PS", uniformCatchCategoriser(catchCategory("Bait")))
       ),
-      globally(marketGrid(market))
+      globally(new Markets(List.of(market)))
     );
     final var scope = scopeOf(vessel);
     final var trawlValuation = resolve(factory, scope).get();
@@ -274,24 +274,7 @@ class HomePortCatchValuationTest {
 
   @Test
   void throwsWithoutAMarketForTheHomePort() {
-    valuation = valuationOver(market(mock(Port.class)));
-    assertThatThrownBy(() ->
-      valuation
-        .forCurrentCircumstances()
-        .applyAsDouble(Bucket.of(pricedSpecies, 10.0))
-    ).isInstanceOf(IllegalStateException.class);
-  }
-
-  @Test
-  void throwsWithMoreThanOneMarketForTheHomePort() {
-    final BiomassMarket otherMarket = new BiomassMarket(
-      homePort,
-      "N",
-      CurrencyUnit.EUR,
-      new IdSequence("N"),
-      mock(EventManager.class)
-    );
-    valuation = valuationOver(market, otherMarket);
+    valuation = valuationOver(market(mock(Port.class), "OTHER"));
     assertThatThrownBy(() ->
       valuation
         .forCurrentCircumstances()
@@ -321,7 +304,7 @@ class HomePortCatchValuationTest {
     return new HomePortCatchValuation(
       () -> new HomePort().apply(sellingVessel, null),
       () -> catchCategoriser,
-      marketGrid(markets)
+      new Markets(List.of(markets))
     );
   }
 

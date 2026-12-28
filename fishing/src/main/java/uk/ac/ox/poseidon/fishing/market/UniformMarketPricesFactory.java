@@ -37,7 +37,7 @@ import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * A {@link DerivedLevelFactory} for the same {@link MarketPrice}s at every
- * {@link BiomassMarket} of {@link #marketGrid}: one per market and entry in
+ * {@link BiomassMarket} of {@link #markets}: one per market and entry in
  * {@link #priceEntries}. Built via {@link Factories#uniformMarketPrices}.
  */
 @Getter
@@ -50,7 +50,7 @@ public class UniformMarketPricesFactory<S extends Scope> extends DerivedLevelFac
   List<MarketPrice>
 > {
 
-  private final Factory<? super S, ? extends MarketGrid> marketGrid;
+  private final Factory<? super S, ? extends Markets> markets;
   private final Factory<? super S, ? extends List<PriceEntry>> priceEntries;
 
   @Override
@@ -59,7 +59,7 @@ public class UniformMarketPricesFactory<S extends Scope> extends DerivedLevelFac
       this.priceEntries,
       scope
     ).get();
-    return resolve(marketGrid, scope)
+    return resolve(markets, scope)
       .get()
       .stream()
       .filter(BiomassMarket.class::isInstance)

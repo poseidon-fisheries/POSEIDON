@@ -53,7 +53,7 @@ import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarketFactory;
 import uk.ac.ox.poseidon.fishing.market.Market;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.market.Price;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
@@ -82,14 +82,14 @@ class LandCatchesTest {
   private final Port otherPort = mock(Port.class);
   private final Market homePortMarket = mock(Market.class);
   private final Market otherPortMarket = mock(Market.class);
-  private final MarketGrid marketGrid = mock(MarketGrid.class);
+  private final Markets markets = mock(Markets.class);
   private final Vessel vessel = mock(Vessel.class);
   private final Trip trip = mock(Trip.class);
   private final LandCatches landCatches = new LandCatches(
     () -> hold,
     (vessel, _) -> Duration.ZERO,
     () -> DATE_TIME,
-    marketGrid
+    markets
   );
 
   @BeforeEach
@@ -115,7 +115,7 @@ class LandCatchesTest {
 
   @Test
   void sellsAtTheMarketOfThePortItIsDockedAt() {
-    when(marketGrid.getMarket(homePort)).thenReturn(homePortMarket);
+    when(markets.marketAt(homePort)).thenReturn(homePortMarket);
 
     landCatches.complete();
 
@@ -125,8 +125,8 @@ class LandCatchesTest {
   @Test
   void sellsAwayFromItsHomePortAtThePortItIsDockedAt() {
     when(vessel.getPortDockedAt()).thenReturn(otherPort);
-    when(marketGrid.getMarket(homePort)).thenReturn(homePortMarket);
-    when(marketGrid.getMarket(otherPort)).thenReturn(otherPortMarket);
+    when(markets.marketAt(homePort)).thenReturn(homePortMarket);
+    when(markets.marketAt(otherPort)).thenReturn(otherPortMarket);
 
     landCatches.complete();
 
@@ -137,7 +137,7 @@ class LandCatchesTest {
   @Test
   void throwsWhenTheVesselIsNotDocked() {
     when(vessel.isDocked()).thenReturn(false);
-    when(marketGrid.getMarket(homePort)).thenReturn(homePortMarket);
+    when(markets.marketAt(homePort)).thenReturn(homePortMarket);
 
     assertThatThrownBy(landCatches::complete).isInstanceOf(
       IllegalStateException.class
@@ -158,7 +158,7 @@ class LandCatchesTest {
       ),
       SimulationScope.of(simulation)
     ).get();
-    when(marketGrid.getMarket(homePort)).thenReturn(market);
+    when(markets.marketAt(homePort)).thenReturn(market);
     final CatchCategory category = new CatchCategory("C");
     final Species pricedSpecies = new Species("S1", null, null);
     final Species unpricedSpecies = new Species("S2", null, null);

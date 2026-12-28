@@ -10,8 +10,8 @@ writing factories and scenarios are in `architecture.md`.
 or the global factory according to the factory's level, and each holds one
 `Components`; a global factory's own is locked, since simulations may reach it
 at once. The same factory object given to several inputs shares its component at
-that level: one hold per vessel, one market grid per simulation. A reporter is
-never a vessel's: one serves every vessel of a run, or every run when none of
+that level: one hold per vessel, one set of markets per simulation. A reporter
+is never a vessel's: one serves every vessel of a run, or every run when none of
 its inputs is a run's. A copy made by derivation builds its own, so two things
 take two variables. A variable given to a factory means its owner's component,
 or, in a reporter, that of the vessel the reporter is asked about (see "Vessel

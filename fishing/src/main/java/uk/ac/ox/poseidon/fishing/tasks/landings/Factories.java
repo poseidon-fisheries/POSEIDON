@@ -30,7 +30,7 @@ import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
@@ -43,9 +43,9 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param hold       the hold whose catch is landed
-   * @param duration   how long landing takes, read for the vessel
-   * @param marketGrid the markets the catch is sold to, by port
+   * @param hold     the hold whose catch is landed
+   * @param duration how long landing takes, read for the vessel
+   * @param markets  the markets the catch is sold to, by port
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a
    *         {@link LandCatches}
    * @see LandCatchesFactory
@@ -53,15 +53,15 @@ public final class Factories {
   public static LandCatchesFactory landCatches(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
     final ReporterFactory<? super Vessel, ? super Void, Duration> duration,
-    final Factory<? super AgentScope<Vessel>, ? extends MarketGrid> marketGrid
+    final Factory<? super AgentScope<Vessel>, ? extends Markets> markets
   ) {
-    return new LandCatchesFactory(hold, duration, marketGrid);
+    return new LandCatchesFactory(hold, duration, markets);
   }
 
   /**
-   * @param hold       the hold whose catch is landed
-   * @param duration   how long landing takes
-   * @param marketGrid the markets the catch is sold to, by port
+   * @param hold     the hold whose catch is landed
+   * @param duration how long landing takes
+   * @param markets  the markets the catch is sold to, by port
    * @return the same as
    *         {@link #landCatches(ComponentSource, ReporterFactory, Factory)}, over
    *         a constant {@code duration}
@@ -69,8 +69,8 @@ public final class Factories {
   public static LandCatchesFactory landCatches(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
     final Factory<? super SimulationScope<?>, ? extends Duration> duration,
-    final Factory<? super AgentScope<Vessel>, ? extends MarketGrid> marketGrid
+    final Factory<? super AgentScope<Vessel>, ? extends Markets> markets
   ) {
-    return landCatches(hold, constant(duration), marketGrid);
+    return landCatches(hold, constant(duration), markets);
   }
 }

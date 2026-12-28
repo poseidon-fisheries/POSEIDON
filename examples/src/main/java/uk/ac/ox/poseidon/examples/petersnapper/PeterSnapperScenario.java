@@ -54,7 +54,6 @@ import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.uniformDis
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
 import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
-import static uk.ac.ox.poseidon.fishing.fuel.Factories.fuelStationGrid;
 import static uk.ac.ox.poseidon.fishing.fuel.Factories.oneFuelStationPerPort;
 import static uk.ac.ox.poseidon.fishing.market.Factories.*;
 import static uk.ac.ox.poseidon.fishing.money.Factories.money;
@@ -282,15 +281,11 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     final var ports = ports(benoa, kupang);
 
     final var catchCategory = uncategorisedCatchCategory();
-    final var marketGrid = marketGrid(
-      modelGrid,
-      ports,
-      oneBiomassMarketPerPort(ports, CURRENCY_CODE)
-    );
+    final var markets = oneBiomassMarketPerPort(ports, CURRENCY_CODE);
 
     final var initialPrices = initialPrices(
       uniformMarketPrices(
-        marketGrid,
+        markets,
         listOf(
           priceEntry(
             catchCategory,
@@ -301,10 +296,10 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       )
     );
 
-    final var fuelStationGrid = fuelStationGrid(
-      modelGrid,
+    final var fuelStations = oneFuelStationPerPort(
       ports,
-      oneFuelStationPerPort(ports, money(10_000, CURRENCY_CODE), 200)
+      money(10_000, CURRENCY_CODE),
+      200
     );
 
     final var vesselField = vesselField(modelGrid);
@@ -440,8 +435,8 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
           setDestinationToOrigin(),
           travelToTripDestination,
           dockAtDestination(),
-          landCatches(hold, hours(1), marketGrid),
-          refuel(fuelTank, fuelStationGrid)
+          landCatches(hold, hours(1), markets),
+          refuel(fuelTank, fuelStations)
         )
       ),
       waitFor(hours(1))
@@ -473,7 +468,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       .component("biomassDiffuser", biomassDiffuser)
       .component("biomassGrower", biomassGrower)
       .component("ports", ports)
-      .component("marketGrid", marketGrid)
+      .component("markets", markets)
       .component("initialPrices", initialPrices)
       .component("gearProportion", gearProportion)
       .component("vesselField", vesselField)

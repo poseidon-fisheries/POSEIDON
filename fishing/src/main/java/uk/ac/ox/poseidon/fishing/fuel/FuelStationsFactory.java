@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2024-2026, University of Oxford.
+ * Copyright (c) 2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -20,54 +20,38 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.gui.portrayals;
+package uk.ac.ox.poseidon.fishing.fuel;
 
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import sim.portrayal.grid.SparseGridPortrayal2D;
-import sim.portrayal.simple.OvalPortrayal2D;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
 
 /**
- * A {@link SimulationLevelFactory} that portrays a {@link MarketGrid} as ovals,
- * one per market cell.
+ * A {@link SimulationLevelFactory} counterpart of {@link FuelStations}, built
+ * via {@link Factories#fuelStations}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public final class MarketGridPortrayalFactory
-  extends SimulationLevelFactory<SparseGridPortrayal2D>
-{
+public class FuelStationsFactory extends SimulationLevelFactory<FuelStations> {
 
   private final Factory<
     ? super SimulationScope<Void>,
-    ? extends MarketGrid
-  > marketGrid;
+    ? extends List<? extends FuelStation>
+  > fuelStations;
 
-  /**
-   * @return a sparse grid portrayal showing {@link #marketGrid}'s cells as
-   *         ovals
-   */
   @Override
-  protected SparseGridPortrayal2D newInstance(
-    final SimulationScope<Void> scope
-  ) {
-    final SparseGridPortrayal2D sparseGridPortrayal2D =
-      new SparseGridPortrayal2D();
-    sparseGridPortrayal2D.setField(
-      resolve(marketGrid, scope).get().copyOfField()
-    );
-    sparseGridPortrayal2D.setPortrayalForAll(new OvalPortrayal2D());
-    return sparseGridPortrayal2D;
+  protected FuelStations newInstance(final SimulationScope<Void> scope) {
+    return new FuelStations(resolve(fuelStations, scope).get());
   }
 }

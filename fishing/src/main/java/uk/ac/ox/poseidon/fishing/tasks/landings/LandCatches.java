@@ -31,7 +31,7 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.market.Market;
-import uk.ac.ox.poseidon.fishing.market.MarketGrid;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTripTask;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -40,8 +40,7 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 /**
  * Sells the vessel's hold contents to the market of the port it is docked at,
  * which need not be its home port, and credits the trip's account with the
- * proceeds. The market is found by port, not by cell, because ports can share
- * a cell.
+ * proceeds.
  */
 @RequiredArgsConstructor
 public class LandCatches extends ExtendedTripTask {
@@ -49,7 +48,7 @@ public class LandCatches extends ExtendedTripTask {
   private final Supplier<? extends Hold> hold;
   private final Reporter<? super Vessel, ? super Void, Duration> duration;
   private final Clock clock;
-  private final MarketGrid marketGrid;
+  private final Markets markets;
 
   /** @return how long landing takes */
   @Override
@@ -62,9 +61,8 @@ public class LandCatches extends ExtendedTripTask {
    * adding the sale's proceeds (by currency) to the trip's account.
    *
    * @return {@link Status#SUCCEEDED}
-   * @throws IllegalStateException if the vessel is not docked, or its port
-   *                               does not have exactly one market, or any of
-   *                               the catch has no price
+   * @throws IllegalStateException if the vessel is not docked, or its port has
+   *                               no market, or any of the catch has no price
    */
   @Override
   protected Status complete() {
@@ -74,7 +72,7 @@ public class LandCatches extends ExtendedTripTask {
       "Vessel %s is landing while not docked.",
       vessel.getId()
     );
-    final Market market = marketGrid.getMarket(vessel.getPortDockedAt());
+    final Market market = markets.marketAt(vessel.getPortDockedAt());
     final Hold vesselHold = hold.get();
     final Sale sale = market.sellAll(
       vessel,

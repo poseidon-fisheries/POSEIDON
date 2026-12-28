@@ -55,17 +55,14 @@ public class HomePortCatchValuationFactory
     ? super AgentScope<Vessel>,
     ? extends CatchCategoriser
   > catchCategoriser;
-  private final Factory<
-    ? super AgentScope<Vessel>,
-    ? extends MarketGrid
-  > marketGrid;
+  private final Factory<? super AgentScope<Vessel>, ? extends Markets> markets;
 
   @Override
   protected HomePortCatchValuation newInstance(final AgentScope<Vessel> scope) {
     return new HomePortCatchValuation(
       toSupplier(contextualised(scope, homePort())),
       resolve(catchCategoriser, scope),
-      resolve(marketGrid, scope).get()
+      resolve(markets, scope).get()
     );
   }
 }

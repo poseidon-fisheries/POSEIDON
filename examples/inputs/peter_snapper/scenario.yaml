@@ -137,17 +137,15 @@ components:
           longitude: 123.586249
         }
         name: Kupang
-  marketGrid: &id007 !!uk.ac.ox.poseidon.fishing.market.MarketGridFactory
-    markets: !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
-      currencyCode: IDR
-      eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
-        }
-      ports: *id006
-    modelGrid: *id002
+  markets: &id007 !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
+    currencyCode: IDR
+    eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
+      }
+    ports: *id006
   initialPrices: !!uk.ac.ox.poseidon.fishing.market.InitialPricesFactory
     marketPrices:
     - !!uk.ac.ox.poseidon.fishing.market.UniformMarketPricesFactory
-      marketGrid: *id007
+      markets: *id007
       priceEntries: !!uk.ac.ox.poseidon.core.utils.ListOfFactory
         factories:
         - !!uk.ac.ox.poseidon.fishing.market.PriceEntryFactory
@@ -405,20 +403,18 @@ components:
                 seconds: 0
               }
             hold: *id024
-            marketGrid: *id007
+            markets: *id007
           - !!uk.ac.ox.poseidon.fishing.tasks.travel.RefuelFactory
-            fuelStationGrid: !!uk.ac.ox.poseidon.fishing.fuel.FuelStationGridFactory
-              fuelStations: !!uk.ac.ox.poseidon.fishing.fuel.OneFuelStationPerPortFactory
-                eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
-                  }
-                ports: *id006
-                pricePerLitre: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                  object: !!uk.ac.ox.poseidon.fishing.money.MoneyFactory {
-                    amount: 10000.0,
-                    currencyCode: IDR
-                  }
-                pumpRateInLitresPerMinute: 200.0
-              modelGrid: *id002
+            fuelStations: !!uk.ac.ox.poseidon.fishing.fuel.OneFuelStationPerPortFactory
+              eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
+                }
+              ports: *id006
+              pricePerLitre: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
+                object: !!uk.ac.ox.poseidon.fishing.money.MoneyFactory {
+                  amount: 10000.0,
+                  currencyCode: IDR
+                }
+              pumpRateInLitresPerMinute: 200.0
             fuelTank: *id020
           initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory
             tripPlanner: *id026

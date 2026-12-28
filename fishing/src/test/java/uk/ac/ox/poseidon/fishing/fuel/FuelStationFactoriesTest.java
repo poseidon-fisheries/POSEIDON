@@ -40,8 +40,6 @@ import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
-import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 
@@ -51,18 +49,17 @@ final class FuelStationFactoriesTest {
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final EventManager eventManager = mock(EventManager.class);
   private final Ports ports = mock(Ports.class);
-  private final Port portA = port("A", new Cell(1, 2));
-  private final Port portB = port("B", new Cell(3, 4));
+  private final Port portA = port("A");
+  private final Port portB = port("B");
 
   @BeforeEach
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
   }
 
-  private Port port(final String code, final Cell cell) {
+  private Port port(final String code) {
     final Port port = mock(Port.class);
     when(port.getCode()).thenReturn(code);
-    when(port.getCell(ports)).thenReturn(cell);
     return port;
   }
 
@@ -71,7 +68,7 @@ final class FuelStationFactoriesTest {
     when(ports.stream()).thenReturn(Stream.of(portA, portB));
     final Money price = Money.of(CurrencyUnit.EUR, 1.5);
 
-    final List<FuelStation> fuelStations = resolve(
+    final FuelStations fuelStations = resolve(
       new OneFuelStationPerPortFactory(
         globally(ports),
         globalReporter((_, _) -> price),
@@ -81,36 +78,30 @@ final class FuelStationFactoriesTest {
       scope
     ).get();
 
-    assertThat(fuelStations)
+    assertThat(fuelStations.stream())
       .extracting(FuelStation::getPort, FuelStation::getCode)
       .containsExactly(tuple(portA, "A"), tuple(portB, "B"));
-    assertThat(fuelStations.getFirst().getPricePerLitre()).isEqualTo(price);
+    assertThat(fuelStations.fuelStationAt(portA).getPricePerLitre()).isEqualTo(
+      price
+    );
     assertThat(
-      fuelStations.getFirst().getPumpRateInLitresPerMinute()
+      fuelStations.fuelStationAt(portA).getPumpRateInLitresPerMinute()
     ).isEqualTo(20.0);
   }
 
   @Test
-  void placesEachStationAtItsPortsCell() {
-    final ModelGrid modelGrid = mock(ModelGrid.class);
-    when(modelGrid.getGridWidth()).thenReturn(10);
-    when(modelGrid.getGridHeight()).thenReturn(10);
+  void buildsFuelStationsInOrder() {
     final FuelStation stationA = mock(FuelStation.class);
     when(stationA.getPort()).thenReturn(portA);
     final FuelStation stationB = mock(FuelStation.class);
     when(stationB.getPort()).thenReturn(portB);
 
-    final FuelStationGrid grid = resolve(
-      new FuelStationGridFactory(
-        globally(modelGrid),
-        globally(ports),
-        globally(List.of(stationA, stationB))
-      ),
+    final FuelStations fuelStations = resolve(
+      new FuelStationsFactory(globally(List.of(stationA, stationB))),
       scope
     ).get();
 
-    assertThat(grid.getCell(stationA)).isEqualTo(new Cell(1, 2));
-    assertThat(grid.getCell(stationB)).isEqualTo(new Cell(3, 4));
-    assertThat(grid.getFuelStation(portB)).isSameAs(stationB);
+    assertThat(fuelStations.stream()).containsExactly(stationA, stationB);
+    assertThat(fuelStations.fuelStationAt(portB)).isSameAs(stationB);
   }
 }

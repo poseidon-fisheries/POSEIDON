@@ -27,7 +27,7 @@ import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
-import uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid;
+import uk.ac.ox.poseidon.fishing.fuel.FuelStations;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
@@ -45,8 +45,8 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param fuelTank        the tank to fill
-   * @param fuelStationGrid the fuel stations a cell might contain
+   * @param fuelTank     the tank to fill
+   * @param fuelStations the run's fuel stations, by port
    * @return a {@link uk.ac.ox.poseidon.fishing.tasks.TaskFactory} for a {@link Refuel}
    * @see Refuel
    */
@@ -57,10 +57,10 @@ public final class Factories {
     > fuelTank,
     final Factory<
       ? super AgentScope<Vessel>,
-      ? extends FuelStationGrid
-    > fuelStationGrid
+      ? extends FuelStations
+    > fuelStations
   ) {
-    return new RefuelFactory(fuelTank, fuelStationGrid);
+    return new RefuelFactory(fuelTank, fuelStations);
   }
 
   /**

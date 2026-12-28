@@ -32,7 +32,6 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
 import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,8 +48,6 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
-import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 class PriceUpdatesFromTableFactoryTest {
@@ -74,7 +71,7 @@ class PriceUpdatesFromTableFactoryTest {
     final BiomassMarket market = market("M1");
     final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
       priceTable("M1", "HKE"),
-      marketGrid(market),
+      markets(market),
       List.of(new Species("HKE", null, "Hake"))
     );
 
@@ -92,7 +89,7 @@ class PriceUpdatesFromTableFactoryTest {
     final BiomassMarket market = market("M1");
     final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
       priceTable("M1", "HKE"),
-      marketGrid(market),
+      markets(market),
       List.of(
         new Species("HKE", "adult", "Hake"),
         new Species("HKE", "juvenile", "Hake")
@@ -113,7 +110,7 @@ class PriceUpdatesFromTableFactoryTest {
   void rejectsUnknownPriceTableSpecies() {
     final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
       priceTable("M1", "XYZ"),
-      marketGrid(market("M1")),
+      markets(market("M1")),
       List.of(new Species("HKE", "adult", "Hake"))
     );
 
@@ -126,13 +123,13 @@ class PriceUpdatesFromTableFactoryTest {
   void rejectsUnknownMarket() {
     final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
       priceTable("M2", "HKE"),
-      marketGrid(market("M1")),
+      markets(market("M1")),
       List.of(new Species("HKE", null, "Hake"))
     );
 
     assertThatThrownBy(() -> resolve(factory, scope()).get())
       .isInstanceOf(RuntimeException.class)
-      .hasMessage("Market M2 not found in market grid.");
+      .hasMessage("Market M2 not found.");
   }
 
   @Test
@@ -142,7 +139,7 @@ class PriceUpdatesFromTableFactoryTest {
     final BiomassMarket market = market("M1");
     final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
       priceTable,
-      marketGrid(market),
+      markets(market),
       List.of(new Species("HKE", null, "Hake"))
     );
 
@@ -153,7 +150,7 @@ class PriceUpdatesFromTableFactoryTest {
 
   private static PriceUpdatesFromTableFactory<SimulationScope<?>> factory(
     final Table priceTable,
-    final MarketGrid marketGrid,
+    final Markets markets,
     final List<? extends Species> species
   ) {
     return new PriceUpdatesFromTableFactory<>(
@@ -165,7 +162,7 @@ class PriceUpdatesFromTableFactoryTest {
       "price",
       "currency",
       "measurement_unit",
-      globally(marketGrid),
+      globally(markets),
       globally(species)
     );
   }
@@ -195,18 +192,15 @@ class PriceUpdatesFromTableFactoryTest {
     );
   }
 
-  private static MarketGrid marketGrid(final BiomassMarket market) {
-    final ModelGrid modelGrid = mock(ModelGrid.class);
-    when(modelGrid.getGridWidth()).thenReturn(1);
-    when(modelGrid.getGridHeight()).thenReturn(1);
-    return new ImmutableMarketGrid(modelGrid, Map.of(market, new Cell(0, 0)));
+  private static Markets markets(final BiomassMarket market) {
+    return new Markets(List.of(market));
   }
 
   @Test
   void datesEachUpdateAtItsRowDate() {
     final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
       priceTable("M1", "HKE"),
-      marketGrid(market("M1")),
+      markets(market("M1")),
       List.of(new Species("HKE", null, "Hake"))
     );
 
