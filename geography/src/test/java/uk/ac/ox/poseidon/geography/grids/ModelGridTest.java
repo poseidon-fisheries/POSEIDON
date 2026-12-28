@@ -42,6 +42,7 @@ import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
+import uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculator;
 
 class ModelGridTest {
 
@@ -85,9 +86,30 @@ class ModelGridTest {
     assertThat(modelGrid.toCoordinate(new Double2D(0, 0))).isEqualTo(
       new Coordinate(-5, 5)
     );
-    assertThatIllegalArgumentException()
-      .isThrownBy(() -> modelGrid.toCoordinate(new Double2D(10, 10)))
-      .withMessage("Double2D[10.0,10.0] outside of grid");
+    assertThat(modelGrid.toCoordinate(new Double2D(10, 10))).isEqualTo(
+      new Coordinate(5, -5)
+    );
+    assertThat(modelGrid.toCoordinate(new Double2D(-1, 11))).isEqualTo(
+      new Coordinate(-6, -6)
+    );
+  }
+
+  @Test
+  void pointDistanceAgreesWithHaversineBetweenCellCentres() {
+    final Cell startCell = new Cell(1, 3);
+    final Cell endCell = new Cell(7, 8);
+
+    assertThat(
+      modelGrid.distanceInKm(
+        modelGrid.toPoint(startCell),
+        modelGrid.toPoint(endCell)
+      )
+    ).isEqualTo(
+      new HaversineDistanceCalculator(modelGrid).distanceInKm(
+        startCell,
+        endCell
+      )
+    );
   }
 
   @Test

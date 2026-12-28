@@ -101,7 +101,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.paths.PathFinder;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class TripBalanceTest {
 
@@ -136,9 +136,9 @@ class TripBalanceTest {
     final ModelGrid grid = ModelGrid.create(2, 1, new Envelope(10, 12, 40, 41));
     final var field = resolve(vesselField(globally(grid)), scope).get();
     final Port port = mock(Port.class);
-    final PortGrid ports = mock(PortGrid.class);
-    when(ports.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(ports.getCell(port)).thenReturn(PORT_CELL);
+    final Ports ports = mock(Ports.class);
+    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
+    when(port.getCell()).thenReturn(PORT_CELL);
     when(port.getCell(ports)).thenReturn(PORT_CELL);
     final Engine engine = mock(Engine.class);
     when(engine.getCruisingSpeedInKph()).thenReturn(10.0);

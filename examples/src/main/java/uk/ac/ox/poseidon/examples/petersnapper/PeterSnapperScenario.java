@@ -97,7 +97,7 @@ import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading
 import static uk.ac.ox.poseidon.geography.grids.suppliers.Factories.gridSum;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
-import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
+import static uk.ac.ox.poseidon.geography.ports.Factories.ports;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inDepthRange;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
 import static uk.ac.ox.poseidon.geography.utils.Factories.elevationTable;
@@ -267,21 +267,25 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     );
 
     final var distance = haversineDistanceCalculator(modelGrid);
-    final var benoa = port("P1", "Benoa");
-    final var kupang = port("P2", "Kupang");
-    final var portGrid = portGrid(
-      listOf(
-        pair(benoa, coordinate(115.238843, -8.799605)),
-        pair(kupang, coordinate(123.586249, -10.148044))
-      ),
-      bathymetricGrid,
-      distance
+    final var benoa = port(
+      "P1",
+      "Benoa",
+      coordinate(115.238843, -8.799605),
+      bathymetricGrid
     );
+    final var kupang = port(
+      "P2",
+      "Kupang",
+      coordinate(123.586249, -10.148044),
+      bathymetricGrid
+    );
+    final var ports = ports(benoa, kupang);
 
     final var catchCategory = uncategorisedCatchCategory();
     final var marketGrid = marketGrid(
-      portGrid,
-      oneBiomassMarketPerPort(portGrid, CURRENCY_CODE)
+      modelGrid,
+      ports,
+      oneBiomassMarketPerPort(ports, CURRENCY_CODE)
     );
 
     final var initialPrices = initialPrices(
@@ -298,13 +302,14 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     );
 
     final var fuelStationGrid = fuelStationGrid(
-      portGrid,
-      oneFuelStationPerPort(portGrid, money(10_000, CURRENCY_CODE), 200)
+      modelGrid,
+      ports,
+      oneFuelStationPerPort(ports, money(10_000, CURRENCY_CODE), 200)
     );
 
     final var vesselField = vesselField(modelGrid);
 
-    final var pathFinder = pathFinder(bathymetricGrid, portGrid, distance);
+    final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
 
     // The proportion is a scenario component, so that calibration can vary it
     final var gearProportion = object(0.000641964);
@@ -328,7 +333,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
 
     final var fuelTank = fullFuelTank(volumeOf(100000, LITRE));
 
-    final var fleet = fleet(vesselField, portGrid);
+    final var fleet = fleet(vesselField, ports);
 
     final var socialNetwork = socialNetwork(fleet);
     final var friendshipDynamics = friendshipDynamics(
@@ -467,7 +472,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       .component("biomassGrid", biomassGrid)
       .component("biomassDiffuser", biomassDiffuser)
       .component("biomassGrower", biomassGrower)
-      .component("portGrid", portGrid)
+      .component("ports", ports)
       .component("marketGrid", marketGrid)
       .component("initialPrices", initialPrices)
       .component("gearProportion", gearProportion)

@@ -65,7 +65,7 @@ import uk.ac.ox.poseidon.fishing.vessels.accounts.Account;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A fishing vessel, the model's agent: it has attributes, among them its home
@@ -99,7 +99,7 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  * Docking ({@link #dockAt}) and undocking ({@link #undock}) are explicit acts,
  * each at a time, and the vessel cannot move while docked: a cell can hold
  * several ports, so the port a vessel is docked at is never inferred from its
- * cell. A vessel is present when its home port is a port of the port grid and
+ * cell. A vessel is present when its home port is one of the model's ports and
  * its behaviour has a factory for its attributes, and absent otherwise, once
  * its statements are applied. An absent vessel is modelled elsewhere, if at
  * all. One that stops
@@ -185,8 +185,8 @@ public class Vessel implements Oriented2D, Agent {
   private final @NonNull String id;
   /** The field this vessel moves within. */
   private final @NonNull VesselField vesselField;
-  /** The grid of ports this vessel can dock at. */
-  private final @NonNull PortGrid portGrid;
+  /** The ports this vessel can dock at. */
+  private final @NonNull Ports ports;
 
   /**
    * Creates an absent vessel, with no behaviour built yet. It starts stepping
@@ -200,7 +200,7 @@ public class Vessel implements Oriented2D, Agent {
    * @param eventManager     the event manager this vessel broadcasts on
    * @param id               the vessel's identifying id
    * @param vesselField      the field the vessel moves within
-   * @param portGrid         the grid of ports the vessel can dock at
+   * @param ports         the ports the vessel can dock at
    * @param specification    what the vessel is made of
    */
   Vessel(
@@ -212,7 +212,7 @@ public class Vessel implements Oriented2D, Agent {
     @NonNull final EventManager eventManager,
     @NonNull final String id,
     @NonNull final VesselField vesselField,
-    @NonNull final PortGrid portGrid,
+    @NonNull final Ports ports,
     @NonNull final VesselSpecification specification
   ) {
     this.stepScheduler = newStepScheduler.apply(this::step);
@@ -220,7 +220,7 @@ public class Vessel implements Oriented2D, Agent {
     this.eventManager = eventManager;
     this.id = id;
     this.vesselField = vesselField;
-    this.portGrid = portGrid;
+    this.ports = ports;
     this.specification = specification;
   }
 
@@ -233,7 +233,7 @@ public class Vessel implements Oriented2D, Agent {
   private ImmutableMap<String, Object> attributes = ImmutableMap.of();
 
   /**
-   * The port in the port grid whose code the vessel was last given as its home
+   * The model's port whose code the vessel was last given as its home
    * port, or nothing if it has no code or no port has it; looked up when the
    * code is given, not on each read, because it is read on every valuation of
    * a fishing option.
@@ -363,7 +363,7 @@ public class Vessel implements Oriented2D, Agent {
 
   /**
    * Places this vessel where its home port and behaviour put it: absent unless
-   * its home port is a port of the port grid and its behaviour has a factory
+   * its home port is one of the model's ports and its behaviour has a factory
    * for its attributes; docked at its home port, in a stay starting at
    * {@code dateTime}, if it was absent; and where it is otherwise.
    *
@@ -396,7 +396,7 @@ public class Vessel implements Oriented2D, Agent {
         case final Absent _ -> vesselField.remove(this);
         case final Docked docked -> vesselField.setCell(
           this,
-          portGrid.getCell(docked.getPort())
+          docked.getPort().getCell()
         );
         case final AtSea _ -> throw new IllegalStateException(
           "Vessel %s has no way to be put at sea.".formatted(id)
@@ -636,6 +636,7 @@ public class Vessel implements Oriented2D, Agent {
    *
    * @param port     the port to dock at
    * @param dateTime when the vessel docks
+   * @throws IllegalArgumentException if the model does not have this port
    * @throws IllegalStateException if the vessel is not at sea, or is not in
    *                               {@code port}'s cell
    */
@@ -647,7 +648,7 @@ public class Vessel implements Oriented2D, Agent {
       port,
       whereabouts
     );
-    final Cell portCell = portGrid.getCell(port);
+    final Cell portCell = port.getCell(ports);
     checkState(
       getCell().equals(portCell),
       "Vessel %s cannot dock at %s from %s, which is not the port's cell %s.",
@@ -733,13 +734,13 @@ public class Vessel implements Oriented2D, Agent {
   }
 
   /**
-   * Looks up the port in the port grid with code {@code homePortCode} and makes
+   * Looks up the model's port with code {@code homePortCode} and makes
    * it this vessel's home port, or leaves the vessel without one if there is no
    * code or no such port. The vessel stays where it is.
    */
   private void replaceHomePort(final Optional<String> homePortCode) {
-    this.homePort = homePortCode.flatMap(portGrid::getObject);
-    this.homePortCell = homePort.map(portGrid::getCell);
+    this.homePort = homePortCode.flatMap(ports::portWithCode);
+    this.homePortCell = homePort.map(Port::getCell);
   }
 
   /**

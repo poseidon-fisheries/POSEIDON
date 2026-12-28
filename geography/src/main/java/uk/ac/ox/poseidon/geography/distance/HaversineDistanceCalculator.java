@@ -43,7 +43,8 @@ public class HaversineDistanceCalculator
     super(modelGrid, HaversineDistanceCalculator::haversineDistanceInKm);
   }
 
-  private static double haversineDistanceInKm(
+  /** @return the great-circle distance in kilometres between two coordinates */
+  public static double haversineDistanceInKm(
     final Coordinate a,
     final Coordinate b
   ) {
@@ -56,7 +57,7 @@ public class HaversineDistanceCalculator
     final double h =
       sin(dLat / 2) * sin(dLat / 2) +
       cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2);
-    final double c = 2 * atan2(sqrt(h), sqrt(1 - h));
+    final double c = 2 * atan2(sqrt(h), sqrt(max(0, 1 - h)));
     return EARTH_RADIUS_IN_KM * c;
   }
 }

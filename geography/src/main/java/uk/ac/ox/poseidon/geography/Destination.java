@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.geography;
 
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * Where a vessel is headed on a leg of its trip: a cell of the model grid, or a
@@ -31,9 +31,8 @@ import uk.ac.ox.poseidon.geography.ports.PortGrid;
  */
 public interface Destination {
   /**
-   * @param portGrid the grid the vessel's ports are placed on, which gives a
-   *                 port's cell, since a port does not know its own
-   * @return the cell of the model grid this destination is on
+   * @param ports the model's ports
+   * @return the cell reached by cell-to-cell travel to this destination
    */
-  Cell getCell(PortGrid portGrid);
+  Cell getCell(Ports ports);
 }

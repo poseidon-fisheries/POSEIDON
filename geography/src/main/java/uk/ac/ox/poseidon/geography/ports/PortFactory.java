@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2025-2026, University of Oxford.
+ * Copyright (c) 2024-2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -22,33 +22,42 @@
 
 package uk.ac.ox.poseidon.geography.ports;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.GlobalLevelFactory;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 
 /**
- * A {@link GlobalLevelFactory} counterpart of {@link Port}, built via
- * {@link Factories#port(String, String)}. Produces a standalone port not placed
- * on any {@link PortGrid} — most ports are created as a side effect of building
- * a grid instead (via {@link PortGridFactory},
- * {@link RandomCellsPortGridFactory}, or {@link PortsFromTableFactory}).
+ * A {@link DerivedLevelFactory} counterpart of {@link Port}, built via
+ * {@link Factories#port}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class PortFactory extends GlobalLevelFactory<Port> {
+public class PortFactory<S extends Scope> extends DerivedLevelFactory<S, Port> {
 
   private final String code;
   private final String name;
+  private final Factory<? super S, ? extends Coordinate> harbourCoordinate;
+  private final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid;
 
   @Override
-  protected Port newInstance(final Scope scope) {
-    return new Port(code, name);
+  protected Port newInstance(final S scope) {
+    return PortPlacement.createPort(
+      code,
+      name,
+      resolve(harbourCoordinate, scope).get(),
+      resolve(bathymetricGrid, scope).get()
+    );
   }
 }

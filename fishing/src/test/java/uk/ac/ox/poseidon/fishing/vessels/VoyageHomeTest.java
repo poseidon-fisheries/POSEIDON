@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.fishing.vessels.reporters.HomePort;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.VesselIsDockedAt;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A home port changed while a vessel travels home, on a behaviour of NW Med's
@@ -68,13 +68,13 @@ class VoyageHomeTest {
   );
   private final SimState simState = new SimState(0, schedule) {};
   private final VesselField vesselField = mock(VesselField.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final Map<Vessel, Cell> cells = new HashMap<>();
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
     vesselField,
-    portGrid
+    ports
   );
   /** What the vessel did, in order. */
   private final List<String> log = new ArrayList<>();
@@ -143,7 +143,7 @@ class VoyageHomeTest {
     }
 
     private Status arrive() {
-      getVessel().setCurrentCell(portGrid.getCell(destination));
+      getVessel().setCurrentCell(destination.getCell(ports));
       getVessel().dockAt(destination, schedule.now());
       log.add("arrive at " + destination.getCode());
       return Status.SUCCEEDED;
@@ -169,8 +169,9 @@ class VoyageHomeTest {
   private void port(final String code, final Cell cell) {
     final Port port = mock(Port.class);
     when(port.getCode()).thenReturn(code);
-    when(portGrid.getObject(code)).thenReturn(Optional.of(port));
-    when(portGrid.getCell(port)).thenReturn(cell);
+    when(ports.portWithCode(code)).thenReturn(Optional.of(port));
+    when(port.getCell()).thenReturn(cell);
+    when(port.getCell(ports)).thenReturn(cell);
   }
 
   private void stepFor(final Duration duration) {

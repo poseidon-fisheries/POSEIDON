@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.geography.paths.astar;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 import com.badlogic.gdx.ai.pfa.Connection;
 import com.badlogic.gdx.utils.Array;
@@ -33,7 +32,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
@@ -41,8 +39,6 @@ import uk.ac.ox.poseidon.geography.distance.EquirectangularDistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.AStarPathFinder;
 import uk.ac.ox.poseidon.geography.paths.GridAdaptor;
-import uk.ac.ox.poseidon.geography.ports.MutablePortGrid;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class GridAdaptorTest {
 
@@ -53,16 +49,9 @@ class GridAdaptorTest {
   private final DistanceCalculator distanceCalculator =
     new EquirectangularDistanceCalculator(bathymetricGrid.getModelGrid());
 
-  private final Coordinate portCoordinate = new Coordinate(0.5, 2.5);
-
-  private final MutablePortGrid portGrid = new MutablePortGrid(
-    bathymetricGrid,
-    Map.of(mock(Port.class), new Coordinate(0.5, 2.5))
-  );
-
   private final GridAdaptor gridAdaptor = new GridAdaptor(
     bathymetricGrid,
-    portGrid,
+    Set.of(new Cell(0, 0)),
     distanceCalculator
   );
 
@@ -135,7 +124,7 @@ class GridAdaptorTest {
   void path() {
     final AStarPathFinder pathFinder = new AStarPathFinder(
       bathymetricGrid,
-      portGrid,
+      Set.of(new Cell(0, 0)),
       distanceCalculator
     );
     assertThat(pathFinder.getPath(new Cell(0, 0), new Cell(2, 0))).isEqualTo(

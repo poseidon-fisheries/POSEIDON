@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2026, University of Oxford.
+ * Copyright (c) 2024-2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -22,31 +22,36 @@
 
 package uk.ac.ox.poseidon.geography.ports;
 
-import lombok.NonNull;
-import sim.field.grid.SparseGrid2D;
-import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
+import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.ToString;
+import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link PortGrid} whose ports are fixed at construction time, defensively
- * copying the given field so later mutation of the source doesn't affect this
- * grid. Built via
- * {@link Factories#portGrid(uk.ac.ox.poseidon.core.Factory, uk.ac.ox.poseidon.core.Factory, uk.ac.ox.poseidon.core.Factory)}
- * in this package.
+ * A {@link DerivedLevelFactory} counterpart of {@link Ports}, built via
+ * {@link Factories#ports}.
  */
-public class ImmutablePortGrid extends AbstractPortGrid {
+@Getter
+@ToString
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@SuperBuilder(toBuilder = true)
+public class PortsFactory<S extends Scope> extends DerivedLevelFactory<
+  S,
+  Ports
+> {
 
-  /**
-   * @param field           the field of ports to copy
-   * @param bathymetricGrid the bathymetric grid ports are placed relative to
-   */
-  public ImmutablePortGrid(
-    final SparseGrid2D field,
-    @NonNull final BathymetricGrid bathymetricGrid
-  ) {
-    super(
-      bathymetricGrid.getModelGrid(),
-      new SparseGrid2D(field),
-      bathymetricGrid
-    );
+  private final Factory<? super S, ? extends List<Port>> ports;
+
+  @Override
+  protected Ports newInstance(final S scope) {
+    return new Ports(resolve(ports, scope).get());
   }
 }

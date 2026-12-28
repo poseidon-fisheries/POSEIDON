@@ -62,7 +62,7 @@ import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A vessel that sets for an hour at a time and fishes only within a night
@@ -77,13 +77,13 @@ class FishingHoursTest {
   private final SimState simState = new SimState(0, schedule) {};
   private final Simulation simulation = mock(Simulation.class);
   private final VesselField vesselField = mock(VesselField.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final Map<Vessel, Cell> cells = new HashMap<>();
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
     vesselField,
-    portGrid
+    ports
   );
   private final AtomicReference<LocalTime> opening = new AtomicReference<>(
     LocalTime.of(20, 0)
@@ -153,8 +153,8 @@ class FishingHoursTest {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     final Port port = mock(Port.class);
     when(port.getCode()).thenReturn("P1");
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(port));
-    when(portGrid.getCell(port)).thenReturn(new Cell(1, 1));
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
+    when(port.getCell()).thenReturn(new Cell(1, 1));
     when(vesselField.setCell(any(), any())).thenAnswer(invocation -> {
       cells.put(invocation.getArgument(0), invocation.getArgument(1));
       return true;

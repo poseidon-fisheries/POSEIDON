@@ -162,16 +162,14 @@ what a vessel of the scenario is made of, and the only thing that creates
 vessels. A creation source (`createVesselsAtPort`, the vessel register) supplies
 an id, an `Optional<String>` home-port code and attribute values for each
 vessel. Each source states the home port itself, and a vessel's label is its id.
-The vessel resolves the code against its port grid once, when it is given, and
-keeps a non-null `Optional<Port>` and `Optional<Cell>`, present only for a
-modelled port; no code, or a code naming no port, leaves them empty and the
-vessel absent. A creation source supplies the code and never a `Port`, so the
-port grid is the only route to a home port. `createVesselsAtPort` rejects, when
-it is built, a port its vessels' port grid does not hold (that very port, not
-one with the same code), then supplies the port's code. The `homePort()`
-reporter gives a plain `Port` and fails, naming the vessel, if there is none, as
-do `HomePortCatchValuation` and `TravelTimeHomeFromCell`: they run inside a
-present vessel's behaviour.
+The vessel looks up the code in the fleet's `Ports` once, when given, and keeps
+the result as an `Optional<Port>`. A code with no match, or an absent code,
+leaves the vessel absent. While vessels travel from cell to cell, the vessel
+also keeps the port's travel cell as an `Optional<Cell>`. `createVesselsAtPort`
+requires the same port instance held by the fleet's `Ports`, then supplies its
+code. The `homePort()` reporter gives a plain `Port` and fails, naming the
+vessel, if there is none, as do `HomePortCatchValuation` and
+`TravelTimeHomeFromCell`: they run inside a present vessel's behaviour.
 
 Creation runs in a fixed order: the vessel joins the fleet with an account,
 takes its home port and attributes (which place it at its home port if it is
@@ -228,7 +226,7 @@ docked to absent (`BecameAbsentEvent`) and absent to docked
 no path. `isDocked()`, `isDockedAt(port)` and `getPortDockedAt()` read the
 whereabouts; the last fails unless docked.
 
-A vessel is present when its home-port code names a port in the port grid and
+A vessel is present when its home-port code names one of the model's ports and
 its behaviour component has a factory for its attributes (asked without building
 it), and absent otherwise: modelled elsewhere, if at all. So a scenario states
 which attribute values it covers once, in its behaviour's listing, with "no
@@ -275,8 +273,8 @@ state: changed attributes yield an `AttributeUpdate`, a changed code a
 a row changing only the length cannot undo a home port another source set. The
 register folds each vessel's rows dated at or before the start into one creation
 at the start, home port included, and a vessel that exited by then is never
-created, its exit recorded with the fleet. A code matching no port in the grid,
-or a missing one, leaves the vessel absent.
+created, its exit recorded with the fleet. A code matching none of the model's
+ports, or a missing one, leaves the vessel absent.
 
 ## Registration
 

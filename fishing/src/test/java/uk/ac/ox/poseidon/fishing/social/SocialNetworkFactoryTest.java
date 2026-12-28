@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class SocialNetworkFactoryTest {
 
@@ -55,7 +55,7 @@ class SocialNetworkFactoryTest {
     schedule,
     mock(EventManager.class),
     mock(VesselField.class),
-    mock(PortGrid.class)
+    mock(Ports.class)
   );
   private final SocialNetworkFactory factory = socialNetwork(globally(fleet));
 

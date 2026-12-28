@@ -68,7 +68,7 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class VesselTest {
 
@@ -121,12 +121,12 @@ class VesselTest {
       ? extends Task<Vessel>
     > behaviour
   ) {
-    final PortGrid portGrid = mock(PortGrid.class);
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(mock(Port.class)));
+    final Ports ports = mock(Ports.class);
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(mock(Port.class)));
     final Vessel vessel = newVessel(
       schedule,
       mock(VesselField.class),
-      portGrid,
+      ports,
       behaviour
     );
     vessel.setStartingState(Optional.of("P1"), Map.of(), START);
@@ -429,16 +429,17 @@ class VesselTest {
    */
   private static Vessel vesselDockedAt(final Port port) {
     final VesselField vesselField = mock(VesselField.class, RETURNS_DEEP_STUBS);
-    final PortGrid portGrid = mock(PortGrid.class);
+    final Ports ports = mock(Ports.class);
     final Vessel vessel = newVessel(
       mock(TemporalSchedule.class),
       vesselField,
-      portGrid,
+      ports,
       vesselComponentFactory(_ -> mock(VesselTask.class))
     );
     when(vesselField.getCell(vessel)).thenReturn(PORT_CELL);
-    when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(portGrid.getCell(port)).thenReturn(PORT_CELL);
+    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
+    when(port.getCell()).thenReturn(PORT_CELL);
+    when(port.getCell(ports)).thenReturn(PORT_CELL);
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
     return vessel;
   }
@@ -446,13 +447,14 @@ class VesselTest {
   @Test
   void aVesselStartsDockedAtItsHomePort() {
     final Port homePort = mock(Port.class);
-    final PortGrid portGrid = mock(PortGrid.class);
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(homePort));
-    when(portGrid.getCell(homePort)).thenReturn(PORT_CELL);
+    final Ports ports = mock(Ports.class);
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(homePort));
+    when(homePort.getCell()).thenReturn(PORT_CELL);
+    when(homePort.getCell(ports)).thenReturn(PORT_CELL);
     final Vessel vessel = newVessel(
       schedule,
       mock(VesselField.class),
-      portGrid,
+      ports,
       vesselComponentFactory(_ -> behaviour)
     );
 
@@ -476,7 +478,7 @@ class VesselTest {
     final Vessel vessel = vesselDockedAt(port);
     vessel.undock(START);
     final Port elsewhere = mock(Port.class);
-    when(vessel.getPortGrid().getCell(elsewhere)).thenReturn(new Cell(1, 0));
+    when(elsewhere.getCell(vessel.getPorts())).thenReturn(new Cell(1, 0));
 
     assertThatThrownBy(() -> vessel.dockAt(elsewhere, START))
       .isInstanceOf(IllegalStateException.class)
@@ -640,13 +642,13 @@ class VesselTest {
   void aRecordKeepsTheAttributesAndHomePortTheVesselHadWhenItWasMade() {
     final Port firstPort = mock(Port.class);
     final Port secondPort = mock(Port.class);
-    final PortGrid portGrid = mock(PortGrid.class);
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(firstPort));
-    when(portGrid.getObject("P2")).thenReturn(Optional.of(secondPort));
+    final Ports ports = mock(Ports.class);
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(firstPort));
+    when(ports.portWithCode("P2")).thenReturn(Optional.of(secondPort));
     final Vessel vessel = newVessel(
       schedule,
       mock(VesselField.class),
-      portGrid,
+      ports,
       vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.of("P1"), Map.of("gear", "PS"), START);
@@ -719,14 +721,14 @@ class VesselTest {
   @Test
   void aVesselHeadsTowardsTheCentreOfACellFromItsPoint() {
     final VesselField vesselField = mock(VesselField.class, RETURNS_DEEP_STUBS);
-    final PortGrid portGrid = mock(PortGrid.class);
-    when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(
+    final Ports ports = mock(Ports.class);
+    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(
       Optional.of(mock(Port.class))
     );
     final Vessel vessel = newVessel(
       schedule,
       vesselField,
-      portGrid,
+      ports,
       vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
@@ -745,13 +747,14 @@ class VesselTest {
   void aVesselReportsItsPointAsACoordinateAndItsHomePortsCell() {
     final VesselField vesselField = mock(VesselField.class, RETURNS_DEEP_STUBS);
     final Port homePort = mock(Port.class);
-    final PortGrid portGrid = mock(PortGrid.class);
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(homePort));
-    when(portGrid.getCell(homePort)).thenReturn(PORT_CELL);
+    final Ports ports = mock(Ports.class);
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(homePort));
+    when(homePort.getCell()).thenReturn(PORT_CELL);
+    when(homePort.getCell(ports)).thenReturn(PORT_CELL);
     final Vessel vessel = newVessel(
       schedule,
       vesselField,
-      portGrid,
+      ports,
       vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.of("P1"), Map.of(), START);

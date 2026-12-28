@@ -57,7 +57,7 @@ import uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestination;
 import uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOrigin;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class TripBlockTest {
 
@@ -96,16 +96,17 @@ class TripBlockTest {
   @BeforeEach
   void setUp() {
     final VesselField vesselField = mock(VesselField.class, RETURNS_DEEP_STUBS);
-    final PortGrid portGrid = mock(PortGrid.class);
+    final Ports ports = mock(Ports.class);
     vessel = newVessel(
       mock(TemporalSchedule.class),
       vesselField,
-      portGrid,
+      ports,
       vesselComponentFactory(_ -> new ScriptedTask())
     );
     when(vesselField.getCell(vessel)).thenReturn(PORT);
-    when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(portGrid.getCell(port)).thenReturn(PORT);
+    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
+    when(port.getCell()).thenReturn(PORT);
+    when(port.getCell(ports)).thenReturn(PORT);
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), NOW);
   }
 

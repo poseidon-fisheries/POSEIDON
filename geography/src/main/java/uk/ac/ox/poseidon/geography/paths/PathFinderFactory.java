@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.paths;
 
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
@@ -35,7 +36,8 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A {@link SimulationLevelFactory} for this package's default
@@ -59,10 +61,7 @@ public class PathFinderFactory extends SimulationLevelFactory<GridPathFinder> {
     ? super SimulationScope<?>,
     ? extends BathymetricGrid
   > bathymetricGrid;
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends PortGrid
-  > portGrid;
+  private final Factory<? super SimulationScope<?>, ? extends Ports> ports;
   private final Factory<
     ? super SimulationScope<?>,
     ? extends DistanceCalculator
@@ -82,13 +81,17 @@ public class PathFinderFactory extends SimulationLevelFactory<GridPathFinder> {
       this.bathymetricGrid,
       scope
     ).get();
-    final PortGrid portGrid = resolve(this.portGrid, scope).get();
+    final var portCells = resolve(ports, scope)
+      .get()
+      .stream()
+      .map(Port::getCell)
+      .collect(toImmutableSet());
     return new CachingGridPathFinder(
       new FallbackGridPathfinder(
-        new BresenhamPathFinder(bathymetricGrid, portGrid),
+        new BresenhamPathFinder(bathymetricGrid, portCells),
         new AStarPathFinder(
           bathymetricGrid,
-          portGrid,
+          portCells,
           resolve(distance, scope).get()
         )
       ),

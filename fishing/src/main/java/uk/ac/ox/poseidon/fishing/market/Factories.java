@@ -37,8 +37,9 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /** Factories for markets, prices, and the grid that places markets in space. */
 @SuppressWarnings("varargs")
@@ -113,20 +114,22 @@ public final class Factories {
   }
 
   /**
-   * @param portGrid locates each market's port
+   * @param modelGrid the grid the markets are placed on
+   * @param ports the ports the markets may be placed at
    * @param markets  the markets to place
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
    *         {@link ImmutableMarketGrid}
    * @see MarketGridFactory
    */
   public static MarketGridFactory marketGrid(
-    final Factory<? super SimulationScope<Void>, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope<Void>, ? extends Ports> ports,
     final Factory<
       ? super SimulationScope<Void>,
       ? extends List<? extends Market>
     > markets
   ) {
-    return new MarketGridFactory(portGrid, markets);
+    return new MarketGridFactory(modelGrid, ports, markets);
   }
 
   /**
@@ -159,18 +162,18 @@ public final class Factories {
   }
 
   /**
-   * @param portGrid     the ports to build one market per
+   * @param ports     the ports to build one market per
    * @param currencyCode the code of the currency every market trades in
    * @return a {@link SimulationLevelFactory} for a list of
    *         {@link BiomassMarket}s, one per port, without prices
    * @see OneBiomassMarketPerPortFactory
    */
   public static OneBiomassMarketPerPortFactory oneBiomassMarketPerPort(
-    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<?>, ? extends Ports> ports,
     final String currencyCode
   ) {
     return new OneBiomassMarketPerPortFactory(
-      portGrid,
+      ports,
       currencyCode,
       eventPublisher()
     );

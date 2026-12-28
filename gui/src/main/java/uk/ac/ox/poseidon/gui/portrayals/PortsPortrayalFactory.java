@@ -29,46 +29,52 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import sim.portrayal.grid.SparseGridPortrayal2D;
+import sim.field.continuous.Continuous2D;
+import sim.portrayal.continuous.ContinuousPortrayal2D;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.geography.ports.MutablePortGrid;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
- * A {@link SimulationLevelFactory} that portrays a {@link PortGrid} with a port
- * icon per cell.
+ * Draws the model's {@link Ports} at their points on the coast.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public final class PortGridPortrayalFactory
-  extends SimulationLevelFactory<SparseGridPortrayal2D>
+public final class PortsPortrayalFactory
+  extends SimulationLevelFactory<ContinuousPortrayal2D>
 {
+
+  private final Factory<? super SimulationScope<Void>, ? extends Ports> ports;
 
   private final Factory<
     ? super SimulationScope<Void>,
-    ? extends PortGrid
-  > portGrid;
+    ? extends ModelGrid
+  > modelGrid;
 
-  /**
-   * @return a sparse grid portrayal showing {@link #portGrid}'s cells with a
-   *         port icon
-   */
   @Override
-  protected SparseGridPortrayal2D newInstance(
+  protected ContinuousPortrayal2D newInstance(
     final SimulationScope<Void> scope
   ) {
-    final SparseGridPortrayal2D sparseGridPortrayal2D =
-      new SparseGridPortrayal2D();
-    final PortGrid grid = resolve(portGrid, scope).get();
-    sparseGridPortrayal2D.setField(MutablePortGrid.copyOf(grid).getField());
-    sparseGridPortrayal2D.setPortrayalForAll(
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final Continuous2D field = new Continuous2D(
+      1,
+      modelGrid.getGridWidth(),
+      modelGrid.getGridHeight()
+    );
+    resolve(ports, scope)
+      .get()
+      .stream()
+      .forEach(port -> field.setObjectLocation(port, port.getPoint()));
+    final ContinuousPortrayal2D portrayal = new ContinuousPortrayal2D();
+    portrayal.setField(field);
+    portrayal.setPortrayalForAll(
       SvgPortrayal.from(getClass().getResourceAsStream("/images/port.svg"))
     );
-    return sparseGridPortrayal2D;
+    return portrayal;
   }
 }

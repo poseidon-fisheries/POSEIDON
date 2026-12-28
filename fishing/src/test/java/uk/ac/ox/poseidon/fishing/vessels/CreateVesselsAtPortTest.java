@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 final class CreateVesselsAtPortTest {
 
@@ -57,7 +57,7 @@ final class CreateVesselsAtPortTest {
     VesselSpecification.class
   );
   private final Fleet fleet = mock(Fleet.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final Port port = mock(Port.class);
   private final AtomicInteger counter = new AtomicInteger();
   private final Simulation simulation = mock(Simulation.class);
@@ -65,9 +65,9 @@ final class CreateVesselsAtPortTest {
   @BeforeEach
   void setUp() {
     when(specification.getFleet()).thenReturn(fleet);
-    when(fleet.getPortGrid()).thenReturn(portGrid);
+    when(fleet.getPorts()).thenReturn(ports);
     when(port.getCode()).thenReturn("P1");
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(port));
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
   }
 
   private CreateVesselsAtPort creating(final int numberOfVessels) {
@@ -91,7 +91,7 @@ final class CreateVesselsAtPortTest {
   @Test
   void createdVesselsAreDockedAtTheirHomePortWithNoAttributes() {
     final Cell portCell = new Cell(1, 2);
-    when(portGrid.getCell(port)).thenReturn(portCell);
+    when(port.getCell()).thenReturn(portCell);
     final VesselField vesselField = mock(VesselField.class);
     final TemporalSchedule schedule = new TemporalSchedule(
       LocalDateTime.of(2001, 1, 1, 0, 0)
@@ -100,7 +100,7 @@ final class CreateVesselsAtPortTest {
       schedule,
       new SimpleEventManager(),
       vesselField,
-      portGrid
+      ports
     );
     final VesselSpecification specification = new VesselSpecification(
       SimulationScope.of(simulation),
@@ -136,7 +136,7 @@ final class CreateVesselsAtPortTest {
 
   @Test
   void rejectsAPortItsGridDoesNotHold() {
-    when(portGrid.getObject("P1")).thenReturn(Optional.empty());
+    when(ports.portWithCode("P1")).thenReturn(Optional.empty());
 
     assertThatThrownBy(() -> creating(1))
       .isInstanceOf(IllegalArgumentException.class)
@@ -145,7 +145,7 @@ final class CreateVesselsAtPortTest {
 
   @Test
   void rejectsAPortOfAnotherGridWithTheSameCode() {
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(mock(Port.class)));
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(mock(Port.class)));
 
     assertThatThrownBy(() -> creating(1)).isInstanceOf(
       IllegalArgumentException.class

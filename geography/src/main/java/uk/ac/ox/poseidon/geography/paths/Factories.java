@@ -27,7 +27,7 @@ import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * Factories for finding and measuring paths over a
@@ -40,7 +40,7 @@ public final class Factories {
 
   /**
    * @param bathymetricGrid factory for the grid to find water/land cells on
-   * @param portGrid        factory for the grid of ports
+   * @param ports        factory for the model's ports
    * @param distance        factory for the distance calculator
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DefaultPathCache}
@@ -48,29 +48,29 @@ public final class Factories {
    */
   public static <S extends Scope> PathCacheFactory<S> pathCache(
     final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid,
-    final Factory<? super S, ? extends PortGrid> portGrid,
+    final Factory<? super S, ? extends Ports> ports,
     final Factory<? super S, ? extends DistanceCalculator> distance
   ) {
-    return new PathCacheFactory<>(bathymetricGrid, portGrid, distance);
+    return new PathCacheFactory<>(bathymetricGrid, ports, distance);
   }
 
   /**
    * @param bathymetricGrid factory for the grid to find water/land cells on
-   * @param portGrid        factory for the grid of ports
+   * @param ports        factory for the model's ports
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link AccessibleWaterCellsCache}
    * @see AccessibleWaterCellsCacheFactory
    */
   public static <S extends Scope> AccessibleWaterCellsCacheFactory<S> accessibleWaterCellsCache(
     final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid,
-    final Factory<? super S, ? extends PortGrid> portGrid
+    final Factory<? super S, ? extends Ports> ports
   ) {
-    return new AccessibleWaterCellsCacheFactory<>(bathymetricGrid, portGrid);
+    return new AccessibleWaterCellsCacheFactory<>(bathymetricGrid, ports);
   }
 
   /**
    * @param bathymetricGrid factory for the grid to find water/land cells on
-   * @param portGrid        factory for the grid of ports
+   * @param ports        factory for the model's ports
    * @param distance        factory for the distance calculator
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for this
    *         package's default {@link GridPathFinder}
@@ -81,7 +81,7 @@ public final class Factories {
       ? super SimulationScope<?>,
       ? extends BathymetricGrid
     > bathymetricGrid,
-    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<?>, ? extends Ports> ports,
     final Factory<
       ? super SimulationScope<?>,
       ? extends DistanceCalculator
@@ -89,10 +89,10 @@ public final class Factories {
   ) {
     return new PathFinderFactory(
       bathymetricGrid,
-      portGrid,
+      ports,
       distance,
-      pathCache(bathymetricGrid, portGrid, distance),
-      accessibleWaterCellsCache(bathymetricGrid, portGrid)
+      pathCache(bathymetricGrid, ports, distance),
+      accessibleWaterCellsCache(bathymetricGrid, ports)
     );
   }
 

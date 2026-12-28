@@ -201,7 +201,7 @@ public class Trip implements HasVessel {
     vessel
       .getVesselField()
       .getModelGrid()
-      .checkIsInGrid(destination.getCell(vessel.getPortGrid()));
+      .checkIsInGrid(destination.getCell(vessel.getPorts()));
     return destination;
   }
 

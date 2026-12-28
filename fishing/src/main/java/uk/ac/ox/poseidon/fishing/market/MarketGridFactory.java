@@ -35,12 +35,14 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A {@link SimulationLevelFactory} counterpart of {@link ImmutableMarketGrid},
- * placing each resolved {@link Market} at its own port's cell in
- * {@link #portGrid}, built via {@link Factories#marketGrid}.
+ * placing each resolved {@link Market} at its own port's cell. Built via
+ * {@link Factories#marketGrid}.
  */
 @Getter
 @ToString
@@ -51,8 +53,9 @@ public class MarketGridFactory extends SimulationLevelFactory<MarketGrid> {
 
   private final Factory<
     ? super SimulationScope<Void>,
-    ? extends PortGrid
-  > portGrid;
+    ? extends ModelGrid
+  > modelGrid;
+  private final Factory<? super SimulationScope<Void>, ? extends Ports> ports;
   private final Factory<
     ? super SimulationScope<Void>,
     ? extends List<? extends Market>
@@ -60,18 +63,21 @@ public class MarketGridFactory extends SimulationLevelFactory<MarketGrid> {
 
   @Override
   protected MarketGrid newInstance(final SimulationScope<Void> scope) {
-    final PortGrid portGrid = resolve(this.portGrid, scope).get();
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final Ports ports = resolve(this.ports, scope).get();
     return new ImmutableMarketGrid(
-      portGrid.getModelGrid(),
+      modelGrid,
       resolve(markets, scope)
         .get()
         .stream()
         // An ordered map: markets hash by identity, so a HashMap's order would
         // change from run to run with the same seed
         .collect(
-          toImmutableMap(identity(), market ->
-            portGrid.getCell(market.getPort())
-          )
+          toImmutableMap(identity(), market -> {
+            final Cell portCell = market.getPort().getCell(ports);
+            modelGrid.checkIsInGrid(portCell);
+            return portCell;
+          })
         )
     );
   }

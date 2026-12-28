@@ -59,7 +59,7 @@ import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * Component selection and teardown as register statements take effect.
@@ -71,7 +71,7 @@ class ComponentSelectionTest {
   cfr,event,event_start_date,event_end_date,place_of_registration,gear,t1
   """;
 
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   /** What the components did, in order: their builds and their ends. */
   private final List<String> events = new ArrayList<>();
   /** The memory each build of a behaviour found, in order. */
@@ -125,8 +125,8 @@ class ComponentSelectionTest {
   @BeforeEach
   void stubPorts() {
     final Port port = mock(Port.class);
-    Mockito.when(portGrid.getObject("P1")).thenReturn(Optional.of(port));
-    Mockito.when(portGrid.getCell(port)).thenReturn(new Cell(1, 1));
+    Mockito.when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
+    Mockito.when(port.getCell()).thenReturn(new Cell(1, 1));
   }
 
   private void startSimulation(
@@ -137,10 +137,7 @@ class ComponentSelectionTest {
     final ComponentSource<? super AgentScope<Vessel>, ?> gear,
     final String rows
   ) {
-    final var fleet = fleet(
-      globally(mock(VesselField.class)),
-      globally(portGrid)
-    );
+    final var fleet = fleet(globally(mock(VesselField.class)), globally(ports));
     final var vesselSpecification = vesselSpecification(
       fleet,
       behaviour,

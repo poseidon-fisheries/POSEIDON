@@ -118,37 +118,32 @@ components:
         rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
           }
       carryingCapacityGrid: *id004
-  portGrid: &id006 !!uk.ac.ox.poseidon.geography.ports.PortGridFactory
-    bathymetricGrid: *id003
-    distanceCalculator: &id016 !!uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculatorFactory
-      modelGrid: *id002
+  ports: &id006 !!uk.ac.ox.poseidon.geography.ports.PortsFactory
     ports: !!uk.ac.ox.poseidon.core.utils.ListOfFactory
       factories:
-      - !!uk.ac.ox.poseidon.core.utils.PairFactory
-        first: &id028 !!uk.ac.ox.poseidon.geography.ports.PortFactory {
-          code: P1,
-          name: Benoa
-        }
-        second: !!uk.ac.ox.poseidon.geography.CoordinateFactory {
+      - &id028 !!uk.ac.ox.poseidon.geography.ports.PortFactory
+        bathymetricGrid: *id003
+        code: P1
+        harbourCoordinate: !!uk.ac.ox.poseidon.geography.CoordinateFactory {
           latitude: -8.799605,
           longitude: 115.238843
         }
-      - !!uk.ac.ox.poseidon.core.utils.PairFactory
-        first: &id030 !!uk.ac.ox.poseidon.geography.ports.PortFactory {
-          code: P2,
-          name: Kupang
-        }
-        second: !!uk.ac.ox.poseidon.geography.CoordinateFactory {
+        name: Benoa
+      - &id030 !!uk.ac.ox.poseidon.geography.ports.PortFactory
+        bathymetricGrid: *id003
+        code: P2
+        harbourCoordinate: !!uk.ac.ox.poseidon.geography.CoordinateFactory {
           latitude: -10.148044,
           longitude: 123.586249
         }
+        name: Kupang
   marketGrid: &id007 !!uk.ac.ox.poseidon.fishing.market.MarketGridFactory
     markets: !!uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory
       currencyCode: IDR
       eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
         }
-      portGrid: *id006
-    portGrid: *id006
+      ports: *id006
+    modelGrid: *id002
   initialPrices: !!uk.ac.ox.poseidon.fishing.market.InitialPricesFactory
     marketPrices:
     - !!uk.ac.ox.poseidon.fishing.market.UniformMarketPricesFactory
@@ -186,7 +181,7 @@ components:
       fleet: &id027 !!uk.ac.ox.poseidon.fishing.vessels.FleetFactory
         eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
           }
-        portGrid: *id006
+        ports: *id006
         vesselField: *id009
     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
       }
@@ -277,14 +272,15 @@ components:
                 pathFinder: &id018 !!uk.ac.ox.poseidon.geography.paths.PathFinderFactory
                   accessibleWaterCellsCache: !!uk.ac.ox.poseidon.geography.paths.AccessibleWaterCellsCacheFactory
                     bathymetricGrid: *id003
-                    portGrid: *id006
+                    ports: *id006
                   bathymetricGrid: *id003
-                  distance: *id016
+                  distance: &id016 !!uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculatorFactory
+                    modelGrid: *id002
                   pathCache: !!uk.ac.ox.poseidon.geography.paths.PathCacheFactory
                     bathymetricGrid: *id003
                     distance: *id016
-                    portGrid: *id006
-                  portGrid: *id006
+                    ports: *id006
+                  ports: *id006
                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                   }
                 searchCentrePicker: !!uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory
@@ -415,14 +411,14 @@ components:
               fuelStations: !!uk.ac.ox.poseidon.fishing.fuel.OneFuelStationPerPortFactory
                 eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
                   }
-                portGrid: *id006
+                ports: *id006
                 pricePerLitre: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                   object: !!uk.ac.ox.poseidon.fishing.money.MoneyFactory {
                     amount: 10000.0,
                     currencyCode: IDR
                   }
                 pumpRateInLitresPerMinute: 200.0
-              portGrid: *id006
+              modelGrid: *id002
             fuelTank: *id020
           initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory
             tripPlanner: *id026

@@ -57,7 +57,7 @@ import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.Exit;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class FleetTest {
 
@@ -66,12 +66,12 @@ class FleetTest {
   private final TemporalSchedule schedule = new TemporalSchedule(START);
   private final SimState simState = new SimState(0, schedule) {};
   private final VesselField vesselField = mock(VesselField.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
     vesselField,
-    portGrid
+    ports
   );
   /** What happened, in order. */
   private final List<String> events = new ArrayList<>();
@@ -128,7 +128,7 @@ class FleetTest {
 
   @BeforeEach
   void setUp() {
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(mock(Port.class)));
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(mock(Port.class)));
     doAnswer(invocation -> events.add("off the field"))
       .when(vesselField)
       .remove(any());

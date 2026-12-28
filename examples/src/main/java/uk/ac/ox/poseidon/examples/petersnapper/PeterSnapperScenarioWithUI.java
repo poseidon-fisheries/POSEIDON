@@ -73,7 +73,10 @@ public class PeterSnapperScenarioWithUI extends ScenarioWithUI {
             ),
             new SimpleFieldPortrayalFactory(
               "Ports",
-              new PortGridPortrayalFactory(scenario.component("portGrid")),
+              new PortsPortrayalFactory(
+                scenario.component("ports"),
+                scenario.component("modelGrid")
+              ),
               true
             ),
             new SimpleFieldPortrayalFactory(

@@ -26,19 +26,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.CartesianDistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.MutablePortGrid;
 
 final class CachingGridPathFinderTest {
 
@@ -56,17 +52,10 @@ final class CachingGridPathFinderTest {
       { -3 },
       { 1 }
     });
-  private final MutablePortGrid portGrid = new MutablePortGrid(
-    bathymetricGrid,
-    Map.of(
-      resolve(port("P", "Port P"), Scope.GLOBAL_SCOPE).get(),
-      modelGrid.toCoordinate(new Cell(0, 0))
-    )
-  );
   private final GridPathFinder delegate = spy(
     new AStarPathFinder(
       bathymetricGrid,
-      portGrid,
+      Set.of(new Cell(0, 0)),
       new CartesianDistanceCalculator(modelGrid, 1)
     )
   );

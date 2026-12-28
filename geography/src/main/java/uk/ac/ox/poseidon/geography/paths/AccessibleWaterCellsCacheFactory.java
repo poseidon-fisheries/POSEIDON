@@ -31,7 +31,7 @@ import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of
@@ -53,7 +53,7 @@ public class AccessibleWaterCellsCacheFactory<S extends Scope> extends DerivedLe
 > {
 
   private final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid;
-  private final Factory<? super S, ? extends PortGrid> portGrid;
+  private final Factory<? super S, ? extends Ports> ports;
 
   @Override
   protected AccessibleWaterCellsCache newInstance(final S scope) {

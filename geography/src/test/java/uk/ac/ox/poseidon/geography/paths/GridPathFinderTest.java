@@ -25,17 +25,16 @@ package uk.ac.ox.poseidon.geography.paths;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import sim.field.grid.SparseGrid2D;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.CartesianDistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.MutablePortGrid;
 
 final class GridPathFinderTest {
 
@@ -145,16 +144,12 @@ final class GridPathFinderTest {
     final boolean useAStar
   ) {
     final var modelGrid = bathymetricGrid.getModelGrid();
-    final var portGrid = new MutablePortGrid(
-      bathymetricGrid,
-      new SparseGrid2D(modelGrid.getGridWidth(), modelGrid.getGridHeight())
-    );
     return useAStar
       ? new AStarPathFinder(
           bathymetricGrid,
-          portGrid,
+          Set.of(),
           new CartesianDistanceCalculator(modelGrid, 1)
         )
-      : new BresenhamPathFinder(bathymetricGrid, portGrid);
+      : new BresenhamPathFinder(bathymetricGrid, Set.of());
   }
 }

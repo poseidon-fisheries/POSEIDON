@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.core.SchedulingScope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A {@link SchedulingFactory} counterpart of {@link Fleet}, built via
@@ -52,10 +52,7 @@ public class FleetFactory extends SchedulingFactory<Fleet> {
     ? super SimulationScope<?>,
     ? extends VesselField
   > vesselField;
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends PortGrid
-  > portGrid;
+  private final Factory<? super SimulationScope<?>, ? extends Ports> ports;
   private final Factory<
     ? super SimulationScope<?>,
     ? extends EventPublisher
@@ -67,7 +64,7 @@ public class FleetFactory extends SchedulingFactory<Fleet> {
       scope.getSchedule(),
       resolve(eventPublisher, scope).get(),
       resolve(vesselField, scope).get(),
-      resolve(portGrid, scope).get()
+      resolve(ports, scope).get()
     );
   }
 }

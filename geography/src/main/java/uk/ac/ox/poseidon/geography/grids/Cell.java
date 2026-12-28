@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import lombok.Value;
 import uk.ac.ox.poseidon.geography.Destination;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A cell of the model grid. Two cells are equal when they have the same
@@ -41,7 +41,7 @@ public final class Cell implements Destination {
 
   /** @return this cell */
   @Override
-  public Cell getCell(final PortGrid portGrid) {
+  public Cell getCell(final Ports ports) {
     return this;
   }
 

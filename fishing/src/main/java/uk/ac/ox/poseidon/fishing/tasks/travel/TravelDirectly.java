@@ -67,7 +67,7 @@ public class TravelDirectly extends ExtendedTripTask {
     destination = getVessel()
       .getCurrentTrip()
       .getDestination()
-      .getCell(getVessel().getPortGrid());
+      .getCell(getVessel().getPorts());
     distanceInKm = distanceCalculator.distanceInKm(origin, destination);
   }
 

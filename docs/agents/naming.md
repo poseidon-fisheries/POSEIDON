@@ -153,10 +153,11 @@ other factory that several helpers return for what they have in common
 
 A component class of our own takes the same name (`greedyPicker`,
 `GreedyPickerFactory`, `GreedyPicker`). When a library class or a more general
-type of ours already has that name, qualify it: `portGrid` builds an
-`ImmutablePortGrid`, because `PortGrid` is the interface. When a class is more
-general than any one helper, name it for what it is: `makeTrip` and
-`makeFishingTrip` both build a `TripBlock`.
+type of ours already has that name, qualify it:
+`bathymetricGridFromElevationValues` builds a `DefaultBathymetricGrid`, because
+`BathymetricGrid` is the interface. When a class is more general than any one
+helper, name it for what it is: `makeTrip` and `makeFishingTrip` both build a
+`TripBlock`.
 
 Return the concrete factory type so tests can reach its getters and
 `toBuilder()`.

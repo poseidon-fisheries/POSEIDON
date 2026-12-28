@@ -52,9 +52,9 @@ class VesselComponentWiringTest {
   @Test
   void aBehaviourBuildsTheComponentsItUsesWithoutListingThem() {
     final var hold = new AtomicReference<Hold>();
-    final var portGrid = SpecificationFixtures.portGridWithTheHomePort();
+    final var ports = SpecificationFixtures.portsWithTheHomePort();
     final var specification = vesselSpecification(
-      fleet(globally(mock(VesselField.class)), globally(portGrid)),
+      fleet(globally(mock(VesselField.class)), globally(ports)),
       landCatches(
         vesselComponentFactory(_ -> {
           final Hold vesselHold = mock(Hold.class);

@@ -81,7 +81,7 @@ import uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentPortStayStartDateTime;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.SimpleFuelTank;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class VesselWhereaboutsTest {
 
@@ -94,7 +94,7 @@ class VesselWhereaboutsTest {
   private final TemporalSchedule schedule = new TemporalSchedule(START);
   private final SimState simState = new SimState(0, schedule) {};
   private final VesselField vesselField = mock(VesselField.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final Port homePort = mock(Port.class);
   private final Port otherPort = mock(Port.class);
   private final SimpleEventManager fleetEvents = new SimpleEventManager();
@@ -102,7 +102,7 @@ class VesselWhereaboutsTest {
     schedule,
     fleetEvents,
     vesselField,
-    portGrid
+    ports
   );
 
   /** What fleet-level listeners hear, in order: events, and exits as "exit". */
@@ -122,12 +122,14 @@ class VesselWhereaboutsTest {
   @BeforeEach
   void setUp() {
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
-    when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(homePort));
-    when(portGrid.getObject(OTHER_PORT_CODE)).thenReturn(
+    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(homePort));
+    when(ports.portWithCode(OTHER_PORT_CODE)).thenReturn(
       Optional.of(otherPort)
     );
-    when(portGrid.getCell(homePort)).thenReturn(PORT_CELL);
-    when(portGrid.getCell(otherPort)).thenReturn(new Cell(1, 0));
+    when(homePort.getCell()).thenReturn(PORT_CELL);
+    when(homePort.getCell(ports)).thenReturn(PORT_CELL);
+    when(otherPort.getCell()).thenReturn(new Cell(1, 0));
+    when(otherPort.getCell(ports)).thenReturn(new Cell(1, 0));
     fleetEvents.addListener(new SimpleListener<>(HasVessel.class, heard::add));
     fleet.addExitListener(_ -> heard.add("exit"));
   }

@@ -22,12 +22,10 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static uk.ac.ox.poseidon.core.MasonUtils.bagToStream;
 
 import com.google.common.collect.Streams;
 import java.util.Iterator;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nonnull;
@@ -35,15 +33,10 @@ import sim.field.grid.SparseGrid2D;
 import sim.util.Bag;
 import sim.util.Int2D;
 import uk.ac.ox.poseidon.core.MasonUtils;
-import uk.ac.ox.poseidon.geography.Coordinate;
-import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
  * An {@link AbstractGrid} placing arbitrary objects of type {@code T} on cells
  * (a MASON {@link SparseGrid2D}, so multiple objects can share a cell).
- * Subclassed by {@link uk.ac.ox.poseidon.geography.ports.AbstractPortGrid} in
- * this module.
  */
 public abstract class ObjectGrid<T>
   extends AbstractGrid<SparseGrid2D>
@@ -98,52 +91,13 @@ public abstract class ObjectGrid<T>
     return Streams.stream(iterator());
   }
 
-  /**
-   * @param bathymetricGrid the bathymetric grid objects are placed relative to
-   * @param portCoordinates the ports to place, each at its given coordinate
-   * @return a fresh field with one entry per {@code portCoordinates} entry
-   * @throws IllegalArgumentException if any port's coordinate isn't on land, or
-   *                                  isn't adjacent to a water cell
-   */
-  protected static SparseGrid2D makeField(
-    final BathymetricGrid bathymetricGrid,
-    final Map<? extends Port, ? extends Coordinate> portCoordinates
-  ) {
-    final ModelGrid modelGrid = bathymetricGrid.getModelGrid();
-    final SparseGrid2D grid = new SparseGrid2D(
-      modelGrid.getGridWidth(),
-      modelGrid.getGridHeight()
-    );
-    portCoordinates.forEach((port, coordinate) -> {
-      final Cell cell = modelGrid.toCell(coordinate);
-      checkArgument(
-        bathymetricGrid.isLand(cell),
-        "Port %s at coordinate %s is on water.",
-        port.getName(),
-        coordinate
-      );
-      checkArgument(
-        modelGrid
-          .getNeighbours(cell)
-          .stream()
-          .anyMatch(bathymetricGrid::isWater),
-        "Port %s at coordinate %s is not adjacent to a water cell.",
-        port.getName(),
-        coordinate
-      );
-      grid.setObjectLocation(port, cell.getX(), cell.getY());
-    });
-    return grid;
-  }
-
   /** @return {@code object}'s unique id, used by {@link #getObject} */
   protected abstract String getObjectId(T object);
 
   /** @return the object with the given id, if one exists on this grid */
   @SuppressWarnings({ "unchecked", "checkstyle:ReturnCount" })
   public Optional<T> getObject(final String id) {
-    // A plain scan of the field, which allocates nothing: vessels look up their
-    // home port by code every time they read it, and a grid holds few objects.
+    // A grid holds few objects, so scan the field without allocating a stream.
     final Bag objects = field.allObjects;
     for (int i = 0; i < objects.numObjs; i++) {
       final T object = (T) objects.objs[i];

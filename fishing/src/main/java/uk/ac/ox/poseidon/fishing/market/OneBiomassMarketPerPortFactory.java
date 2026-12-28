@@ -37,11 +37,11 @@ import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A {@link SimulationLevelFactory} that builds one {@link BiomassMarket} per
- * port in {@link #portGrid}, without prices, all trading in the currency whose
+ * port in {@link #ports}, without prices, all trading in the currency whose
  * code is {@link #currencyCode}, built via
  * {@link Factories#oneBiomassMarketPerPort}.
  */
@@ -54,10 +54,7 @@ public class OneBiomassMarketPerPortFactory
   extends SimulationLevelFactory<List<BiomassMarket>>
 {
 
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends PortGrid
-  > portGrid;
+  private final Factory<? super SimulationScope<?>, ? extends Ports> ports;
   private final String currencyCode;
   private final Factory<
     ? super SimulationScope<?>,
@@ -72,9 +69,9 @@ public class OneBiomassMarketPerPortFactory
       this.eventPublisher,
       scope
     ).get();
-    return resolve(portGrid, scope)
+    return resolve(ports, scope)
       .get()
-      .getPorts()
+      .stream()
       .map(port -> {
         final String code = port.getCode();
         return new BiomassMarket(

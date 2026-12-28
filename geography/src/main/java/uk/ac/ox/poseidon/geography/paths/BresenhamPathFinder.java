@@ -30,9 +30,9 @@ import com.badlogic.gdx.utils.Array;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
 import java.util.Optional;
+import java.util.Set;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
  * A {@link GridPathFinder} that only ever tries the direct straight line
@@ -47,14 +47,13 @@ public class BresenhamPathFinder extends AbstractGridPathFinder {
 
   /**
    * @param bathymetricGrid the grid to find water/land cells on
-   * @param portGrid        the grid of ports, whose cells also count as
-   *                        navigable
+   * @param portCells the land cells used by ports, which are navigable
    */
   public BresenhamPathFinder(
     final BathymetricGrid bathymetricGrid,
-    final PortGrid portGrid
+    final Set<Cell> portCells
   ) {
-    super(bathymetricGrid, portGrid);
+    super(bathymetricGrid, portCells);
   }
 
   @Override

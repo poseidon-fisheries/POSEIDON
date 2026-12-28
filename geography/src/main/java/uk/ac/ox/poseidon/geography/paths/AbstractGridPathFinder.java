@@ -22,26 +22,25 @@
 
 package uk.ac.ox.poseidon.geography.paths;
 
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
- * A {@link GridPathFinder} base class holding the {@link BathymetricGrid} and
- * {@link PortGrid} a grid-based pathfinder needs: a cell is navigable if it's
- * water or has a port on it.
+ * A {@link GridPathFinder} base class. Water and the land cells used by
+ * ports are navigable.
  */
 @RequiredArgsConstructor
 abstract class AbstractGridPathFinder implements GridPathFinder {
 
   private final BathymetricGrid bathymetricGrid;
-  private final PortGrid portGrid;
+  private final Set<Cell> portCells;
 
   @Override
   public boolean isNavigable(final Cell cell) {
-    return isWater(cell) || portGrid.anyObjectsAt(cell);
+    return isWater(cell) || portCells.contains(cell);
   }
 
   @Override

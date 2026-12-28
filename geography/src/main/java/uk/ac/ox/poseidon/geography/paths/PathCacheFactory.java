@@ -35,13 +35,13 @@ import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A {@link DerivedLevelFactory} for a {@link DefaultPathCache}, built via
  * {@link Factories#pathCache(Factory, Factory, Factory)}. {@link #newInstance}
  * builds an empty {@link DefaultPathCache} over the cells of
- * {@code bathymetricGrid}'s model grid; {@code portGrid} and {@code distance}
+ * {@code bathymetricGrid}'s model grid; {@code ports} and {@code distance}
  * are never read there. They are inputs all the same: with
  * {@code bathymetricGrid}, they give this factory its scope (one cache shared
  * by every simulation when they are global, one per simulation otherwise), and
@@ -62,7 +62,7 @@ public class PathCacheFactory<S extends Scope> extends DerivedLevelFactory<
 > {
 
   private final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid;
-  private final Factory<? super S, ? extends PortGrid> portGrid;
+  private final Factory<? super S, ? extends Ports> ports;
   private final Factory<? super S, ? extends DistanceCalculator> distance;
 
   @Override

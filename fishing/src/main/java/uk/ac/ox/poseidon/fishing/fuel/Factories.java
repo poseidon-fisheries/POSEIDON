@@ -31,7 +31,8 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.money.MoneyFactory;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * Factories for fuel stations and the grid that locates them.
@@ -41,32 +42,36 @@ public final class Factories {
   private Factories() {}
 
   /**
+   * @param modelGrid the grid the stations are placed on
+   * @param ports the ports the stations may be placed at
+   * @param fuelStations the stations to place
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
    *         {@link uk.ac.ox.poseidon.fishing.fuel.FuelStationGrid} over the
    *         resolved stations
    * @see FuelStationGridFactory
    */
   public static FuelStationGridFactory fuelStationGrid(
-    final Factory<? super SimulationScope<Void>, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope<Void>, ? extends Ports> ports,
     final Factory<
       ? super SimulationScope<Void>,
       ? extends List<? extends FuelStation>
     > fuelStations
   ) {
-    return new FuelStationGridFactory(portGrid, fuelStations);
+    return new FuelStationGridFactory(modelGrid, ports, fuelStations);
   }
 
   /**
-   * @param portGrid                  the ports to put a station at
+   * @param ports                  the ports to put a station at
    * @param pricePerLitre             gives the non-negative price per litre,
    *                                  read for each station on each sale
    * @param pumpRateInLitresPerMinute the strictly positive pump rate
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for one
-   *         {@link FuelStation} per port in {@code portGrid}
+   *         {@link FuelStation} per port in {@code ports}
    * @see OneFuelStationPerPortFactory
    */
   public static OneFuelStationPerPortFactory oneFuelStationPerPort(
-    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<?>, ? extends Ports> ports,
     final ReporterFactory<
       ? super Void,
       ? super FuelStation,
@@ -75,7 +80,7 @@ public final class Factories {
     final double pumpRateInLitresPerMinute
   ) {
     return new OneFuelStationPerPortFactory(
-      portGrid,
+      ports,
       pricePerLitre,
       pumpRateInLitresPerMinute,
       eventPublisher()
@@ -83,21 +88,21 @@ public final class Factories {
   }
 
   /**
-   * @param portGrid                  the ports to put a station at
+   * @param ports                  the ports to put a station at
    * @param pricePerLitre             the non-negative price per litre
    * @param pumpRateInLitresPerMinute the strictly positive pump rate
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for one
-   *         {@link FuelStation} per port in {@code portGrid}, with a fixed
+   *         {@link FuelStation} per port in {@code ports}, with a fixed
    *         price per litre
    * @see OneFuelStationPerPortFactory
    */
   public static OneFuelStationPerPortFactory oneFuelStationPerPort(
-    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid,
+    final Factory<? super SimulationScope<?>, ? extends Ports> ports,
     final MoneyFactory pricePerLitre,
     final double pumpRateInLitresPerMinute
   ) {
     return oneFuelStationPerPort(
-      portGrid,
+      ports,
       constant(pricePerLitre),
       pumpRateInLitresPerMinute
     );

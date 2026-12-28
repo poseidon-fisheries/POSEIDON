@@ -29,7 +29,6 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
-import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.alwaysPick;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.epsilonGreedyPicker;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.fallbackPicker;
@@ -44,7 +43,7 @@ import static uk.ac.ox.poseidon.geography.bathymetry.Factories.uniformBathymetri
 import static uk.ac.ox.poseidon.geography.distance.Factories.cartesianDistanceCalculator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
 import static uk.ac.ox.poseidon.geography.paths.Factories.pathFinder;
-import static uk.ac.ox.poseidon.geography.ports.Factories.portGrid;
+import static uk.ac.ox.poseidon.geography.ports.Factories.ports;
 
 import ec.util.MersenneTwisterFast;
 import java.time.LocalDateTime;
@@ -217,10 +216,6 @@ class PickerContractsFactoryTest {
     final var grid = modelGrid(1, 0, 3, 0, 7);
     final var bathymetry = uniformBathymetricGrid(grid, 1);
     final var distance = cartesianDistanceCalculator(grid, 1);
-    return pathFinder(
-      bathymetry,
-      portGrid(object(List.of()), bathymetry, distance),
-      distance
-    );
+    return pathFinder(bathymetry, ports(), distance);
   }
 }

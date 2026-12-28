@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.core.events.ForwardingEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * The set of vessels operating out of a set of ports, indexed by id, and the
@@ -66,7 +66,7 @@ public class Fleet implements VesselsGetter {
   private final VesselField vesselField;
 
   @Getter
-  private final PortGrid portGrid;
+  private final Ports ports;
 
   /** @return the vessel registered under {@code vesselId}, if any */
   public Optional<Vessel> getVessel(final String vesselId) {
@@ -106,7 +106,7 @@ public class Fleet implements VesselsGetter {
       new ForwardingEventManager(eventPublisher),
       vesselId,
       vesselField,
-      portGrid,
+      ports,
       specification
     );
     vesselsById.put(vesselId, vessel);

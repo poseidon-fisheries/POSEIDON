@@ -37,11 +37,11 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A {@link SimulationLevelFactory} creating one {@link FuelStation} per port in
- * {@code portGrid}, all sharing the same price per litre, which each station
+ * {@code ports}, all sharing the same price per litre, which each station
  * reads for itself, and the same pump rate. Built via
  * {@link Factories#oneFuelStationPerPort}.
  */
@@ -54,10 +54,7 @@ public class OneFuelStationPerPortFactory
   extends SimulationLevelFactory<List<FuelStation>>
 {
 
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends PortGrid
-  > portGrid;
+  private final Factory<? super SimulationScope<Void>, ? extends Ports> ports;
   private final ReporterFactory<
     ? super Void,
     ? super FuelStation,
@@ -79,9 +76,9 @@ public class OneFuelStationPerPortFactory
       scope,
       this.pricePerLitre
     );
-    return resolve(portGrid, scope)
+    return resolve(ports, scope)
       .get()
-      .getPorts()
+      .stream()
       .map(port ->
         new FuelStation(
           port,

@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * Factories for a vessel's scope, its fleet, what it is made of, and what
@@ -56,7 +56,7 @@ public final class Factories {
 
   /**
    * @param vesselField the field vessels move within
-   * @param portGrid    the fleet's ports
+   * @param ports    the fleet's ports
    * @return a {@link SchedulingFactory} for a {@link Fleet}
    * @see Fleet
    */
@@ -65,9 +65,9 @@ public final class Factories {
       ? super SimulationScope<?>,
       ? extends VesselField
     > vesselField,
-    final Factory<? super SimulationScope<?>, ? extends PortGrid> portGrid
+    final Factory<? super SimulationScope<?>, ? extends Ports> ports
   ) {
-    return new FleetFactory(vesselField, portGrid, eventPublisher());
+    return new FleetFactory(vesselField, ports, eventPublisher());
   }
 
   /**

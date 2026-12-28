@@ -27,15 +27,16 @@ import com.badlogic.gdx.ai.pfa.indexed.IndexedGraph;
 import com.badlogic.gdx.utils.Array;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Interner;
 import com.google.common.collect.Interners;
+import java.util.Set;
 import lombok.Data;
 import lombok.Getter;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
  * Adapts this package's grid model to libGDX AI's {@link IndexedGraph}, so
@@ -48,7 +49,7 @@ public class GridAdaptor implements IndexedGraph<Cell> {
 
   private final Interner<Cell> interner = Interners.newStrongInterner();
   private final BathymetricGrid bathymetricGrid;
-  private final PortGrid portGrid;
+  private final Set<Cell> portCells;
   private final ModelGrid modelGrid;
 
   @Getter
@@ -59,24 +60,23 @@ public class GridAdaptor implements IndexedGraph<Cell> {
 
   /**
    * @param bathymetricGrid    the grid to find water/land cells on
-   * @param portGrid           the grid of ports, whose cells also count as
-   *                           navigable
+   * @param portCells the land cells used by ports, which are navigable
    * @param distanceCalculator the distance calculator used to weight
    *                           connections between cells
    */
   public GridAdaptor(
     final BathymetricGrid bathymetricGrid,
-    final PortGrid portGrid,
+    final Set<Cell> portCells,
     final DistanceCalculator distanceCalculator
   ) {
     this.bathymetricGrid = bathymetricGrid;
-    this.portGrid = portGrid;
+    this.portCells = ImmutableSet.copyOf(portCells);
     this.modelGrid = bathymetricGrid.getModelGrid();
     this.distanceCalculator = distanceCalculator;
   }
 
   private boolean isNavigable(final Cell cell) {
-    return bathymetricGrid.isWater(cell) || portGrid.anyObjectsAt(cell);
+    return bathymetricGrid.isWater(cell) || portCells.contains(cell);
   }
 
   /**

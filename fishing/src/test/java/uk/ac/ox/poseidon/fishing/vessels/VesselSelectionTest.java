@@ -34,7 +34,7 @@ import static uk.ac.ox.poseidon.core.utils.Factories.object;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
-import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portsWithTheHomePort;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
@@ -92,7 +92,7 @@ class VesselSelectionTest {
   ) {
     final var fleet = fleet(
       globally(mock(VesselField.class)),
-      globally(portGridWithTheHomePort())
+      globally(portsWithTheHomePort())
     );
     final var specification = vesselSpecification(
       fleet,
@@ -279,7 +279,7 @@ class VesselSelectionTest {
     final var specification = vesselSpecification(
       fleet(
         globally(mock(VesselField.class)),
-        globally(portGridWithTheHomePort())
+        globally(portsWithTheHomePort())
       ),
       vesselComponentFactory(_ -> new WaitingADay()),
       directTrawl,

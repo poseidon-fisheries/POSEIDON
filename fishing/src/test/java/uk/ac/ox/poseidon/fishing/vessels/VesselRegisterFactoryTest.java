@@ -63,7 +63,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Absent;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -76,7 +76,7 @@ class VesselRegisterFactoryTest {
   private static final Cell P1_CELL = new Cell(1, 1);
 
   private final VesselField vesselField = mock(VesselField.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final Port p1 = mock(Port.class);
   private final Port p2 = mock(Port.class);
   /** The attributes each vessel had at each start of its behaviour. */
@@ -106,11 +106,11 @@ class VesselRegisterFactoryTest {
 
   @BeforeEach
   void stubPorts() {
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(p1));
-    when(portGrid.getObject("P2")).thenReturn(Optional.of(p2));
-    when(portGrid.getObject("P3")).thenReturn(Optional.empty());
-    when(portGrid.getCell(p1)).thenReturn(P1_CELL);
-    when(portGrid.getCell(p2)).thenReturn(new Cell(2, 2));
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(p1));
+    when(ports.portWithCode("P2")).thenReturn(Optional.of(p2));
+    when(ports.portWithCode("P3")).thenReturn(Optional.empty());
+    when(p1.getCell()).thenReturn(P1_CELL);
+    when(p2.getCell()).thenReturn(new Cell(2, 2));
   }
 
   private static VesselRegisterFactory register(
@@ -177,7 +177,7 @@ class VesselRegisterFactoryTest {
     final List<String> attributeColumns,
     final String rows
   ) {
-    final var fleet = fleet(globally(vesselField), globally(portGrid));
+    final var fleet = fleet(globally(vesselField), globally(ports));
     final var vesselSpecification = vesselSpecification(
       fleet,
       vesselComponentFactory(scope -> new RecordingTask())

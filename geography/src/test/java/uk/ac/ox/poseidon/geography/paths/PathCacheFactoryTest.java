@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class PathCacheFactoryTest {
 
@@ -57,7 +57,7 @@ class PathCacheFactoryTest {
   void sharesCacheWhenRoutingInputsAreGlobal() {
     final PathCacheFactory<SimulationScope<?>> factory = pathCache(
       globally(bathymetricGrid()),
-      globally(mock(PortGrid.class)),
+      globally(mock(Ports.class)),
       globally(mock(DistanceCalculator.class))
     );
 
@@ -77,7 +77,7 @@ class PathCacheFactoryTest {
   void separatesCacheWhenRoutingInputsAreSimulationScoped() {
     final PathCacheFactory<SimulationScope<?>> factory = pathCache(
       new SimulationBathymetricGridFactory(),
-      globally(mock(PortGrid.class)),
+      globally(mock(Ports.class)),
       globally(mock(DistanceCalculator.class))
     );
 

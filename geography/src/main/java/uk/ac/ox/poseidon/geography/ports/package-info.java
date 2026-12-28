@@ -21,10 +21,9 @@
  */
 
 /**
- * {@link uk.ac.ox.poseidon.geography.ports.Port}s and
- * {@link uk.ac.ox.poseidon.geography.ports.PortGrid}s: named locations placed
- * on land cells adjacent to water, built from fixed coordinates, a
- * table, or randomly-chosen suitable locations. See
- * {@link uk.ac.ox.poseidon.geography.ports.Factories} for the entry points.
+ * Named points on the coast and the model's collection of them. See
+ * {@link uk.ac.ox.poseidon.geography.ports.Factories} to place ports from
+ * harbour coordinates given by hand or read from a table; each helper returns a
+ * {@link uk.ac.ox.poseidon.core.Factory}.
  */
 package uk.ac.ox.poseidon.geography.ports;

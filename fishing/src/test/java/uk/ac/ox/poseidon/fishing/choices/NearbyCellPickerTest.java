@@ -51,7 +51,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import sim.field.grid.SparseGrid2D;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -63,7 +62,6 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.paths.AStarPathFinder;
 import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
-import uk.ac.ox.poseidon.geography.ports.MutablePortGrid;
 import uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCell;
 
 /**
@@ -160,13 +158,9 @@ class NearbyCellPickerTest {
       modelGrid,
       new double[][] { { -1 }, { -1 }, { -1 }, { -1 } }
     );
-    final var portGrid = new MutablePortGrid(
-      bathymetricGrid,
-      new SparseGrid2D(4, 1)
-    );
     final var realPathFinder = new AStarPathFinder(
       bathymetricGrid,
-      portGrid,
+      Set.of(),
       new CartesianDistanceCalculator(modelGrid, 1)
     );
     final var isActiveWaterCell = new IsActiveWaterCell(bathymetricGrid);

@@ -36,7 +36,7 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class AccessibleWaterCellsCacheFactoryTest {
 
@@ -54,7 +54,7 @@ class AccessibleWaterCellsCacheFactoryTest {
     final AccessibleWaterCellsCacheFactory<SimulationScope<?>> factory =
       accessibleWaterCellsCache(
         globally(mock(BathymetricGrid.class)),
-        globally(mock(PortGrid.class))
+        globally(mock(Ports.class))
       );
 
     final AccessibleWaterCellsCache first = resolve(
@@ -74,7 +74,7 @@ class AccessibleWaterCellsCacheFactoryTest {
     final AccessibleWaterCellsCacheFactory<SimulationScope<?>> factory =
       accessibleWaterCellsCache(
         new SimulationBathymetricGridFactory(),
-        globally(mock(PortGrid.class))
+        globally(mock(Ports.class))
       );
 
     final AccessibleWaterCellsCache first = resolve(

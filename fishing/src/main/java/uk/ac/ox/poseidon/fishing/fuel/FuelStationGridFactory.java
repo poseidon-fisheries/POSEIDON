@@ -35,12 +35,14 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * A {@link SimulationLevelFactory} for an {@link ImmutableFuelStationGrid}
- * placing each resolved {@link FuelStation} at its own port's cell in
- * {@code portGrid}. Built via {@link Factories#fuelStationGrid}.
+ * placing each resolved {@link FuelStation} at its own port's cell. Built
+ * via {@link Factories#fuelStationGrid}.
  */
 @Getter
 @ToString
@@ -53,8 +55,9 @@ public class FuelStationGridFactory
 
   private final Factory<
     ? super SimulationScope<Void>,
-    ? extends PortGrid
-  > portGrid;
+    ? extends ModelGrid
+  > modelGrid;
+  private final Factory<? super SimulationScope<Void>, ? extends Ports> ports;
   private final Factory<
     ? super SimulationScope<Void>,
     ? extends List<? extends FuelStation>
@@ -62,18 +65,21 @@ public class FuelStationGridFactory
 
   @Override
   protected FuelStationGrid newInstance(final SimulationScope<Void> scope) {
-    final PortGrid portGrid = resolve(this.portGrid, scope).get();
+    final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
+    final Ports ports = resolve(this.ports, scope).get();
     return new ImmutableFuelStationGrid(
-      portGrid.getModelGrid(),
+      modelGrid,
       resolve(fuelStations, scope)
         .get()
         .stream()
         // An ordered map: stations hash by identity, so a HashMap's order would
         // change from run to run with the same seed
         .collect(
-          toImmutableMap(identity(), fuelStation ->
-            portGrid.getCell(fuelStation.getPort())
-          )
+          toImmutableMap(identity(), fuelStation -> {
+            final Cell portCell = fuelStation.getPort().getCell(ports);
+            modelGrid.checkIsInGrid(portCell);
+            return portCell;
+          })
         )
     );
   }

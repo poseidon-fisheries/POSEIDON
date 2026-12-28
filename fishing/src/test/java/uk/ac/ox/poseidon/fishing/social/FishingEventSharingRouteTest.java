@@ -94,7 +94,7 @@ import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * The complete route of a fishing event, wired as in NW Med: one base fleet
@@ -116,7 +116,7 @@ class FishingEventSharingRouteTest {
   private final Coordinate coordinate = new Coordinate(1.5, 41.5);
   private final Cell cell = new Cell(3, 4);
   private final Port port = mock(Port.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final ModelGrid modelGrid = mock(ModelGrid.class);
   private final VesselField vesselField = mock(VesselField.class);
   private final Gear gear = mock(Gear.class);
@@ -132,7 +132,7 @@ class FishingEventSharingRouteTest {
   > vesselMemory = catchesByCellPartitionedBy(stringAttribute("gear"));
   private final FleetFactory baseFleet = fleet(
     globally(vesselField),
-    globally(portGrid)
+    globally(ports)
   );
   private final SocialNetworkFactory network = socialNetwork(baseFleet);
   private final EventSharerFactory<FishingActionEvent> fishingActionSharer =
@@ -145,10 +145,10 @@ class FishingEventSharingRouteTest {
   @BeforeEach
   void stubMocks() {
     when(port.getCode()).thenReturn("P1");
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(port));
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
     when(modelGrid.toCell(coordinate)).thenReturn(cell);
     when(vesselField.getModelGrid()).thenReturn(modelGrid);
-    when(portGrid.getCell(port)).thenReturn(cell);
+    when(port.getCell()).thenReturn(cell);
     // Places each vessel where it is set, so that it starts docked at its
     // home port, on the cell.
     final Map<Vessel, Cell> cells = new HashMap<>();

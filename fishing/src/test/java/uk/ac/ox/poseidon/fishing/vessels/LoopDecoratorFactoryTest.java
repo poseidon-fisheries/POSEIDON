@@ -35,7 +35,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilSu
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
-import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portGridWithTheHomePort;
+import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.portsWithTheHomePort;
 
 import com.badlogic.gdx.ai.btree.Task.Status;
 import com.google.common.collect.ImmutableList;
@@ -72,7 +72,7 @@ final class LoopDecoratorFactoryTest {
       schedule,
       new SimpleEventManager(),
       mock(VesselField.class),
-      portGridWithTheHomePort()
+      portsWithTheHomePort()
     );
     final boolean continueOnSuccess = continuingOutcome == SUCCEEDED;
     final var outcomes = new ArrayDeque<>(

@@ -43,7 +43,7 @@ import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
  * Factories and specifications for tests that build vessels and their
@@ -69,15 +69,15 @@ public final class SpecificationFixtures {
   }
 
   /**
-   * @return a mocked port grid with one port, of code {@link #HOME_PORT_CODE},
+   * @return mocked ports holding one port, of code {@link #HOME_PORT_CODE},
    *         on the cell (0, 0)
    */
-  static PortGrid portGridWithTheHomePort() {
-    final PortGrid portGrid = mock(PortGrid.class);
+  static Ports portsWithTheHomePort() {
+    final Ports ports = mock(Ports.class);
     final Port port = mock(Port.class);
-    when(portGrid.getObject(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(portGrid.getCell(port)).thenReturn(new Cell(0, 0));
-    return portGrid;
+    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
+    when(port.getCell()).thenReturn(new Cell(0, 0));
+    return ports;
   }
 
   /**
@@ -118,7 +118,7 @@ public final class SpecificationFixtures {
 
   /**
    * @return a vessel {@code "vessel"} constructed by a fleet over
-   *         {@code schedule}, {@code vesselField} and {@code portGrid}, with
+   *         {@code schedule}, {@code vesselField} and {@code ports}, with
    *         an account, {@code behaviour} and the other {@code components},
    *         but no attribute and no component built yet
    */
@@ -127,7 +127,7 @@ public final class SpecificationFixtures {
   static Vessel newVessel(
     final TemporalSchedule schedule,
     final VesselField vesselField,
-    final PortGrid portGrid,
+    final Ports ports,
     final ComponentSource<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
@@ -138,7 +138,7 @@ public final class SpecificationFixtures {
       schedule,
       new SimpleEventManager(),
       vesselField,
-      portGrid
+      ports
     ).createVessel("vessel", specificationOf(behaviour, components));
   }
 

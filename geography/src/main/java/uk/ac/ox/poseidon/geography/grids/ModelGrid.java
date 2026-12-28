@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.geography.grids;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculator.haversineDistanceInKm;
 
 import com.google.common.collect.ImmutableSet;
 import ec.util.MersenneTwisterFast;
@@ -84,13 +85,23 @@ public interface ModelGrid {
   /** @return {@code cell}'s coordinate, at the centre of the cell */
   Coordinate toCoordinate(Cell cell);
 
-  /** @throws IllegalArgumentException if {@code point} is outside the grid */
+  /**
+   * @return the longitude and latitude of {@code point}, which may be on the
+   *         grid's outer boundary or beyond it
+   */
   default Coordinate toCoordinate(final Double2D point) {
-    checkArgument(isInGrid(point), "%s outside of grid", point);
     return new Coordinate(
       getEnvelope().getMinX() + point.x * getCellWidth(),
       getEnvelope().getMinY() + (getGridHeight() - point.y) * getCellHeight()
     );
+  }
+
+  /**
+   * @return the great-circle distance in kilometres between two points in
+   *         grid units, which may be on the grid's outer boundary or beyond it
+   */
+  default double distanceInKm(final Double2D from, final Double2D to) {
+    return haversineDistanceInKm(toCoordinate(from), toCoordinate(to));
   }
 
   /** @return {@code coordinate}'s position as a continuous grid point */
@@ -212,11 +223,6 @@ public interface ModelGrid {
   /** @return whether {@code coordinate} falls within the grid's envelope */
   default boolean isInGrid(final Coordinate coordinate) {
     return getEnvelope().intersects(coordinate);
-  }
-
-  /** @return whether {@code point}'s cell is within the grid's bounds */
-  default boolean isInGrid(final Double2D point) {
-    return isInGrid(toCell(point));
   }
 
   /**

@@ -22,28 +22,29 @@
 
 package uk.ac.ox.poseidon.geography.ports;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NonNull;
 import lombok.Value;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A named port, uniquely identified by its {@code code} within a
- * {@link PortGrid}. Only constructible within this package (via
- * {@link PortGridFactory}, {@link RandomCellsPortGridFactory},
- * {@link PortsFromTableFactory}, or {@code MutablePortGrid.createPort}) or via
- * {@link Factories#port(String, String)} for a standalone
- * {@link uk.ac.ox.poseidon.core.GlobalLevelFactory}-resolved instance; a
- * {@code Port} carries no location of its own — that's tracked by whichever
- * {@link PortGrid} it's placed on.
+ * A named point on the coast, identified by its code within the model's
+ * {@link Ports}.
+ * From the land cells in the harbour's own cell and its eight neighbours,
+ * placement takes the point nearest the harbour where land touches water.
+ * This includes corners and water excluded from the biology. Ties go to the
+ * westernmost point, then the northernmost. A harbour with no coast in its
+ * neighbourhood is refused.
  */
 @Value
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class Port implements Destination {
-
-  // TODO: consider storing location directly in port
 
   @NonNull
   String code;
@@ -51,9 +52,35 @@ public class Port implements Destination {
   @NonNull
   String name;
 
-  /** @return the cell {@code portGrid} places this port on */
+  @NonNull
+  Double2D point;
+
+  @NonNull
+  @Getter(AccessLevel.NONE)
+  Cell travelCell;
+
+  /**
+   * This method goes when vessels sail routes between points.
+   *
+   * @return the coastal land cell used by cell-to-cell travel
+   */
+  public Cell getCell() {
+    return travelCell;
+  }
+
+  /**
+   * This method goes when vessels sail routes between points.
+   *
+   * @throws IllegalArgumentException if the model does not have this port
+   */
   @Override
-  public Cell getCell(final PortGrid portGrid) {
-    return portGrid.getCell(this);
+  public Cell getCell(final Ports ports) {
+    checkArgument(
+      ports.portWithCode(code).filter(this::equals).isPresent(),
+      "Port %s (%s) does not belong to this model's ports.",
+      name,
+      code
+    );
+    return getCell();
   }
 }

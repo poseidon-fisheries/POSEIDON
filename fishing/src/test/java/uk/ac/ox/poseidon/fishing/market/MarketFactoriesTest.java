@@ -45,14 +45,14 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 final class MarketFactoriesTest {
 
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);
   private final EventManager eventManager = mock(EventManager.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final Port portA = port("A", new Cell(1, 2));
   private final Port portB = port("B", new Cell(3, 4));
 
@@ -64,17 +64,17 @@ final class MarketFactoriesTest {
   private Port port(final String code, final Cell cell) {
     final Port port = mock(Port.class);
     when(port.getCode()).thenReturn(code);
-    when(portGrid.getCell(port)).thenReturn(cell);
+    when(port.getCell(ports)).thenReturn(cell);
     return port;
   }
 
   @Test
   void createsOneBiomassMarketPerPortInTheGivenCurrency() {
-    when(portGrid.getPorts()).thenReturn(Stream.of(portA, portB));
+    when(ports.stream()).thenReturn(Stream.of(portA, portB));
 
     final List<BiomassMarket> markets = resolve(
       new OneBiomassMarketPerPortFactory(
-        globally(portGrid),
+        globally(ports),
         "EUR",
         globally(eventManager)
       ),
@@ -91,10 +91,10 @@ final class MarketFactoriesTest {
 
   @Test
   void numbersEachMarketsSalesUnderItsPortsCodeWithItsOwnCounter() {
-    when(portGrid.getPorts()).thenReturn(Stream.of(portA, portB));
+    when(ports.stream()).thenReturn(Stream.of(portA, portB));
     final List<BiomassMarket> markets = resolve(
       new OneBiomassMarketPerPortFactory(
-        globally(portGrid),
+        globally(ports),
         "EUR",
         globally(eventManager)
       ),
@@ -125,13 +125,13 @@ final class MarketFactoriesTest {
     final ModelGrid modelGrid = mock(ModelGrid.class);
     when(modelGrid.getGridWidth()).thenReturn(10);
     when(modelGrid.getGridHeight()).thenReturn(10);
-    when(portGrid.getModelGrid()).thenReturn(modelGrid);
     final Market marketA = MarketGridTest.market(portA);
     final Market marketB = MarketGridTest.market(portB);
 
     final MarketGrid grid = resolve(
       new MarketGridFactory(
-        globally(portGrid),
+        globally(modelGrid),
+        globally(ports),
         globally(List.of(marketA, marketB))
       ),
       scope

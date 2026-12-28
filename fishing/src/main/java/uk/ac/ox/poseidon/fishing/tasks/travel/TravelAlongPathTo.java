@@ -97,7 +97,7 @@ public class TravelAlongPathTo extends VesselTask {
   public void start() {
     final Vessel vessel = getVessel();
     destination = checkNotNull(destinationSource.apply(vessel, null)).getCell(
-      vessel.getPortGrid()
+      vessel.getPorts()
     );
     startDateTime = clock.now();
     origin = vessel.getCell();

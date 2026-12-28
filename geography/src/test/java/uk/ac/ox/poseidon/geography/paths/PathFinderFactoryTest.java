@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class PathFinderFactoryTest {
 
@@ -57,7 +57,7 @@ class PathFinderFactoryTest {
   void createsOnePathFinderPerSimulation() {
     final PathFinderFactory factory = pathFinder(
       globally(bathymetricGrid()),
-      globally(mock(PortGrid.class)),
+      globally(mock(Ports.class)),
       globally(mock(DistanceCalculator.class))
     );
 
@@ -77,7 +77,7 @@ class PathFinderFactoryTest {
   void reusesPathFinderWithinSimulation() {
     final PathFinderFactory factory = pathFinder(
       globally(bathymetricGrid()),
-      globally(mock(PortGrid.class)),
+      globally(mock(Ports.class)),
       globally(mock(DistanceCalculator.class))
     );
     final SimulationScope<Void> scope = SimulationScope.of(simulation);
@@ -95,7 +95,7 @@ class PathFinderFactoryTest {
     when(bathymetricGrid.getModelGrid()).thenReturn(modelGrid);
     final PathFinderFactory factory = pathFinder(
       globally(bathymetricGrid),
-      globally(mock(PortGrid.class)),
+      globally(mock(Ports.class)),
       globally(mock(DistanceCalculator.class))
     );
     final Cell cell = new Cell(1, 1);

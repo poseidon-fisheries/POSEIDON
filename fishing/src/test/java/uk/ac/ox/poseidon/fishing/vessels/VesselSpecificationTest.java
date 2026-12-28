@@ -54,7 +54,7 @@ import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 class VesselSpecificationTest {
 
@@ -65,13 +65,13 @@ class VesselSpecificationTest {
   );
   private final SimState simState = new SimState(0, schedule) {};
   private final VesselField vesselField = mock(VesselField.class);
-  private final PortGrid portGrid = mock(PortGrid.class);
+  private final Ports ports = mock(Ports.class);
   private final Port port = mock(Port.class);
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
     vesselField,
-    portGrid
+    ports
   );
   /** What happened, in order: builds and steps, by vessel id. */
   private final List<String> events = new ArrayList<>();
@@ -114,8 +114,8 @@ class VesselSpecificationTest {
 
   @BeforeEach
   void setUp() {
-    when(portGrid.getObject("P1")).thenReturn(Optional.of(port));
-    when(portGrid.getCell(port)).thenReturn(PORT_CELL);
+    when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
+    when(port.getCell()).thenReturn(PORT_CELL);
     // Keeps the schedule from running out of events, which would stop it.
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
   }
@@ -199,7 +199,7 @@ class VesselSpecificationTest {
 
   @Test
   void aHomePortCodeNamingNoPortGivesNoHomePortAndAnAbsentVessel() {
-    when(portGrid.getObject("P9")).thenReturn(Optional.empty());
+    when(ports.portWithCode("P9")).thenReturn(Optional.empty());
 
     final Vessel vessel = specification.create(
       "V1",

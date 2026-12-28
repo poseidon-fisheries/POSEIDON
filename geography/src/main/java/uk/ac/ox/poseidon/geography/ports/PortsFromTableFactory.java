@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2026, University of Oxford.
+ * Copyright (c) 2024-2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.geography.ports;
 
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
-import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,19 +33,12 @@ import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.utils.Pair;
 import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 
 /**
- * A {@link DerivedLevelFactory} that reads one (port, coordinate) pair per row
- * of a resolved {@code tablesaw} table, taking the port's code/name and
- * coordinate lon/lat from named columns. There's no separate plain component
- * class here: the produced {@link List} is returned as-is, with no wrapper type
- * to carry documentation, so this factory carries the behavior doc directly.
- * Built via
- * {@link Factories#portsFromTable(uk.ac.ox.poseidon.core.Factory, String, String, String, String)}
- * in this package. The resulting pairs are typically passed on to
- * {@link Factories#portGrid(uk.ac.ox.poseidon.core.Factory, uk.ac.ox.poseidon.core.Factory, uk.ac.ox.poseidon.core.Factory)}.
+ * A {@link DerivedLevelFactory} for {@link Ports}, built via
+ * {@link Factories#portsFromTable}.
  */
 @Getter
 @ToString
@@ -55,32 +47,38 @@ import uk.ac.ox.poseidon.geography.Coordinate;
 @SuperBuilder(toBuilder = true)
 public class PortsFromTableFactory<S extends Scope> extends DerivedLevelFactory<
   S,
-  List<Pair<Port, Coordinate>>
+  Ports
 > {
 
-  final Factory<? super S, Table> table;
-  final String portCodeColumnName;
-  final String portNameColumnName;
-  final String longitudeColumnName;
-  final String latitudeColumnName;
+  private final Factory<? super S, Table> table;
+  private final String portCodeColumnName;
+  private final String portNameColumnName;
+  private final String longitudeColumnName;
+  private final String latitudeColumnName;
+  private final Factory<? super S, ? extends BathymetricGrid> bathymetricGrid;
 
   @Override
-  protected List<Pair<Port, Coordinate>> newInstance(final S scope) {
-    return resolve(table, scope)
-      .get()
-      .stream()
-      .map(row ->
-        Pair.of(
-          new Port(
+  protected Ports newInstance(final S scope) {
+    final BathymetricGrid bathymetricGrid = resolve(
+      this.bathymetricGrid,
+      scope
+    ).get();
+    return new Ports(
+      resolve(table, scope)
+        .get()
+        .stream()
+        .map(row ->
+          PortPlacement.createPort(
             row.getString(portCodeColumnName),
-            row.getString(portNameColumnName)
-          ),
-          new Coordinate(
-            row.getNumber(longitudeColumnName),
-            row.getNumber(latitudeColumnName)
+            row.getString(portNameColumnName),
+            new Coordinate(
+              row.getNumber(longitudeColumnName),
+              row.getNumber(latitudeColumnName)
+            ),
+            bathymetricGrid
           )
         )
-      )
-      .toList();
+        .toList()
+    );
   }
 }

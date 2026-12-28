@@ -44,9 +44,8 @@ public class CreateVesselsAtPort implements Steppable {
   private final int numberOfVessels;
 
   /**
-   * @throws IllegalArgumentException if the port grid of the vessels'
-   *                                  fleet does not hold {@code port}, that
-   *                                  very port and not one with its code
+   * @throws IllegalArgumentException if {@code port} is not one of the
+   *                                  fleet's ports
    */
   public CreateVesselsAtPort(
     final VesselSpecification specification,
@@ -57,11 +56,11 @@ public class CreateVesselsAtPort implements Steppable {
     checkArgument(
       specification
         .getFleet()
-        .getPortGrid()
-        .getObject(port.getCode())
-        .filter(portInGrid -> portInGrid == port)
+        .getPorts()
+        .portWithCode(port.getCode())
+        .filter(fleetPort -> fleetPort == port)
         .isPresent(),
-      "Port %s is not in the port grid of the vessels' fleet.",
+      "Port %s is not one of the fleet's ports.",
       port.getCode()
     );
     this.specification = specification;

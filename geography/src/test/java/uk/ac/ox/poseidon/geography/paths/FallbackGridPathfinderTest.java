@@ -31,15 +31,14 @@ import static org.mockito.Mockito.when;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
-import sim.field.grid.SparseGrid2D;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.CartesianDistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.MutablePortGrid;
 
 final class FallbackGridPathfinderTest {
 
@@ -166,14 +165,10 @@ final class FallbackGridPathfinderTest {
       modelGrid,
       new double[][] { { -1, 0 }, { 0, -2 }, { -3, 0 } }
     );
-    final var portGrid = new MutablePortGrid(
-      bathymetricGrid,
-      new SparseGrid2D(3, 2)
-    );
-    final var heuristic = new BresenhamPathFinder(bathymetricGrid, portGrid);
+    final var heuristic = new BresenhamPathFinder(bathymetricGrid, Set.of());
     final var canonical = new AStarPathFinder(
       bathymetricGrid,
-      portGrid,
+      Set.of(),
       new CartesianDistanceCalculator(modelGrid, 1)
     );
     final var fallback = new FallbackGridPathfinder(heuristic, canonical);

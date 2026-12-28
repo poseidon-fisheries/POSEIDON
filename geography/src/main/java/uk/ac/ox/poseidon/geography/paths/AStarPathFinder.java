@@ -27,10 +27,10 @@ import com.badlogic.gdx.ai.pfa.Heuristic;
 import com.badlogic.gdx.ai.pfa.indexed.IndexedAStarPathFinder;
 import com.google.common.collect.ImmutableList;
 import java.util.Optional;
+import java.util.Set;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.PortGrid;
 
 /**
  * A {@link GridPathFinder} using the A* search algorithm (libGDX's
@@ -48,20 +48,19 @@ public class AStarPathFinder extends AbstractGridPathFinder {
 
   /**
    * @param bathymetricGrid    the grid to find water/land cells on
-   * @param portGrid           the grid of ports, whose cells also count as
-   *                           navigable
+   * @param portCells the land cells used by ports, which are navigable
    * @param distanceCalculator the distance calculator used both as the A*
    *                           heuristic and to weight connections between cells
    */
   public AStarPathFinder(
     final BathymetricGrid bathymetricGrid,
-    final PortGrid portGrid,
+    final Set<Cell> portCells,
     final DistanceCalculator distanceCalculator
   ) {
-    super(bathymetricGrid, portGrid);
+    super(bathymetricGrid, portCells);
     this.gridAdaptor = new GridAdaptor(
       bathymetricGrid,
-      portGrid,
+      portCells,
       distanceCalculator
     );
     this.pathFinder = new IndexedAStarPathFinder<>(gridAdaptor);
