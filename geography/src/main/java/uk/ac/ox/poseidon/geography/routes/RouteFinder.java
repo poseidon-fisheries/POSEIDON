@@ -37,14 +37,15 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  */
 public interface RouteFinder {
   /**
-   * Finds a route from {@code from} to {@code to}. From a point to itself on
-   * valid terrain, the route has no length.
+   * Finds a route from {@code startPoint} to {@code endPoint}. From a point to
+   * itself on valid terrain, the route has no length.
    *
-   * @param from the starting point on the grid
-   * @param to   the destination point on the grid
-   * @return the route from {@code from} to {@code to}, or empty if none exists
+   * @param startPoint the starting point on the grid
+   * @param endPoint   the destination point on the grid
+   * @return the route from {@code startPoint} to {@code endPoint}, or empty if
+   *         none exists
    */
-  Optional<Route> findRoute(Double2D from, Double2D to);
+  Optional<Route> findRoute(Double2D startPoint, Double2D endPoint);
 
   /** @return the model grid that this finder's points and routes are on */
   ModelGrid getModelGrid();

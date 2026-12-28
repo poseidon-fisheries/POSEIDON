@@ -36,28 +36,28 @@ public final class TravelRoutes {
   private TravelRoutes() {}
 
   /**
-   * Finds the route from {@code from} to {@code to} using {@code routeFinder},
-   * or fails naming both points in degrees.
+   * Finds the route from {@code startPoint} to {@code endPoint} using
+   * {@code routeFinder}, or fails naming both points in degrees.
    *
    * @param routeFinder the finder asked for the route
-   * @param from        the starting point on the finder's grid
-   * @param to          the ending point on the finder's grid
+   * @param startPoint  the starting point on the finder's grid
+   * @param endPoint    the ending point on the finder's grid
    * @return the route found
    * @throws IllegalStateException if land separates the two points
    */
   public static Route requireRoute(
     final RouteFinder routeFinder,
-    final Double2D from,
-    final Double2D to
+    final Double2D startPoint,
+    final Double2D endPoint
   ) {
     final ModelGrid modelGrid = routeFinder.getModelGrid();
     return routeFinder
-      .findRoute(from, to)
+      .findRoute(startPoint, endPoint)
       .orElseThrow(() ->
         new IllegalStateException(
           "No route from %s to %s: land separates them.".formatted(
-            modelGrid.toCoordinate(from),
-            modelGrid.toCoordinate(to)
+            modelGrid.toCoordinate(startPoint),
+            modelGrid.toCoordinate(endPoint)
           )
         )
       );

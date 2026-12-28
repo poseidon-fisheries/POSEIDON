@@ -136,11 +136,14 @@ public final class ShortestRouteFinder implements RouteFinder {
   }
 
   @Override
-  public Optional<Route> findRoute(final Double2D from, final Double2D to) {
-    final Double2D startPoint = normalisePoint(from);
-    final Double2D endPoint = normalisePoint(to);
+  public Optional<Route> findRoute(
+    final Double2D startPoint,
+    final Double2D endPoint
+  ) {
+    final Double2D normalisedStartPoint = normalisePoint(startPoint);
+    final Double2D normalisedEndPoint = normalisePoint(endPoint);
     return routeCache.get(
-      new PointPair(startPoint, endPoint),
+      new PointPair(normalisedStartPoint, normalisedEndPoint),
       this::computeRoute
     );
   }
@@ -158,13 +161,16 @@ public final class ShortestRouteFinder implements RouteFinder {
     return routeCache.estimatedSize();
   }
 
-  boolean hasClearLine(final Double2D from, final Double2D to) {
-    final Double2D firstPoint = normalisePoint(from);
-    final Double2D secondPoint = normalisePoint(to);
+  boolean hasClearLine(final Double2D firstPoint, final Double2D secondPoint) {
+    final Double2D normalisedFirstPoint = normalisePoint(firstPoint);
+    final Double2D normalisedSecondPoint = normalisePoint(secondPoint);
     return (
-      isOnWater(firstPoint) &&
-      isOnWater(secondPoint) &&
-      hasClearLineBetweenWaterPoints(firstPoint, secondPoint)
+      isOnWater(normalisedFirstPoint) &&
+      isOnWater(normalisedSecondPoint) &&
+      hasClearLineBetweenWaterPoints(
+        normalisedFirstPoint,
+        normalisedSecondPoint
+      )
     );
   }
 

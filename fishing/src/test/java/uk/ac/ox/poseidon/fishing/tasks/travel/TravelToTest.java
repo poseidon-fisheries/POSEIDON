@@ -277,13 +277,15 @@ class TravelToTest {
   }
 
   private static RouteFinder stubRouteFinder(
-    final Double2D from,
-    final Double2D to,
+    final Double2D startPoint,
+    final Double2D endPoint,
     final Route route
   ) {
     final RouteFinder routeFinder = mock(RouteFinder.class);
     when(routeFinder.getModelGrid()).thenReturn(MODEL_GRID);
-    when(routeFinder.findRoute(from, to)).thenReturn(Optional.of(route));
+    when(routeFinder.findRoute(startPoint, endPoint)).thenReturn(
+      Optional.of(route)
+    );
     return routeFinder;
   }
 }

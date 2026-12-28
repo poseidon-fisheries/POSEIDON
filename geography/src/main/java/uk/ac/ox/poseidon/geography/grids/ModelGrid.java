@@ -111,8 +111,14 @@ public interface ModelGrid {
    * @return the great-circle distance in kilometres between two points in
    *         grid units, which may be on the grid's outer boundary or beyond it
    */
-  default double distanceInKm(final Double2D from, final Double2D to) {
-    return haversineDistanceInKm(toCoordinate(from), toCoordinate(to));
+  default double distanceInKm(
+    final Double2D firstPoint,
+    final Double2D secondPoint
+  ) {
+    return haversineDistanceInKm(
+      toCoordinate(firstPoint),
+      toCoordinate(secondPoint)
+    );
   }
 
   private static double haversineDistanceInKm(

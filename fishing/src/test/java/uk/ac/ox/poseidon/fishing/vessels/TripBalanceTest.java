@@ -361,10 +361,12 @@ class TripBalanceTest {
     final RouteFinder routeFinder = new RouteFinder() {
       @Override
       public Optional<Route> findRoute(
-        final sim.util.Double2D from,
-        final sim.util.Double2D to
+        final sim.util.Double2D startPoint,
+        final sim.util.Double2D endPoint
       ) {
-        return Optional.of(new Route(List.of(from, to), List.of(10.0)));
+        return Optional.of(
+          new Route(List.of(startPoint, endPoint), List.of(10.0))
+        );
       }
 
       @Override
