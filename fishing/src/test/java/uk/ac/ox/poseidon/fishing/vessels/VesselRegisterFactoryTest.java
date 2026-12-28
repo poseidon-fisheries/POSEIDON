@@ -26,6 +26,8 @@ import static java.time.Duration.ofDays;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -55,7 +57,6 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.HomePortUpdate;
@@ -64,6 +65,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -75,7 +77,12 @@ class VesselRegisterFactoryTest {
   """;
   private static final Cell P1_CELL = new Cell(1, 1);
 
-  private final VesselField vesselField = mock(VesselField.class);
+  @SuppressWarnings("unchecked")
+  private final Positions<Vessel> positions = mock(
+    Positions.class,
+    org.mockito.Mockito.RETURNS_DEEP_STUBS
+  );
+
   private final Ports ports = mock(Ports.class);
   private final Port p1 = mock(Port.class);
   private final Port p2 = mock(Port.class);
@@ -177,7 +184,7 @@ class VesselRegisterFactoryTest {
     final List<String> attributeColumns,
     final String rows
   ) {
-    final var fleet = fleet(globally(vesselField), globally(ports));
+    final var fleet = fleet(globally(positions), globally(ports));
     final var vesselSpecification = vesselSpecification(
       fleet,
       vesselComponentFactory(scope -> new RecordingTask())
@@ -328,11 +335,11 @@ class VesselRegisterFactoryTest {
     assertThat(vessel.getHomePort()).isEmpty();
     assertThat(vessel.isPresent()).isFalse();
     assertThat(attributesSeen).isEmpty();
-    verify(vesselField, never()).setCell(vessel, P1_CELL);
+    verify(positions, never()).add(eq(vessel), any());
 
     stepUntil(START.plusDays(2).plusSeconds(1));
     assertThat(vessel.isPresent()).isTrue();
-    verify(vesselField).setCell(vessel, P1_CELL);
+    verify(positions).add(eq(vessel), any());
     assertThat(attributesSeen.get("V1")).hasSize(1);
   }
 

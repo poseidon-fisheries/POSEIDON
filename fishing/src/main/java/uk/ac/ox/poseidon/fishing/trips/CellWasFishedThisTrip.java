@@ -44,7 +44,7 @@ public class CellWasFishedThisTrip implements Reporter<Vessel, Cell, Boolean> {
         "Vessel " + vessel.getId() + " is not on a fishing trip."
       );
     }
-    final ModelGrid modelGrid = vessel.getVesselField().getModelGrid();
+    final ModelGrid modelGrid = vessel.getVesselPositions().getModelGrid();
     return fishingTrip
       .getFishingEvents()
       .stream()

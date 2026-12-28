@@ -43,7 +43,7 @@ public class FishingCell
     return Optional.of(
       event
         .getVessel()
-        .getVesselField()
+        .getVesselPositions()
         .getModelGrid()
         .toCell(event.getAction().getStartCoordinate())
     );

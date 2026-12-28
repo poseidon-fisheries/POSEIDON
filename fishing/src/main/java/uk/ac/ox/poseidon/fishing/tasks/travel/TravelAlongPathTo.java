@@ -26,13 +26,14 @@ import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static lombok.AccessLevel.PACKAGE;
-import static uk.ac.ox.poseidon.geography.distance.DistanceCalculator.travelDuration;
 
 import java.text.MessageFormat;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
@@ -43,7 +44,10 @@ import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.Destination;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.paths.PathFinder;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.TimedRoute;
 
 /**
  * A leaf {@link VesselTask} that moves the vessel cell by cell along a path from
@@ -135,7 +139,6 @@ public class TravelAlongPathTo extends VesselTask {
       vessel
     );
 
-    vessel.setCurrentCell(currentPath.getFirst());
     fuelTank
       .get()
       .consumeFuel(
@@ -163,11 +166,28 @@ public class TravelAlongPathTo extends VesselTask {
 
   private Status headForNextCell(final Vessel vessel) {
     final Cell nextCell = currentPath.getFirst();
+    final ModelGrid modelGrid = vessel.getVesselPositions().getModelGrid();
     distanceToNextCell = distanceCalculator.distanceInKm(
       vessel.getCell(),
       nextCell
     );
-    vessel.setHeadingTowards(nextCell);
-    return runFor(travelDuration(distanceToNextCell, cruisingSpeedInKph));
+    final Double2D startPoint = vessel.getPoint();
+    final Double2D endPoint = modelGrid.toPoint(nextCell);
+    final Route route = new Route(
+      List.of(startPoint, endPoint),
+      List.of(distanceToNextCell)
+    );
+    final TimedRoute timedRoute = TimedRoute.atSpeed(
+      route,
+      clock.now(),
+      cruisingSpeedInKph
+    );
+    vessel.getVesselPositions().moveAlong(vessel, timedRoute);
+    return runFor(
+      Duration.between(
+        timedRoute.getDepartureDateTime(),
+        timedRoute.getArrivalDateTime()
+      )
+    );
   }
 }

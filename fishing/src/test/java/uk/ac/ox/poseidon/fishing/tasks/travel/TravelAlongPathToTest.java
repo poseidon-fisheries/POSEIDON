@@ -37,6 +37,7 @@ import com.badlogic.gdx.ai.btree.Task.Status;
 import com.badlogic.gdx.ai.btree.branch.Sequence;
 import com.google.common.collect.ImmutableList;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -51,6 +52,7 @@ import uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripDestination;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.paths.PathFinder;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class TravelAlongPathToTest {
 
@@ -109,15 +111,9 @@ class TravelAlongPathToTest {
 
   @Test
   void travelsOutAndBackAsOneTaskInTwoPlacesOfATree() {
-    final Vessel vessel = vesselCruisingAtTenKph();
-    final AtomicReference<Cell> cell = new AtomicReference<>(ORIGIN);
-    when(vessel.getCell()).thenAnswer(_ -> cell.get());
-    doAnswer(invocation -> {
-      cell.set(invocation.getArgument(0));
-      return null;
-    })
-      .when(vessel)
-      .setCurrentCell(any());
+    final AtomicReference<LocalDateTime> now = new AtomicReference<>(NOW);
+    final Positions<Vessel> positions = new Positions<>(now::get, MODEL_GRID);
+    final Vessel vessel = vesselCruisingAtTenKph(positions);
     final AtomicReference<Cell> destination = new AtomicReference<>(
       DESTINATION
     );
@@ -155,44 +151,77 @@ class TravelAlongPathToTest {
       distanceCalculator,
       new CurrentTripDestination(),
       (v, _) -> eventManager,
-      () -> NOW
+      now::get
     );
     @SuppressWarnings("unchecked")
     final BehaviorTree<Vessel> tree = new BehaviorTree<>(
       new Sequence<>(travel, new SetDestinationToOrigin(), travel)
     );
 
+    final AtomicReference<Duration> nextDelay = new AtomicReference<>();
+    doAnswer(invocation -> {
+      nextDelay.set(invocation.getArgument(0));
+      return null;
+    })
+      .when(vessel)
+      .setTaskDuration(any());
+
     do {
       tree.setObject(vessel);
       tree.step();
       tree.setObject(null);
+      if (tree.getStatus() == Status.RUNNING) {
+        now.set(now.get().plus(nextDelay.get()));
+      }
     } while (tree.getStatus() == Status.RUNNING);
 
     assertThat(travelEvents)
       .extracting(TravelEvent::getOrigin, TravelEvent::getDestination)
       .containsExactly(tuple(ORIGIN, DESTINATION), tuple(DESTINATION, ORIGIN));
-    assertThat(cell.get()).isEqualTo(ORIGIN);
+    assertThat(vessel.getCell()).isEqualTo(ORIGIN);
     assertThatThrownBy(travel::getVessel)
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("read its vessel outside a step");
   }
 
   @Test
-  void headsTowardsTheNextCellOnThePath() throws Exception {
+  void movesSteadilyAlongTheHopInItsDirection() throws Exception {
+    final AtomicReference<LocalDateTime> now = new AtomicReference<>(NOW);
+    final Positions<Vessel> positions = new Positions<>(now::get, MODEL_GRID);
     final DistanceCalculator distanceCalculator = mock(
       DistanceCalculator.class
     );
     when(distanceCalculator.distanceInKm(ORIGIN, DESTINATION)).thenReturn(5.0);
-    final Vessel vessel = vesselCruisingAtTenKph();
-    final TravelAlongPathTo task = travelingFromOriginToDestination(
-      distanceCalculator
+    final Vessel vessel = vesselCruisingAtTenKph(positions);
+    @SuppressWarnings("unchecked")
+    final PathFinder<Cell> pathFinder = mock(PathFinder.class);
+    when(pathFinder.getPath(ORIGIN, DESTINATION)).thenReturn(
+      Optional.of(ImmutableList.of(ORIGIN, DESTINATION))
+    );
+    final TravelAlongPathTo task = new TravelAlongPathTo(
+      travelTasks::engine,
+      travelTasks::fuelTank,
+      pathFinder,
+      distanceCalculator,
+      (v, _) -> DESTINATION,
+      (v, _) -> mock(EventManager.class),
+      now::get
     );
     setTaskObject(task, vessel);
 
     task.start();
     task.execute();
 
-    verify(vessel).setHeadingTowards(DESTINATION);
+    assertThat(positions.directionInRadiansOf(vessel)).contains(0.0);
+    now.set(NOW.plusMinutes(15));
+    assertThat(positions.positionOf(vessel)).isEqualTo(
+      new sim.util.Double2D(1.0, 0.5)
+    );
+    now.set(NOW.plusMinutes(30));
+    assertThat(positions.positionOf(vessel)).isEqualTo(
+      MODEL_GRID.toPoint(DESTINATION)
+    );
+    assertThat(positions.directionInRadiansOf(vessel)).isEmpty();
   }
 
   @Test

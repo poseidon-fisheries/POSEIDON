@@ -199,7 +199,7 @@ public class Trip implements HasVessel {
 
   private Destination checkInGrid(final Destination destination) {
     vessel
-      .getVesselField()
+      .getVesselPositions()
       .getModelGrid()
       .checkIsInGrid(destination.getCell(vessel.getPorts()));
     return destination;

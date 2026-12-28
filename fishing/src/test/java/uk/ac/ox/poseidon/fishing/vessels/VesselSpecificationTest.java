@@ -26,7 +26,7 @@ import static java.time.Duration.ofSeconds;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -49,12 +50,14 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class VesselSpecificationTest {
 
@@ -64,13 +67,21 @@ class VesselSpecificationTest {
     LocalDateTime.of(2000, 1, 1, 0, 0)
   );
   private final SimState simState = new SimState(0, schedule) {};
-  private final VesselField vesselField = mock(VesselField.class);
+  private final ModelGrid modelGrid = ModelGrid.create(
+    3,
+    3,
+    new Envelope(0, 3, 0, 3)
+  );
+  private final Positions<Vessel> positions = new Positions<>(
+    schedule,
+    modelGrid
+  );
   private final Ports ports = mock(Ports.class);
   private final Port port = mock(Port.class);
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
-    vesselField,
+    positions,
     ports
   );
   /** What happened, in order: builds and steps, by vessel id. */
@@ -189,7 +200,9 @@ class VesselSpecificationTest {
   void aNewVesselIsPlacedAtItsHomePort() {
     final Vessel vessel = create("V1");
 
-    verify(vesselField).setCell(vessel, PORT_CELL);
+    assertThat(positions.positionOf(vessel)).isEqualTo(
+      modelGrid.toPoint(PORT_CELL)
+    );
   }
 
   @Test

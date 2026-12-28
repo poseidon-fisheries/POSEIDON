@@ -30,7 +30,6 @@ import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
-import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
 
@@ -40,7 +39,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import sim.field.grid.ObjectGrid2D;
 import sim.portrayal.DrawInfo2D;
@@ -50,8 +49,8 @@ import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
+import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Envelope;
@@ -59,6 +58,7 @@ import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
 class RegulationGridPortrayalFactoryTest {
@@ -75,12 +75,14 @@ class RegulationGridPortrayalFactoryTest {
   );
   private final Simulation simulation = new Scenario(
     NOW,
-    Map.of("vesselField", vesselField(globally(modelGrid)))
+    Map.of()
   ).startNewSimulation(1);
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);
-  private final VesselField vesselField = simulation.getComponent(
-    VesselField.class
+  private final Positions<Vessel> positions = new Positions<>(
+    () -> NOW,
+    modelGrid
   );
+  private final Fleet fleet = mock(Fleet.class);
   private final Gear oneHourGear = gear(Duration.ofHours(1));
   private final Gear twoHourGear = gear(Duration.ofHours(2));
   private final Vessel firstSeiner = vessel("First seiner", "PS", true);
@@ -99,8 +101,8 @@ class RegulationGridPortrayalFactoryTest {
   void marksOnlyCellsWhereAllPresentVesselsPassingTheFilterHaveBannedGear() {
     final Vessel trawler = vessel("Trawler", "OTB", true);
     final Vessel absentSeiner = vessel("Absent seiner", "PS", false);
-    Stream.of(firstSeiner, secondSeiner, trawler, absentSeiner).forEach(
-      vessel -> vesselField.setCell(vessel, OPEN)
+    when(fleet.getVessels()).thenReturn(
+      Set.of(firstSeiner, secondSeiner, trawler, absentSeiner)
     );
     resolve(gear, AgentScope.of(scope, firstSeiner)).get();
     resolve(gear, AgentScope.of(scope, secondSeiner)).get();
@@ -123,7 +125,8 @@ class RegulationGridPortrayalFactoryTest {
 
   @Test
   void marksNothingWhenNoVesselOfTheFleetIsActive() {
-    vesselField.setCell(vessel("Trawler", "OTB", true), OPEN);
+    final Vessel trawler = vessel("Trawler", "OTB", true);
+    when(fleet.getVessels()).thenReturn(Set.of(trawler));
 
     final ObjectGrid2D grid = drawGrid(_ -> false);
 
@@ -132,7 +135,7 @@ class RegulationGridPortrayalFactoryTest {
 
   @Test
   void marksACellThatClosesDuringTheExpectedFishingAction() {
-    vesselField.setCell(firstSeiner, OPEN);
+    when(fleet.getVessels()).thenReturn(Set.of(firstSeiner));
     resolve(gear, AgentScope.of(scope, firstSeiner)).get();
     final LocalDateTime closure = NOW.plusMinutes(30);
 
@@ -155,7 +158,7 @@ class RegulationGridPortrayalFactoryTest {
         .legalityCriterion(
           fishingAtCellIsPermitted(gear, globally(regulations), now())
         )
-        .vesselField(globally(vesselField))
+        .fleet(globally(fleet))
         .vesselFilter(
           condition(stringAttribute("main_fishing_gear"), equal("PS"))
         )
@@ -201,7 +204,7 @@ class RegulationGridPortrayalFactoryTest {
     );
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
-    when(vessel.getVesselField()).thenReturn(vesselField);
+    when(vessel.getVesselPositions()).thenReturn(positions);
     return vessel;
   }
 

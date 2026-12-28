@@ -39,7 +39,6 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
@@ -54,7 +53,7 @@ class VesselComponentWiringTest {
     final var hold = new AtomicReference<Hold>();
     final var ports = SpecificationFixtures.portsWithTheHomePort();
     final var specification = vesselSpecification(
-      fleet(globally(mock(VesselField.class)), globally(ports)),
+      fleet(globally(SpecificationFixtures.mockPositions()), globally(ports)),
       landCatches(
         vesselComponentFactory(_ -> {
           final Hold vesselHold = mock(Hold.class);

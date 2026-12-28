@@ -42,8 +42,8 @@ import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.core.events.ForwardingEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
  * The set of vessels operating out of a set of ports, indexed by id, and the
@@ -63,7 +63,7 @@ public class Fleet implements VesselsGetter {
   private final Map<String, LocalDateTime> exitDatesById = new HashMap<>();
   private final TemporalSchedule schedule;
   private final EventPublisher eventPublisher;
-  private final VesselField vesselField;
+  private final Positions<Vessel> positions;
 
   @Getter
   private final Ports ports;
@@ -105,7 +105,7 @@ public class Fleet implements VesselsGetter {
       member -> () -> remove(member),
       new ForwardingEventManager(eventPublisher),
       vesselId,
-      vesselField,
+      positions,
       ports,
       specification
     );

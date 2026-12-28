@@ -31,12 +31,12 @@ import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.*;
 import com.badlogic.gdx.ai.btree.Task.Status;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Iterator;
-import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class TravelDirectlyTest {
 
@@ -90,24 +90,23 @@ class TravelDirectlyTest {
       DistanceCalculator.class
     );
     when(distanceCalculator.distanceInKm(ORIGIN, DESTINATION)).thenReturn(5.0);
-    final Vessel vessel = vesselCruisingAtTenKph();
-    final Iterator<LocalDateTime> clock = List.of(
-      NOW,
-      NOW.plusMinutes(30)
-    ).iterator();
+    final AtomicReference<LocalDateTime> now = new AtomicReference<>(NOW);
+    final Positions<Vessel> positions = new Positions<>(now::get, MODEL_GRID);
+    final Vessel vessel = vesselCruisingAtTenKph(positions);
     final TravelDirectly travelDirectly = new TravelDirectly(
       travelTasks::engine,
       travelTasks::fuelTank,
       distanceCalculator,
-      clock::next
+      now::get
     );
     setTaskObject(travelDirectly, vessel);
 
     travelDirectly.start();
+    now.set(NOW.plusMinutes(30));
     final Status status = travelDirectly.complete();
 
     assertThat(status).isEqualTo(Status.SUCCEEDED);
-    verify(vessel).setCurrentCell(DESTINATION);
+    assertThat(vessel.getCell()).isEqualTo(DESTINATION);
     final ArgumentCaptor<TravelEvent> event = ArgumentCaptor.forClass(
       TravelEvent.class
     );

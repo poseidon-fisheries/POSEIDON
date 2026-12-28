@@ -56,7 +56,6 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -91,7 +90,7 @@ class VesselSelectionTest {
     final Map<String, Object> attributes
   ) {
     final var fleet = fleet(
-      globally(mock(VesselField.class)),
+      globally(SpecificationFixtures.mockPositions()),
       globally(portsWithTheHomePort())
     );
     final var specification = vesselSpecification(
@@ -278,7 +277,7 @@ class VesselSelectionTest {
     );
     final var specification = vesselSpecification(
       fleet(
-        globally(mock(VesselField.class)),
+        globally(SpecificationFixtures.mockPositions()),
         globally(portsWithTheHomePort())
       ),
       vesselComponentFactory(_ -> new WaitingADay()),

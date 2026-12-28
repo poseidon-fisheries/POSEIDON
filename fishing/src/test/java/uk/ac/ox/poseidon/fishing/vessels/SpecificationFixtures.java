@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
@@ -40,10 +41,10 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
  * Factories and specifications for tests that build vessels and their
@@ -118,7 +119,7 @@ public final class SpecificationFixtures {
 
   /**
    * @return a vessel {@code "vessel"} constructed by a fleet over
-   *         {@code schedule}, {@code vesselField} and {@code ports}, with
+   *         {@code schedule}, {@code positions} and {@code ports}, with
    *         an account, {@code behaviour} and the other {@code components},
    *         but no attribute and no component built yet
    */
@@ -126,7 +127,7 @@ public final class SpecificationFixtures {
   @SuppressWarnings("varargs")
   static Vessel newVessel(
     final TemporalSchedule schedule,
-    final VesselField vesselField,
+    final Positions<Vessel> positions,
     final Ports ports,
     final ComponentSource<
       ? super AgentScope<Vessel>,
@@ -137,9 +138,15 @@ public final class SpecificationFixtures {
     return new Fleet(
       schedule,
       new SimpleEventManager(),
-      vesselField,
+      positions,
       ports
     ).createVessel("vessel", specificationOf(behaviour, components));
+  }
+
+  /** @return a mock of {@link Positions} for vessels, with deep stubs */
+  @SuppressWarnings("unchecked")
+  static Positions<Vessel> mockPositions() {
+    return mock(Positions.class, RETURNS_DEEP_STUBS);
   }
 
   /** @return a scenario for round-trip tests of its vessel's components */

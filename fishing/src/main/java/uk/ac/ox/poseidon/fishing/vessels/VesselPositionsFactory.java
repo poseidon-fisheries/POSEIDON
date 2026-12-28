@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2024-2026, University of Oxford.
+ * Copyright (c) 2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -20,66 +20,45 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.gui.portrayals;
+package uk.ac.ox.poseidon.fishing.vessels;
 
-import static java.awt.Color.LIGHT_GRAY;
-import static sim.portrayal.simple.OrientedPortrayal2D.SHAPE_COMPASS;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import sim.portrayal.SimplePortrayal2D;
-import sim.portrayal.continuous.ContinuousPortrayal2D;
-import sim.portrayal.simple.OrientedPortrayal2D;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
- * A {@link SimulationLevelFactory} that portrays a {@link VesselField} as
- * oriented compass markers.
+ * A {@link SimulationLevelFactory} for the vessels' {@link Positions}, built
+ * via {@link Factories#vesselPositions(Factory)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class VesselFieldPortrayalFactory
-  extends SimulationLevelFactory<ContinuousPortrayal2D>
+public class VesselPositionsFactory
+  extends SimulationLevelFactory<Positions<Vessel>>
 {
 
-  private static final double SCALE = 0.5;
   private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends VesselField
-  > vesselField;
+    ? super SimulationScope<?>,
+    ? extends ModelGrid
+  > modelGrid;
 
-  /**
-   * @return a continuous-space portrayal showing each vessel as an oriented
-   *         compass marker
-   */
   @Override
-  protected ContinuousPortrayal2D newInstance(
-    final SimulationScope<Void> scope
-  ) {
-    final ContinuousPortrayal2D continuousPortrayal2D =
-      new ContinuousPortrayal2D();
-    continuousPortrayal2D.setField(
-      resolve(vesselField, scope).get().getField()
+  protected Positions<Vessel> newInstance(final SimulationScope<Void> scope) {
+    return new Positions<>(
+      resolve(clock(), scope).get(),
+      resolve(modelGrid, scope).get()
     );
-    continuousPortrayal2D.setPortrayalForAll(
-      new OrientedPortrayal2D(
-        new SimplePortrayal2D(),
-        0,
-        SCALE,
-        LIGHT_GRAY,
-        SHAPE_COMPASS
-      )
-    );
-    return continuousPortrayal2D;
   }
 }

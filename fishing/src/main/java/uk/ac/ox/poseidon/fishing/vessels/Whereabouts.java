@@ -29,11 +29,12 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
  * Where a vessel is: exactly one of absent from the simulated area, docked at
- * a port, or at sea. An absent vessel is neither docked nor at sea: it is off
- * the vessel field, and has no position.
+ * a port, or at sea. An absent vessel is neither docked nor at sea: it is not
+ * in {@link uk.ac.ox.poseidon.geography.positions.Positions}, and has no
+ * position.
  */
 public sealed interface Whereabouts {
-  /** The vessel is not in the simulated area, so it is not on the field. */
+  /** The vessel is not in the simulated area, so it has no position. */
   @Value
   class Absent implements Whereabouts {}
 

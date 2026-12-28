@@ -40,10 +40,11 @@ import uk.ac.ox.poseidon.core.SchedulingFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.Listener;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.geography.Destination;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
  * Factories for a vessel's scope, its fleet, what it is made of, and what
@@ -55,19 +56,31 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param vesselField the field vessels move within
-   * @param ports    the fleet's ports
+   * @param modelGrid the grid the vessels' points are on
+   * @return a {@link SimulationLevelFactory} for the vessels'
+   *         {@link Positions}
+   * @see Positions
+   */
+  public static VesselPositionsFactory vesselPositions(
+    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid
+  ) {
+    return new VesselPositionsFactory(modelGrid);
+  }
+
+  /**
+   * @param vesselPositions where each vessel is
+   * @param ports           the fleet's ports
    * @return a {@link SchedulingFactory} for a {@link Fleet}
    * @see Fleet
    */
   public static FleetFactory fleet(
     final Factory<
       ? super SimulationScope<?>,
-      ? extends VesselField
-    > vesselField,
+      ? extends Positions<Vessel>
+    > vesselPositions,
     final Factory<? super SimulationScope<?>, ? extends Ports> ports
   ) {
-    return new FleetFactory(vesselField, ports, eventPublisher());
+    return new FleetFactory(vesselPositions, ports, eventPublisher());
   }
 
   /**

@@ -84,8 +84,8 @@ public class PeterSnapperScenarioWithUI extends ScenarioWithUI {
             ),
             new SimpleFieldPortrayalFactory(
               "Vessels",
-              new VesselFieldPortrayalFactory(
-                scenario.component("vesselField")
+              new VesselsPortrayalFactory(
+                scenario.component("vesselPositions")
               ),
               true
             ),

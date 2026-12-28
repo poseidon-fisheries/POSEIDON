@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.gui.portrayals;
 
 import static java.time.temporal.ChronoField.*;
-import static uk.ac.ox.poseidon.core.MasonUtils.bagToStream;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 import static uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory.UpdateFrequency.EVERY_DAY;
@@ -45,7 +44,7 @@ import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
+import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -78,10 +77,7 @@ public class RegulationGridPortrayalFactory
     ? super Cell,
     Boolean
   > legalityCriterion;
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends VesselField
-  > vesselField;
+  private final Factory<? super SimulationScope<Void>, ? extends Fleet> fleet;
   private final ReporterFactory<
     ? super Vessel,
     ? super Void,
@@ -105,7 +101,7 @@ public class RegulationGridPortrayalFactory
     return new Portrayal(
       resolve(legalityCriterion, scope).get(),
       resolve(clock(), scope).get(),
-      resolve(vesselField, scope).get(),
+      resolve(fleet, scope).get(),
       resolve(vesselFilter, scope).get(),
       resolve(bathymetric, scope).get(),
       EVERY_DAY,
@@ -147,7 +143,7 @@ public class RegulationGridPortrayalFactory
       Boolean
     > legalityCriterion;
     private final Clock clock;
-    private final VesselField vesselField;
+    private final Fleet fleet;
     private final Reporter<? super Vessel, ? super Void, Boolean> vesselFilter;
     private final BathymetricGrid bathymetricGrid;
     private final ObjectGrid2D grid;
@@ -157,7 +153,7 @@ public class RegulationGridPortrayalFactory
     Portrayal(
       final Reporter<? super Vessel, ? super Cell, Boolean> legalityCriterion,
       final Clock clock,
-      final VesselField vesselField,
+      final Fleet fleet,
       final Reporter<? super Vessel, ? super Void, Boolean> vesselFilter,
       final BathymetricGrid bathymetricGrid,
       final UpdateFrequency updateFrequency,
@@ -166,7 +162,7 @@ public class RegulationGridPortrayalFactory
     ) {
       super();
       this.legalityCriterion = legalityCriterion;
-      this.vesselField = vesselField;
+      this.fleet = fleet;
       this.vesselFilter = vesselFilter;
       this.bathymetricGrid = bathymetricGrid;
       final int gridWidth = bathymetricGrid.getModelGrid().getGridWidth();
@@ -203,10 +199,9 @@ public class RegulationGridPortrayalFactory
     }
 
     private void updateGrid() {
-      final var filteredVessels = bagToStream(
-        vesselField.getField().allObjects,
-        Vessel.class
-      )
+      final var filteredVessels = fleet
+        .getVessels()
+        .stream()
         .filter(Vessel::isPresent)
         .filter(vessel -> vesselFilter.apply(vessel, null))
         .toList();

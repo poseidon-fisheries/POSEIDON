@@ -45,11 +45,13 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 final class CreateVesselsAtPortTest {
 
@@ -92,14 +94,19 @@ final class CreateVesselsAtPortTest {
   void createdVesselsAreDockedAtTheirHomePortWithNoAttributes() {
     final Cell portCell = new Cell(1, 2);
     when(port.getCell()).thenReturn(portCell);
-    final VesselField vesselField = mock(VesselField.class);
+    final ModelGrid modelGrid = ModelGrid.create(
+      3,
+      3,
+      new Envelope(0, 3, 0, 3)
+    );
     final TemporalSchedule schedule = new TemporalSchedule(
       LocalDateTime.of(2001, 1, 1, 0, 0)
     );
+    final Positions<Vessel> positions = new Positions<>(schedule, modelGrid);
     final Fleet fleet = new Fleet(
       schedule,
       new SimpleEventManager(),
-      vesselField,
+      positions,
       ports
     );
     final VesselSpecification specification = new VesselSpecification(
@@ -123,7 +130,9 @@ final class CreateVesselsAtPortTest {
       assertThat(vessel.getHomePortCell()).contains(portCell);
       assertThat(vessel.isDockedAt(port)).isTrue();
       assertThat(vessel.getAttributes()).isEmpty();
-      verify(vesselField).setCell(vessel, portCell);
+      assertThat(positions.positionOf(vessel)).isEqualTo(
+        modelGrid.toPoint(portCell)
+      );
     }
   }
 

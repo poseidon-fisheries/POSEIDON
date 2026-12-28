@@ -32,7 +32,6 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
@@ -40,6 +39,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 final class CellWasFishedThisTripFactoryTest {
 
@@ -81,9 +81,10 @@ final class CellWasFishedThisTripFactoryTest {
     final boolean hasFished
   ) {
     final Vessel vessel = mock(Vessel.class);
-    final VesselField vesselField = mock(VesselField.class);
-    when(vessel.getVesselField()).thenReturn(vesselField);
-    when(vesselField.getModelGrid()).thenReturn(modelGrid);
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(Positions.class);
+    when(vessel.getVesselPositions()).thenReturn(positions);
+    when(positions.getModelGrid()).thenReturn(modelGrid);
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
     when(action.getStartCoordinate()).thenReturn(COORDINATE);
     final FishingTrip trip = mock(FishingTrip.class);

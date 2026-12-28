@@ -29,7 +29,6 @@ import static java.time.Duration.ofHours;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.entry;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
@@ -51,13 +50,13 @@ import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestination;
 import uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOrigin;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class TripBlockTest {
 
@@ -95,15 +94,17 @@ class TripBlockTest {
    */
   @BeforeEach
   void setUp() {
-    final VesselField vesselField = mock(VesselField.class, RETURNS_DEEP_STUBS);
+    final Positions<Vessel> positions = SpecificationFixtures.mockPositions();
     final Ports ports = mock(Ports.class);
     vessel = newVessel(
       mock(TemporalSchedule.class),
-      vesselField,
+      positions,
       ports,
       vesselComponentFactory(_ -> new ScriptedTask())
     );
-    when(vesselField.getCell(vessel)).thenReturn(PORT);
+    when(
+      positions.getModelGrid().toCell(positions.positionOf(vessel))
+    ).thenReturn(PORT);
     when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
     when(port.getCell()).thenReturn(PORT);
     when(port.getCell(ports)).thenReturn(PORT);

@@ -40,7 +40,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfter;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
@@ -48,6 +47,7 @@ import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 import uk.ac.ox.poseidon.regulations.Regulations;
 import uk.ac.ox.poseidon.regulations.predicates.temporal.BetweenDates;
 
@@ -78,10 +78,11 @@ class FishingAtCellIsPermittedTest {
 
   @BeforeEach
   void setUp() {
-    final VesselField vesselField = mock(VesselField.class);
-    when(vesselField.getModelGrid()).thenReturn(MODEL_GRID);
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(Positions.class);
+    when(positions.getModelGrid()).thenReturn(MODEL_GRID);
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
-    when(vessel.getVesselField()).thenReturn(vesselField);
+    when(vessel.getVesselPositions()).thenReturn(positions);
     when(vessel.getAttributes()).thenReturn(Map.of("main_fishing_gear", "OTB"));
     when(gear.getExpectedFishingEventDuration()).thenReturn(EXPECTED_SET);
   }
@@ -139,9 +140,10 @@ class FishingAtCellIsPermittedTest {
     when(otherGear.getExpectedFishingEventDuration()).thenReturn(
       Duration.ofHours(3)
     );
-    final VesselField vesselField = mock(VesselField.class);
-    when(vesselField.getModelGrid()).thenReturn(MODEL_GRID);
-    when(otherVessel.getVesselField()).thenReturn(vesselField);
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(Positions.class);
+    when(positions.getModelGrid()).thenReturn(MODEL_GRID);
+    when(otherVessel.getVesselPositions()).thenReturn(positions);
     final Cell otherCell = new Cell(1, 0);
     final LocalDateTime midnight = LocalDateTime.of(2013, 1, 19, 0, 0);
     final List<ExtendedFishingAction> checked = new ArrayList<>();

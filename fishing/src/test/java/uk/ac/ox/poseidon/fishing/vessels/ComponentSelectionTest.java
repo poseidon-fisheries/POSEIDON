@@ -55,7 +55,6 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.choices.Factories;
 import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -137,7 +136,10 @@ class ComponentSelectionTest {
     final ComponentSource<? super AgentScope<Vessel>, ?> gear,
     final String rows
   ) {
-    final var fleet = fleet(globally(mock(VesselField.class)), globally(ports));
+    final var fleet = fleet(
+      globally(SpecificationFixtures.mockPositions()),
+      globally(ports)
+    );
     final var vesselSpecification = vesselSpecification(
       fleet,
       behaviour,

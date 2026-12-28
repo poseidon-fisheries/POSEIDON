@@ -55,7 +55,6 @@ import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.regulations.actions.InstantFishingAction;
@@ -66,9 +65,12 @@ import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.HomePortUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class VesselTest {
 
@@ -125,7 +127,7 @@ class VesselTest {
     when(ports.portWithCode("P1")).thenReturn(Optional.of(mock(Port.class)));
     final Vessel vessel = newVessel(
       schedule,
-      mock(VesselField.class),
+      SpecificationFixtures.mockPositions(),
       ports,
       behaviour
     );
@@ -428,15 +430,25 @@ class VesselTest {
    *         {@link #PORT_CELL}, on no trip
    */
   private static Vessel vesselDockedAt(final Port port) {
-    final VesselField vesselField = mock(VesselField.class, RETURNS_DEEP_STUBS);
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(
+      Positions.class,
+      RETURNS_DEEP_STUBS
+    );
     final Ports ports = mock(Ports.class);
     final Vessel vessel = newVessel(
       mock(TemporalSchedule.class),
-      vesselField,
+      positions,
       ports,
       vesselComponentFactory(_ -> mock(VesselTask.class))
     );
-    when(vesselField.getCell(vessel)).thenReturn(PORT_CELL);
+    final ModelGrid modelGrid = ModelGrid.create(
+      3,
+      3,
+      new Envelope(0, 3, 0, 3)
+    );
+    when(positions.getModelGrid()).thenReturn(modelGrid);
+    when(positions.positionOf(vessel)).thenReturn(modelGrid.toPoint(PORT_CELL));
     when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
     when(port.getCell()).thenReturn(PORT_CELL);
     when(port.getCell(ports)).thenReturn(PORT_CELL);
@@ -453,7 +465,7 @@ class VesselTest {
     when(homePort.getCell(ports)).thenReturn(PORT_CELL);
     final Vessel vessel = newVessel(
       schedule,
-      mock(VesselField.class),
+      SpecificationFixtures.mockPositions(),
       ports,
       vesselComponentFactory(_ -> behaviour)
     );
@@ -461,15 +473,6 @@ class VesselTest {
     vessel.setStartingState(Optional.of("P1"), Map.of(), START);
 
     assertThat(vessel.getPortDockedAt()).isSameAs(homePort);
-  }
-
-  @Test
-  void aDockedVesselCannotMove() {
-    final Vessel vessel = vesselDockedAt(mock(Port.class));
-
-    assertThatThrownBy(() -> vessel.setCurrentCell(new Cell(1, 0)))
-      .isInstanceOf(IllegalStateException.class)
-      .hasMessageContaining("cannot move while");
   }
 
   @Test
@@ -647,7 +650,7 @@ class VesselTest {
     when(ports.portWithCode("P2")).thenReturn(Optional.of(secondPort));
     final Vessel vessel = newVessel(
       schedule,
-      mock(VesselField.class),
+      SpecificationFixtures.mockPositions(),
       ports,
       vesselComponentFactory(_ -> behaviour)
     );
@@ -719,33 +722,12 @@ class VesselTest {
   }
 
   @Test
-  void aVesselHeadsTowardsTheCentreOfACellFromItsPoint() {
-    final VesselField vesselField = mock(VesselField.class, RETURNS_DEEP_STUBS);
-    final Ports ports = mock(Ports.class);
-    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(
-      Optional.of(mock(Port.class))
-    );
-    final Vessel vessel = newVessel(
-      schedule,
-      vesselField,
-      ports,
-      vesselComponentFactory(_ -> behaviour)
-    );
-    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
-    final Cell destination = new Cell(4, 3);
-    when(vesselField.getPoint(vessel)).thenReturn(new Double2D(1, 2));
-    when(vesselField.getModelGrid().toPoint(destination)).thenReturn(
-      new Double2D(4, 3)
-    );
-
-    vessel.setHeadingTowards(destination);
-
-    assertThat(vessel.orientation2D()).isEqualTo(Math.atan2(1, 3));
-  }
-
-  @Test
   void aVesselReportsItsPointAsACoordinateAndItsHomePortsCell() {
-    final VesselField vesselField = mock(VesselField.class, RETURNS_DEEP_STUBS);
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(
+      Positions.class,
+      RETURNS_DEEP_STUBS
+    );
     final Port homePort = mock(Port.class);
     final Ports ports = mock(Ports.class);
     when(ports.portWithCode("P1")).thenReturn(Optional.of(homePort));
@@ -753,15 +735,15 @@ class VesselTest {
     when(homePort.getCell(ports)).thenReturn(PORT_CELL);
     final Vessel vessel = newVessel(
       schedule,
-      vesselField,
+      positions,
       ports,
       vesselComponentFactory(_ -> behaviour)
     );
     vessel.setStartingState(Optional.of("P1"), Map.of(), START);
     final Double2D point = new Double2D(1, 2);
     final Coordinate coordinate = new Coordinate(3.5, 40.5);
-    when(vesselField.getPoint(vessel)).thenReturn(point);
-    when(vesselField.getModelGrid().toCoordinate(point)).thenReturn(coordinate);
+    when(positions.positionOf(vessel)).thenReturn(point);
+    when(positions.getModelGrid().toCoordinate(point)).thenReturn(coordinate);
 
     assertThat(vessel.getCoordinate()).isEqualTo(coordinate);
     assertThat(vessel.getHomePortCell()).contains(PORT_CELL);

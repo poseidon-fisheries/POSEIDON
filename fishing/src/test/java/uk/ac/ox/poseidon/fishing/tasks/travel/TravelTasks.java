@@ -34,7 +34,10 @@ import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
  * Shared set-up for the travel task tests: a vessel at {@link #ORIGIN} cruising
@@ -44,6 +47,11 @@ final class TravelTasks {
 
   static final Cell ORIGIN = new Cell(0, 0);
   static final Cell DESTINATION = new Cell(1, 0);
+  static final ModelGrid MODEL_GRID = ModelGrid.create(
+    2,
+    2,
+    new Envelope(0, 2, 0, 2)
+  );
   /** The date the clock of the tasks made here reads. */
   static final LocalDateTime NOW = LocalDateTime.of(2026, 1, 1, 0, 0);
 
@@ -64,11 +72,20 @@ final class TravelTasks {
   }
 
   static Vessel vesselCruisingAtTenKph() {
+    return vesselCruisingAtTenKph(new Positions<>(() -> NOW, MODEL_GRID));
+  }
+
+  static Vessel vesselCruisingAtTenKph(final Positions<Vessel> positions) {
     final Vessel vessel = mock(Vessel.class);
     final Trip trip = mock(Trip.class);
     when(trip.getDestination()).thenReturn(DESTINATION);
     when(trip.getEventManager()).thenReturn(mock(EventManager.class));
-    when(vessel.getCell()).thenReturn(ORIGIN);
+    when(vessel.getVesselPositions()).thenReturn(positions);
+    positions.add(vessel, MODEL_GRID.toPoint(ORIGIN));
+    when(vessel.getCell()).thenAnswer(_ ->
+      MODEL_GRID.toCell(positions.positionOf(vessel))
+    );
+    when(vessel.getPoint()).thenAnswer(_ -> positions.positionOf(vessel));
     when(vessel.getCurrentTrip()).thenReturn(trip);
     return vessel;
   }

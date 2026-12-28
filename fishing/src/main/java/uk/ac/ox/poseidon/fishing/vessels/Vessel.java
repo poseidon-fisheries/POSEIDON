@@ -45,7 +45,6 @@ import java.util.function.Supplier;
 import lombok.Getter;
 import lombok.NonNull;
 import org.joda.money.Money;
-import sim.portrayal.Oriented2D;
 import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Agent;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -53,7 +52,6 @@ import uk.ac.ox.poseidon.core.ComponentSelector;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.events.EventManager;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet.StepScheduler;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.Exit;
@@ -66,6 +64,7 @@ import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
  * A fishing vessel, the model's agent: it has attributes, among them its home
@@ -90,14 +89,15 @@ import uk.ac.ox.poseidon.geography.ports.Ports;
  * component.
  * Subsequent selections reuse it. An exit ends the queue and releases the
  * vessel's components before it leaves the fleet. Its current
- * state (cell, heading, whereabouts, trips) is changed by the
- * behaviour itself, at once.
+ * state (whereabouts, trips) is changed by the behaviour itself, at once.
  * <p>
  * A vessel's {@link Whereabouts} are exactly one of absent, docked at a port or
- * at sea, and the vessel field agrees: an absent vessel is off it. A vessel is
+ * at sea, and {@link Positions} agrees: a vessel is added when it becomes
+ * present and removed when it becomes absent. Docking and undocking leave its
+ * position alone. A vessel is
  * created absent and placed, silently, docked at its home port if it has one.
  * Docking ({@link #dockAt}) and undocking ({@link #undock}) are explicit acts,
- * each at a time, and the vessel cannot move while docked: a cell can hold
+ * each at a time, and leave the vessel's position alone: a cell can hold
  * several ports, so the port a vessel is docked at is never inferred from its
  * cell. A vessel is present when its home port is one of the model's ports and
  * its behaviour has a factory for its attributes, and absent otherwise, once
@@ -124,7 +124,7 @@ import uk.ac.ox.poseidon.geography.ports.Ports;
  * and gives the vessel the dates it records, such as those of its trips.
  */
 @Getter
-public class Vessel implements Oriented2D, Agent {
+public class Vessel implements Agent {
 
   /** Puts this vessel's step on the schedule. */
   @Getter(NONE)
@@ -183,8 +183,8 @@ public class Vessel implements Oriented2D, Agent {
 
   /** This vessel's identifying id. */
   private final @NonNull String id;
-  /** The field this vessel moves within. */
-  private final @NonNull VesselField vesselField;
+  /** Where this vessel and the other vessels of its fleet are. */
+  private final @NonNull Positions<Vessel> vesselPositions;
   /** The ports this vessel can dock at. */
   private final @NonNull Ports ports;
 
@@ -199,8 +199,8 @@ public class Vessel implements Oriented2D, Agent {
    *                         fleet and nothing else
    * @param eventManager     the event manager this vessel broadcasts on
    * @param id               the vessel's identifying id
-   * @param vesselField      the field the vessel moves within
-   * @param ports         the ports the vessel can dock at
+   * @param vesselPositions  where the fleet's vessels are
+   * @param ports            the ports the vessel can dock at
    * @param specification    what the vessel is made of
    */
   Vessel(
@@ -211,7 +211,7 @@ public class Vessel implements Oriented2D, Agent {
     @NonNull final Function<Vessel, Runnable> newFleetExit,
     @NonNull final EventManager eventManager,
     @NonNull final String id,
-    @NonNull final VesselField vesselField,
+    @NonNull final Positions<Vessel> vesselPositions,
     @NonNull final Ports ports,
     @NonNull final VesselSpecification specification
   ) {
@@ -219,7 +219,7 @@ public class Vessel implements Oriented2D, Agent {
     this.fleetExit = newFleetExit.apply(this);
     this.eventManager = eventManager;
     this.id = id;
-    this.vesselField = vesselField;
+    this.vesselPositions = vesselPositions;
     this.ports = ports;
     this.specification = specification;
   }
@@ -253,14 +253,10 @@ public class Vessel implements Oriented2D, Agent {
   @Getter(NONE)
   private Supplier<? extends Task<Vessel>> behaviour;
 
-  // Current state variables
-  /** This vessel's current heading, in radians. */
-  private double heading;
-
   /**
    * Where this vessel is: absent, docked at a port, or at sea. It is absent
-   * until it is placed at its home port, and agrees with the vessel field,
-   * where an absent vessel is not.
+   * until it is placed at its home port, and agrees with
+   * {@link #vesselPositions}, where an absent vessel is not.
    */
   private Whereabouts whereabouts = new Absent();
 
@@ -386,18 +382,22 @@ public class Vessel implements Oriented2D, Agent {
   }
 
   /**
-   * Makes {@code newWhereabouts} this vessel's whereabouts, keeping the vessel
-   * field in step: an absent vessel is off it, a vessel that becomes docked is
-   * placed on its port's cell.
+   * Makes {@code newWhereabouts} this vessel's whereabouts, keeping
+   * {@link #vesselPositions} in step: an absent vessel is removed, and a vessel
+   * that becomes present docked is added at its port's cell centre.
    */
   private void placeAt(final Whereabouts newWhereabouts) {
     if (!newWhereabouts.equals(whereabouts)) {
       switch (newWhereabouts) {
-        case final Absent _ -> vesselField.remove(this);
-        case final Docked docked -> vesselField.setCell(
-          this,
-          docked.getPort().getCell()
-        );
+        case final Absent _ -> vesselPositions.remove(this);
+        case final Docked docked -> {
+          if (!isPresent()) {
+            vesselPositions.add(
+              this,
+              vesselPositions.getModelGrid().toPoint(docked.getPort().getCell())
+            );
+          }
+        }
         case final AtSea _ -> throw new IllegalStateException(
           "Vessel %s has no way to be put at sea.".formatted(id)
         );
@@ -499,7 +499,7 @@ public class Vessel implements Oriented2D, Agent {
   }
 
   /**
-   * Ends this vessel's components, removes it from the vessel field and
+   * Ends this vessel's components, removes it from {@link #vesselPositions} and
    * announces any change in presence before it leaves its fleet.
    *
    * @param previousWhereabouts where this vessel was when the statements began
@@ -551,31 +551,13 @@ public class Vessel implements Oriented2D, Agent {
     }
   }
 
-  /** @return {@link #heading} */
-  @Override
-  public double orientation2D() {
-    return heading;
-  }
-
-  /** Points the vessel's heading towards {@code destinationCell}'s centre. */
-  public void setHeadingTowards(final Cell destinationCell) {
-    setHeadingTowards(getVesselField().getModelGrid().toPoint(destinationCell));
-  }
-
-  private void setHeadingTowards(final Double2D destinationPoint) {
-    final Double2D location = getPoint();
-    final double dx = destinationPoint.x - location.x;
-    final double dy = destinationPoint.y - location.y;
-    this.heading = Math.atan2(dy, dx);
-  }
-
   /**
    * @return the vessel's continuous-space position
    * @throws IllegalStateException if the vessel is absent
    */
   public Double2D getPoint() {
     checkPresent();
-    return vesselField.getPoint(this);
+    return vesselPositions.positionOf(this);
   }
 
   /**
@@ -583,7 +565,7 @@ public class Vessel implements Oriented2D, Agent {
    * @throws IllegalStateException if the vessel is absent
    */
   public Coordinate getCoordinate() {
-    return vesselField.getModelGrid().toCoordinate(getPoint());
+    return vesselPositions.getModelGrid().toCoordinate(getPoint());
   }
 
   /**
@@ -592,21 +574,11 @@ public class Vessel implements Oriented2D, Agent {
    */
   public Cell getCell() {
     checkPresent();
-    return vesselField.getCell(this);
+    return vesselPositions.getModelGrid().toCell(getPoint());
   }
 
   private void checkPresent() {
     checkState(isPresent(), "Vessel %s is absent, so has no position.", id);
-  }
-
-  /**
-   * Moves the vessel to {@code cell}.
-   *
-   * @throws IllegalStateException if the vessel is not at sea
-   */
-  public void setCurrentCell(final Cell cell) {
-    checkState(isAtSea(), "Vessel %s cannot move while %s.", id, whereabouts);
-    vesselField.setCell(this, cell);
   }
 
   /** @return whether this vessel is docked at a port */

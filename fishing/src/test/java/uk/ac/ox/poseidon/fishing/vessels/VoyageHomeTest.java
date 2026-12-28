@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.vessels;
 import static java.time.Duration.ofHours;
 import static java.time.Duration.ofMinutes;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
@@ -36,7 +35,7 @@ import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.List;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,14 +46,18 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.HomePortUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.HomePort;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.VesselIsDockedAt;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.TimedRoute;
 
 /**
  * A home port changed while a vessel travels home, on a behaviour of NW Med's
@@ -67,13 +70,20 @@ class VoyageHomeTest {
     LocalDateTime.of(2000, 1, 1, 0, 0)
   );
   private final SimState simState = new SimState(0, schedule) {};
-  private final VesselField vesselField = mock(VesselField.class);
+  private final ModelGrid modelGrid = ModelGrid.create(
+    4,
+    4,
+    new Envelope(0, 4, 0, 4)
+  );
+  private final Positions<Vessel> positions = new Positions<>(
+    schedule,
+    modelGrid
+  );
   private final Ports ports = mock(Ports.class);
-  private final Map<Vessel, Cell> cells = new HashMap<>();
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
-    vesselField,
+    positions,
     ports
   );
   /** What the vessel did, in order. */
@@ -138,12 +148,19 @@ class VoyageHomeTest {
     private Status setOff() {
       destination = getVessel().getHomePort().orElseThrow();
       getVessel().undock(schedule.now());
+      final var from = getVessel().getPoint();
+      final var to = modelGrid.toPoint(destination.getCell(ports));
+      final var route = new Route(List.of(from, to), List.of(1.0));
+      final var timedRoute = new TimedRoute(
+        route,
+        List.of(schedule.now(), schedule.now().plusHours(3))
+      );
+      positions.moveAlong(getVessel(), timedRoute);
       log.add("travel home to " + destination.getCode());
       return runFor(ofHours(3));
     }
 
     private Status arrive() {
-      getVessel().setCurrentCell(destination.getCell(ports));
       getVessel().dockAt(destination, schedule.now());
       log.add("arrive at " + destination.getCode());
       return Status.SUCCEEDED;
@@ -155,13 +172,6 @@ class VoyageHomeTest {
     port("P1", new Cell(1, 1));
     port("P2", new Cell(2, 2));
     port("P3", new Cell(3, 3));
-    when(vesselField.setCell(any(), any())).thenAnswer(invocation -> {
-      cells.put(invocation.getArgument(0), invocation.getArgument(1));
-      return true;
-    });
-    when(vesselField.getCell(any())).thenAnswer(invocation ->
-      cells.get(invocation.<Vessel>getArgument(0))
-    );
     // Keeps the schedule from running out of events, which would stop it.
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
   }

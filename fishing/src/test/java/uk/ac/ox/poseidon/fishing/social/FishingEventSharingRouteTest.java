@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.fishing.social;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
@@ -78,7 +77,6 @@ import uk.ac.ox.poseidon.fishing.choices.MemoryEntries;
 import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
 import uk.ac.ox.poseidon.fishing.choices.UpdateRule;
 import uk.ac.ox.poseidon.fishing.choices.Valuation;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingEventAccumulator;
@@ -95,6 +93,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
  * The complete route of a fishing event, wired as in NW Med: one base fleet
@@ -118,7 +117,10 @@ class FishingEventSharingRouteTest {
   private final Port port = mock(Port.class);
   private final Ports ports = mock(Ports.class);
   private final ModelGrid modelGrid = mock(ModelGrid.class);
-  private final VesselField vesselField = mock(VesselField.class);
+  private final Positions<Vessel> positions = new Positions<>(
+    () -> LocalDateTime.of(2026, 1, 1, 0, 0),
+    modelGrid
+  );
   private final Gear gear = mock(Gear.class);
   private final Hold hold = mock(Hold.class);
   private final Engine engine = mock(Engine.class);
@@ -131,7 +133,7 @@ class FishingEventSharingRouteTest {
     Bucket
   > vesselMemory = catchesByCellPartitionedBy(stringAttribute("gear"));
   private final FleetFactory baseFleet = fleet(
-    globally(vesselField),
+    globally(positions),
     globally(ports)
   );
   private final SocialNetworkFactory network = socialNetwork(baseFleet);
@@ -147,18 +149,9 @@ class FishingEventSharingRouteTest {
     when(port.getCode()).thenReturn("P1");
     when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
     when(modelGrid.toCell(coordinate)).thenReturn(cell);
-    when(vesselField.getModelGrid()).thenReturn(modelGrid);
+    when(modelGrid.toPoint(cell)).thenReturn(new sim.util.Double2D(3.5, 4.5));
+    when(modelGrid.toCell(new sim.util.Double2D(3.5, 4.5))).thenReturn(cell);
     when(port.getCell()).thenReturn(cell);
-    // Places each vessel where it is set, so that it starts docked at its
-    // home port, on the cell.
-    final Map<Vessel, Cell> cells = new HashMap<>();
-    when(vesselField.setCell(any(), any())).thenAnswer(invocation -> {
-      cells.put(invocation.getArgument(0), invocation.getArgument(1));
-      return true;
-    });
-    when(vesselField.getCell(any())).thenAnswer(invocation ->
-      cells.get(invocation.<Vessel>getArgument(0))
-    );
   }
 
   private void startSimulation(

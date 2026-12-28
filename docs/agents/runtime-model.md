@@ -214,17 +214,17 @@ statements fail and the id cannot be reused.
 ## Whereabouts
 
 A vessel's `Whereabouts` are exactly one of `Absent`, `Docked` (holding the port
-and when the stay there began) or `AtSea`; the vessel field agrees, and an
-absent vessel is off it. Absent is neither docked nor at sea: it has no
-position, so `getCell`, `getPoint` and `getCoordinate` fail on it,
-`setCurrentCell` requires at sea, and `isPresent()` is the one check: true
-unless absent. A present vessel always has its behaviour, which it checks before
-stepping it. Every transition is checked against the current whereabouts: undock
-(docked to at sea, `UndockingEvent`), dock (at sea to docked, `DockingEvent`),
-docked to absent (`BecameAbsentEvent`) and absent to docked
-(`BecamePresentEvent`). At sea to absent is an error, and absent to at sea has
-no path. `isDocked()`, `isDockedAt(port)` and `getPortDockedAt()` read the
-whereabouts; the last fails unless docked.
+and when the stay there began) or `AtSea`; `Positions` agrees, holding a vessel
+while it is present and removing it when it becomes absent. Docking and
+undocking leave its position alone. Absent is neither docked nor at sea: it has
+no position, so `getCell`, `getPoint` and `getCoordinate` fail on it, and
+`isPresent()` is the one check: true unless absent. A present vessel always has
+its behaviour, which it checks before stepping it. Every transition is checked
+against the current whereabouts: undock (docked to at sea, `UndockingEvent`),
+dock (at sea to docked, `DockingEvent`), docked to absent (`BecameAbsentEvent`)
+and absent to docked (`BecamePresentEvent`). At sea to absent is an error, and
+absent to at sea has no path. `isDocked()`, `isDockedAt(port)` and
+`getPortDockedAt()` read the whereabouts; the last fails unless docked.
 
 A vessel is present when its home-port code names one of the model's ports and
 its behaviour component has a factory for its attributes (asked without building

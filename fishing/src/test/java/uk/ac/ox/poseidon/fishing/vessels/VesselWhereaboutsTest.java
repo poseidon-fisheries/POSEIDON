@@ -67,7 +67,6 @@ import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.Exit;
@@ -79,9 +78,12 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 import uk.ac.ox.poseidon.fishing.vessels.holds.StandardBiomassHold;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentPortStayStartDateTime;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.SimpleFuelTank;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class VesselWhereaboutsTest {
 
@@ -93,7 +95,15 @@ class VesselWhereaboutsTest {
 
   private final TemporalSchedule schedule = new TemporalSchedule(START);
   private final SimState simState = new SimState(0, schedule) {};
-  private final VesselField vesselField = mock(VesselField.class);
+  private final ModelGrid modelGrid = ModelGrid.create(
+    3,
+    3,
+    new Envelope(0, 3, 0, 3)
+  );
+
+  @SuppressWarnings("unchecked")
+  private final Positions<Vessel> positions = mock(Positions.class);
+
   private final Ports ports = mock(Ports.class);
   private final Port homePort = mock(Port.class);
   private final Port otherPort = mock(Port.class);
@@ -101,7 +111,7 @@ class VesselWhereaboutsTest {
   private final Fleet fleet = new Fleet(
     schedule,
     fleetEvents,
-    vesselField,
+    positions,
     ports
   );
 
@@ -128,6 +138,7 @@ class VesselWhereaboutsTest {
     );
     when(homePort.getCell()).thenReturn(PORT_CELL);
     when(homePort.getCell(ports)).thenReturn(PORT_CELL);
+    when(positions.getModelGrid()).thenReturn(modelGrid);
     when(otherPort.getCell()).thenReturn(new Cell(1, 0));
     when(otherPort.getCell(ports)).thenReturn(new Cell(1, 0));
     fleetEvents.addListener(new SimpleListener<>(HasVessel.class, heard::add));
@@ -236,12 +247,9 @@ class VesselWhereaboutsTest {
   }
 
   @Test
-  void anAbsentVesselCannotBeMovedOrLocatedOrDockedOrUndocked() {
+  void anAbsentVesselCannotBeLocatedOrDockedOrUndocked() {
     final Vessel vessel = createVessel(Optional.empty(), Map.of());
 
-    assertThatThrownBy(() -> vessel.setCurrentCell(PORT_CELL)).isInstanceOf(
-      IllegalStateException.class
-    );
     assertThatThrownBy(vessel::getCell)
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining("absent");
@@ -263,9 +271,9 @@ class VesselWhereaboutsTest {
   }
 
   @Test
-  void undockingAndDockingMoveBetweenDockedAndAtSea() {
+  void undockingAndDockingMoveBetweenDockedAndAtSeaWithoutTouchingPositions() {
     final Vessel vessel = createdAtHomePort();
-    when(vesselField.getCell(vessel)).thenReturn(PORT_CELL);
+    when(positions.positionOf(vessel)).thenReturn(modelGrid.toPoint(PORT_CELL));
 
     vessel.undock(START);
     assertThat(vessel.getWhereabouts()).isEqualTo(new AtSea());
@@ -279,6 +287,8 @@ class VesselWhereaboutsTest {
       new Docked(homePort, START.plusHours(3))
     );
     assertThat(portStayStartOf(vessel)).isEqualTo(START.plusHours(3));
+    verify(positions, never()).remove(vessel);
+    verify(positions, times(1)).add(vessel, modelGrid.toPoint(PORT_CELL));
   }
 
   @Test
@@ -288,7 +298,7 @@ class VesselWhereaboutsTest {
     vessel.queue(removingTheHomePort());
     stepToTheNextBoundary();
     assertThat(vessel.isPresent()).isFalse();
-    verify(vesselField).remove(vessel);
+    verify(positions).remove(vessel);
 
     vessel.queue(setting(HOME_PORT_CODE));
     stepToTheNextBoundary();
@@ -297,7 +307,7 @@ class VesselWhereaboutsTest {
     );
     assertThat(portStayStartOf(vessel)).isEqualTo(START.plusHours(1));
     assertThat(vessel.isPresent()).isTrue();
-    verify(vesselField, times(2)).setCell(vessel, PORT_CELL);
+    verify(positions, times(2)).add(vessel, modelGrid.toPoint(PORT_CELL));
 
     assertThat(heard).containsExactly(
       new BecameAbsentEvent(vessel, homePort, START),
@@ -315,7 +325,7 @@ class VesselWhereaboutsTest {
     assertThat(vessel.getHomePort()).containsSame(otherPort);
     assertThat(vessel.getWhereabouts()).isEqualTo(new Docked(homePort, START));
     assertThat(heard).isEmpty();
-    verify(vesselField, never()).remove(vessel);
+    verify(positions, never()).remove(vessel);
   }
 
   @Test
@@ -359,8 +369,8 @@ class VesselWhereaboutsTest {
     assertThat(vessel.getWhereabouts()).isEqualTo(new AtSea());
     assertThat(vessel.getHomePort()).containsSame(otherPort);
     assertThat(heard).isEmpty();
-    verify(vesselField, never()).remove(vessel);
-    verify(vesselField, never()).setCell(vessel, new Cell(1, 0));
+    verify(positions, never()).remove(vessel);
+    verify(positions, never()).add(vessel, modelGrid.toPoint(new Cell(1, 0)));
   }
 
   private static Factory<
@@ -625,7 +635,7 @@ class VesselWhereaboutsTest {
     assertThat(heard).containsExactly(
       new BecameAbsentEvent(vessel, homePort, START)
     );
-    verify(vesselField).remove(vessel);
+    verify(positions).remove(vessel);
   }
 
   @Test
@@ -787,7 +797,7 @@ class VesselWhereaboutsTest {
       new SimpleListener<>(BecameAbsentEvent.class, event -> {
         assertThat(event.getVessel()).isSameAs(vessel);
         assertThat(vessel.isPresent()).isFalse();
-        verify(vesselField).remove(vessel);
+        verify(positions).remove(vessel);
         assertThat(fleet.getVessel(vessel.getId())).contains(vessel);
         absentWhileStillInFleet.add(vessel);
       })
@@ -803,7 +813,7 @@ class VesselWhereaboutsTest {
     assertThat(vessel.isPresent()).isFalse();
     assertThat(absentWhileStillInFleet).containsExactly(vessel);
     assertThat(fleet.getVessel(vessel.getId())).isEmpty();
-    verify(vesselField).remove(vessel);
+    verify(positions).remove(vessel);
   }
 
   @Test

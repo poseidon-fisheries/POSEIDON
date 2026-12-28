@@ -160,7 +160,7 @@ components:
   gearProportion: &id022 !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
     value: 6.41964E-4
   }
-  vesselField: &id009 !!uk.ac.ox.poseidon.fishing.fields.VesselFieldFactory
+  vesselPositions: &id009 !!uk.ac.ox.poseidon.fishing.vessels.VesselPositionsFactory
     modelGrid: *id002
   friendshipDynamics: !!uk.ac.ox.poseidon.fishing.social.FriendshipDynamicsFactory
     friendshipCondition: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
@@ -180,7 +180,7 @@ components:
         eventPublisher: !!uk.ac.ox.poseidon.core.EventPublisherFactory {
           }
         ports: *id006
-        vesselField: *id009
+        vesselPositions: *id009
     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
       }
     targetNumberOfFriends: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory

@@ -20,27 +20,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.fishing.fields;
-
-import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-
 /**
- * Factories for tracking vessel locations in continuous space.
+ * Records where each thing of one kind is now on the model grid, either still
+ * at a point or moving along a
+ * {@link uk.ac.ox.poseidon.geography.routes.TimedRoute}.
  */
-public final class Factories {
-
-  private Factories() {}
-
-  /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
-   *         {@link VesselField} over the resolved grid
-   * @see VesselFieldFactory
-   */
-  public static VesselFieldFactory vesselField(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid
-  ) {
-    return new VesselFieldFactory(modelGrid);
-  }
-}
+package uk.ac.ox.poseidon.geography.positions;

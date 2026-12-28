@@ -40,8 +40,8 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.*;
-import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.market.Factories.biomassMarket;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
@@ -134,7 +134,7 @@ class TripBalanceTest {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     final var scope = SimulationScope.of(simulation);
     final ModelGrid grid = ModelGrid.create(2, 1, new Envelope(10, 12, 40, 41));
-    final var field = resolve(vesselField(globally(grid)), scope).get();
+    final var positions = resolve(vesselPositions(globally(grid)), scope).get();
     final Port port = mock(Port.class);
     final Ports ports = mock(Ports.class);
     when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
@@ -160,7 +160,7 @@ class TripBalanceTest {
     final Vessel vessel = spy(
       newVessel(
         mock(TemporalSchedule.class),
-        field,
+        positions,
         ports,
         vesselComponentFactory(_ -> new Success<>()),
         engineComponent,

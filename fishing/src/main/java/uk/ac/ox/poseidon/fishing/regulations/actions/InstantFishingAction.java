@@ -89,7 +89,7 @@ public class InstantFishingAction
     this(
       vessel,
       dateTime,
-      vessel.getVesselField().getModelGrid().toCoordinate(vessel.getCell()),
+      vessel.getVesselPositions().getModelGrid().toCoordinate(vessel.getCell()),
       gear
     );
   }

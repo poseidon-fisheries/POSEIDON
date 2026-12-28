@@ -62,7 +62,6 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.DepartureAction;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.trips.BasicTripPlan;
@@ -81,6 +80,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.paths.PathLengthCalculator;
 import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
 /**
@@ -312,8 +312,9 @@ class ComponentsOfAskedVesselTest {
   }
 
   private static Vessel vessel(final String id, final String gearCode) {
-    final VesselField vesselField = mock(VesselField.class);
-    when(vesselField.getModelGrid()).thenReturn(
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(Positions.class);
+    when(positions.getModelGrid()).thenReturn(
       ModelGrid.create(3, 1, new Envelope(10, 13, 40, 41))
     );
     final Vessel vessel = mock(Vessel.class);
@@ -321,7 +322,7 @@ class ComponentsOfAskedVesselTest {
     when(vessel.getAttributes()).thenReturn(Map.of("gear", gearCode));
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getEventManager()).thenReturn(new SimpleEventManager());
-    when(vessel.getVesselField()).thenReturn(vesselField);
+    when(vessel.getVesselPositions()).thenReturn(positions);
     when(vessel.getCell()).thenReturn(new Cell(0, 0));
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     when(vessel.getHomePortCell()).thenReturn(Optional.of(new Cell(0, 0)));

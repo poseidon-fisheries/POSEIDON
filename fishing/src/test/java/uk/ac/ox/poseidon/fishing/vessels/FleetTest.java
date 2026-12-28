@@ -52,12 +52,12 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.Exit;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class FleetTest {
 
@@ -65,12 +65,15 @@ class FleetTest {
 
   private final TemporalSchedule schedule = new TemporalSchedule(START);
   private final SimState simState = new SimState(0, schedule) {};
-  private final VesselField vesselField = mock(VesselField.class);
+
+  private final Positions<Vessel> positions =
+    SpecificationFixtures.mockPositions();
+
   private final Ports ports = mock(Ports.class);
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
-    vesselField,
+    positions,
     ports
   );
   /** What happened, in order. */
@@ -129,8 +132,8 @@ class FleetTest {
   @BeforeEach
   void setUp() {
     when(ports.portWithCode("P1")).thenReturn(Optional.of(mock(Port.class)));
-    doAnswer(invocation -> events.add("off the field"))
-      .when(vesselField)
+    doAnswer(invocation -> events.add("removed from positions"))
+      .when(positions)
       .remove(any());
     fleet.addExitListener(vessel ->
       events.add(
@@ -175,7 +178,7 @@ class FleetTest {
       "end gear",
       "end vessel memory",
       "end behaviour",
-      "off the field",
+      "removed from positions",
       "exit V1"
     );
     assertThat(fleet.getVessels()).isEmpty();

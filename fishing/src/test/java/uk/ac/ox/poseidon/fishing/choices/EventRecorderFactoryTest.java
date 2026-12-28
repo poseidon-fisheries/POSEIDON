@@ -49,7 +49,6 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.catches.disposition.Disposition;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingOutcome;
@@ -60,6 +59,7 @@ import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -110,10 +110,11 @@ class EventRecorderFactoryTest {
     when(vessel.getAttributes()).thenReturn(Map.of("gear", "PS"));
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     when(vessel.getEventManager()).thenReturn(new SimpleEventManager());
-    final VesselField field = mock(VesselField.class);
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(Positions.class);
     final ModelGrid grid = mock(ModelGrid.class);
-    when(vessel.getVesselField()).thenReturn(field);
-    when(field.getModelGrid()).thenReturn(grid);
+    when(vessel.getVesselPositions()).thenReturn(positions);
+    when(positions.getModelGrid()).thenReturn(grid);
     when(grid.toCell(COORDINATE)).thenReturn(CELL);
     return vessel;
   }

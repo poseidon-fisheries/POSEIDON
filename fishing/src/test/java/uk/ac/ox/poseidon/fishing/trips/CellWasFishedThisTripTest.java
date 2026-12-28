@@ -30,7 +30,6 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
@@ -39,6 +38,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class CellWasFishedThisTripTest {
 
@@ -61,9 +61,10 @@ class CellWasFishedThisTripTest {
   }
 
   private void placeInModelGrid(final Vessel vessel) {
-    final VesselField vesselField = mock(VesselField.class);
-    when(vessel.getVesselField()).thenReturn(vesselField);
-    when(vesselField.getModelGrid()).thenReturn(modelGrid);
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(Positions.class);
+    when(vessel.getVesselPositions()).thenReturn(positions);
+    when(positions.getModelGrid()).thenReturn(modelGrid);
   }
 
   @Test

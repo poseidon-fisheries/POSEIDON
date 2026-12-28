@@ -52,7 +52,6 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 
 final class LoopDecoratorFactoryTest {
 
@@ -71,7 +70,7 @@ final class LoopDecoratorFactoryTest {
     final Fleet fleet = new Fleet(
       schedule,
       new SimpleEventManager(),
-      mock(VesselField.class),
+      SpecificationFixtures.mockPositions(),
       portsWithTheHomePort()
     );
     final boolean continueOnSuccess = continuingOutcome == SUCCEEDED;

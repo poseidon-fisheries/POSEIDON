@@ -41,7 +41,6 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
@@ -49,6 +48,7 @@ import uk.ac.ox.poseidon.fishing.vessels.accounts.Account;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class TripTest {
 
@@ -65,9 +65,10 @@ class TripTest {
     final EventManager vesselEventManager
   ) {
     final Vessel vessel = mock(Vessel.class);
-    final VesselField vesselField = mock(VesselField.class);
-    when(vessel.getVesselField()).thenReturn(vesselField);
-    when(vesselField.getModelGrid()).thenReturn(modelGrid);
+    @SuppressWarnings("unchecked")
+    final Positions<Vessel> positions = mock(Positions.class);
+    when(vessel.getVesselPositions()).thenReturn(positions);
+    when(positions.getModelGrid()).thenReturn(modelGrid);
     when(vessel.getCell()).thenReturn(cell);
     when(vessel.getEventManager()).thenReturn(vesselEventManager);
     when(vessel.getAccount()).thenReturn(new Account());

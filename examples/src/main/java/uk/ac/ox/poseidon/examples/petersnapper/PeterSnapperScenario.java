@@ -52,7 +52,6 @@ import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategorise
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.proportionallyLimitingBiomassToHold;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.uniformDiscardMortality;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
-import static uk.ac.ox.poseidon.fishing.fields.Factories.vesselField;
 import static uk.ac.ox.poseidon.fishing.fisheables.Factories.currentCellFisheable;
 import static uk.ac.ox.poseidon.fishing.fuel.Factories.oneFuelStationPerPort;
 import static uk.ac.ox.poseidon.fishing.market.Factories.*;
@@ -73,6 +72,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.*;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.basicTripPlanner;
 import static uk.ac.ox.poseidon.fishing.trips.Factories.plannedInitialDestination;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.*;
+import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.engines.Factories.simpleEngine;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.fixedBiomassProportionGear;
 import static uk.ac.ox.poseidon.fishing.vessels.holds.Factories.standardBiomassHold;
@@ -302,7 +302,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       200
     );
 
-    final var vesselField = vesselField(modelGrid);
+    final var vesselPositions = vesselPositions(modelGrid);
 
     final var pathFinder = pathFinder(bathymetricGrid, ports, distance);
 
@@ -328,7 +328,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
 
     final var fuelTank = fullFuelTank(volumeOf(100000, LITRE));
 
-    final var fleet = fleet(vesselField, ports);
+    final var fleet = fleet(vesselPositions, ports);
 
     final var socialNetwork = socialNetwork(fleet);
     final var friendshipDynamics = friendshipDynamics(
@@ -471,7 +471,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       .component("markets", markets)
       .component("initialPrices", initialPrices)
       .component("gearProportion", gearProportion)
-      .component("vesselField", vesselField)
+      .component("vesselPositions", vesselPositions)
       .component("friendshipDynamics", friendshipDynamics)
       .component("tripSharer", tripSharer)
       .component("vesselSpecification", vesselSpecification)

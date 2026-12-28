@@ -24,18 +24,22 @@ package uk.ac.ox.poseidon.fishing.tasks.travel;
 
 import static com.badlogic.gdx.ai.btree.Task.Status.SUCCEEDED;
 import static lombok.AccessLevel.PACKAGE;
-import static uk.ac.ox.poseidon.geography.distance.DistanceCalculator.travelDuration;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.fishing.tasks.ExtendedTripTask;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
 import uk.ac.ox.poseidon.geography.distance.DistanceCalculator;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
+import uk.ac.ox.poseidon.geography.routes.Route;
+import uk.ac.ox.poseidon.geography.routes.TimedRoute;
 
 /**
  * An {@link ExtendedTripTask} that travels straight (as the crow flies) from
@@ -54,10 +58,12 @@ public class TravelDirectly extends ExtendedTripTask {
   private Cell origin;
   private Cell destination;
   private double distanceInKm;
+  private Duration travelDuration;
 
   /**
    * Resolves the start date, the origin, the cell of the trip's destination,
-   * and the direct distance between them.
+   * and the direct distance between them, and starts the vessel moving along a
+   * single-part {@link TimedRoute}.
    */
   @Override
   public void start() {
@@ -69,6 +75,23 @@ public class TravelDirectly extends ExtendedTripTask {
       .getDestination()
       .getCell(getVessel().getPorts());
     distanceInKm = distanceCalculator.distanceInKm(origin, destination);
+    final ModelGrid modelGrid = getVessel().getVesselPositions().getModelGrid();
+    final Double2D originPoint = getVessel().getPoint();
+    final Double2D destinationPoint = modelGrid.toPoint(destination);
+    final Route route = new Route(
+      List.of(originPoint, destinationPoint),
+      List.of(distanceInKm)
+    );
+    final TimedRoute timedRoute = TimedRoute.atSpeed(
+      route,
+      startDateTime,
+      engine.get().getCruisingSpeedInKph()
+    );
+    getVessel().getVesselPositions().moveAlong(getVessel(), timedRoute);
+    travelDuration = Duration.between(
+      timedRoute.getDepartureDateTime(),
+      timedRoute.getArrivalDateTime()
+    );
   }
 
   /**
@@ -77,13 +100,12 @@ public class TravelDirectly extends ExtendedTripTask {
    */
   @Override
   protected Duration getDuration() {
-    return travelDuration(distanceInKm, engine.get().getCruisingSpeedInKph());
+    return travelDuration;
   }
 
   /**
-   * Takes the fuel the engine burns over {@link #distanceInKm} from the tank,
-   * moves the vessel to the
-   * destination, and broadcasts a {@link TravelEvent}.
+   * Takes the fuel the engine burns over {@link #distanceInKm} from the tank
+   * and broadcasts a {@link TravelEvent}.
    *
    * @return always {@code SUCCEEDED}
    */
@@ -92,7 +114,6 @@ public class TravelDirectly extends ExtendedTripTask {
     fuelTank
       .get()
       .consumeFuel(engine.get().getLitresOfFuelConsumedPerKm() * distanceInKm);
-    getVessel().setCurrentCell(destination);
     getTrip()
       .getEventManager()
       .broadcast(

@@ -99,7 +99,7 @@ public class ExtendedFishingAction
       vessel,
       startDateTime,
       gear.getExpectedFishingEventDuration(),
-      vessel.getVesselField().getModelGrid().toCoordinate(cell),
+      vessel.getVesselPositions().getModelGrid().toCoordinate(cell),
       gear
     );
   }

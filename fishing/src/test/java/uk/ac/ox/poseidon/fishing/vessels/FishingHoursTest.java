@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static java.time.Duration.ofHours;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
@@ -44,7 +43,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -58,11 +56,13 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.fishing.fields.VesselField;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
+import uk.ac.ox.poseidon.geography.positions.Positions;
 
 /**
  * A vessel that sets for an hour at a time and fishes only within a night
@@ -76,13 +76,15 @@ class FishingHoursTest {
   );
   private final SimState simState = new SimState(0, schedule) {};
   private final Simulation simulation = mock(Simulation.class);
-  private final VesselField vesselField = mock(VesselField.class);
+  private final Positions<Vessel> positions = new Positions<>(
+    schedule,
+    ModelGrid.create(3, 3, new Envelope(0, 3, 0, 3))
+  );
   private final Ports ports = mock(Ports.class);
-  private final Map<Vessel, Cell> cells = new HashMap<>();
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
-    vesselField,
+    positions,
     ports
   );
   private final AtomicReference<LocalTime> opening = new AtomicReference<>(
@@ -155,13 +157,6 @@ class FishingHoursTest {
     when(port.getCode()).thenReturn("P1");
     when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
     when(port.getCell()).thenReturn(new Cell(1, 1));
-    when(vesselField.setCell(any(), any())).thenAnswer(invocation -> {
-      cells.put(invocation.getArgument(0), invocation.getArgument(1));
-      return true;
-    });
-    when(vesselField.getCell(any())).thenAnswer(invocation ->
-      cells.get(invocation.<Vessel>getArgument(0))
-    );
     // Keeps the schedule from running out of events, which would stop it.
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
   }

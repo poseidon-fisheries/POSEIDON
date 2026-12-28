@@ -21,10 +21,7 @@
  */
 
 /**
- * Continuous-space tracking of vessel locations:
- * {@link uk.ac.ox.poseidon.fishing.fields.VesselField} wraps a MASON
- * {@code Continuous2D}, read by both the GUI's portrayal layer and by code
- * needing a vessel's current cell. See
- * {@link uk.ac.ox.poseidon.fishing.fields.Factories} for the entry points.
+ * Continuous-space routes over the model grid, with the length of each part and
+ * optional times at which each point is reached.
  */
-package uk.ac.ox.poseidon.fishing.fields;
+package uk.ac.ox.poseidon.geography.routes;
