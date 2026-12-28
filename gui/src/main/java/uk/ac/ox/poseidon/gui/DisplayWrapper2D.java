@@ -50,8 +50,6 @@ public class DisplayWrapper2D extends DisplayWrapper<Display2D> {
     DisplayWrapper2D.class.getName()
   );
 
-  private static final int DEFAULT_STEP_INTERVAL = 64;
-
   private final List<
     Factory<? super SimulationScope<Void>, ?>
   > fieldPortrayalFactories;
@@ -93,8 +91,9 @@ public class DisplayWrapper2D extends DisplayWrapper<Display2D> {
     return new Display2D(width, height, guiState) {
       {
         setClipping(false);
-        updateRule = UPDATE_RULE_STEPS;
-        stepInterval = DEFAULT_STEP_INTERVAL;
+        updateRule = UPDATE_RULE_ALWAYS;
+        header.remove(refreshbutton);
+        header.remove(movieButton);
       }
     };
   }
