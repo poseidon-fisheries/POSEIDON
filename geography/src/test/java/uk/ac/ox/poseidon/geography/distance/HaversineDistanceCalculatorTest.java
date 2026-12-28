@@ -22,13 +22,13 @@
 
 package uk.ac.ox.poseidon.geography.distance;
 
+import static dev.hegel.Generators.doubles;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.Mockito.mock;
 
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.constraints.DoubleRange;
+import dev.hegel.HegelTest;
+import dev.hegel.TestCase;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -117,12 +117,21 @@ class HaversineDistanceCalculatorTest {
     assertThat(result).isCloseTo(expectedDistance, within(100.0));
   }
 
-  @Property
-  void distanceSymmetry(
-    @ForAll @DoubleRange(min = -180, max = 180) final double lon1,
-    @ForAll @DoubleRange(min = -90, max = 90) final double lat1,
-    @ForAll @DoubleRange(min = -180, max = 180) final double lon2,
-    @ForAll @DoubleRange(min = -90, max = 90) final double lat2
+  @HegelTest
+  void distanceSymmetry(final TestCase testCase) {
+    assertDistanceIsSymmetric(
+      testCase.draw(doubles().min(-180).max(180), "lon1"),
+      testCase.draw(doubles().min(-90).max(90), "lat1"),
+      testCase.draw(doubles().min(-180).max(180), "lon2"),
+      testCase.draw(doubles().min(-90).max(90), "lat2")
+    );
+  }
+
+  private void assertDistanceIsSymmetric(
+    final double lon1,
+    final double lat1,
+    final double lon2,
+    final double lat2
   ) {
     final ModelGrid mockModelGrid = mock(ModelGrid.class);
     final HaversineDistanceCalculator calculator =

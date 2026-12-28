@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.distance;
 
+import static dev.hegel.Generators.doubles;
 import static javax.measure.MetricPrefix.KILO;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -29,12 +30,11 @@ import static org.mockito.Mockito.mock;
 import static tech.units.indriya.quantity.Quantities.getQuantity;
 import static tech.units.indriya.unit.Units.METRE;
 
+import dev.hegel.HegelTest;
+import dev.hegel.TestCase;
 import java.util.logging.Filter;
 import java.util.logging.LogManager;
 import javax.measure.Quantity;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.constraints.DoubleRange;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -92,10 +92,17 @@ class EquirectangularDistanceCalculatorTest {
     );
   }
 
-  @Property
-  void samePointAlwaysZero(
-    @ForAll @DoubleRange(min = -180, max = 180) final double lon,
-    @ForAll @DoubleRange(min = -90, max = 90) final double lat
+  @HegelTest
+  void samePointAlwaysZero(final TestCase testCase) {
+    assertDistanceToItselfIsZero(
+      testCase.draw(doubles().min(-180).max(180), "lon"),
+      testCase.draw(doubles().min(-90).max(90), "lat")
+    );
+  }
+
+  private void assertDistanceToItselfIsZero(
+    final double lon,
+    final double lat
   ) {
     final Coordinate point = new Coordinate(lon, lat);
     assertThat(
@@ -105,12 +112,21 @@ class EquirectangularDistanceCalculatorTest {
     ).isTrue();
   }
 
-  @Property
-  void distanceSymmetry(
-    @ForAll @DoubleRange(min = -180, max = 180) final double lon1,
-    @ForAll @DoubleRange(min = -90, max = 90) final double lat1,
-    @ForAll @DoubleRange(min = -180, max = 180) final double lon2,
-    @ForAll @DoubleRange(min = -90, max = 90) final double lat2
+  @HegelTest
+  void distanceSymmetry(final TestCase testCase) {
+    assertDistanceIsSymmetric(
+      testCase.draw(doubles().min(-180).max(180), "lon1"),
+      testCase.draw(doubles().min(-90).max(90), "lat1"),
+      testCase.draw(doubles().min(-180).max(180), "lon2"),
+      testCase.draw(doubles().min(-90).max(90), "lat2")
+    );
+  }
+
+  private void assertDistanceIsSymmetric(
+    final double lon1,
+    final double lat1,
+    final double lon2,
+    final double lat2
   ) {
     final Coordinate pointA = new Coordinate(lon1, lat1);
     final Coordinate pointB = new Coordinate(lon2, lat2);
@@ -128,13 +144,14 @@ class EquirectangularDistanceCalculatorTest {
         record.getLevel().intValue() >
         java.util.logging.Level.WARNING.intValue()
     );
-
-    assertThat(
-      equirectangularDistance
-        .distance(pointA, pointB)
-        .isEquivalentTo(equirectangularDistance.distance(pointB, pointA))
-    ).isTrue();
-    // Restore the original filter after the test
-    julLogger.setFilter(originalFilter);
+    try {
+      assertThat(
+        equirectangularDistance
+          .distance(pointA, pointB)
+          .isEquivalentTo(equirectangularDistance.distance(pointB, pointA))
+      ).isTrue();
+    } finally {
+      julLogger.setFilter(originalFilter);
+    }
   }
 }

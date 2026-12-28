@@ -22,10 +22,17 @@
 
 package uk.ac.ox.poseidon.fishing.social;
 
+import static dev.hegel.Generators.integers;
+import static dev.hegel.Generators.longs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import dev.hegel.HegelTest;
+import dev.hegel.Invariant;
+import dev.hegel.Rule;
+import dev.hegel.Stateful;
+import dev.hegel.TestCase;
 import ec.util.MersenneTwisterFast;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -34,14 +41,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import lombok.Value;
-import net.jqwik.api.Arbitraries;
-import net.jqwik.api.Arbitrary;
-import net.jqwik.api.Combinators;
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
-import net.jqwik.api.Provide;
-import net.jqwik.api.constraints.IntRange;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -50,6 +49,8 @@ class CliqueDynamicsPropertyTest {
 
   private static final List<String> KEYS = List.of("X", "Y", "Z");
   private static final int MAXIMUM_FLEET_SIZE = 8;
+  private static final int MAXIMUM_CLIQUE_SIZE_UPPER_BOUND = 5;
+  private static final int MAXIMUM_STEPS = 60;
 
   static void startTrip(final CliqueDynamics dynamics, final Vessel vessel) {
     dynamics.receive(
@@ -90,72 +91,130 @@ class CliqueDynamicsPropertyTest {
     return clique;
   }
 
-  @Property(tries = 300)
+  @HegelTest(testCases = 300)
   void cliquesStayWholeTwoWayWithinTheirMaximumSizeAndEligibleAtTripStarts(
-    @ForAll @IntRange(min = 1, max = MAXIMUM_FLEET_SIZE) final int fleetSize,
-    @ForAll @IntRange(min = 1, max = 5) final int maximumCliqueSize,
-    @ForAll final long seed,
-    @ForAll("steps") final List<Step> steps
+    final TestCase testCase
   ) {
-    final List<Vessel> fleet = new ArrayList<>();
-    final Map<Vessel, String> keys = new HashMap<>();
-    final Map<Vessel, Boolean> presence = new HashMap<>();
-    for (int i = 0; i < fleetSize; i++) {
-      final Vessel vessel = mock(Vessel.class);
-      when(vessel.isPresent()).thenAnswer(_ -> presence.get(vessel));
-      fleet.add(vessel);
-      keys.put(vessel, KEYS.getFirst());
-      presence.put(vessel, true);
-    }
-    final SocialNetwork network = new SocialNetwork(() -> fleet);
-    final CliqueDynamics dynamics = new CliqueDynamics(
-      network,
-      List.of((vessel, _) -> keys.get(vessel)),
-      maximumCliqueSize,
-      new MersenneTwisterFast(seed)
+    Stateful.run(
+      new CliqueDynamicsStateMachine(testCase),
+      testCase,
+      MAXIMUM_STEPS
     );
-    for (final Step step : steps) {
-      final Vessel vessel = fleet.get(step.getVesselIndex() % fleetSize);
-      switch (step.getKind()) {
-        case TRIP_START -> {
-          startTrip(dynamics, vessel);
-          assertThat(network.getRecipients(vessel)).allMatch(
-            partner ->
-              presence.get(vessel) &&
-              presence.get(partner) &&
-              keys.get(partner).equals(keys.get(vessel))
-          );
-        }
-        case KEY_CHANGE -> keys.put(vessel, KEYS.get(step.getKeyIndex()));
-        case PRESENCE_CHANGE -> presence.put(vessel, !presence.get(vessel));
+  }
+
+  private static final class CliqueDynamicsFixture {
+
+    private final List<Vessel> fleet = new ArrayList<>();
+    private final Map<Vessel, String> keys = new HashMap<>();
+    private final Map<Vessel, Boolean> presence = new HashMap<>();
+    private final SocialNetwork socialNetwork;
+    private final CliqueDynamics cliqueDynamics;
+    private final int maximumCliqueSize;
+
+    CliqueDynamicsFixture(
+      final int fleetSize,
+      final int maximumCliqueSize,
+      final long seed
+    ) {
+      this.maximumCliqueSize = maximumCliqueSize;
+      for (int i = 0; i < fleetSize; i++) {
+        final Vessel vessel = mock(Vessel.class);
+        when(vessel.isPresent()).thenAnswer(_ -> presence.get(vessel));
+        fleet.add(vessel);
+        keys.put(vessel, KEYS.getFirst());
+        presence.put(vessel, true);
       }
-      assertCliqueInvariants(network, fleet, maximumCliqueSize);
+      socialNetwork = new SocialNetwork(() -> fleet);
+      cliqueDynamics = new CliqueDynamics(
+        socialNetwork,
+        List.of((vessel, _) -> keys.get(vessel)),
+        maximumCliqueSize,
+        new MersenneTwisterFast(seed)
+      );
+    }
+
+    void startTripAndAssertPartnersAreEligible(final int vesselIndex) {
+      final Vessel vessel = fleet.get(vesselIndex);
+      startTrip(cliqueDynamics, vessel);
+      assertThat(socialNetwork.getRecipients(vessel)).allMatch(
+        partner ->
+          presence.get(vessel) &&
+          presence.get(partner) &&
+          keys.get(partner).equals(keys.get(vessel))
+      );
+    }
+
+    void setGroupingKey(final int vesselIndex, final int keyIndex) {
+      keys.put(fleet.get(vesselIndex), KEYS.get(keyIndex));
+    }
+
+    void togglePresence(final int vesselIndex) {
+      final Vessel vessel = fleet.get(vesselIndex);
+      presence.put(vessel, !presence.get(vessel));
+    }
+
+    void assertInvariants() {
+      assertCliqueInvariants(socialNetwork, fleet, maximumCliqueSize);
     }
   }
 
-  @Provide
-  Arbitrary<List<Step>> steps() {
-    return Combinators.combine(
-      Arbitraries.of(StepKind.class),
-      Arbitraries.integers().between(0, MAXIMUM_FLEET_SIZE - 1),
-      Arbitraries.integers().between(0, KEYS.size() - 1)
-    )
-      .as(Step::new)
-      .list()
-      .ofMaxSize(60);
-  }
+  private static final class CliqueDynamicsStateMachine {
 
-  enum StepKind {
-    TRIP_START,
-    KEY_CHANGE,
-    PRESENCE_CHANGE
-  }
+    private final CliqueDynamicsFixture cliqueDynamicsFixture;
+    private final int fleetSize;
 
-  @Value
-  static final class Step {
+    CliqueDynamicsStateMachine(final TestCase testCase) {
+      fleetSize = testCase.draw(
+        integers().min(1).max(MAXIMUM_FLEET_SIZE),
+        "fleetSize"
+      );
+      cliqueDynamicsFixture = new CliqueDynamicsFixture(
+        fleetSize,
+        testCase.draw(
+          integers().min(1).max(MAXIMUM_CLIQUE_SIZE_UPPER_BOUND),
+          "maximumCliqueSize"
+        ),
+        testCase.draw(longs(), "seed")
+      );
+    }
 
-    StepKind kind;
-    int vesselIndex;
-    int keyIndex;
+    private int drawVesselIndex(final TestCase testCase) {
+      return testCase.draw(
+        integers()
+          .min(0)
+          .max(fleetSize - 1),
+        "vessel"
+      );
+    }
+
+    @Rule
+    void startTrip(final TestCase testCase) {
+      cliqueDynamicsFixture.startTripAndAssertPartnersAreEligible(
+        drawVesselIndex(testCase)
+      );
+    }
+
+    @Rule
+    void setGroupingKey(final TestCase testCase) {
+      cliqueDynamicsFixture.setGroupingKey(
+        drawVesselIndex(testCase),
+        testCase.draw(
+          integers()
+            .min(0)
+            .max(KEYS.size() - 1),
+          "key"
+        )
+      );
+    }
+
+    @Rule
+    void togglePresence(final TestCase testCase) {
+      cliqueDynamicsFixture.togglePresence(drawVesselIndex(testCase));
+    }
+
+    @Invariant(alwaysRun = true)
+    void assertCliqueInvariantsHold(final TestCase testCase) {
+      cliqueDynamicsFixture.assertInvariants();
+    }
   }
 }

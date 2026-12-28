@@ -6,7 +6,7 @@ build
 out
 
 # Ignore property-based testing data file
-.jqwik-database
+.hegel/
 
 # Apache Derby database log
 derby.log

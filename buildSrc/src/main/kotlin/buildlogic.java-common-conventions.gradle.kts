@@ -60,8 +60,8 @@ dependencies {
     implementation(libs.caffeine)
     implementation(libs.guava)
     testImplementation(libs.assertj)
+    testImplementation(libs.hegel)
     testImplementation(libs.junit)
-    testImplementation(libs.jqwik)
     testImplementation(libs.mockito)
     testCompileOnly("${libs.spotbugs.annotations.get()}:${spotbugs.toolVersion.get()}")
     mockitoAgent(libs.mockito) { isTransitive = false }
@@ -94,6 +94,7 @@ tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
     jvmArgumentProviders.add(mockitoAgentArgs)
 }
 
@@ -138,6 +139,7 @@ pitest {
     // These are Lombok- or IDE-generated all over the codebase and produce only junk mutants
     excludedMethods.set(setOf("toString", "equals", "hashCode"))
     jvmArgs.addAll(c2MergeBugArgs)
+    jvmArgs.add("--enable-native-access=ALL-UNNAMED")
     // PIT forks its own JVMs and doesn't inherit the test task's JVM argument providers, so the
     // Mockito agent isn't on board; mirror the -Xshare:off it comes with so inline mock-making
     // still works if the agent has to self-attach

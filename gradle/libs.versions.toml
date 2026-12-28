@@ -18,8 +18,8 @@ indriya = "2.2.4"
 jackson2 = "2.18.11" # build classpath only, via node-gradle
 jcommander = "2.0"
 jenetics = "9.1.0"
+hegel = "0.14.7"
 joda-money = "2.0.3"
-jqwik = "1.9.3"
 jts = "1.20.0"
 junit = "5.14.3"
 freefair = "9.8.2"
@@ -63,12 +63,12 @@ gt-coverage = { module = "org.geotools:gt-coverage", version.ref = "geotools" }
 gt-main = { module = "org.geotools:gt-main", version.ref = "geotools" }
 gt-shapefile = { module = "org.geotools:gt-shapefile", version.ref = "geotools" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
+hegel = { module = "dev.hegel:hegel", version.ref = "hegel" }
 indriya = { module = "tech.units:indriya", version.ref = "indriya" }
 jackson2-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
 jcommander = { module = "org.jcommander:jcommander", version.ref = "jcommander" }
 jenetics = { module = "io.jenetics:jenetics", version.ref = "jenetics" }
 joda-money = { module = "org.joda:joda-money", version.ref = "joda-money" }
-jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
 jts-core = { module = "org.locationtech.jts:jts-core", version.ref = "jts" }
 junit = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
