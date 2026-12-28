@@ -29,6 +29,7 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
@@ -36,14 +37,17 @@ import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.positions.Positions;
 
 final class CellWasFishedThisTripFactoryTest {
 
-  private static final Coordinate COORDINATE = new Coordinate(1.5, 41.5);
+  private static final ModelGrid MODEL_GRID = ModelGrid.create(
+    2,
+    2,
+    new Envelope(0, 2, 40, 42)
+  );
   private static final Cell FISHED_CELL = new Cell(1, 1);
 
   @Test
@@ -59,34 +63,20 @@ final class CellWasFishedThisTripFactoryTest {
       new CellWasFishedThisTripFactory(),
       Scope.GLOBAL_SCOPE
     ).get();
-    final ModelGrid modelGrid = mock(ModelGrid.class);
-    when(modelGrid.toCell(COORDINATE)).thenReturn(FISHED_CELL);
 
     assertThat(
-      cellWasFishedThisTrip.apply(
-        vesselOnATripFishingAt(modelGrid, true),
-        FISHED_CELL
-      )
+      cellWasFishedThisTrip.apply(vesselOnATrip(true), FISHED_CELL)
     ).isTrue();
     assertThat(
-      cellWasFishedThisTrip.apply(
-        vesselOnATripFishingAt(modelGrid, false),
-        FISHED_CELL
-      )
+      cellWasFishedThisTrip.apply(vesselOnATrip(false), FISHED_CELL)
     ).isFalse();
   }
 
-  private static Vessel vesselOnATripFishingAt(
-    final ModelGrid modelGrid,
-    final boolean hasFished
-  ) {
+  private static Vessel vesselOnATrip(final boolean hasFished) {
     final Vessel vessel = mock(Vessel.class);
-    @SuppressWarnings("unchecked")
-    final Positions<Vessel> positions = mock(Positions.class);
-    when(vessel.getVesselPositions()).thenReturn(positions);
-    when(positions.getModelGrid()).thenReturn(modelGrid);
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
-    when(action.getStartCoordinate()).thenReturn(COORDINATE);
+    when(action.getModelGrid()).thenReturn(MODEL_GRID);
+    when(action.getStartPoint()).thenReturn(new Double2D(1.5, 1.5));
     final FishingTrip trip = mock(FishingTrip.class);
     when(trip.getFishingEvents()).thenReturn(
       hasFished ? List.of(new FishingActionEvent(action, null)) : List.of()

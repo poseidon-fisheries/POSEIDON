@@ -22,18 +22,33 @@
 
 package uk.ac.ox.poseidon.regulations;
 
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
  * An {@link Action} that occupies a location, e.g. for spatially-defined
- * regulations. Start and end coordinates are the same for an instantaneous or
+ * regulations. Start and end points are the same for an instantaneous or
  * stationary action; they differ for one spanning a movement, such as a trip
  * leg.
  */
 public interface SpatialAction<G> extends Action<G> {
-  /** @return where this action starts */
-  Coordinate getStartCoordinate();
+  /** @return the model grid the action's points are on */
+  ModelGrid getModelGrid();
 
-  /** @return where this action ends */
-  Coordinate getEndCoordinate();
+  /** @return where this action starts, as a point on the model grid */
+  Double2D getStartPoint();
+
+  /** @return where this action ends, as a point on the model grid */
+  Double2D getEndPoint();
+
+  /** @return where this action starts, in longitude and latitude */
+  default Coordinate getStartCoordinate() {
+    return getModelGrid().toCoordinate(getStartPoint());
+  }
+
+  /** @return where this action ends, in longitude and latitude */
+  default Coordinate getEndCoordinate() {
+    return getModelGrid().toCoordinate(getEndPoint());
+  }
 }

@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -55,7 +56,6 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingOutcome;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
-import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -67,7 +67,7 @@ class EventRecorderFactoryTest {
 
   private static final LocalDateTime TIME = LocalDateTime.of(2026, 1, 1, 12, 0);
   private static final Species SPECIES = new Species("A", null, "A");
-  private static final Coordinate COORDINATE = new Coordinate(1.5, 41.5);
+  private static final Double2D POINT = new Double2D(3.5, 4.5);
   private static final Cell CELL = new Cell(3, 4);
   private final Simulation simulation = mock(Simulation.class);
   private final Vessel vessel = newVessel();
@@ -115,7 +115,7 @@ class EventRecorderFactoryTest {
     final ModelGrid grid = mock(ModelGrid.class);
     when(vessel.getVesselPositions()).thenReturn(positions);
     when(positions.getModelGrid()).thenReturn(grid);
-    when(grid.toCell(COORDINATE)).thenReturn(CELL);
+    when(grid.toCell(POINT)).thenReturn(CELL);
     return vessel;
   }
 
@@ -125,7 +125,7 @@ class EventRecorderFactoryTest {
       otherVessel,
       TIME.minusHours(1),
       Duration.ofHours(1),
-      COORDINATE,
+      POINT,
       mock(Gear.class)
     );
     final Bucket retained = Bucket.of(SPECIES, kg);

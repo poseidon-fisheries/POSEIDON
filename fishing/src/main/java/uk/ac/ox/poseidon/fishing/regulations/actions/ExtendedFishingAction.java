@@ -28,11 +28,12 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import lombok.Getter;
 import lombok.NonNull;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.HomePort;
-import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.regulations.ExtendedAction;
 
@@ -61,17 +62,24 @@ public class ExtendedFishingAction
    * @param vessel        the vessel taking the action
    * @param startDateTime when the action starts
    * @param duration      how long the action lasts
-   * @param coordinate    where the action takes place
+   * @param point         where the action takes place on the vessel's model
+   *                      grid
    * @param gear          the gear the vessel fishes with
    */
   public ExtendedFishingAction(
     @NonNull final Vessel vessel,
     @NonNull final LocalDateTime startDateTime,
     @NonNull final Duration duration,
-    @NonNull final Coordinate coordinate,
+    @NonNull final Double2D point,
     @NonNull final Gear gear
   ) {
-    super(vessel, startDateTime, duration, coordinate);
+    super(
+      vessel,
+      startDateTime,
+      duration,
+      point,
+      vessel.getVesselPositions().getModelGrid()
+    );
     this.attributes = ImmutableMap.copyOf(vessel.getAttributes());
     this.homePort = new HomePort().apply(vessel, null);
     this.gear = gear;
@@ -95,11 +103,13 @@ public class ExtendedFishingAction
     final Cell cell,
     final Gear gear
   ) {
+    final ModelGrid modelGrid = vessel.getVesselPositions().getModelGrid();
+    modelGrid.checkIsInGrid(cell);
     return new ExtendedFishingAction(
       vessel,
       startDateTime,
       gear.getExpectedFishingEventDuration(),
-      vessel.getVesselPositions().getModelGrid().toCoordinate(cell),
+      modelGrid.toPoint(cell),
       gear
     );
   }

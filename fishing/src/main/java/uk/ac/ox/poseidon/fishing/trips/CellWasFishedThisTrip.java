@@ -23,15 +23,15 @@
 package uk.ac.ox.poseidon.fishing.trips;
 
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
  * Holds for a cell where the vessel has fished during its current fishing
- * trip: the cell of the start coordinate of one of the trip's
- * {@link FishingTrip#getFishingEvents() fishing events}, in the vessel's model
+ * trip: the start cell of one of the trip's
+ * {@link FishingTrip#getFishingEvents() fishing events}, on the action's model
  * grid. Asked of a vessel not on a fishing trip, it throws, as reading it there
  * is a model error.
  */
@@ -44,12 +44,12 @@ public class CellWasFishedThisTrip implements Reporter<Vessel, Cell, Boolean> {
         "Vessel " + vessel.getId() + " is not on a fishing trip."
       );
     }
-    final ModelGrid modelGrid = vessel.getVesselPositions().getModelGrid();
     return fishingTrip
       .getFishingEvents()
       .stream()
-      .anyMatch(event ->
-        modelGrid.toCell(event.getAction().getStartCoordinate()).equals(cell)
+      .map(FishingActionEvent::getAction)
+      .anyMatch(action ->
+        action.getModelGrid().toCell(action.getStartPoint()).equals(cell)
       );
   }
 }

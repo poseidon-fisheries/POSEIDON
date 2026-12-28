@@ -108,7 +108,7 @@ class RegulationGridPortrayalFactoryTest {
     resolve(gear, AgentScope.of(scope, secondSeiner)).get();
 
     final ObjectGrid2D grid = drawGrid(action -> {
-      final Cell cell = modelGrid.toCell(action.getStartCoordinate());
+      final Cell cell = action.getModelGrid().toCell(action.getStartPoint());
       final Gear ownGear =
         action.getAgent() == firstSeiner ? oneHourGear : twoHourGear;
       // A vessel is allowed the other's gear in the cell closed to both.
@@ -141,8 +141,9 @@ class RegulationGridPortrayalFactoryTest {
 
     final ObjectGrid2D grid = drawGrid(
       action ->
-        !modelGrid
-          .toCell(action.getStartCoordinate())
+        !action
+          .getModelGrid()
+          .toCell(action.getStartPoint())
           .equals(CLOSED_TO_FLEET) || !action.getEndDateTime().isAfter(closure)
     );
 

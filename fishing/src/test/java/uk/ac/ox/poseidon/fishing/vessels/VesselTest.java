@@ -56,6 +56,7 @@ import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.market.Sale;
+import uk.ac.ox.poseidon.fishing.regulations.actions.DepartureAction;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.regulations.actions.InstantFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
@@ -642,6 +643,61 @@ class VesselTest {
   }
 
   @Test
+  void aDepartureIsAtTheDockedVesselsPosition() {
+    final ModelGrid grid = ModelGrid.create(2, 2, new Envelope(10, 12, 40, 42));
+    final Positions<Vessel> positions = new Positions<>(schedule, grid);
+    final Ports ports = mock(Ports.class);
+    final Port port = mock(Port.class);
+    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
+    final Cell portCell = new Cell(1, 0);
+    when(port.getCell()).thenReturn(portCell);
+    final Vessel vessel = newVessel(
+      schedule,
+      positions,
+      ports,
+      vesselComponentFactory(_ -> behaviour)
+    );
+    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
+    final Double2D point = new Double2D(1, 0.25);
+    positions.remove(vessel);
+    positions.add(vessel, point);
+    assertThat(vessel.isDocked()).isTrue();
+
+    final var departure = new DepartureAction(vessel, START, mock(Gear.class));
+
+    assertThat(departure.getModelGrid()).isSameAs(grid);
+    assertThat(departure.getStartPoint()).isEqualTo(point);
+    assertThat(departure.getEndPoint()).isEqualTo(point);
+    assertThat(departure.getStartCoordinate()).isEqualTo(
+      new Coordinate(11, 41.75)
+    );
+    assertThat(departure.getEndCoordinate()).isEqualTo(
+      departure.getStartCoordinate()
+    );
+    vessel.undock(START);
+    assertThat(vessel.getCell()).isEqualTo(portCell);
+    assertThat(
+      departure.getModelGrid().toCell(departure.getStartPoint())
+    ).isEqualTo(vessel.getCell());
+  }
+
+  @Test
+  void aDepartureDoesNotNeedTheDockedVesselsCell() {
+    final ModelGrid grid = ModelGrid.create(2, 1, new Envelope(10, 12, 40, 41));
+    final Vessel vessel = mock(Vessel.class, RETURNS_DEEP_STUBS);
+    final var point = new Double2D(1, 0.5);
+    when(vessel.getPoint()).thenReturn(point);
+    when(vessel.getAttributes()).thenReturn(Map.of());
+    when(vessel.getCell()).thenThrow(new IllegalStateException());
+    when(vessel.getVesselPositions().getModelGrid()).thenReturn(grid);
+    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+
+    final var departure = new DepartureAction(vessel, START, mock(Gear.class));
+
+    assertThat(departure.getStartPoint()).isEqualTo(point);
+  }
+
+  @Test
   void aRecordKeepsTheAttributesAndHomePortTheVesselHadWhenItWasMade() {
     final Port firstPort = mock(Port.class);
     final Port secondPort = mock(Port.class);
@@ -660,13 +716,13 @@ class VesselTest {
       vessel,
       START,
       ofHours(1),
-      new Coordinate(0, 0),
+      new Double2D(0.5, 0.5),
       mock(Gear.class)
     );
     final InstantFishingAction instant = new InstantFishingAction(
       vessel,
       START,
-      new Coordinate(0, 0),
+      new Double2D(0.5, 0.5),
       mock(Gear.class)
     );
     final Sale sale = new Sale(START, "sale", null, vessel, List.of(), null);
@@ -691,6 +747,9 @@ class VesselTest {
     final Vessel vessel = vesselWithAHomePort(
       vesselComponentFactory(_ -> behaviour)
     );
+    when(vessel.getVesselPositions().getModelGrid()).thenReturn(
+      ModelGrid.create(1, 1, new Envelope(0, 1, 0, 1))
+    );
     vessel.setStartingState(Optional.empty(), Map.of(), START);
 
     assertThatThrownBy(() ->
@@ -698,7 +757,7 @@ class VesselTest {
         vessel,
         START,
         ofHours(1),
-        new Coordinate(0, 0),
+        new Double2D(0.5, 0.5),
         mock(Gear.class)
       )
     )
@@ -708,7 +767,7 @@ class VesselTest {
       new InstantFishingAction(
         vessel,
         START,
-        new Coordinate(0, 0),
+        new Double2D(0.5, 0.5),
         mock(Gear.class)
       )
     )

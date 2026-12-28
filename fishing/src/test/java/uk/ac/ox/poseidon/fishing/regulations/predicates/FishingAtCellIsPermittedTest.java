@@ -38,6 +38,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.providers.temporal.DateTimeAfter;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
@@ -111,6 +112,9 @@ class FishingAtCellIsPermittedTest {
       .satisfies(action -> {
         assertThat(action.getAgent()).isSameAs(vessel);
         assertThat(action.getGear()).isSameAs(gear);
+        assertThat(action.getModelGrid()).isSameAs(MODEL_GRID);
+        assertThat(action.getStartPoint()).isEqualTo(new Double2D(2.5, 0.5));
+        assertThat(action.getEndPoint()).isEqualTo(action.getStartPoint());
         assertThat(action.getStartCoordinate()).isEqualTo(
           MODEL_GRID.toCoordinate(CANDIDATE)
         );

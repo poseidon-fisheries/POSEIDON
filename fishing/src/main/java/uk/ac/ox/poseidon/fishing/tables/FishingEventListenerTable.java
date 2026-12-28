@@ -126,6 +126,7 @@ public class FishingEventListenerTable
         table.put(species, columnName, biomass)
       )
     );
+    final var endCoordinate = event.getAction().getEndCoordinate();
     table.rowKeySet().forEach(species -> {
       // FIXME: this repeats the event info for each species, which is a
       //  colossal waste of space. We should have some kind of event id (which
@@ -133,8 +134,8 @@ public class FishingEventListenerTable
       vesselId.append(event.getAction().getAgent().getId());
       startDateTime.append(event.getStartDateTime());
       endDateTime.append(event.getEndDateTime());
-      lon.append(event.getAction().getEndCoordinate().lon);
-      lat.append(event.getAction().getEndCoordinate().lat);
+      lon.append(endCoordinate.lon);
+      lat.append(endCoordinate.lat);
       speciesCode.append(species.getCode());
       buckets.keySet().forEach(columnName ->
         get()

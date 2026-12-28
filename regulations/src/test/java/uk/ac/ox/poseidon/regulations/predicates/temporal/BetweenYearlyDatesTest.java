@@ -34,6 +34,9 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import sim.util.Double2D;
+import uk.ac.ox.poseidon.geography.Envelope;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.regulations.ExtendedAction;
 import uk.ac.ox.poseidon.regulations.TemporalAction;
 
@@ -303,7 +306,8 @@ class BetweenYearlyDatesTest {
       null,
       firstDay.atTime(12, 0),
       lastDay.atTime(12, 0),
-      null
+      new Double2D(0.5, 0.5),
+      ModelGrid.create(1, 1, new Envelope(0, 1, 0, 1))
     ) {};
   }
 

@@ -28,13 +28,10 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.regulations.SpatialAction;
 
 /**
@@ -54,19 +51,12 @@ public class ActionCellPredicateFactory<C> extends ReporterFactory<
   Boolean
 > {
 
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends ModelGrid
-  > modelGrid;
   private final ReporterFactory<? super C, ? super Cell, Boolean> cellPredicate;
 
   @Override
   protected Reporter<C, SpatialAction<?>, Boolean> newInstance(
     final Scope scope
   ) {
-    return new ActionCellPredicate<>(
-      resolve(modelGrid, scope).get(),
-      resolve(cellPredicate, scope).get()
-    );
+    return new ActionCellPredicate<>(resolve(cellPredicate, scope).get());
   }
 }

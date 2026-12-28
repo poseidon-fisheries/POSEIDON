@@ -28,7 +28,7 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * The cell where the fishing action started, read from its vessel's grid.
+ * The cell where the fishing action started, on the action's model grid.
  * The key is always present.
  */
 public class FishingCell
@@ -40,12 +40,7 @@ public class FishingCell
     final Object context,
     final FishingActionEvent event
   ) {
-    return Optional.of(
-      event
-        .getVessel()
-        .getVesselPositions()
-        .getModelGrid()
-        .toCell(event.getAction().getStartCoordinate())
-    );
+    final var action = event.getAction();
+    return Optional.of(action.getModelGrid().toCell(action.getStartPoint()));
   }
 }

@@ -30,20 +30,25 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.Coordinate;
+import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class CellWasFishedThisTripTest {
 
-  private static final Coordinate FIRST_COORDINATE = new Coordinate(1.5, 41.5);
-  private static final Coordinate SECOND_COORDINATE = new Coordinate(2.5, 41.5);
+  private static final ModelGrid MODEL_GRID = ModelGrid.create(
+    4,
+    4,
+    new Envelope(0, 4, 40, 44)
+  );
+  private static final Double2D FIRST_POINT = new Double2D(1.5, 1.5);
+  private static final Double2D SECOND_POINT = new Double2D(2.5, 1.5);
   private static final Cell FIRST_CELL = new Cell(1, 1);
   private static final Cell SECOND_CELL = new Cell(2, 1);
   private static final Cell UNFISHED_CELL = new Cell(3, 3);
@@ -52,26 +57,10 @@ class CellWasFishedThisTripTest {
   private final CellWasFishedThisTrip cellWasFishedThisTrip =
     new CellWasFishedThisTrip();
 
-  private final ModelGrid modelGrid = mock(ModelGrid.class);
-
-  CellWasFishedThisTripTest() {
-    when(modelGrid.toCell(FIRST_COORDINATE)).thenReturn(FIRST_CELL);
-    when(modelGrid.toCell(SECOND_COORDINATE)).thenReturn(SECOND_CELL);
-    placeInModelGrid(vessel);
-  }
-
-  private void placeInModelGrid(final Vessel vessel) {
-    @SuppressWarnings("unchecked")
-    final Positions<Vessel> positions = mock(Positions.class);
-    when(vessel.getVesselPositions()).thenReturn(positions);
-    when(positions.getModelGrid()).thenReturn(modelGrid);
-  }
-
   @Test
   void readsTheTripOfTheVesselGiven() {
-    onTripWithFishingEventsAt(FIRST_COORDINATE);
+    onTripWithFishingEventsAt(FIRST_POINT);
     final Vessel otherVessel = mock(Vessel.class);
-    placeInModelGrid(otherVessel);
     when(otherVessel.getCurrentTrip()).thenReturn(mock(FishingTrip.class));
 
     assertThat(cellWasFishedThisTrip.apply(vessel, FIRST_CELL)).isTrue();
@@ -89,29 +78,29 @@ class CellWasFishedThisTripTest {
 
   @Test
   void holdsForTheCellOfAFishingEventOfTheCurrentTrip() {
-    onTripWithFishingEventsAt(FIRST_COORDINATE);
+    onTripWithFishingEventsAt(FIRST_POINT);
 
     assertThat(cellWasFishedThisTrip.apply(vessel, FIRST_CELL)).isTrue();
   }
 
   @Test
   void doesNotHoldForACellNotFishedThisTrip() {
-    onTripWithFishingEventsAt(FIRST_COORDINATE);
+    onTripWithFishingEventsAt(FIRST_POINT);
 
     assertThat(cellWasFishedThisTrip.apply(vessel, UNFISHED_CELL)).isFalse();
   }
 
   @Test
   void holdsForTheCellsOfEveryFishingEventOfTheCurrentTrip() {
-    onTripWithFishingEventsAt(FIRST_COORDINATE, SECOND_COORDINATE);
+    onTripWithFishingEventsAt(FIRST_POINT, SECOND_POINT);
 
     assertThat(cellWasFishedThisTrip.apply(vessel, FIRST_CELL)).isTrue();
     assertThat(cellWasFishedThisTrip.apply(vessel, SECOND_CELL)).isTrue();
     assertThat(cellWasFishedThisTrip.apply(vessel, UNFISHED_CELL)).isFalse();
   }
 
-  private void onTripWithFishingEventsAt(final Coordinate... coordinates) {
-    final List<FishingActionEvent> fishingEvents = Stream.of(coordinates)
+  private void onTripWithFishingEventsAt(final Double2D... points) {
+    final List<FishingActionEvent> fishingEvents = Stream.of(points)
       .map(CellWasFishedThisTripTest::fishingEventAt)
       .toList();
     final FishingTrip trip = mock(FishingTrip.class);
@@ -119,11 +108,10 @@ class CellWasFishedThisTripTest {
     when(vessel.getCurrentTrip()).thenReturn(trip);
   }
 
-  private static FishingActionEvent fishingEventAt(
-    final Coordinate coordinate
-  ) {
+  private static FishingActionEvent fishingEventAt(final Double2D point) {
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
-    when(action.getStartCoordinate()).thenReturn(coordinate);
+    when(action.getModelGrid()).thenReturn(MODEL_GRID);
+    when(action.getStartPoint()).thenReturn(point);
     return new FishingActionEvent(action, null);
   }
 }

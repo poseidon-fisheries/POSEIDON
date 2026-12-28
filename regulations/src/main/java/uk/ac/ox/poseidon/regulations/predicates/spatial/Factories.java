@@ -22,12 +22,9 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.spatial;
 
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
  * Factories for predicates over a
@@ -39,15 +36,15 @@ public final class Factories {
   private Factories() {}
 
   /**
+   * @param cellPredicate the predicate to check for either endpoint cell
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link ActionCellPredicate}
-   * @see ActionCellPredicateFactory
+   * @see ActionCellPredicate
    */
   public static <C> ActionCellPredicateFactory<C> actionCellPredicate(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
     final ReporterFactory<? super C, ? super Cell, Boolean> cellPredicate
   ) {
-    return new ActionCellPredicateFactory<>(modelGrid, cellPredicate);
+    return new ActionCellPredicateFactory<>(cellPredicate);
   }
 
   /**

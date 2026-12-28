@@ -54,6 +54,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Components;
@@ -324,6 +325,7 @@ class ComponentsOfAskedVesselTest {
     when(vessel.getEventManager()).thenReturn(new SimpleEventManager());
     when(vessel.getVesselPositions()).thenReturn(positions);
     when(vessel.getCell()).thenReturn(new Cell(0, 0));
+    when(vessel.getPoint()).thenReturn(new Double2D(0.5, 0.5));
     when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
     when(vessel.getHomePortCell()).thenReturn(Optional.of(new Cell(0, 0)));
     return vessel;

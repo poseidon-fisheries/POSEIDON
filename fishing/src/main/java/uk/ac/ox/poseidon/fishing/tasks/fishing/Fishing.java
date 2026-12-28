@@ -101,10 +101,7 @@ public class Fishing extends ExtendedTripTask {
       getVessel(),
       clock.now(),
       gear.getFishingEventDurationSupplier().get(),
-      getVessel()
-        .getVesselPositions()
-        .getModelGrid()
-        .toCoordinate(getVessel().getCell()),
+      getVessel().getPoint(),
       gear
     );
   }

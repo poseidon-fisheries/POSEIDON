@@ -1,6 +1,6 @@
 /*
  * POSEIDON: an agent-based model of fisheries
- * Copyright (c) 2025, University of Oxford.
+ * Copyright (c) 2025-2026, University of Oxford.
  *
  * University of Oxford means the Chancellor, Masters and Scholars of the
  * University of Oxford, having an administrative office at Wellington
@@ -28,8 +28,10 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NonNull;
 import org.threeten.extra.Interval;
-import uk.ac.ox.poseidon.geography.Coordinate;
+import sim.util.Double2D;
+import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
  * A convenience base {@link Action} combining {@link TemporalAction} and
@@ -45,8 +47,15 @@ public abstract class ExtendedAction<G> implements
 
   private final G agent;
   private final Interval interval;
-  private final Coordinate startCoordinate;
-  private final Coordinate endCoordinate;
+
+  @NonNull
+  private final Double2D startPoint;
+
+  @NonNull
+  private final Double2D endPoint;
+
+  @NonNull
+  private final ModelGrid modelGrid;
 
   /**
    * A stationary action running from {@code startDateTime} to
@@ -56,13 +65,15 @@ public abstract class ExtendedAction<G> implements
     final G agent,
     final LocalDateTime startDateTime,
     final LocalDateTime endDateTime,
-    final Coordinate coordinate
+    final Double2D point,
+    final ModelGrid modelGrid
   ) {
     this(
       agent,
       Interval.of(startDateTime.toInstant(UTC), endDateTime.toInstant(UTC)),
-      coordinate,
-      coordinate
+      point,
+      point,
+      modelGrid
     );
   }
 
@@ -74,27 +85,30 @@ public abstract class ExtendedAction<G> implements
     final G agent,
     final LocalDateTime startDateTime,
     final Duration duration,
-    final Coordinate coordinate
+    final Double2D point,
+    final ModelGrid modelGrid
   ) {
-    this(agent, startDateTime, duration, coordinate, coordinate);
+    this(agent, startDateTime, duration, point, point, modelGrid);
   }
 
   /**
    * An action of length {@code duration}, starting at {@code startDateTime},
-   * moving from {@code startCoordinate} to {@code endCoordinate}.
+   * moving from {@code startPoint} to {@code endPoint}.
    */
   public ExtendedAction(
     final G agent,
     final LocalDateTime startDateTime,
     final Duration duration,
-    final Coordinate startCoordinate,
-    final Coordinate endCoordinate
+    final Double2D startPoint,
+    final Double2D endPoint,
+    final ModelGrid modelGrid
   ) {
     this(
       agent,
       Interval.of(startDateTime.toInstant(UTC), duration),
-      startCoordinate,
-      endCoordinate
+      startPoint,
+      endPoint,
+      modelGrid
     );
   }
 

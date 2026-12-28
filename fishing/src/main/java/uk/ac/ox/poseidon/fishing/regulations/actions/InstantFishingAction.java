@@ -27,10 +27,10 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import lombok.Getter;
 import lombok.NonNull;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.HomePort;
-import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.regulations.ExtendedAction;
 
@@ -58,23 +58,29 @@ public class InstantFishingAction
   /**
    * @param vessel     the vessel taking the action
    * @param dateTime   when the action happens (start and end time are the same)
-   * @param coordinate where the action takes place
+   * @param point      where the action takes place on the vessel's model grid
    * @param gear       the gear the vessel fishes with
    */
   public InstantFishingAction(
     @NonNull final Vessel vessel,
     @NonNull final LocalDateTime dateTime,
-    @NonNull final Coordinate coordinate,
+    @NonNull final Double2D point,
     @NonNull final Gear gear
   ) {
-    super(vessel, dateTime, dateTime, coordinate);
+    super(
+      vessel,
+      dateTime,
+      dateTime,
+      point,
+      vessel.getVesselPositions().getModelGrid()
+    );
     this.attributes = ImmutableMap.copyOf(vessel.getAttributes());
     this.homePort = new HomePort().apply(vessel, null);
     this.gear = gear;
   }
 
   /**
-   * Happens at {@code dateTime}, at the vessel's current cell, with
+   * Happens at {@code dateTime}, at the vessel's position, with
    * {@code gear}.
    *
    * @param vessel   the vessel taking the action
@@ -86,11 +92,6 @@ public class InstantFishingAction
     final LocalDateTime dateTime,
     final Gear gear
   ) {
-    this(
-      vessel,
-      dateTime,
-      vessel.getVesselPositions().getModelGrid().toCoordinate(vessel.getCell()),
-      gear
-    );
+    this(vessel, dateTime, vessel.getPoint(), gear);
   }
 }

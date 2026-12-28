@@ -64,6 +64,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -88,7 +89,6 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.engines.Engine;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
-import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -112,7 +112,7 @@ class FishingEventSharingRouteTest {
   """;
 
   private final Species species = new Species("S", null, "S");
-  private final Coordinate coordinate = new Coordinate(1.5, 41.5);
+  private final Double2D point = new Double2D(3.5, 4.5);
   private final Cell cell = new Cell(3, 4);
   private final Port port = mock(Port.class);
   private final Ports ports = mock(Ports.class);
@@ -148,9 +148,8 @@ class FishingEventSharingRouteTest {
   void stubMocks() {
     when(port.getCode()).thenReturn("P1");
     when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
-    when(modelGrid.toCell(coordinate)).thenReturn(cell);
-    when(modelGrid.toPoint(cell)).thenReturn(new sim.util.Double2D(3.5, 4.5));
-    when(modelGrid.toCell(new sim.util.Double2D(3.5, 4.5))).thenReturn(cell);
+    when(modelGrid.toPoint(cell)).thenReturn(point);
+    when(modelGrid.toCell(point)).thenReturn(cell);
     when(port.getCell()).thenReturn(cell);
   }
 
@@ -299,7 +298,7 @@ class FishingEventSharingRouteTest {
       vessel,
       now(),
       Duration.ofHours(1),
-      coordinate,
+      point,
       gear
     );
     final Bucket retained = Bucket.of(species, kg);

@@ -28,7 +28,7 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 
 /**
  * An {@link InstantFishingAction} standing for a vessel departing immediately,
- * at its current cell, with its current gear.
+ * at its position, with its current gear.
  */
 public class DepartureAction extends InstantFishingAction {
 
