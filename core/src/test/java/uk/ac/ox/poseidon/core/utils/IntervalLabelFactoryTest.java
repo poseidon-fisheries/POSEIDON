@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.core.utils;
 
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
@@ -102,8 +103,13 @@ class IntervalLabelFactoryTest {
   }
 
   @Test
-  void aNumberThatIsNotANumberHasNoLabel() {
-    assertThat(threeIntervals().apply(null, Double.NaN)).isNull();
+  void rejectsNaNAndNull() {
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> threeIntervals().apply(null, Double.NaN))
+      .withMessage("intervalLabel can't label a missing value (NaN).");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> threeIntervals().apply(null, null))
+      .withMessage("intervalLabel can't label a missing value (null).");
   }
 
   @Test

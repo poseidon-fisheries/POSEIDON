@@ -129,4 +129,96 @@ public final class Preconditions {
     checkArgument(time.getNano() == 0, "%s has a fractional second.", time);
     return time;
   }
+
+  /**
+   * Throws an {@link IllegalArgumentException} if {@code value} is {@code null}
+   * or {@code NaN} (a {@link Double} or {@link Float}).
+   *
+   * @param <T>                  the type of {@code value}
+   * @param value                the value to check
+   * @param errorMessageTemplate template formatted with Guava's
+   *                             {@code checkArgument} when {@code value} is
+   *                             missing
+   * @param messageArgument      value substituted for the template's
+   *                             {@code %s}
+   * @return {@code value}, unchanged
+   * @throws IllegalArgumentException if {@code value} is missing
+   */
+  public static <T> T checkNotMissing(
+    final T value,
+    final String errorMessageTemplate,
+    final Object messageArgument
+  ) {
+    checkArgument(!isMissing(value), errorMessageTemplate, messageArgument);
+    return value;
+  }
+
+  /**
+   * Throws an {@link IllegalArgumentException} if {@code value} is {@code null}
+   * or {@code NaN} (a {@link Double} or {@link Float}).
+   *
+   * @param <T>                   the type of {@code value}
+   * @param value                 the value to check
+   * @param errorMessageTemplate  template formatted with Guava's
+   *                              {@code checkArgument} when {@code value} is
+   *                              missing
+   * @param firstMessageArgument  first value substituted for {@code %s}
+   * @param secondMessageArgument second value substituted for {@code %s}
+   * @return {@code value}, unchanged
+   * @throws IllegalArgumentException if {@code value} is missing
+   */
+  public static <T> T checkNotMissing(
+    final T value,
+    final String errorMessageTemplate,
+    final Object firstMessageArgument,
+    final Object secondMessageArgument
+  ) {
+    checkArgument(
+      !isMissing(value),
+      errorMessageTemplate,
+      firstMessageArgument,
+      secondMessageArgument
+    );
+    return value;
+  }
+
+  /**
+   * Throws an {@link IllegalArgumentException} if {@code value} is {@code null}
+   * or {@code NaN} (a {@link Double} or {@link Float}).
+   *
+   * @param <T>                   the type of {@code value}
+   * @param value                 the value to check
+   * @param errorMessageTemplate  template formatted with Guava's
+   *                              {@code checkArgument} when {@code value} is
+   *                              missing
+   * @param firstMessageArgument  first value substituted for {@code %s}
+   * @param secondMessageArgument second value substituted for {@code %s}
+   * @param thirdMessageArgument  third value substituted for {@code %s}
+   * @return {@code value}, unchanged
+   * @throws IllegalArgumentException if {@code value} is missing
+   */
+  public static <T> T checkNotMissing(
+    final T value,
+    final String errorMessageTemplate,
+    final Object firstMessageArgument,
+    final Object secondMessageArgument,
+    final Object thirdMessageArgument
+  ) {
+    checkArgument(
+      !isMissing(value),
+      errorMessageTemplate,
+      firstMessageArgument,
+      secondMessageArgument,
+      thirdMessageArgument
+    );
+    return value;
+  }
+
+  private static boolean isMissing(final Object value) {
+    return (
+      value == null ||
+      (value instanceof final Double number && Double.isNaN(number)) ||
+      (value instanceof final Float number && Float.isNaN(number))
+    );
+  }
 }

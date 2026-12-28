@@ -26,7 +26,7 @@ components:
   carryingCapacityGrid: &id004 !!uk.ac.ox.poseidon.biology.biomass.CarryingCapacityGridFactory
     grid: !!uk.ac.ox.poseidon.geography.grids.NormalisedDoubleGridFromAllocatorFactory
       allocator: !!uk.ac.ox.poseidon.geography.allocators.FilteredAllocatorFactory
-        cellPredicate: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
+        cellPredicate: &id014 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
           predicates:
           - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
             bathymetricGrid: *id003
@@ -197,7 +197,7 @@ components:
         eventClass: uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent
         key: !!uk.ac.ox.poseidon.fishing.choices.DestinationCellFactory {
           }
-        memory: &id014 !!uk.ac.ox.poseidon.fishing.choices.MemoryFactory
+        memory: &id015 !!uk.ac.ox.poseidon.fishing.choices.MemoryFactory
           partitionRule: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
               value: all
@@ -248,21 +248,14 @@ components:
                   value: 0.2
                 }
               exploiter: !!uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory
-                optionEligibilityCriterion: &id015 !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
-                  predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.GreaterThanFactory
-                    threshold: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
-                      object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
-                        value: 0.0
-                      }
-                  subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
-                    grid: *id004
+                optionEligibilityCriterion: *id014
                 optionValues: &id016 !!uk.ac.ox.poseidon.fishing.choices.MemoryBasedOptionValuesFactory
-                  memory: *id014
+                  memory: *id015
                   valuation: null
                 rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                   }
               explorer: !!uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory
-                cellEligibilityCriterion: *id015
+                cellEligibilityCriterion: *id014
                 maximumWidening: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
                   object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
                     value: 3
@@ -284,7 +277,7 @@ components:
                   - !!uk.ac.ox.poseidon.fishing.choices.RandomPickerFactory
                     candidates: !!uk.ac.ox.poseidon.geography.bathymetry.WaterCellsFactory
                       bathymetricGrid: *id003
-                    optionEligibilityCriterion: *id015
+                    optionEligibilityCriterion: *id014
                     rng: !!uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory {
                       }
                 searchRadiusSupplier: !!uk.ac.ox.poseidon.core.providers.random.RandomIntFactory

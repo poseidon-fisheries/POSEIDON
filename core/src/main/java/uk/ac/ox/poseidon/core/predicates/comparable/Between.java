@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
+import static uk.ac.ox.poseidon.core.utils.Preconditions.checkNotMissing;
+
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -29,8 +31,10 @@ import uk.ac.ox.poseidon.core.Reporter;
 /**
  * A yes/no reporter that is true iff the thing tested lies between a minimum
  * and a maximum, both read under the context, and each independently inclusive
- * or exclusive. Built via {@link Factories Factories.between(...)} in this
- * package.
+ * or exclusive. Throws an {@link IllegalArgumentException} if the value tested
+ * or either bound is missing ({@code NaN} or {@code null}); both bounds are
+ * always checked, and infinities compare as usual. Built via {@link Factories
+ * Factories.between(...)} in this package.
  *
  * @param <C> the type of the context the reference is read under
  * @param <T> the {@link Comparable} type of the bounds
@@ -45,12 +49,30 @@ public class Between<C, T> implements Reporter<C, Comparable<T>, Boolean> {
 
   @Override
   public Boolean apply(final C context, final Comparable<T> argument) {
-    final int comparedToMinimum = argument.compareTo(
-      minimum.apply(context, null)
+    final T lowerBound = minimum.apply(context, null);
+    final T upperBound = maximum.apply(context, null);
+    final Comparable<T> checkedArgument = checkNotMissing(
+      argument,
+      "between can't test a missing value (%s) against %s and %s." +
+        " A rule that can meet missing values must exclude them first.",
+      argument,
+      lowerBound,
+      upperBound
     );
-    final int comparedToMaximum = argument.compareTo(
-      maximum.apply(context, null)
+    final T checkedLowerBound = checkNotMissing(
+      lowerBound,
+      "between can't test %s against a missing minimum (%s).",
+      argument,
+      lowerBound
     );
+    final T checkedUpperBound = checkNotMissing(
+      upperBound,
+      "between can't test %s against a missing maximum (%s).",
+      argument,
+      upperBound
+    );
+    final int comparedToMinimum = checkedArgument.compareTo(checkedLowerBound);
+    final int comparedToMaximum = checkedArgument.compareTo(checkedUpperBound);
     return (
       (includeMinimum ? comparedToMinimum >= 0 : comparedToMinimum > 0) &&
       (includeMaximum ? comparedToMaximum <= 0 : comparedToMaximum < 0)

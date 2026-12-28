@@ -42,6 +42,7 @@ class PaletteColorMapTest {
   @Test
   void getColor() {
     final Color[] palette = colorMap.getColors();
+    assertThat(colorMap.getColor(Double.NaN).getAlpha()).isZero();
     Map.of(
       MIN - 1,
       0,

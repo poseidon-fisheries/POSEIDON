@@ -22,13 +22,17 @@
 
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
+import static uk.ac.ox.poseidon.core.utils.Preconditions.checkNotMissing;
+
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no reporter that is true iff the thing tested is strictly less than a
- * threshold read under the context. Built via
+ * threshold read under the context. Throws an
+ * {@link IllegalArgumentException} if either side is missing ({@code NaN} or
+ * {@code null}); infinities compare as usual. Built via
  * {@link Factories Factories.lessThan(...)} in this package.
  *
  * @param <C> the type of the context the reference is read under
@@ -45,6 +49,20 @@ public class LessThan<C, T> implements Reporter<C, Comparable<T>, Boolean> {
 
   @Override
   public Boolean apply(final C context, final Comparable<T> argument) {
-    return argument.compareTo(threshold.apply(context, null)) < 0;
+    final T thresholdValue = threshold.apply(context, null);
+    final Comparable<T> checkedArgument = checkNotMissing(
+      argument,
+      "lessThan can't test a missing value (%s) against %s." +
+        " A rule that can meet missing values must exclude them first.",
+      argument,
+      thresholdValue
+    );
+    final T checkedThresholdValue = checkNotMissing(
+      thresholdValue,
+      "lessThan can't test %s against a missing threshold (%s).",
+      argument,
+      thresholdValue
+    );
+    return checkedArgument.compareTo(checkedThresholdValue) < 0;
   }
 }

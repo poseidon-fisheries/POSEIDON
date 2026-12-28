@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
+import static uk.ac.ox.poseidon.core.utils.Preconditions.checkNotMissing;
+
 import java.util.Collection;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +31,9 @@ import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no reporter that is true iff the thing tested is a member of a
- * collection read under the context. Built via
+ * collection read under the context. Throws an {@link IllegalArgumentException}
+ * if the value looked up is missing ({@code NaN} or {@code null}); collection
+ * members are not checked, and infinities compare as usual. Built via
  * {@link Factories#in(uk.ac.ox.poseidon.core.ReporterFactory)} in this package.
  *
  * @param <C> the type of the context the reference is read under
@@ -46,6 +50,12 @@ public class In<C, T> implements Reporter<C, T, Boolean> {
 
   @Override
   public Boolean apply(final C context, final T argument) {
-    return members.apply(context, null).contains(argument);
+    final T checkedArgument = checkNotMissing(
+      argument,
+      "in can't look up a missing value (%s)." +
+        " A rule that can meet missing values must exclude them first.",
+      argument
+    );
+    return members.apply(context, null).contains(checkedArgument);
   }
 }

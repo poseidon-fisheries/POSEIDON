@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.predicates;
 
+import static uk.ac.ox.poseidon.core.utils.Preconditions.checkNotMissing;
+
 import java.util.Collection;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +31,9 @@ import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A yes/no reporter that tests whether the input collection contains the
- * value read under the context. Built via
+ * value read under the context. Throws an {@link IllegalArgumentException} if
+ * the value looked up is missing ({@code NaN} or {@code null}); collection
+ * members are not checked, and infinities compare as usual. Built via
  * {@link Factories Factories.contains(...)} in this package.
  *
  * @param <C> the type of the context
@@ -48,6 +52,12 @@ public class Contains<
     final C context,
     final Collection<? extends E> collection
   ) {
-    return collection.contains(value.apply(context, null));
+    final E soughtValue = value.apply(context, null);
+    final E checkedSoughtValue = checkNotMissing(
+      soughtValue,
+      "contains can't look up a missing value (%s).",
+      soughtValue
+    );
+    return collection.contains(checkedSoughtValue);
   }
 }

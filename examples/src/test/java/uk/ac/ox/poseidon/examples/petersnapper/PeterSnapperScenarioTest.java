@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.examples.petersnapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.examples.petersnapper.Factories.totalLandingsPerYearAccumulator;
 import static uk.ac.ox.poseidon.examples.petersnapper.PeterSnapperCatchabilityCalibration.CATCHABILITY_PROPERTY;
 
@@ -36,13 +37,25 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
+import uk.ac.ox.poseidon.fishing.choices.EpsilonGreedyPickerFactory;
+import uk.ac.ox.poseidon.fishing.choices.FallbackPickerFactory;
+import uk.ac.ox.poseidon.fishing.choices.GreedyPickerFactory;
+import uk.ac.ox.poseidon.fishing.choices.NearbyCellPickerFactory;
+import uk.ac.ox.poseidon.fishing.choices.RandomPickerFactory;
+import uk.ac.ox.poseidon.fishing.tasks.branches.DoFallbackFactory;
+import uk.ac.ox.poseidon.fishing.tasks.branches.DoSequenceFactory;
+import uk.ac.ox.poseidon.fishing.tasks.destinations.PlanTripFactory;
+import uk.ac.ox.poseidon.fishing.trips.BasicTripPlannerFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
 import uk.ac.ox.poseidon.fishing.vessels.DockingEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
+import uk.ac.ox.poseidon.fishing.vessels.VesselSpecificationFactory;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Port;
@@ -159,12 +172,15 @@ class PeterSnapperScenarioTest {
   // and exponential durations began to round up to whole seconds, and when
   // overflow from the hold began to die rather than returning to the sea, and
   // again when a vessel began to draw a new search radius each time it explores
-  // instead of keeping one for the whole run, and again when vessels began to
-  // sail shortest water routes between points from coastal port points.
+  // instead of keeping one for the whole run, again when vessels began to
+  // sail shortest water routes between points from coastal port points, and
+  // again when exploring and greedy destination choice began to allow only
+  // active water cells between 30 and 800 m deep rather than accepting NaN
+  // carrying capacities.
   @Test
   void landingsMatchTheBaseline() {
     assertThat(landingsForAYear(new PeterSnapperScenario().get())).isEqualTo(
-      Map.of(1, 2.297288639457167E7)
+      Map.of(1, 2.908301877693482E7)
     );
   }
 
@@ -279,6 +295,127 @@ class PeterSnapperScenarioTest {
       } finally {
         simulation.finish();
       }
+    }
+  }
+
+  @Test
+  void waterCellsOutsideTheDepthRangeAreNotEligibleAsDestinations() {
+    final Scenario scenario = new PeterSnapperScenario().get();
+    final VesselSpecificationFactory vesselSpecification = scenario.component(
+      "vesselSpecification",
+      VesselSpecificationFactory.class
+    );
+    final DoFallbackFactory behaviour =
+      (DoFallbackFactory) vesselSpecification.getBehaviour();
+    final DoSequenceFactory tripBranch = (DoSequenceFactory) behaviour
+      .getChildren()
+      .get(1);
+    final PlanTripFactory planTrip = (PlanTripFactory) tripBranch
+      .getChildren()
+      .get(0);
+    final BasicTripPlannerFactory<?, ?> tripPlanner = (BasicTripPlannerFactory<
+      ?,
+      ?
+    >) (Object) planTrip.getTripPlanner();
+    final EpsilonGreedyPickerFactory<?, ?> destinationPicker =
+      (EpsilonGreedyPickerFactory<
+        ?,
+        ?
+      >) (Object) tripPlanner.getInitialDestinationPicker();
+    final NearbyCellPickerFactory<?> nearbyPicker =
+      (NearbyCellPickerFactory<?>) (Object) destinationPicker.getExplorer();
+    final FallbackPickerFactory<?, ?> fallbackPicker = (FallbackPickerFactory<
+      ?,
+      ?
+    >) (Object) nearbyPicker.getSearchCentrePicker();
+    final RandomPickerFactory<?, ?> randomPicker = (RandomPickerFactory<
+      ?,
+      ?
+    >) (Object) fallbackPicker.getPickers().get(1);
+    final GreedyPickerFactory<?, ?> greedyPicker = (GreedyPickerFactory<
+      ?,
+      ?
+    >) (Object) destinationPicker.getExploiter();
+
+    final Simulation simulation = scenario.startNewSimulation(0);
+    try {
+      final SimulationScope<Void> simulationScope = SimulationScope.of(
+        simulation
+      );
+      final BathymetricGrid bathymetricGrid = simulation.getComponent(
+        BathymetricGrid.class
+      );
+      final List<Cell> shallowWaterCells = bathymetricGrid
+        .getActiveWaterCells()
+        .filter(cell -> bathymetricGrid.getDepth(cell) < 30)
+        .toList();
+      final List<Cell> deepWaterCells = bathymetricGrid
+        .getActiveWaterCells()
+        .filter(cell -> bathymetricGrid.getDepth(cell) > 800)
+        .toList();
+      final List<Cell> habitatCells = bathymetricGrid
+        .getActiveWaterCells()
+        .filter(cell -> {
+          final double depth = bathymetricGrid.getDepth(cell);
+          return depth >= 30 && depth <= 800;
+        })
+        .toList();
+      assertThat(shallowWaterCells).isNotEmpty();
+      assertThat(deepWaterCells).isNotEmpty();
+      assertThat(habitatCells).isNotEmpty();
+
+      for (final var criterionFactory : List.of(
+        nearbyPicker.getCellEligibilityCriterion(),
+        randomPicker.getOptionEligibilityCriterion(),
+        greedyPicker.getOptionEligibilityCriterion()
+      )) {
+        @SuppressWarnings("unchecked")
+        final Reporter<Object, Cell, Boolean> criterion = (Reporter<
+          Object,
+          Cell,
+          Boolean
+        >) resolve(criterionFactory, simulationScope).get();
+        assertThat(
+          criterion.apply(null, shallowWaterCells.getFirst())
+        ).isFalse();
+        assertThat(criterion.apply(null, deepWaterCells.getFirst())).isFalse();
+        assertThat(criterion.apply(null, habitatCells.getFirst())).isTrue();
+      }
+    } finally {
+      simulation.finish();
+    }
+  }
+
+  @Test
+  void firstDestinationOfEveryTripIsInSnapperHabitatDepthRange() {
+    final Scenario scenario = new PeterSnapperScenario().get();
+    final Simulation simulation = scenario.startNewSimulation(0);
+    try {
+      final BathymetricGrid bathymetricGrid = simulation.getComponent(
+        BathymetricGrid.class
+      );
+      final List<Cell> destinations = new ArrayList<>();
+      simulation.getEventManager().addListener(
+        new SimpleListener<>(FishingTripStartEvent.class, event -> {
+          final var destination = event
+            .getVessel()
+            .getCurrentTrip()
+            .getDestination();
+          assertThat(destination).isInstanceOf(Cell.class);
+          destinations.add((Cell) destination);
+        })
+      );
+
+      simulation.getTemporalSchedule().stepFor(simulation, Period.ofYears(1));
+
+      assertThat(destinations)
+        .isNotEmpty()
+        .allSatisfy(cell -> {
+          assertThat(bathymetricGrid.isActiveWater(cell)).isTrue();
+          assertThat(bathymetricGrid.getDepth(cell)).isBetween(30.0, 800.0);
+        });
+    } finally {
+      simulation.finish();
     }
   }
 

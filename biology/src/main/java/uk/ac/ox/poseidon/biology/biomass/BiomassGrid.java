@@ -31,6 +31,14 @@ import uk.ac.ox.poseidon.geography.grids.MutableGrid;
  * A live, mutable, single-species biomass grid: the grid actually fished
  * against and grown during a simulation. Contrast with
  * {@link ImmutableBiomassGrid}, a read-only snapshot.
+ *
+ * <p>
+ * A biomass of {@code NaN} means that the cell is outside the area where the
+ * model places the species: it is land, outside the area modelled, or water
+ * where the species can't live. The value doesn't say which. A biomass of 0
+ * means that there is none there now, which doesn't say whether the species
+ * could live there. Keep the two apart: map windows draw {@code NaN} as
+ * transparent and 0 as the lowest colour of the palette.
  */
 public interface BiomassGrid
   extends SpeciesGrid, MutableGrid<DoubleGrid2D>, FisheableGrid

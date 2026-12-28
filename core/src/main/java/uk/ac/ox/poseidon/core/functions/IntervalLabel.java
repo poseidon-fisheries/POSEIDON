@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.core.functions;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static uk.ac.ox.poseidon.core.utils.Preconditions.checkNotMissing;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -81,15 +82,21 @@ public class IntervalLabel<C, T, R> implements Reporter<C, T, R> {
 
   /**
    * @return the label of the interval containing the number, or {@code null} if
-   *         the number is below the first lower bound or is {@code NaN}
-   * @throws NullPointerException if the number is {@code null}
+   *         the number is below the first lower bound
+   * @throws IllegalArgumentException if the number is {@code NaN} or
+   *                                  {@code null}
    */
   @Override
   public R apply(final C context, final T argument) {
-    final double value = number.apply(context, argument);
+    final Double value = number.apply(context, argument);
+    final double checkedValue = checkNotMissing(
+      value,
+      "intervalLabel can't label a missing value (%s).",
+      value
+    );
     // Adding 0.0 turns -0.0 into 0.0, which the search would place below it
-    final int found = Arrays.binarySearch(lowerBounds, value + 0.0);
+    final int found = Arrays.binarySearch(lowerBounds, checkedValue + 0.0);
     final int index = found >= 0 ? found : -found - 2;
-    return Double.isNaN(value) || index < 0 ? null : labels.get(index);
+    return index < 0 ? null : labels.get(index);
   }
 }

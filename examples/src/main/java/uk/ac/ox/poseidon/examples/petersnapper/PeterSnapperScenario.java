@@ -91,7 +91,6 @@ import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFr
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.waterCells;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridFromLonLatTable;
 import static uk.ac.ox.poseidon.geography.grids.Factories.normalisedDoubleGridFromAllocator;
-import static uk.ac.ox.poseidon.geography.grids.extractors.Factories.gridReading;
 import static uk.ac.ox.poseidon.geography.grids.suppliers.Factories.gridSum;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 import static uk.ac.ox.poseidon.geography.ports.Factories.ports;
@@ -217,16 +216,15 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
       false
     );
 
+    final var cellIsSnapperHabitat = allOf(
+      isActiveWaterCell(bathymetricGrid),
+      inDepthRange(bathymetricGrid, 30, 800)
+    );
+
     final var carryingCapacityGrid = carryingCapacityGrid(
       normalisedDoubleGridFromAllocator(
         modelGrid,
-        filteredAllocator(
-          supplierAllocator(1.0),
-          allOf(
-            isActiveWaterCell(bathymetricGrid),
-            inDepthRange(bathymetricGrid, 30, 800)
-          )
-        ),
+        filteredAllocator(supplierAllocator(1.0), cellIsSnapperHabitat),
         kilograms(TOTAL_CARRYING_CAPACITY)
       )
     );
@@ -356,23 +354,19 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
 
     final var cellValues = memoryBasedOptionValues(profitPerHourByCell);
 
-    final var cellIsEligibleAsDestination = condition(
-      gridReading(carryingCapacityGrid),
-      greaterThan(0)
-    );
     final var destinationPicker = epsilonGreedyPicker(
       EXPLORATION_PROBABILITY,
       nearbyCellPicker(
         routeFinder,
-        cellIsEligibleAsDestination,
+        cellIsSnapperHabitat,
         randomInt(1, 10),
         MAXIMUM_EXPLORATION_WIDENING,
         fallbackPicker(
           greedyPicker(cellValues),
-          randomPicker(waterCells(bathymetricGrid), cellIsEligibleAsDestination)
+          randomPicker(waterCells(bathymetricGrid), cellIsSnapperHabitat)
         )
       ),
-      greedyPicker(cellValues, cellIsEligibleAsDestination)
+      greedyPicker(cellValues, cellIsSnapperHabitat)
     );
 
     final var tripPlanner = basicTripPlanner(destinationPicker, now());

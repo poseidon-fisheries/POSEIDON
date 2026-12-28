@@ -26,6 +26,7 @@ import static java.time.DayOfWeek.MONDAY;
 import static java.time.DayOfWeek.SUNDAY;
 import static java.time.DayOfWeek.TUESDAY;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.Factories.in;
@@ -127,5 +128,37 @@ class InTest {
     assertThat(membership.apply(null, 1.0)).isTrue();
     assertThat(membership.apply(null, 2.5)).isTrue();
     assertThat(membership.apply(null, 2.0)).isFalse();
+  }
+
+  @Test
+  void rejectsNaNAndNullLookedUp() {
+    final In<Object, Double> numbers = new In<>((context, _) ->
+      List.of(1.0, 2.0)
+    );
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> numbers.apply(null, Double.NaN))
+      .withMessage(
+        "in can't look up a missing value (NaN)." +
+          " A rule that can meet missing values must exclude them first."
+      );
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> numbers.apply(null, null))
+      .withMessage(
+        "in can't look up a missing value (null)." +
+          " A rule that can meet missing values must exclude them first."
+      );
+  }
+
+  @Test
+  void doesNotCheckCollectionMembersAndAcceptsInfinities() {
+    final In<Object, Double> numbersWithNaNAndInfinity = new In<>(
+      (context, _) -> List.of(Double.NaN, Double.POSITIVE_INFINITY)
+    );
+
+    assertThat(numbersWithNaNAndInfinity.apply(null, 1.0)).isFalse();
+    assertThat(
+      numbersWithNaNAndInfinity.apply(null, Double.POSITIVE_INFINITY)
+    ).isTrue();
   }
 }

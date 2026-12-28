@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkNonNegative;
+import static uk.ac.ox.poseidon.core.utils.Preconditions.checkNotMissing;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkPositive;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkWholeSeconds;
@@ -133,5 +134,67 @@ class PreconditionsTest {
     assertThatIllegalArgumentException()
       .isThrownBy(() -> checkWholeSeconds(LocalTime.of(3, 4, 5, 1)))
       .withMessageContaining("has a fractional second.");
+  }
+
+  @Test
+  void checkNotMissingReturnsNonMissingValuesIncludingInfinity() {
+    assertThat(checkNotMissing(1.5, "missing %s", 1.5)).isEqualTo(1.5);
+    assertThat(
+      checkNotMissing(
+        Double.POSITIVE_INFINITY,
+        "missing %s",
+        Double.POSITIVE_INFINITY
+      )
+    ).isEqualTo(Double.POSITIVE_INFINITY);
+    assertThat(
+      checkNotMissing(
+        Double.NEGATIVE_INFINITY,
+        "missing %s",
+        Double.NEGATIVE_INFINITY
+      )
+    ).isEqualTo(Double.NEGATIVE_INFINITY);
+    assertThat(
+      checkNotMissing(
+        Float.POSITIVE_INFINITY,
+        "missing %s",
+        Float.POSITIVE_INFINITY
+      )
+    ).isEqualTo(Float.POSITIVE_INFINITY);
+    assertThat(checkNotMissing("text", "missing %s", "text")).isEqualTo("text");
+  }
+
+  @Test
+  void checkNotMissingRejectsNullDoubleNaNAndFloatNaN() {
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> checkNotMissing(null, "missing %s", (Object) null))
+      .withMessage("missing null");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() ->
+        checkNotMissing(Double.NaN, "missing %s vs %s", Double.NaN, 1.0)
+      )
+      .withMessage("missing NaN vs 1.0");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() ->
+        checkNotMissing(
+          Float.NaN,
+          "missing %s vs %s and %s",
+          Float.NaN,
+          1.0,
+          2.0
+        )
+      )
+      .withMessage("missing NaN vs 1.0 and 2.0");
+  }
+
+  @Test
+  void checkNotMissingFormatsMessageOnlyOnFailure() {
+    final Object expensiveArg = new Object() {
+      @Override
+      public String toString() {
+        throw new AssertionError("message argument must not be formatted");
+      }
+    };
+
+    assertThat(checkNotMissing(1.0, "missing %s", expensiveArg)).isEqualTo(1.0);
   }
 }

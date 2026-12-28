@@ -47,7 +47,9 @@ import uk.ac.ox.poseidon.gui.palettes.PaletteColorMap;
 /**
  * A {@link SimulationLevelFactory} that portrays a {@link DoubleGrid} as a
  * colour-mapped raster, ranged from {@code 0} to the grid's current maximum
- * value. Subclasses (e.g. {@link DivergingNumberGridPortrayalFactory},
+ * value. A {@code NaN} cell is transparent and shows the map below, where a
+ * cell holding 0 takes the lowest colour of the palette. Subclasses (e.g.
+ * {@link DivergingNumberGridPortrayalFactory},
  * {@link NumberGridWithCapacityPortrayalFactory}) override {@link #newColorMap}
  * to change how the colour range is chosen.
  */

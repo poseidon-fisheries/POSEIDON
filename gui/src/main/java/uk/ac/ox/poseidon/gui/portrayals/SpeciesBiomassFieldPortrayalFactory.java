@@ -43,7 +43,9 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 /**
  * A {@link SimulationLevelFactory} that portrays a single species'
  * {@link BiomassGrid} as a {@link NamedPortrayal}, named after the species and
- * coloured relative to {@link #carryingCapacityGrid}'s maximum.
+ * coloured relative to {@link #carryingCapacityGrid}'s maximum. A {@code NaN}
+ * cell is transparent and shows the map below, where a cell holding 0 takes the
+ * lowest colour of the palette.
  */
 @Getter
 @ToString
