@@ -25,14 +25,14 @@ package uk.ac.ox.poseidon.geography.routes;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.PriorityQueue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import org.locationtech.jts.algorithm.CGAlgorithmsDD;
 import sim.util.Double2D;
@@ -48,15 +48,17 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  * between two land cells that touch only at a corner.
  * <p>
  * A finder is nobody's: it depends only on its {@link BathymetricGrid}, works
- * out visibility between route corners once on construction, and caches routes
- * with Caffeine up to a provisional maximum size. All vessels and runs on a map
- * can share one instance and query it concurrently.
+ * out visibility between route corners once on construction, and remembers
+ * every route it finds between places that are the same in every run on the map
+ * (cell centres and points on a line between cells, where ports lie), as well
+ * as when there is no route between them. The way back is remembered
+ * separately, once asked for. Any route with an end anywhere else, such as a
+ * FAD's position belonging to one run, is worked out each time. Nothing limits
+ * the memory because the remembered answers are lasting facts about the map,
+ * shared across all vessels and runs querying the finder concurrently; no run
+ * keeps routes of its own.
  */
 public final class ShortestRouteFinder implements RouteFinder {
-
-  // Provisional maximum number of remembered routes; a later ticket sets it
-  // by timing a full simulation run.
-  static final long DEFAULT_MAXIMUM_CACHED_ROUTES = 100_000L;
 
   private static final double RELATIVE_HEURISTIC_SLACK = 1e-12;
 
@@ -68,26 +70,14 @@ public final class ShortestRouteFinder implements RouteFinder {
   private final Double2D[] routeCorners;
   private final int[][] cornerNeighbourIndices;
   private final double[][] cornerEdgeLengthsInKm;
-  private final Cache<PointPair, Optional<Route>> routeCache;
+  private final ConcurrentHashMap<PointPair, Optional<Route>> rememberedRoutes;
 
   /**
    * @param bathymetricGrid the map whose water cells and distances define
    *                        routes
    */
   public ShortestRouteFinder(final BathymetricGrid bathymetricGrid) {
-    this(bathymetricGrid, DEFAULT_MAXIMUM_CACHED_ROUTES);
-  }
-
-  ShortestRouteFinder(
-    final BathymetricGrid bathymetricGrid,
-    final long maximumCachedRoutes
-  ) {
     checkNotNull(bathymetricGrid, "bathymetricGrid must not be null");
-    checkArgument(
-      maximumCachedRoutes >= 0,
-      "maximumCachedRoutes must be non-negative, but was %s.",
-      maximumCachedRoutes
-    );
     this.modelGrid = bathymetricGrid.getModelGrid();
     this.widthInCells = modelGrid.getGridWidth();
     this.heightInCells = modelGrid.getGridHeight();
@@ -130,9 +120,7 @@ public final class ShortestRouteFinder implements RouteFinder {
       this.cornerNeighbourIndices[i] = cornerEdges.neighbourIndices();
       this.cornerEdgeLengthsInKm[i] = cornerEdges.edgeLengthsInKm();
     }
-    this.routeCache = Caffeine.newBuilder()
-      .maximumSize(maximumCachedRoutes)
-      .build();
+    this.rememberedRoutes = new ConcurrentHashMap<>();
   }
 
   @Override
@@ -142,10 +130,26 @@ public final class ShortestRouteFinder implements RouteFinder {
   ) {
     final Double2D normalisedStartPoint = normalisePoint(startPoint);
     final Double2D normalisedEndPoint = normalisePoint(endPoint);
-    return routeCache.get(
-      new PointPair(normalisedStartPoint, normalisedEndPoint),
-      this::computeRoute
+    final PointPair pointPair = new PointPair(
+      normalisedStartPoint,
+      normalisedEndPoint
     );
+    final Optional<Route> rememberedRoute = rememberedRoutes.get(pointPair);
+    final Optional<Route> route;
+    if (rememberedRoute != null) {
+      route = rememberedRoute;
+    } else {
+      route = computeRoute(pointPair);
+      if (
+        modelGrid.isInGrid(normalisedStartPoint) &&
+        modelGrid.isInGrid(normalisedEndPoint) &&
+        isOnGridLineOrAtCellCentre(normalisedStartPoint) &&
+        isOnGridLineOrAtCellCentre(normalisedEndPoint)
+      ) {
+        rememberedRoutes.putIfAbsent(pointPair, route);
+      }
+    }
+    return route;
   }
 
   @Override
@@ -153,12 +157,10 @@ public final class ShortestRouteFinder implements RouteFinder {
     return modelGrid;
   }
 
-  void cleanUpCache() {
-    routeCache.cleanUp();
-  }
-
-  long cachedRouteCount() {
-    return routeCache.estimatedSize();
+  boolean remembers(final Double2D startPoint, final Double2D endPoint) {
+    return rememberedRoutes.containsKey(
+      new PointPair(normalisePoint(startPoint), normalisePoint(endPoint))
+    );
   }
 
   boolean hasClearLine(final Double2D firstPoint, final Double2D secondPoint) {
@@ -569,6 +571,21 @@ public final class ShortestRouteFinder implements RouteFinder {
       }
     }
     return waterCellFlags;
+  }
+
+  @SuppressWarnings("MagicNumber")
+  @SuppressFBWarnings(
+    value = "FE_FLOATING_POINT_EQUALITY",
+    justification = "Exact match against integer grid lines and half-integer cell centres."
+  )
+  private static boolean isOnGridLineOrAtCellCentre(final Double2D point) {
+    final double floorX = Math.floor(point.x);
+    final double floorY = Math.floor(point.y);
+    return (
+      point.x == floorX ||
+      point.y == floorY ||
+      (point.x - floorX == 0.5 && point.y - floorY == 0.5)
+    );
   }
 
   private static Double2D normalisePoint(final Double2D point) {

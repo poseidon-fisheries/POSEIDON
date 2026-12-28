@@ -81,9 +81,7 @@ The model is built around a declarative configuration → runtime object pattern
     then be an input of the factory, even one it never reads, so that a derived
     scenario gets a new cache, and the cache must be safe to use from several
     threads, since the simulations sharing it may run in parallel. A shared
-    cache lives as long as its factory. A cache that is only fast from one
-    thread, such as a fastutil map, is nobody's too, but takes a fixed
-    simulation level so that no two threads share it;
+    cache lives as long as its factory;
   - **`newInstance` uses the scope itself**: it registers its product (a
     listener, `scope.register`, a final process). A derived factory with global
     inputs would build it once, from the first scope it was given. Registration

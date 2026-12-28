@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.within;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 
 import java.util.ArrayList;
@@ -324,32 +325,241 @@ final class ShortestRouteFinderTest {
   }
 
   @Test
-  void cachesRoutesUpToMaximumSize() {
+  void remembersRouteBetweenTwoCellCentresInEachDirectionSeparately() {
     final BathymetricGrid bathymetricGrid = gridFromRows("....", "....");
     final ShortestRouteFinder routeFinder = new ShortestRouteFinder(
-      bathymetricGrid,
-      2
+      bathymetricGrid
     );
-    final Double2D origin = new Double2D(0.5, 0.5);
+    final Double2D startPoint = new Cell(0, 0).getPoint();
+    final Double2D endPoint = new Cell(3, 1).getPoint();
 
-    final Route firstRoute = routeFinder
-      .findRoute(origin, new Double2D(1.5, 0.5))
+    assertThat(routeFinder.remembers(startPoint, endPoint)).isFalse();
+    final Route outboundRoute = routeFinder
+      .findRoute(startPoint, endPoint)
       .orElseThrow();
-    final Route secondRoute = routeFinder
-      .findRoute(origin, new Double2D(2.5, 0.5))
-      .orElseThrow();
-    final Route thirdRoute = routeFinder
-      .findRoute(origin, new Double2D(3.5, 0.5))
-      .orElseThrow();
-    final Route firstRouteAgain = routeFinder
-      .findRoute(origin, new Double2D(1.5, 0.5))
-      .orElseThrow();
-    routeFinder.cleanUpCache();
+    assertThat(routeFinder.remembers(startPoint, endPoint)).isTrue();
+    assertThat(routeFinder.remembers(endPoint, startPoint)).isFalse();
 
-    assertThat(firstRouteAgain).isEqualTo(firstRoute);
-    assertThat(secondRoute.getTotalLengthInKm()).isPositive();
-    assertThat(thirdRoute.getTotalLengthInKm()).isPositive();
-    assertThat(routeFinder.cachedRouteCount()).isLessThanOrEqualTo(2);
+    final Route inboundRoute = routeFinder
+      .findRoute(endPoint, startPoint)
+      .orElseThrow();
+    assertThat(routeFinder.remembers(endPoint, startPoint)).isTrue();
+    assertThat(inboundRoute.getTotalLengthInKm()).isCloseTo(
+      outboundRoute.getTotalLengthInKm(),
+      within(1e-12)
+    );
+  }
+
+  @Test
+  void remembersRouteBetweenPortAndCellCentreWhicheverEndItStartsFrom() {
+    final BathymetricGrid bathymetricGrid = gridFromRows("####", "....");
+    final Double2D portPoint = portPoint(
+      bathymetricGrid,
+      "P1",
+      "Port 1",
+      1.3,
+      0.5
+    );
+    final Double2D cellPoint = new Cell(3, 1).getPoint();
+    final ShortestRouteFinder portFirstFinder = new ShortestRouteFinder(
+      bathymetricGrid
+    );
+
+    assertThat(portFirstFinder.findRoute(portPoint, cellPoint)).isPresent();
+    assertThat(portFirstFinder.remembers(portPoint, cellPoint)).isTrue();
+    assertThat(portFirstFinder.remembers(cellPoint, portPoint)).isFalse();
+
+    final ShortestRouteFinder cellFirstFinder = new ShortestRouteFinder(
+      bathymetricGrid
+    );
+    assertThat(cellFirstFinder.findRoute(cellPoint, portPoint)).isPresent();
+    assertThat(cellFirstFinder.remembers(cellPoint, portPoint)).isTrue();
+    assertThat(cellFirstFinder.remembers(portPoint, cellPoint)).isFalse();
+  }
+
+  @Test
+  void remembersRouteBetweenTwoPortsWhicheverEndItStartsFrom() {
+    final BathymetricGrid bathymetricGrid = gridFromRows(
+      "####",
+      "...#",
+      "...#"
+    );
+    final Double2D northPortPoint = portPoint(
+      bathymetricGrid,
+      "P1",
+      "North Port",
+      1.3,
+      0.5
+    );
+    final Double2D eastPortPoint = portPoint(
+      bathymetricGrid,
+      "P2",
+      "East Port",
+      3.5,
+      1.7
+    );
+    final ShortestRouteFinder routeFinder = new ShortestRouteFinder(
+      bathymetricGrid
+    );
+
+    assertThat(
+      routeFinder.findRoute(northPortPoint, eastPortPoint)
+    ).isPresent();
+    assertThat(routeFinder.remembers(northPortPoint, eastPortPoint)).isTrue();
+    assertThat(routeFinder.remembers(eastPortPoint, northPortPoint)).isFalse();
+
+    assertThat(
+      routeFinder.findRoute(eastPortPoint, northPortPoint)
+    ).isPresent();
+    assertThat(routeFinder.remembers(eastPortPoint, northPortPoint)).isTrue();
+  }
+
+  @Test
+  void remembersAbsenceOfRouteBetweenSharedPlaces() {
+    final BathymetricGrid bathymetricGrid = gridFromRows(
+      "#.#.",
+      ".#.#",
+      "..#."
+    );
+    final Double2D westPortPoint = portPoint(
+      bathymetricGrid,
+      "PW",
+      "West Port",
+      0.3,
+      0.5
+    );
+    final Double2D eastPortPoint = portPoint(
+      bathymetricGrid,
+      "PE",
+      "East Port",
+      2.5,
+      2.3
+    );
+    final Double2D westWaterPoint = new Cell(0, 2).getPoint();
+    final Double2D eastWaterPoint = new Cell(3, 2).getPoint();
+    final Double2D landCellPoint = new Cell(1, 1).getPoint();
+    final ShortestRouteFinder routeFinder = new ShortestRouteFinder(
+      bathymetricGrid
+    );
+
+    assertThat(routeFinder.findRoute(westWaterPoint, eastWaterPoint)).isEmpty();
+    assertThat(routeFinder.remembers(westWaterPoint, eastWaterPoint)).isTrue();
+    assertThat(routeFinder.remembers(eastWaterPoint, westWaterPoint)).isFalse();
+
+    assertThat(routeFinder.findRoute(eastWaterPoint, westWaterPoint)).isEmpty();
+    assertThat(routeFinder.remembers(eastWaterPoint, westWaterPoint)).isTrue();
+
+    assertThat(routeFinder.findRoute(westWaterPoint, landCellPoint)).isEmpty();
+    assertThat(routeFinder.remembers(westWaterPoint, landCellPoint)).isTrue();
+
+    assertThat(routeFinder.findRoute(westPortPoint, eastWaterPoint)).isEmpty();
+    assertThat(routeFinder.remembers(westPortPoint, eastWaterPoint)).isTrue();
+
+    assertThat(routeFinder.findRoute(westPortPoint, eastPortPoint)).isEmpty();
+    assertThat(routeFinder.remembers(westPortPoint, eastPortPoint)).isTrue();
+  }
+
+  @Test
+  void doesNotRememberRoutesWithAnEndOutsideCentresAndCellLines() {
+    final BathymetricGrid bathymetricGrid = gridFromRows(
+      "####",
+      "....",
+      "#..#"
+    );
+    final Double2D cellPoint = new Cell(1, 1).getPoint();
+    final Double2D portPoint = portPoint(
+      bathymetricGrid,
+      "P1",
+      "Port 1",
+      1.3,
+      0.5
+    );
+    final Double2D interiorPoint = new Double2D(2.25, 1.75);
+    final Double2D halfAlignedPoint = new Double2D(2.5, 1.25);
+    final Double2D anotherInteriorPoint = new Double2D(3.25, 1.35);
+    final Double2D landPoint = new Double2D(0.25, 2.75);
+    final Double2D outsideGridCellCentre = new Double2D(-0.5, 0.5);
+    final ShortestRouteFinder routeFinder = new ShortestRouteFinder(
+      bathymetricGrid
+    );
+
+    final Route routeFromCell = routeFinder
+      .findRoute(cellPoint, interiorPoint)
+      .orElseThrow();
+    assertThat(routeFromCell.getPoints()).containsExactly(
+      cellPoint,
+      interiorPoint
+    );
+    assertThat(routeFinder.remembers(cellPoint, interiorPoint)).isFalse();
+
+    final Route routeToCell = routeFinder
+      .findRoute(interiorPoint, cellPoint)
+      .orElseThrow();
+    assertThat(routeToCell.getPoints()).containsExactly(
+      interiorPoint,
+      cellPoint
+    );
+    assertThat(routeFinder.remembers(interiorPoint, cellPoint)).isFalse();
+
+    final Route routeToHalfAligned = routeFinder
+      .findRoute(cellPoint, halfAlignedPoint)
+      .orElseThrow();
+    assertThat(routeToHalfAligned.getPoints()).containsExactly(
+      cellPoint,
+      halfAlignedPoint
+    );
+    assertThat(routeFinder.remembers(cellPoint, halfAlignedPoint)).isFalse();
+
+    final Route routeFromPort = routeFinder
+      .findRoute(portPoint, interiorPoint)
+      .orElseThrow();
+    assertThat(routeFromPort.getPoints()).containsExactly(
+      portPoint,
+      interiorPoint
+    );
+    assertThat(routeFinder.remembers(portPoint, interiorPoint)).isFalse();
+
+    final Route routeBetweenInteriors = routeFinder
+      .findRoute(interiorPoint, anotherInteriorPoint)
+      .orElseThrow();
+    assertThat(routeBetweenInteriors.getPoints()).containsExactly(
+      interiorPoint,
+      anotherInteriorPoint
+    );
+    assertThat(
+      routeFinder.remembers(interiorPoint, anotherInteriorPoint)
+    ).isFalse();
+
+    assertThat(routeFinder.findRoute(cellPoint, landPoint)).isEmpty();
+    assertThat(routeFinder.remembers(cellPoint, landPoint)).isFalse();
+
+    assertThat(
+      routeFinder.findRoute(cellPoint, outsideGridCellCentre)
+    ).isEmpty();
+    assertThat(
+      routeFinder.remembers(cellPoint, outsideGridCellCentre)
+    ).isFalse();
+  }
+
+  private static Double2D portPoint(
+    final BathymetricGrid bathymetricGrid,
+    final String code,
+    final String name,
+    final double harbourX,
+    final double harbourY
+  ) {
+    final ModelGrid modelGrid = bathymetricGrid.getModelGrid();
+    return resolve(
+      port(
+        code,
+        name,
+        globally(modelGrid.toCoordinate(new Double2D(harbourX, harbourY))),
+        globally(bathymetricGrid)
+      ),
+      GLOBAL_SCOPE
+    )
+      .get()
+      .getPoint();
   }
 
   @Test
