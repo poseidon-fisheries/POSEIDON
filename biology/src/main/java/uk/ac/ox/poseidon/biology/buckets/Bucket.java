@@ -183,10 +183,30 @@ public interface Bucket {
    * @param other the content to remove, species by species
    * @return a bucket holding this bucket's content minus {@code other}'s
    * @throws IllegalArgumentException if {@code other} holds more of any species
-   *                                  than this bucket does
+   *                                  than this bucket does, including a species
+   *                                  this bucket does not hold
    */
   default Bucket subtract(final Bucket other) {
-    return toBuilder().subtract(other).build();
+    final Bucket remainder;
+    if (other.isEmpty()) {
+      remainder = this;
+    } else {
+      final BucketBuilder remainderBuilder = newBuilder();
+      forEach(remainderBuilder::put);
+      other.forEach((species, contentToSubtract) -> {
+        final Content existingContent = getContent(species).orElseThrow(() ->
+          new IllegalArgumentException(
+            "Cannot subtract " + species + " from bucket that does not hold it"
+          )
+        );
+        remainderBuilder.put(
+          species,
+          existingContent.subtract(contentToSubtract)
+        );
+      });
+      remainder = remainderBuilder.build();
+    }
+    return remainder;
   }
 
   /**

@@ -62,9 +62,9 @@ class EmptyBucketTest {
   void subtractingNonEmptyFromEmptyThrows() {
     final Bucket empty = EmptyBucket.INSTANCE;
     final Bucket other = Bucket.of(Map.of(a, Biomass.ofKg(10.0)));
-    assertThatThrownBy(() -> empty.subtract(other)).isInstanceOf(
-      IllegalArgumentException.class
-    );
+    assertThatThrownBy(() -> empty.subtract(other))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining(a.toString());
   }
 
   @Test

@@ -77,7 +77,9 @@ final class EmptyBucket implements Bucket {
   @Override
   public Bucket subtract(final Bucket other) {
     if (other.isEmpty()) return this;
-    throw new IllegalArgumentException("Cannot subtract from empty bucket");
+    throw new IllegalArgumentException(
+      "Cannot subtract " + other.getSpecies() + " from empty bucket"
+    );
   }
 
   @Override

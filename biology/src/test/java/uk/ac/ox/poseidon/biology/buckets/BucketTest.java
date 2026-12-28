@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.buckets;
 
 import static java.util.stream.Collectors.toMap;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.HashSet;
@@ -154,11 +155,31 @@ abstract class BucketTest {
   }
 
   @Test
+  void subtractingPartOfOneSpeciesLeavesAnotherUntouched() {
+    final Bucket bucket = newBucket(Map.of(a, 10.0, bA, 5.0));
+    final Bucket bucketToSubtract = newBucket(Map.of(a, 4.0));
+
+    final Bucket remainder = bucket.subtract(bucketToSubtract);
+
+    assertThat(remainder.getKg(a)).isEqualTo(6.0);
+    assertThat(remainder.getKg(bA)).isEqualTo(5.0);
+    assertThat(remainder.getSpecies()).containsExactlyInAnyOrder(a, bA);
+  }
+
+  @Test
   void subtractingEmptyBucketIsNoOp() {
     final Bucket bucket = newBucket(Map.of(a, 100.0, bA, 200.0));
-    assertThat(bucket.subtract(Bucket.empty()).getMap()).isEqualTo(
-      bucket.getMap()
-    );
+    assertThat(bucket.subtract(Bucket.empty())).isSameAs(bucket);
+  }
+
+  @Test
+  void subtractingAbsentSpeciesThrows() {
+    final Bucket bucket = newBucket(Map.of(a, 100.0));
+    final Bucket absentSpeciesBucket = newBucket(Map.of(bA, 10.0));
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.subtract(absentSpeciesBucket))
+      .withMessageContaining(bA.toString());
   }
 
   @Test

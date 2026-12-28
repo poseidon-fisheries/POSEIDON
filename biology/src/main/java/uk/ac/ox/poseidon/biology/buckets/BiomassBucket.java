@@ -226,7 +226,7 @@ class BiomassBucket implements Bucket, SpeciesIndexedDoubles<BiomassBucket> {
       case final BiomassBucket otherBucket when (
         sameIndex(otherBucket)
       ) -> subtractBiomassArrayBucket(otherBucket);
-      default -> subtractOtherBucket(other);
+      default -> Bucket.super.subtract(other);
     };
   }
 
@@ -236,24 +236,6 @@ class BiomassBucket implements Bucket, SpeciesIndexedDoubles<BiomassBucket> {
     for (int i = 0; i < biomasses.length; i++) {
       final double otherBiomass = other.biomasses[i];
       newBiomasses[i] = biomasses[i] - other.biomasses[i];
-      if (isPresent(newBiomasses[i])) hasPresent = true;
-      checkBiomassNonNegativeWhenSubtracting(newBiomasses[i], otherBiomass, i);
-    }
-    return hasPresent
-      ? new BiomassBucket(newBiomasses, speciesIndex)
-      : Bucket.empty();
-  }
-
-  private Bucket subtractOtherBucket(final Bucket other) {
-    boolean hasPresent = false;
-    final double[] newBiomasses = speciesIndex.newDoubleArray();
-    for (int i = 0; i < speciesIndex.size(); i++) {
-      final Species species = speciesIndex.speciesAt(i);
-      final double otherBiomass = other
-        .getContent(species)
-        .map(Content::asKg)
-        .orElse(0.0);
-      newBiomasses[i] = biomasses[i] - otherBiomass;
       if (isPresent(newBiomasses[i])) hasPresent = true;
       checkBiomassNonNegativeWhenSubtracting(newBiomasses[i], otherBiomass, i);
     }

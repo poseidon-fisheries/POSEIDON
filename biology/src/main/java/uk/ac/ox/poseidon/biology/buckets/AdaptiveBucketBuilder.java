@@ -95,30 +95,6 @@ final class AdaptiveBucketBuilder implements BucketBuilder {
   }
 
   @Override
-  public AdaptiveBucketBuilder subtract(final Bucket bucket) {
-    checkNotNull(bucket, "bucket");
-    return subtract(bucket.getMap());
-  }
-
-  @Override
-  public AdaptiveBucketBuilder subtract(final Map<Species, Content> map) {
-    checkNotNull(map, "map");
-    map.forEach(this::subtract);
-    return this;
-  }
-
-  @Override
-  public AdaptiveBucketBuilder subtract(
-    final Species species,
-    final Content content
-  ) {
-    checkNotNull(species, "species");
-    checkNotNull(content, "content");
-    map.computeIfPresent(species, (k, existing) -> existing.subtract(content));
-    return this;
-  }
-
-  @Override
   @SuppressWarnings("checkstyle:ReturnCount")
   public Bucket build() {
     // Performance note:

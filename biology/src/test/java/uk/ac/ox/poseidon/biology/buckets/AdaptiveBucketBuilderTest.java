@@ -121,18 +121,6 @@ class AdaptiveBucketBuilderTest {
     assertThat(bucket.getKg(b)).isEqualTo(5);
   }
 
-  @Test
-  void subtractingSpeciesContentCanBeChainedAndKeepsTheRemainder() {
-    final Bucket bucket = Bucket.newBuilder()
-      .put(a, Biomass.ofKg(10))
-      .put(b, Biomass.ofKg(5))
-      .subtract(a, Biomass.ofKg(4))
-      .build();
-
-    assertThat(bucket.getKg(a)).isEqualTo(6);
-    assertThat(bucket.getKg(b)).isEqualTo(5);
-  }
-
   private static final class TestContent implements Content {
 
     private final double kg;

@@ -224,6 +224,36 @@ final class BiomassBucketIndexedTest {
   }
 
   @Test
+  void subtractionRejectsSpeciesOutsideTheIndex() {
+    final BiomassBucket bucket = BiomassBucket.create(
+      new double[] { 10, 20, 0 },
+      speciesIndex
+    );
+    final Species unindexedSpecies = new Species("D", null, "D");
+    final Bucket bucketToSubtract = Bucket.of(unindexedSpecies, 1);
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.subtract(bucketToSubtract))
+      .withMessageContaining(unindexedSpecies.toString());
+  }
+
+  @Test
+  void subtractionRejectsSpeciesInIndexWithZeroBiomassOnSharedIndex() {
+    final BiomassBucket bucket = BiomassBucket.create(
+      new double[] { 10, 20, 0 },
+      speciesIndex
+    );
+    final BiomassBucket bucketToSubtract = BiomassBucket.create(
+      new double[] { 0, 0, 5 },
+      speciesIndex
+    );
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.subtract(bucketToSubtract))
+      .withMessageContaining(c.toString());
+  }
+
+  @Test
   void subtractionRejectsOverdrawingContentFromAnotherBucketRepresentation() {
     final BiomassBucket bucket = BiomassBucket.create(
       new double[] { 10, 20, 0 },

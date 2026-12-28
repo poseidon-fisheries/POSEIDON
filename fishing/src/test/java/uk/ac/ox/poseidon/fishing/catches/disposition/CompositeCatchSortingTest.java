@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.catches.disposition;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
@@ -45,6 +46,20 @@ class CompositeCatchSortingTest {
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining(faultyStep.toString())
       .hasCauseInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void rejectsAStepThatAddsAnAbsentSpecies() {
+    final CatchSorting faultyStep = (catches, freeCapacityInKg) ->
+      catches.add(Bucket.of(DummySpecies.B, 20));
+    final CatchSorting sorting = new CompositeCatchSorting(List.of(faultyStep));
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> sorting.keep(Bucket.of(DummySpecies.A, 100), 200))
+      .withMessageContaining(faultyStep.toString())
+      .withCauseInstanceOf(IllegalArgumentException.class)
+      .havingCause()
+      .withMessageContaining(DummySpecies.B.toString());
   }
 
   @Test

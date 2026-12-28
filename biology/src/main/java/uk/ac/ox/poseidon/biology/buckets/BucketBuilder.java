@@ -28,10 +28,10 @@ import uk.ac.ox.poseidon.biology.species.Species;
 
 /**
  * Accumulates per-species {@link Content} into a {@link Bucket}. {@code put}
- * replaces a species' content outright, while {@code add}/{@code subtract}
- * combine with whatever is already there. Obtained from
- * {@link Bucket#newBuilder()} or {@link Bucket#toBuilder()}; builders are
- * mutable and not thread-safe, unlike the buckets they produce.
+ * replaces a species' content outright, while {@code add} combines with
+ * whatever is already there. Obtained from {@link Bucket#newBuilder()} or
+ * {@link Bucket#toBuilder()}; builders are mutable and not thread-safe, unlike
+ * the buckets they produce.
  */
 public interface BucketBuilder {
   /** @return this builder, with every species in {@code bucket} replaced */
@@ -59,24 +59,6 @@ public interface BucketBuilder {
 
   /** @return this builder, with {@code content} added to {@code species}' */
   BucketBuilder add(Species species, Content content);
-
-  /**
-   * @return this builder, with {@code bucket}'s content removed species by
-   *         species
-   */
-  BucketBuilder subtract(Bucket bucket);
-
-  /**
-   * @return this builder, with {@code map}'s content removed species by species
-   */
-  BucketBuilder subtract(Map<Species, Content> map);
-
-  /**
-   * @return this builder, with {@code content} removed from {@code species}'; a
-   *         species not already present is left absent rather than going
-   *         negative
-   */
-  BucketBuilder subtract(Species species, Content content);
 
   /**
    * @return a bucket holding the accumulated content, dropping empty entries;

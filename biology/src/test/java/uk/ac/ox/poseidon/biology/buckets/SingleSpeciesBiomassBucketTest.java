@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.biology.buckets;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Optional;
@@ -157,12 +158,19 @@ class SingleSpeciesBiomassBucketTest {
   }
 
   @Test
-  void subtractDifferentSpeciesReturnsOriginalMinusNothing() {
+  void subtractingEmptyBucketReturnsSameBucket() {
+    final Bucket bucket = new SingleSpeciesBiomassBucket(a, 7.0);
+    assertThat(bucket.subtract(Bucket.empty())).isSameAs(bucket);
+  }
+
+  @Test
+  void subtractingDifferentSpeciesThrows() {
     final Bucket bucketA = new SingleSpeciesBiomassBucket(a, 7.0);
     final Bucket bucketB = new SingleSpeciesBiomassBucket(b, 3.0);
-    final Bucket result = bucketA.subtract(bucketB);
-    assertThat(result.getKg(a)).isEqualTo(7.0);
-    assertThat(result.getKg(b)).isEqualTo(0.0);
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucketA.subtract(bucketB))
+      .withMessageContaining(b.toString());
   }
 
   @Test
