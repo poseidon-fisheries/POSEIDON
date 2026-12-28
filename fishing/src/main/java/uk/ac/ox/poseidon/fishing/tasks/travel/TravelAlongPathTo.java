@@ -80,7 +80,7 @@ public class TravelAlongPathTo extends VesselTask {
   private Cell origin;
   private Cell destination;
   private double cruisingSpeedInKph;
-  private double distanceToNextCell;
+  private double distanceToNextCellInKm;
 
   /**
    * Clears the remaining path, so the next run resolves it afresh.
@@ -117,7 +117,7 @@ public class TravelAlongPathTo extends VesselTask {
           )
         )
       );
-    distanceToNextCell = 0;
+    distanceToNextCellInKm = 0;
     cruisingSpeedInKph = engine.get().getCruisingSpeedInKph();
     super.start();
   }
@@ -142,7 +142,7 @@ public class TravelAlongPathTo extends VesselTask {
     fuelTank
       .get()
       .consumeFuel(
-        engine.get().getLitresOfFuelConsumedPerKm() * distanceToNextCell
+        engine.get().getLitresOfFuelConsumedPerKm() * distanceToNextCellInKm
       );
 
     currentPath = currentPath.subList(1, currentPath.size());
@@ -167,7 +167,7 @@ public class TravelAlongPathTo extends VesselTask {
   private Status headForNextCell(final Vessel vessel) {
     final Cell nextCell = currentPath.getFirst();
     final ModelGrid modelGrid = vessel.getVesselPositions().getModelGrid();
-    distanceToNextCell = distanceCalculator.distanceInKm(
+    distanceToNextCellInKm = distanceCalculator.distanceInKm(
       vessel.getCell(),
       nextCell
     );
@@ -175,7 +175,7 @@ public class TravelAlongPathTo extends VesselTask {
     final Double2D endPoint = modelGrid.toPoint(nextCell);
     final Route route = new Route(
       List.of(startPoint, endPoint),
-      List.of(distanceToNextCell)
+      List.of(distanceToNextCellInKm)
     );
     final TimedRoute timedRoute = TimedRoute.atSpeed(
       route,

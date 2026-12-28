@@ -390,11 +390,13 @@ public class Vessel implements Agent {
     if (!newWhereabouts.equals(whereabouts)) {
       switch (newWhereabouts) {
         case final Absent _ -> vesselPositions.remove(this);
-        case final Docked docked -> {
+        case final Docked dockedWhereabouts -> {
           if (!isPresent()) {
             vesselPositions.add(
               this,
-              vesselPositions.getModelGrid().toPoint(docked.getPort().getCell())
+              vesselPositions
+                .getModelGrid()
+                .toPoint(dockedWhereabouts.getPort().getCell())
             );
           }
         }
@@ -416,15 +418,19 @@ public class Vessel implements Agent {
     final Whereabouts after,
     final LocalDateTime dateTime
   ) {
-    if (before instanceof final Docked docked && after instanceof Absent) {
-      eventManager.broadcast(
-        new BecameAbsentEvent(this, docked.getPort(), dateTime)
-      );
-    } else if (
-      before instanceof Absent && after instanceof final Docked docked
+    if (
+      before instanceof final Docked dockedWhereabouts &&
+      after instanceof Absent
     ) {
       eventManager.broadcast(
-        new BecamePresentEvent(this, docked.getPort(), dateTime)
+        new BecameAbsentEvent(this, dockedWhereabouts.getPort(), dateTime)
+      );
+    } else if (
+      before instanceof Absent &&
+      after instanceof final Docked dockedWhereabouts
+    ) {
+      eventManager.broadcast(
+        new BecamePresentEvent(this, dockedWhereabouts.getPort(), dateTime)
       );
     }
   }
@@ -598,8 +604,8 @@ public class Vessel implements Agent {
   /** @return whether this vessel is docked at {@code port} */
   public boolean isDockedAt(final Port port) {
     return (
-      whereabouts instanceof final Docked docked &&
-      docked.getPort().equals(port)
+      whereabouts instanceof final Docked dockedWhereabouts &&
+      dockedWhereabouts.getPort().equals(port)
     );
   }
 

@@ -40,8 +40,8 @@ public class CurrentPortStayStartDateTime
    */
   @Override
   public LocalDateTime apply(final Vessel vessel, final Object argument) {
-    if (vessel.getWhereabouts() instanceof final Docked docked) {
-      return docked.getPortStayStartDateTime();
+    if (vessel.getWhereabouts() instanceof final Docked dockedWhereabouts) {
+      return dockedWhereabouts.getPortStayStartDateTime();
     }
     throw new IllegalStateException(
       "Vessel %s is not docked.".formatted(vessel.getId())
