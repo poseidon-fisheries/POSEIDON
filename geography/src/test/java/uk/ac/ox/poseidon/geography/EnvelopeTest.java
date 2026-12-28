@@ -24,151 +24,11 @@ package uk.ac.ox.poseidon.geography;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import net.jqwik.api.ForAll;
-import net.jqwik.api.Property;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 public class EnvelopeTest {
-
-  /**
-   * Tests for the static intersects(Coordinate p1, Coordinate p2, Coordinate q)
-   * method.
-   */
-  @Property
-  public void testPropertyIntersects_PointInsideRectangle(
-    @ForAll final double x1,
-    @ForAll final double y1,
-    @ForAll final double x2,
-    @ForAll final double y2,
-    @ForAll final double x,
-    @ForAll final double y
-  ) {
-    final Coordinate p1 = new Coordinate(Math.min(x1, x2), Math.min(y1, y2));
-    final Coordinate p2 = new Coordinate(Math.max(x1, x2), Math.max(y1, y2));
-    final Coordinate q = new Coordinate(x, y);
-
-    if (x >= p1.lon && x <= p2.lon && y >= p1.lat && y <= p2.lat) {
-      // Point is inside the rectangle
-      assertThat(Envelope.intersects(p1, p2, q)).isTrue();
-    } else {
-      // Point is outside the rectangle
-      assertThat(Envelope.intersects(p1, p2, q)).isFalse();
-    }
-  }
-
-  @Property
-  public void testPropertyIntersects_PointOutsideRectangle(
-    @ForAll final double x1,
-    @ForAll final double y1,
-    @ForAll final double x2,
-    @ForAll final double y2,
-    @ForAll final double x,
-    @ForAll final double y
-  ) {
-    final Coordinate p1 = new Coordinate(Math.min(x1, x2), Math.min(y1, y2));
-    final Coordinate p2 = new Coordinate(Math.max(x1, x2), Math.max(y1, y2));
-    final Coordinate q = new Coordinate(x, y);
-
-    if (x < p1.lon || x > p2.lon || y < p1.lat || y > p2.lat) {
-      assertThat(Envelope.intersects(p1, p2, q)).isFalse();
-    } else {
-      assertThat(Envelope.intersects(p1, p2, q)).isTrue();
-    }
-  }
-
-  @Test
-  public void testIntersects_PointAtCorner() {
-    final Coordinate p1 = new Coordinate(0.0, 0.0);
-    final Coordinate p2 = new Coordinate(10.0, 10.0);
-    final Coordinate q = new Coordinate(10.0, 10.0);
-
-    assertThat(Envelope.intersects(p1, p2, q)).isTrue();
-  }
-
-  @Test
-  public void testIntersects_PointInvertedRectangle() {
-    final Coordinate p1 = new Coordinate(10.0, 10.0);
-    final Coordinate p2 = new Coordinate(0.0, 0.0);
-    final Coordinate q = new Coordinate(5.0, 5.0);
-
-    assertThat(Envelope.intersects(p1, p2, q)).isTrue();
-  }
-
-  /**
-   * Tests for the static intersects(Coordinate p1, Coordinate p2, Coordinate
-   * q1, Coordinate q2) method.
-   */
-  @Property
-  public void testPropertyIntersects_TwoOverlappingRectangles(
-    @ForAll final double x1,
-    @ForAll final double y1,
-    @ForAll final double x2,
-    @ForAll final double y2,
-    @ForAll final double x3,
-    @ForAll final double y3,
-    @ForAll final double x4,
-    @ForAll final double y4
-  ) {
-    final Coordinate p1 = new Coordinate(Math.min(x1, x2), Math.min(y1, y2));
-    final Coordinate p2 = new Coordinate(Math.max(x1, x2), Math.max(y1, y2));
-    final Coordinate q1 = new Coordinate(Math.min(x3, x4), Math.min(y3, y4));
-    final Coordinate q2 = new Coordinate(Math.max(x3, x4), Math.max(y3, y4));
-
-    final Envelope envelope1 = new Envelope(p1, p2);
-    final Envelope envelope2 = new Envelope(q1, q2);
-
-    final boolean intersects = envelope1.intersects(envelope2);
-    final boolean expected = !(
-      q2.lon < p1.lon ||
-      q1.lon > p2.lon ||
-      q2.lat < p1.lat ||
-      q1.lat > p2.lat
-    );
-
-    assertThat(intersects).isEqualTo(expected);
-  }
-
-  @Test
-  public void testIntersects_OneRectangleFullyInsideAnother() {
-    final Coordinate p1 = new Coordinate(0.0, 0.0);
-    final Coordinate p2 = new Coordinate(10.0, 10.0);
-    final Coordinate q1 = new Coordinate(2.0, 2.0);
-    final Coordinate q2 = new Coordinate(8.0, 8.0);
-
-    assertThat(Envelope.intersects(p1, p2, q1, q2)).isTrue();
-  }
-
-  @Test
-  public void testIntersects_RectanglesTouchAtEdge() {
-    final Coordinate p1 = new Coordinate(0.0, 0.0);
-    final Coordinate p2 = new Coordinate(10.0, 10.0);
-    final Coordinate q1 = new Coordinate(10.0, 5.0);
-    final Coordinate q2 = new Coordinate(15.0, 5.0);
-
-    assertThat(Envelope.intersects(p1, p2, q1, q2)).isTrue();
-  }
-
-  @Test
-  public void testIntersects_RectanglesTouchAtCorner() {
-    final Coordinate p1 = new Coordinate(0.0, 0.0);
-    final Coordinate p2 = new Coordinate(10.0, 10.0);
-    final Coordinate q1 = new Coordinate(10.0, 10.0);
-    final Coordinate q2 = new Coordinate(15.0, 15.0);
-
-    assertThat(Envelope.intersects(p1, p2, q1, q2)).isTrue();
-  }
-
-  @Test
-  public void testIntersects_InvertedRectanglesOverlap() {
-    final Coordinate p1 = new Coordinate(10.0, 10.0);
-    final Coordinate p2 = new Coordinate(0.0, 0.0);
-    final Coordinate q1 = new Coordinate(15.0, 15.0);
-    final Coordinate q2 = new Coordinate(5.0, 5.0);
-
-    assertThat(Envelope.intersects(p1, p2, q1, q2)).isTrue();
-  }
 
   @Test
   void emptyEnvelopeHasNoExtentOrCentre() {
@@ -378,14 +238,6 @@ public class EnvelopeTest {
     final var other = new Envelope(minX, maxX, minY, maxY);
 
     assertThat(envelope.intersects(other)).isEqualTo(expected);
-    assertThat(
-      Envelope.intersects(
-        new Coordinate(8, 1),
-        new Coordinate(2, -3),
-        new Coordinate(maxX, maxY),
-        new Coordinate(minX, minY)
-      )
-    ).isEqualTo(expected);
   }
 
   @Test

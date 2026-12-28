@@ -101,55 +101,6 @@ public final class Envelope {
   }
 
   /**
-   * @return whether the envelope defined by {@code p1}/{@code p2} intersects
-   *         the point {@code q}
-   */
-  public static boolean intersects(
-    final Coordinate p1,
-    final Coordinate p2,
-    final Coordinate q
-  ) {
-    return (
-      q.lon >= Math.min(p1.lon, p2.lon) &&
-      q.lon <= Math.max(p1.lon, p2.lon) &&
-      q.lat >= Math.min(p1.lat, p2.lat) &&
-      q.lat <= Math.max(p1.lat, p2.lat)
-    );
-  }
-
-  /**
-   * @return whether the envelope defined by {@code p1}/{@code p2} intersects
-   *         the envelope defined by {@code q1}/{@code q2}
-   */
-  public static boolean intersects(
-    final Coordinate p1,
-    final Coordinate p2,
-    final Coordinate q1,
-    final Coordinate q2
-  ) {
-    return (
-      overlap(p1.lon, p2.lon, q1.lon, q2.lon) &&
-      overlap(p1.lat, p2.lat, q1.lat, q2.lat)
-    );
-  }
-
-  /**
-   * @return whether the interval between {@code p1} and {@code p2} overlaps
-   *         the one between {@code q1} and {@code q2}
-   */
-  private static boolean overlap(
-    final double p1,
-    final double p2,
-    final double q1,
-    final double q2
-  ) {
-    return (
-      Math.min(p1, p2) <= Math.max(q1, q2) &&
-      Math.max(p1, p2) >= Math.min(q1, q2)
-    );
-  }
-
-  /**
    * Creates an immutable Envelope from a JTS Envelope.
    */
   public static Envelope fromJTS(
