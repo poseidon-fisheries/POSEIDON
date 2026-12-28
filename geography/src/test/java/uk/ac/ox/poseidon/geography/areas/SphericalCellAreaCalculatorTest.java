@@ -28,7 +28,7 @@ import static java.lang.Math.toRadians;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.within;
-import static uk.ac.ox.poseidon.geography.distance.AbstractDistanceCalculator.EARTH_RADIUS_IN_KM;
+import static uk.ac.ox.poseidon.geography.grids.ModelGrid.EARTH_RADIUS_IN_KM;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.geography.Envelope;

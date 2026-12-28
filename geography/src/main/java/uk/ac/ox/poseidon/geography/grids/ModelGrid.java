@@ -23,7 +23,12 @@
 package uk.ac.ox.poseidon.geography.grids;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculator.haversineDistanceInKm;
+import static java.lang.Math.atan2;
+import static java.lang.Math.cos;
+import static java.lang.Math.max;
+import static java.lang.Math.sin;
+import static java.lang.Math.sqrt;
+import static java.lang.Math.toRadians;
 
 import com.google.common.collect.ImmutableSet;
 import ec.util.MersenneTwisterFast;
@@ -46,6 +51,12 @@ import uk.ac.ox.poseidon.geography.Envelope;
  * {@code Factory}-facing entry points.
  */
 public interface ModelGrid {
+  /**
+   * The mean radius of the Earth, in kilometres, used by great-circle distance
+   * and spherical area formulas.
+   */
+  double EARTH_RADIUS_IN_KM = 6371.0;
+
   /**
    * @param gridWidth  the number of cells wide
    * @param gridHeight the number of cells tall
@@ -102,6 +113,30 @@ public interface ModelGrid {
    */
   default double distanceInKm(final Double2D from, final Double2D to) {
     return haversineDistanceInKm(toCoordinate(from), toCoordinate(to));
+  }
+
+  private static double haversineDistanceInKm(
+    final Coordinate firstCoordinate,
+    final Coordinate secondCoordinate
+  ) {
+    final double firstLatitudeInRadians = toRadians(firstCoordinate.lat);
+    final double firstLongitudeInRadians = toRadians(firstCoordinate.lon);
+    final double secondLatitudeInRadians = toRadians(secondCoordinate.lat);
+    final double secondLongitudeInRadians = toRadians(secondCoordinate.lon);
+    final double latitudeDifferenceInRadians =
+      secondLatitudeInRadians - firstLatitudeInRadians;
+    final double longitudeDifferenceInRadians =
+      secondLongitudeInRadians - firstLongitudeInRadians;
+    final double haversine =
+      sin(latitudeDifferenceInRadians / 2) *
+        sin(latitudeDifferenceInRadians / 2) +
+      cos(firstLatitudeInRadians) *
+        cos(secondLatitudeInRadians) *
+        sin(longitudeDifferenceInRadians / 2) *
+        sin(longitudeDifferenceInRadians / 2);
+    final double centralAngleInRadians =
+      2 * atan2(sqrt(haversine), sqrt(max(0, 1 - haversine)));
+    return EARTH_RADIUS_IN_KM * centralAngleInRadians;
   }
 
   /** @return {@code coordinate}'s position as a continuous grid point */

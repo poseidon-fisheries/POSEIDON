@@ -29,8 +29,6 @@ dependencies {
     api(project(":core"))
     implementation(project(":io"))
     implementation(libs.caffeine)
-    implementation(libs.gdx.ai)
-    implementation(libs.gdx.core)
     api(libs.jts.core)
     implementation(libs.gt.api)
     implementation(libs.gt.main)
@@ -41,9 +39,10 @@ dependencies {
 }
 
 pitest {
-    // Measured 2026-11-20 at approximately 97% (745 killed and two timeouts
-    // out of 771 mutants). Survivors cover equivalent paths (cell-key and step
-    // encodings, the A* heuristic, envelope tie-breaks), tolerance boundaries,
-    // diagnostic logging and resource disposal. Bump this floor up, never down.
+    // Measured 2026-11-20 at approximately 97% before the path finder and
+    // distance calculator packages were removed. Survivors cover equivalent
+    // paths (cell-key and step encodings, envelope tie-breaks), tolerance
+    // boundaries, diagnostic logging and resource disposal. Bump this floor
+    // up, never down.
     mutationThreshold.set(94)
 }

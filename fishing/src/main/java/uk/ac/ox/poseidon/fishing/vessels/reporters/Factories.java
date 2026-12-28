@@ -37,7 +37,6 @@ import uk.ac.ox.poseidon.fishing.vessels.FishingTrip;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
-import uk.ac.ox.poseidon.geography.paths.GridPathFinder;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
@@ -58,21 +57,6 @@ public final class Factories {
    */
   public static CurrentCellFactory currentCell() {
     return new CurrentCellFactory();
-  }
-
-  /**
-   * @param pathFinder finds which cells are reachable, and by what path
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
-   *         {@link AccessibleWaterCells}
-   * @see AccessibleWaterCells
-   */
-  public static AccessibleWaterCellsFactory accessibleWaterCells(
-    final Factory<
-      ? super SimulationScope<?>,
-      ? extends GridPathFinder
-    > pathFinder
-  ) {
-    return new AccessibleWaterCellsFactory(pathFinder);
   }
 
   /**

@@ -22,16 +22,20 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static dev.hegel.Generators.doubles;
 import static java.util.stream.Collectors.toSet;
 import static java.util.stream.IntStream.range;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
+import dev.hegel.HegelTest;
+import dev.hegel.TestCase;
 import ec.util.MersenneTwisterFast;
 import java.util.List;
 import java.util.Set;
@@ -42,7 +46,6 @@ import sim.util.Double2D;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
-import uk.ac.ox.poseidon.geography.distance.HaversineDistanceCalculator;
 
 class ModelGridTest {
 
@@ -50,6 +53,11 @@ class ModelGridTest {
     10,
     10,
     new Envelope(-5, 5, -5, 5)
+  );
+  private final ModelGrid worldGrid = ModelGrid.create(
+    360,
+    180,
+    new Envelope(-180, 180, -90, 90)
   );
 
   @Test
@@ -95,20 +103,80 @@ class ModelGridTest {
   }
 
   @Test
-  void pointDistanceAgreesWithHaversineBetweenCellCentres() {
-    final Cell startCell = new Cell(1, 3);
-    final Cell endCell = new Cell(7, 8);
+  void distanceBetweenSamePointsIsZero() {
+    final Double2D london = worldGrid.toPoint(new Coordinate(-0.1278, 51.5074));
 
-    assertThat(
-      modelGrid.distanceInKm(
-        modelGrid.toPoint(startCell),
-        modelGrid.toPoint(endCell)
+    assertThat(worldGrid.distanceInKm(london, london)).isCloseTo(
+      0.0,
+      within(0.0001)
+    );
+  }
+
+  @Test
+  void distanceBetweenLondonAndParisMatchesGreatCircleDistance() {
+    final Double2D london = worldGrid.toPoint(new Coordinate(-0.1278, 51.5074));
+    final Double2D paris = worldGrid.toPoint(new Coordinate(2.3522, 48.8566));
+
+    assertThat(worldGrid.distanceInKm(london, paris)).isCloseTo(
+      343.9,
+      within(1.0)
+    );
+  }
+
+  @Test
+  void distanceAcrossEquatorMatchesGreatCircleDistance() {
+    final Double2D northPoint = worldGrid.toPoint(new Coordinate(37.0, 1.0));
+    final Double2D southPoint = worldGrid.toPoint(new Coordinate(37.0, -1.0));
+
+    assertThat(worldGrid.distanceInKm(northPoint, southPoint)).isCloseTo(
+      222.4,
+      within(1.0)
+    );
+  }
+
+  @Test
+  void distanceBetweenDistantPointsMatchesGreatCircleDistance() {
+    final Double2D newYork = worldGrid.toPoint(
+      new Coordinate(-74.0060, 40.7128)
+    );
+    final Double2D sydney = worldGrid.toPoint(
+      new Coordinate(151.2093, -33.8688)
+    );
+
+    assertThat(worldGrid.distanceInKm(newYork, sydney)).isCloseTo(
+      15988.8,
+      within(50.0)
+    );
+  }
+
+  @Test
+  void distanceBetweenPolesIsHalfEarthsCircumference() {
+    final Double2D northPole = worldGrid.toPoint(new Coordinate(0.0, 90.0));
+    final Double2D southPole = worldGrid.toPoint(new Coordinate(0.0, -90.0));
+
+    assertThat(worldGrid.distanceInKm(northPole, southPole)).isCloseTo(
+      20015.1,
+      within(100.0)
+    );
+  }
+
+  @HegelTest
+  void distanceIsSymmetric(final TestCase testCase) {
+    final Double2D firstPoint = worldGrid.toPoint(
+      new Coordinate(
+        testCase.draw(doubles().min(-180).max(180), "lon1"),
+        testCase.draw(doubles().min(-90).max(90), "lat1")
       )
-    ).isEqualTo(
-      new HaversineDistanceCalculator(modelGrid).distanceInKm(
-        startCell,
-        endCell
+    );
+    final Double2D secondPoint = worldGrid.toPoint(
+      new Coordinate(
+        testCase.draw(doubles().min(-180).max(180), "lon2"),
+        testCase.draw(doubles().min(-90).max(90), "lat2")
       )
+    );
+
+    assertThat(worldGrid.distanceInKm(firstPoint, secondPoint)).isEqualTo(
+      worldGrid.distanceInKm(secondPoint, firstPoint)
     );
   }
 

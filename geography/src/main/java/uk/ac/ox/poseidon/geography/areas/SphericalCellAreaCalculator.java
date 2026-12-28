@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.geography.areas;
 
 import static java.lang.Math.sin;
 import static java.lang.Math.toRadians;
-import static uk.ac.ox.poseidon.geography.distance.AbstractDistanceCalculator.EARTH_RADIUS_IN_KM;
+import static uk.ac.ox.poseidon.geography.grids.ModelGrid.EARTH_RADIUS_IN_KM;
 
 import java.util.stream.IntStream;
 import lombok.Getter;
@@ -35,7 +35,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 /**
  * A {@link CellAreaCalculator} for a grid in degrees of longitude and latitude,
  * measuring each cell as the patch of a sphere of radius
- * {@link uk.ac.ox.poseidon.geography.distance.AbstractDistanceCalculator#EARTH_RADIUS_IN_KM}
+ * {@link uk.ac.ox.poseidon.geography.grids.ModelGrid#EARTH_RADIUS_IN_KM}
  * between its meridians and parallels: {@code R² × Δλ × (sin φ₁ − sin φ₂)},
  * with {@code Δλ} the cell's width in radians, and {@code φ₁} and {@code φ₂}
  * the latitudes of its northern and southern edges. The cells of a row all

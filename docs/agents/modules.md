@@ -37,7 +37,6 @@ core  →  io  →  geography  →  biology  →  fishing  →  gui
   `./gradlew :examples:run`; `examples/build.gradle.kts` has the
   `writePeterSnapperScenario` task that writes a scenario YAML from Java code.
 
-Geography uses gdx-ai for A* pathfinding, and fishing uses it for vessel
-behaviour trees. Both modules declare libGDX directly. The older libGDX version
-requested by gdx-ai has line drawing and heap bugs that can change routes and
-landings.
+Fishing uses gdx-ai for vessel behaviour trees and declares libGDX directly,
+because the older libGDX version requested by gdx-ai has known bugs (including
+in its heap).
