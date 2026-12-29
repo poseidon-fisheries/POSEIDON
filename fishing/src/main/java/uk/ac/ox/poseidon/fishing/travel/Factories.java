@@ -74,7 +74,7 @@ public final class Factories {
   }
 
   /**
-   * @param travelTime how long a vessel would travel to take an option
+   * @param travelTime how long an option would take its vessel
    * @param hourlyCost gives the vessel's cost per hour at sea
    * @param <A>        the type of the agents it builds for
    * @param <T>        the type of option costed
@@ -90,7 +90,7 @@ public final class Factories {
   }
 
   /**
-   * @param travelTime how long a vessel would travel to take an option
+   * @param travelTime how long an option would take its vessel
    * @param hourlyCost the cost of an hour, the same for every vessel
    * @param <A>        the type of the agents it builds for
    * @param <T>        the type of option costed

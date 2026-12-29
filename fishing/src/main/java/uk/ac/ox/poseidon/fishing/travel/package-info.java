@@ -25,7 +25,8 @@
  * {@link uk.ac.ox.poseidon.fishing.travel.TravelTimeToCell} and
  * {@link uk.ac.ox.poseidon.fishing.travel.TravelTimeHomeFromCell} give how long
  * a vessel takes to travel to a cell and home from it, and
- * {@link uk.ac.ox.poseidon.fishing.travel.TimeCost} charges for the time. See
+ * {@link uk.ac.ox.poseidon.fishing.travel.TimeCost} gives the cost of the time
+ * an option would take its vessel. See
  * {@link uk.ac.ox.poseidon.fishing.travel.Factories} for the entry points. The
  * travel tasks themselves are in {@code uk.ac.ox.poseidon.fishing.tasks.travel}.
  */

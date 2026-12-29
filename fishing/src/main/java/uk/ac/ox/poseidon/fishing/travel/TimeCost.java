@@ -31,18 +31,15 @@ import java.util.function.ToDoubleFunction;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.fishing.choices.Cost;
 
 /**
- * The cost of the time its vessel would spend travelling to take an option:
- * the vessel's hourly cost times the hours of the option's travel time. The
- * hourly cost is read when a comparison begins, and serves every option costed
- * in it; the travel time is read for each option. The cost is computed in
- * floating point and rounded half-even to the currency's minor unit, which is
- * much faster than exact decimal arithmetic. The returned function must not be
- * retained; model state must not change during its comparison.
+ * The cost of the time an option would take its vessel: the vessel's hourly
+ * cost times the hours of that time, in the hourly cost's currency. The hourly
+ * cost is read when a comparison begins, and serves every option costed in it;
+ * the time is read for each option. The returned function must not be retained;
+ * model state must not change during its comparison.
  *
  * @param <T> the type of option costed
  */
@@ -54,8 +51,8 @@ public class TimeCost<T> implements Cost<T> {
   private final @NonNull String agentLabel;
 
   /**
-   * @return the vessel's current hourly cost times the hours it would travel to
-   *         take an option, rounded half-even to the currency's minor unit
+   * @return the vessel's current hourly cost times the hours the option would
+   *         take, in the hourly cost's currency
    * @throws NullPointerException if {@code hourlyCost} gives no cost for the
    *                              vessel, naming it by its label
    */
@@ -66,16 +63,10 @@ public class TimeCost<T> implements Cost<T> {
       "%s has no hourly cost.",
       agentLabel
     );
-    final CurrencyUnit currencyUnit = costPerHour.getCurrencyUnit();
-    final long minorUnitsPerHour = costPerHour.getAmountMinorLong();
+    final double amountPerHour = costPerHour.getAmount().doubleValue();
     return option -> {
       final double hours = travelTime.apply(option).toSeconds() / 3600.0;
-      return Money.ofMinor(
-        currencyUnit,
-        (long) Math.rint(minorUnitsPerHour * hours)
-      )
-        .getAmount()
-        .doubleValue();
+      return amountPerHour * hours;
     };
   }
 }

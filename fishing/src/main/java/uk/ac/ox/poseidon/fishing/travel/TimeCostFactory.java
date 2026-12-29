@@ -38,7 +38,8 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 /**
  * An {@link AgentLevelFactory} counterpart of {@link TimeCost}, built via
  * {@link Factories#timeCost(ReporterFactory, ReporterFactory)}. Its cost reads
- * the travel time and hourly cost of the agent it is built for.
+ * the time an option would take and the hourly cost of the agent it is built
+ * for.
  *
  * @param <A> the type of the agents it builds for
  * @param <T> the type of option costed

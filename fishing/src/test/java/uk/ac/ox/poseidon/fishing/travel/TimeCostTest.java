@@ -67,19 +67,19 @@ class TimeCostTest {
   );
 
   @Test
-  void chargesTheHourlyCostForEachHourOfTravelTime() {
+  void multipliesTheHourlyCostByTheHoursTaken() {
     assertThat(
       timeCost.forCurrentCircumstances().applyAsDouble(ninetyMinutesAway)
     ).isEqualTo(15.0);
   }
 
   @Test
-  void roundsHalfEvenToTheCurrencysMinorUnit() {
+  void doesNotRoundToTheCurrencysMinorUnit() {
     hourlyCost.set(Money.of(EUR, 10));
 
     assertThat(
       timeCost.forCurrentCircumstances().applyAsDouble(new Cell(1, 0))
-    ).isEqualTo(0.17);
+    ).isEqualTo(10.0 / 60.0);
   }
 
   @Test
