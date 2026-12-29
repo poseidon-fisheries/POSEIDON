@@ -26,7 +26,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.Duration;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
@@ -230,7 +230,7 @@ public final class Factories {
     final ReporterFactory<
       ? super Vessel,
       ? super Void,
-      ? extends Money
+      ? extends BigMoney
     > hourlyRate,
     final ReporterFactory<? super Vessel, ? super T, ? extends Duration> time
   ) {
@@ -246,7 +246,7 @@ public final class Factories {
     final ReporterFactory<
       ? super Vessel,
       ? super Void,
-      ? extends Money
+      ? extends BigMoney
     > hourlyRate
   ) {
     return timeCost(hourlyRate, totalTimeAtSea());
@@ -258,7 +258,7 @@ public final class Factories {
    *         {@code hourlyRate}
    */
   public static TimeCostFactory<Trip> timeAtSeaCost(
-    final Factory<? super SimulationScope<?>, ? extends Money> hourlyRate
+    final Factory<? super SimulationScope<?>, ? extends BigMoney> hourlyRate
   ) {
     return timeAtSeaCost(constant(hourlyRate));
   }
@@ -272,7 +272,7 @@ public final class Factories {
     final ReporterFactory<
       ? super Vessel,
       ? super Void,
-      ? extends Money
+      ? extends BigMoney
     > hourlyRate
   ) {
     return timeCost(hourlyRate, totalTimeFished());
@@ -284,7 +284,7 @@ public final class Factories {
    *         constant {@code hourlyRate}
    */
   public static TimeCostFactory<FishingTrip> timeFishedCost(
-    final Factory<? super SimulationScope<?>, ? extends Money> hourlyRate
+    final Factory<? super SimulationScope<?>, ? extends BigMoney> hourlyRate
   ) {
     return timeFishedCost(constant(hourlyRate));
   }

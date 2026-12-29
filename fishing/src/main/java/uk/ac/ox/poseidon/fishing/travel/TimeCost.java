@@ -31,7 +31,7 @@ import java.util.function.ToDoubleFunction;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import uk.ac.ox.poseidon.fishing.choices.Cost;
 
 /**
@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.fishing.choices.Cost;
 public class TimeCost<T> implements Cost<T> {
 
   private final @NonNull Function<? super T, ? extends Duration> travelTime;
-  private final @NonNull Supplier<? extends Money> hourlyCost;
+  private final @NonNull Supplier<? extends BigMoney> hourlyCost;
   private final @NonNull String agentLabel;
 
   /**
@@ -58,7 +58,7 @@ public class TimeCost<T> implements Cost<T> {
    */
   @Override
   public ToDoubleFunction<T> forCurrentCircumstances() {
-    final Money costPerHour = checkNotNull(
+    final BigMoney costPerHour = checkNotNull(
       hourlyCost.get(),
       "%s has no hourly cost.",
       agentLabel

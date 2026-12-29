@@ -22,8 +22,10 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.accounts;
 
+import static java.math.RoundingMode.HALF_EVEN;
+
 import lombok.RequiredArgsConstructor;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import sim.engine.SimState;
 import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -31,18 +33,19 @@ import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
- * A {@link Steppable} that, on each step, subtracts {@code cost}'s
- * result from the {@link Account} of every present vessel in {@code fleet}.
+ * A {@link Steppable} that, on each step, subtracts {@code cost}'s result,
+ * rounded half-even to the currency's minor unit, from the {@link Account} of
+ * every present vessel in {@code fleet}.
  */
 @RequiredArgsConstructor
 public class FixedCostCollector implements Steppable {
 
   private final Fleet fleet;
-  private final Reporter<? super Vessel, ? super Void, ? extends Money> cost;
+  private final Reporter<? super Vessel, ? super Void, ? extends BigMoney> cost;
 
   /**
-   * Subtracts {@code cost}'s result from every present vessel's
-   * {@link Account}.
+   * Subtracts {@code cost}'s result, rounded half-even to the currency's minor
+   * unit, from every present vessel's {@link Account}.
    */
   @Override
   public void step(final SimState simState) {
@@ -51,7 +54,9 @@ public class FixedCostCollector implements Steppable {
       .stream()
       .filter(Vessel::isPresent)
       .forEach(vessel -> {
-        vessel.getAccount().subtract(cost.apply(vessel, null));
+        vessel
+          .getAccount()
+          .subtract(cost.apply(vessel, null).toMoney(HALF_EVEN));
       });
   }
 }

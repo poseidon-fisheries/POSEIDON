@@ -26,7 +26,7 @@ import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -73,7 +73,7 @@ public final class Factories {
     final ReporterFactory<
       ? super Void,
       ? super FuelStation,
-      Money
+      BigMoney
     > pricePerLitre,
     final double pumpRateInLitresPerMinute
   ) {

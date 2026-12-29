@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Map;
 import java.util.Set;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
@@ -40,13 +41,13 @@ class FixedCostCollectorTest {
   private final Vessel small = vessel(true);
   private final Vessel large = vessel(true);
   private final Vessel absentVessel = vessel(false);
-  private final Map<Vessel, Money> costs = Map.of(
+  private final Map<Vessel, BigMoney> costs = Map.of(
     small,
-    Money.of(CurrencyUnit.EUR, 10),
+    BigMoney.of(CurrencyUnit.EUR, 10),
     large,
-    Money.of(CurrencyUnit.EUR, 25),
+    BigMoney.of(CurrencyUnit.EUR, 25),
     absentVessel,
-    Money.of(CurrencyUnit.EUR, 50)
+    BigMoney.of(CurrencyUnit.EUR, 50)
   );
   private final FixedCostCollector collector = new FixedCostCollector(
     fleet(),
@@ -59,6 +60,21 @@ class FixedCostCollectorTest {
 
     assertThat(balance(small)).isEqualTo(Money.of(CurrencyUnit.EUR, -10));
     assertThat(balance(large)).isEqualTo(Money.of(CurrencyUnit.EUR, -25));
+  }
+
+  @Test
+  void step_roundsSubCentDailyCostHalfEvenWhenCharged() {
+    final Vessel vessel = vessel(true);
+    final Fleet oneVesselFleet = mock(Fleet.class);
+    when(oneVesselFleet.getVessels()).thenReturn(Set.of(vessel));
+    final FixedCostCollector subCentCollector = new FixedCostCollector(
+      oneVesselFleet,
+      (_, _) -> BigMoney.of(CurrencyUnit.EUR, 57.6249)
+    );
+
+    subCentCollector.step(mock(SimState.class));
+
+    assertThat(balance(vessel)).isEqualTo(Money.of(CurrencyUnit.EUR, -57.62));
   }
 
   @Test

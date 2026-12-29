@@ -31,6 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.concurrent.atomic.AtomicReference;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
@@ -42,8 +43,8 @@ class FuelStationTest {
 
   private static final CurrencyUnit EUR = CurrencyUnit.of("EUR");
 
-  private final AtomicReference<Money> price = new AtomicReference<>(
-    Money.of(EUR, 2.0)
+  private final AtomicReference<BigMoney> price = new AtomicReference<>(
+    BigMoney.of(EUR, 2.0)
   );
 
   private FuelStation newStation(final EventManager eventManager) {
@@ -63,7 +64,7 @@ class FuelStationTest {
         mock(Port.class),
         "F1",
         mock(EventManager.class),
-        ignored -> Money.of(EUR, 2.0),
+        ignored -> BigMoney.of(EUR, 2.0),
         0.0
       )
     ).isInstanceOf(IllegalArgumentException.class);
@@ -72,7 +73,7 @@ class FuelStationTest {
   @Test
   void negativePriceIsRejectedWhenRead() {
     final FuelStation station = newStation(mock(EventManager.class));
-    price.set(Money.of(EUR, -1.0));
+    price.set(BigMoney.of(EUR, -1.0));
     assertThatIllegalArgumentException().isThrownBy(() ->
       station.priceFor(1.0)
     );
@@ -82,8 +83,16 @@ class FuelStationTest {
   void priceIsReadOnEachSale() {
     final FuelStation station = newStation(mock(EventManager.class));
     assertThat(station.priceFor(10.0)).isEqualTo(Money.of(EUR, 20.0));
-    price.set(Money.of(EUR, 3.0));
+    price.set(BigMoney.of(EUR, 3.0));
     assertThat(station.priceFor(10.0)).isEqualTo(Money.of(EUR, 30.0));
+  }
+
+  @Test
+  void keepsSubCentFuelPriceUntilTheTotalIsCharged() {
+    final FuelStation station = newStation(mock(EventManager.class));
+    price.set(BigMoney.of(EUR, 1.459));
+
+    assertThat(station.priceFor(100.0)).isEqualTo(Money.of(EUR, 145.90));
   }
 
   @Test

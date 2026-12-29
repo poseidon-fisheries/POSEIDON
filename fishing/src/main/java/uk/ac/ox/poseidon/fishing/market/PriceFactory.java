@@ -23,15 +23,14 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static java.math.RoundingMode.HALF_EVEN;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.utils.Measurements;
@@ -56,7 +55,7 @@ public class PriceFactory extends GlobalLevelFactory<Price> {
     checkNotNull(currencyCode, "currencyCode must not be null");
     checkNotNull(massUnit, "massUnit must not be null");
     return new Price(
-      Money.of(CurrencyUnit.of(currencyCode), amount, HALF_EVEN),
+      BigMoney.of(CurrencyUnit.of(currencyCode), amount),
       Measurements.parseMassUnit(massUnit)
     );
   }

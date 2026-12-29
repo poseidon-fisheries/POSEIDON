@@ -37,6 +37,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
@@ -165,7 +166,7 @@ class LandCatchesTest {
     market.setPrice(
       category,
       pricedSpecies,
-      new Price(Money.of(CurrencyUnit.EUR, 2), KILOGRAM),
+      new Price(BigMoney.of(CurrencyUnit.EUR, 2), KILOGRAM),
       DATE_TIME
     );
     final CategorisedCatch content = new CategorisedCatch(

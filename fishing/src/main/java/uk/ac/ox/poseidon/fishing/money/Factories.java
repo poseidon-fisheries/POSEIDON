@@ -26,16 +26,17 @@ import lombok.NonNull;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * Factories for {@link org.joda.money.Money} amounts: a fixed amount, or one
- * read from a table row.
+ * Factories for exact {@link org.joda.money.BigMoney} amounts: a fixed amount,
+ * or one read from a table row. Neither rounds; rounding happens only when an
+ * amount is charged.
  */
 public final class Factories {
 
   private Factories() {}
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a fixed
-   *         {@link org.joda.money.Money} amount
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for a fixed,
+   *         unrounded {@link org.joda.money.BigMoney} amount
    * @see MoneyFactory
    */
   public static MoneyFactory money(
@@ -49,7 +50,7 @@ public final class Factories {
    * @param amountColumnName   the column containing the amount
    * @param currencyColumnName the column containing the currency code
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
-   *         {@link MoneyFromRow}
+   *         {@link MoneyFromRow}, which keeps every decimal without rounding
    * @see MoneyFromRow
    */
   public static <S extends Scope> MoneyFromRowFactory<S> moneyFromRow(

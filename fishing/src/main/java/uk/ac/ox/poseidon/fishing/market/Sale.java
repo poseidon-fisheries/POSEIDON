@@ -22,8 +22,6 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
-import static java.math.RoundingMode.HALF_EVEN;
-
 import com.google.common.collect.ImmutableMap;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.LocalDateTime;
@@ -31,7 +29,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Value;
@@ -111,27 +108,18 @@ public class Sale implements HasAttributes, HasVessel {
   }
 
   /**
-   * @return the total value of {@code items}, per currency, each rounded once
-   *         to the nearest minor unit of its currency
+   * @return the total value of {@code items}, per currency, adding up each
+   *         line's rounded {@link Item#getSaleValue() saleValue}
    */
   public static Map<CurrencyUnit, Money> summarise(
     final Collection<Item> items
   ) {
-    // Aggregate as doubles to avoid per-item Money creation; round once per
-    // currency.
-    final Map<CurrencyUnit, Double> totals = new HashMap<>();
+    final Map<CurrencyUnit, Money> totals = new HashMap<>();
     for (final Item item : items) {
-      final CurrencyUnit currencyUnit = item
-        .getPrice()
-        .getAmount()
-        .getCurrencyUnit();
-      totals.merge(currencyUnit, item.getUnroundedValue(), Double::sum);
+      final Money saleValue = item.getSaleValue();
+      totals.merge(saleValue.getCurrencyUnit(), saleValue, Money::plus);
     }
-    final Map<CurrencyUnit, Money> roundedTotals = new HashMap<>();
-    totals.forEach((currencyUnit, total) ->
-      roundedTotals.put(currencyUnit, Money.of(currencyUnit, total, HALF_EVEN))
-    );
-    return roundedTotals;
+    return totals;
   }
 
   /**
@@ -150,30 +138,8 @@ public class Sale implements HasAttributes, HasVessel {
     /** The price it sold at. */
     Price price;
 
-    @Getter(AccessLevel.PACKAGE)
-    double unroundedValue;
-
     /** The total value of this line, computed lazily on first access. */
     @Getter(lazy = true)
     Money saleValue = price.valueFor(content);
-
-    /**
-     * @param category the item's catch category
-     * @param species  the item's species
-     * @param content  how much sold
-     * @param price    the price it sold at
-     */
-    public Item(
-      final CatchCategory category,
-      final Species species,
-      final Content content,
-      final Price price
-    ) {
-      this.category = category;
-      this.species = species;
-      this.content = content;
-      this.price = price;
-      this.unroundedValue = price.valueAsDouble(content);
-    }
   }
 }

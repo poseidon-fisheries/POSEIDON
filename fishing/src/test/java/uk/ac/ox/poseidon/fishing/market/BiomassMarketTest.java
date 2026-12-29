@@ -36,6 +36,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
@@ -68,11 +69,11 @@ class BiomassMarketTest {
     final Species missingSpecies = new Species("T", null, null);
 
     final Price basePrice = new Price(
-      Money.of(CurrencyUnit.of("EUR"), 2.0),
+      BigMoney.of(CurrencyUnit.of("EUR"), 2.0),
       KILOGRAM
     );
     final Price missingPrice = new Price(
-      Money.of(CurrencyUnit.of("EUR"), 3.0),
+      BigMoney.of(CurrencyUnit.of("EUR"), 3.0),
       KILOGRAM
     );
 
@@ -102,11 +103,11 @@ class BiomassMarketTest {
     final Species secondSpecies = new Species("S2", null, null);
 
     final Price firstPrice = new Price(
-      Money.of(CurrencyUnit.of("EUR"), 2.0),
+      BigMoney.of(CurrencyUnit.of("EUR"), 2.0),
       KILOGRAM
     );
     final Price secondPrice = new Price(
-      Money.of(CurrencyUnit.of("EUR"), 3.0),
+      BigMoney.of(CurrencyUnit.of("EUR"), 3.0),
       KILOGRAM
     );
 
@@ -133,7 +134,7 @@ class BiomassMarketTest {
     final Species genericSpecies = new Species("S", null, null);
     final Species stagedSpecies = new Species("S", "juvenile", null);
     final Price genericPrice = new Price(
-      Money.of(CurrencyUnit.of("EUR"), 2.0),
+      BigMoney.of(CurrencyUnit.of("EUR"), 2.0),
       KILOGRAM
     );
 
@@ -190,9 +191,9 @@ class BiomassMarketTest {
         Bucket.of(
           Map.of(
             pricedSpecies,
-            Biomass.ofKg(0.004),
+            Biomass.ofKg(10.334),
             coveredSpecies,
-            Biomass.ofKg(0.004),
+            Biomass.ofKg(5.334),
             unpricedSpecies,
             Biomass.ofKg(20.0)
           )
@@ -205,8 +206,8 @@ class BiomassMarketTest {
     final Money quote = market.quote(categorisedCatch);
 
     verifyNoInteractions(eventManager);
-    // Both lines round to zero on their own; the total rounds to one cent.
-    assertThat(quote).isEqualTo(Money.of(CurrencyUnit.EUR, 0.01));
+    // Each line rounds to the cent before adding up: 10.33 + 5.33 = 15.66.
+    assertThat(quote).isEqualTo(Money.of(CurrencyUnit.EUR, 15.66));
     assertThat(quote).isEqualTo(saleTotal(market, categorisedCatch));
   }
 
@@ -228,9 +229,9 @@ class BiomassMarketTest {
       Map.of(category, Map.of(species, eurosPerKg(1.0)))
     );
     final CategorisedCatch categorisedCatch = new CategorisedCatch(
-      Map.of(category, Bucket.of(species, 0.545))
+      Map.of(category, Bucket.of(species, 0.625))
     );
-    final Money expectedTotal = Money.ofMinor(CurrencyUnit.EUR, 54);
+    final Money expectedTotal = Money.ofMinor(CurrencyUnit.EUR, 62);
 
     final Sale sale = market.sell(
       vesselWithAHomePort(),
@@ -302,7 +303,7 @@ class BiomassMarketTest {
     final CatchCategory category = new CatchCategory("C1");
     final Species species = new Species("S1", null, null);
     final Price price = new Price(
-      Money.of(CurrencyUnit.of("EUR"), 2.0),
+      BigMoney.of(CurrencyUnit.of("EUR"), 2.0),
       KILOGRAM
     );
     final BiomassMarket market = marketWithPrices(
@@ -323,7 +324,7 @@ class BiomassMarketTest {
     final CatchCategory category = new CatchCategory("C1");
     final Species species = new Species("S1", null, null);
     final Price price = new Price(
-      Money.of(CurrencyUnit.of("EUR"), 2.0),
+      BigMoney.of(CurrencyUnit.of("EUR"), 2.0),
       KILOGRAM
     );
     final BiomassMarket market = new BiomassMarket(
@@ -347,7 +348,7 @@ class BiomassMarketTest {
   void refusesAPriceInAnotherCurrency() {
     final BiomassMarket market = marketWithPrices("M7", Map.of());
     final Price price = new Price(
-      Money.of(CurrencyUnit.of("USD"), 2.0),
+      BigMoney.of(CurrencyUnit.of("USD"), 2.0),
       KILOGRAM
     );
 
@@ -366,7 +367,7 @@ class BiomassMarketTest {
   }
 
   private static Price eurosPerKg(final double amount) {
-    return new Price(Money.of(CurrencyUnit.EUR, amount), KILOGRAM);
+    return new Price(BigMoney.of(CurrencyUnit.EUR, amount), KILOGRAM);
   }
 
   private static Vessel vesselWithAHomePort() {

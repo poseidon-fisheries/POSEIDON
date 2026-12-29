@@ -34,8 +34,8 @@ import static uk.ac.ox.poseidon.fishing.market.Factories.uniformMarketPrices;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -102,7 +102,7 @@ class InitialPricesFactoryTest {
     return new PriceEntry(
       CATEGORY,
       HKE,
-      new Price(Money.of(CurrencyUnit.of("EUR"), amount), KILOGRAM)
+      new Price(BigMoney.of(CurrencyUnit.of("EUR"), amount), KILOGRAM)
     );
   }
 

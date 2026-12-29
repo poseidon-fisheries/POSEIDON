@@ -57,6 +57,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -188,7 +189,7 @@ class TripBalanceTest {
     market.setPrice(
       CATEGORY,
       TARGET,
-      new Price(Money.of(CurrencyUnit.EUR, 5), KILOGRAM),
+      new Price(BigMoney.of(CurrencyUnit.EUR, 5), KILOGRAM),
       START
     );
     final Markets markets = mock(Markets.class);
@@ -197,7 +198,7 @@ class TripBalanceTest {
       port,
       "fuel",
       events,
-      _ -> Money.of(CurrencyUnit.EUR, 2),
+      _ -> BigMoney.of(CurrencyUnit.EUR, 2),
       46
     );
     final FuelStations stations = mock(FuelStations.class);
@@ -262,7 +263,7 @@ class TripBalanceTest {
     final Fleet fleet = mock(Fleet.class);
     when(fleet.getVessels()).thenReturn(Set.of(vessel));
     final var fixedCostCollector = new FixedCostCollector(fleet, (_, _) ->
-      Money.of(CurrencyUnit.EUR, 30)
+      BigMoney.of(CurrencyUnit.EUR, 30)
     );
 
     tree.step();

@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.fishing.travel;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.time.Duration;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
@@ -84,7 +84,11 @@ public final class Factories {
    */
   public static <A, T> TimeCostFactory<A, T> timeCost(
     final ReporterFactory<? super A, ? super T, ? extends Duration> travelTime,
-    final ReporterFactory<? super A, ? super Void, ? extends Money> hourlyCost
+    final ReporterFactory<
+      ? super A,
+      ? super Void,
+      ? extends BigMoney
+    > hourlyCost
   ) {
     return new TimeCostFactory<>(travelTime, hourlyCost);
   }
@@ -99,7 +103,7 @@ public final class Factories {
    */
   public static <A, T> TimeCostFactory<A, T> timeCost(
     final ReporterFactory<? super A, ? super T, ? extends Duration> travelTime,
-    final Factory<? super SimulationScope<?>, ? extends Money> hourlyCost
+    final Factory<? super SimulationScope<?>, ? extends BigMoney> hourlyCost
   ) {
     return timeCost(travelTime, constant(hourlyCost));
   }

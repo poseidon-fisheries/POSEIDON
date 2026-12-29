@@ -42,8 +42,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
@@ -309,6 +309,6 @@ class HomePortCatchValuationTest {
   }
 
   private static Price eurosPerKg(final double amount) {
-    return new Price(Money.of(CurrencyUnit.EUR, amount), KILOGRAM);
+    return new Price(BigMoney.of(CurrencyUnit.EUR, amount), KILOGRAM);
   }
 }

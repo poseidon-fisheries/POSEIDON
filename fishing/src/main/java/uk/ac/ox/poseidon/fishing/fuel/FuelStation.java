@@ -33,6 +33,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
 import lombok.Value;
+import org.joda.money.BigMoney;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
@@ -42,9 +43,11 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * A single fuel station at a {@link Port}, selling fuel at a per-litre price
  * and a fixed pump rate; each {@link #refill} broadcasts its resulting
  * {@link Purchase} through the station's {@link EventPublisher}. The price per
- * litre is read for the station on each sale, so it can vary over the run or
- * between stations; everything else about a station is fixed for its lifetime.
- * A station is equal only to itself: it is a thing in the model, not a value.
+ * litre is kept unrounded as a {@link BigMoney} and read for the station on
+ * each sale, so it can vary over the run or between stations; only the total
+ * charged for a fill is rounded (up, to the currency's minor unit). Everything
+ * else about a station is fixed for its lifetime. A station is equal only to
+ * itself: it is a thing in the model, not a value.
  */
 @Getter
 @ToString
@@ -56,7 +59,7 @@ public class FuelStation {
 
   // read through getPricePerLitre, which a reporter can make throw
   @ToString.Exclude
-  private final Function<? super FuelStation, Money> pricePerLitre;
+  private final Function<? super FuelStation, BigMoney> pricePerLitre;
 
   private final double pumpRateInLitresPerMinute;
 
@@ -65,15 +68,16 @@ public class FuelStation {
    * @param code                      this station's unique identifier
    * @param eventPublisher            the event publisher this station reports
    *                                  through
-   * @param pricePerLitre             gives the non-negative price per litre,
-   *                                  read for the station on each sale
+   * @param pricePerLitre             gives the non-negative, unrounded price
+   *                                  per litre, read for the station on each
+   *                                  sale
    * @param pumpRateInLitresPerMinute the strictly positive pump rate
    */
   public FuelStation(
     final @NonNull Port port,
     final @NonNull String code,
     final @NonNull EventPublisher eventPublisher,
-    final @NonNull Function<? super FuelStation, Money> pricePerLitre,
+    final @NonNull Function<? super FuelStation, BigMoney> pricePerLitre,
     final double pumpRateInLitresPerMinute
   ) {
     this.port = checkNotNull(port, "port must not be null");
@@ -93,11 +97,11 @@ public class FuelStation {
   }
 
   /**
-   * @return this station's current price per litre
+   * @return this station's current unrounded price per litre
    * @throws IllegalArgumentException if the price read is negative
    */
-  public Money getPricePerLitre() {
-    final Money price = pricePerLitre.apply(this);
+  public BigMoney getPricePerLitre() {
+    final BigMoney price = pricePerLitre.apply(this);
     checkArgument(
       !price.isNegative(),
       "pricePerLitre must not be negative but was %s",
@@ -147,8 +151,11 @@ public class FuelStation {
     return Duration.ofSeconds(durationInSeconds);
   }
 
-  /** @return the price of {@code litres}, at the current price per litre */
+  /**
+   * @return the price of {@code litres}, at the current exact price per litre,
+   *         rounded up to the currency's minor unit
+   */
   public Money priceFor(final double litres) {
-    return getPricePerLitre().multipliedBy(litres, CEILING);
+    return getPricePerLitre().multipliedBy(litres).toMoney(CEILING);
   }
 }

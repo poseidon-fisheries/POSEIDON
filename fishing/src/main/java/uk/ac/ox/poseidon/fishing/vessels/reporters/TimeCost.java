@@ -22,10 +22,12 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
-import java.math.RoundingMode;
+import static java.math.RoundingMode.HALF_EVEN;
+
 import java.time.Duration;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.joda.money.BigMoney;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.fishing.vessels.Trip;
@@ -33,8 +35,8 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
  * The cost of a time of a finished trip, such as its time at sea or its time
- * fished: that time in hours, rounded half-even, times the hourly rate for
- * the vessel whose behaviour is charging it.
+ * fished: the exact hourly rate for the vessel whose behaviour is charging it
+ * times that time in hours, rounded half-even to the currency's minor unit.
  *
  * @param <T> the kind of trip whose time is priced
  */
@@ -45,7 +47,7 @@ public class TimeCost<T extends Trip> implements Reporter<Vessel, T, Money> {
   private final Reporter<
     ? super Vessel,
     ? super Void,
-    ? extends Money
+    ? extends BigMoney
   > hourlyRate;
 
   /** Gives the time to price, for a finished trip. */
@@ -53,8 +55,8 @@ public class TimeCost<T extends Trip> implements Reporter<Vessel, T, Money> {
   private final Reporter<? super Vessel, ? super T, ? extends Duration> time;
 
   /**
-   * @return the rate for {@code vessel}, read once, times the hours of the
-   *         trip's time
+   * @return the exact rate for {@code vessel}, read once, times the hours of
+   *         the trip's time, rounded half-even to the currency's minor unit
    * @throws IllegalStateException if the trip has not ended
    */
   @Override
@@ -62,6 +64,7 @@ public class TimeCost<T extends Trip> implements Reporter<Vessel, T, Money> {
     final Duration duration = time.apply(vessel, trip);
     return hourlyRate
       .apply(vessel, null)
-      .multipliedBy(duration.toSeconds() / 3600.0, RoundingMode.HALF_EVEN);
+      .multipliedBy(duration.toSeconds() / 3600.0)
+      .toMoney(HALF_EVEN);
   }
 }

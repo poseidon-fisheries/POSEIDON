@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.Duration;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
@@ -47,7 +48,7 @@ class TimeCostTest {
 
     final TimeCost<Trip> timeCost = new TimeCost<>(
       (contextVessel, _) ->
-        Money.of(
+        BigMoney.of(
           EUR,
           "context vessel".equals(contextVessel.getId()) ? 10.0 : 20.0
         ),
@@ -65,7 +66,7 @@ class TimeCostTest {
     when(trip.getTotalTimeFished()).thenReturn(Duration.ofHours(10));
 
     final TimeCost<FishingTrip> timeCost = new TimeCost<>(
-      (_, _) -> Money.of(EUR, 2.0),
+      (_, _) -> BigMoney.of(EUR, 2.0),
       new TotalTimeFished()
     );
 
@@ -79,10 +80,24 @@ class TimeCostTest {
     when(trip.getTotalTimeAtSea()).thenReturn(Duration.ofMinutes(30));
 
     final TimeCost<Trip> timeCost = new TimeCost<>(
-      (_, _) -> Money.of(EUR, 0.05),
+      (_, _) -> BigMoney.of(EUR, 0.05),
       new TotalTimeAtSea()
     );
 
     assertThat(timeCost.apply(vessel, trip)).isEqualTo(Money.of(EUR, 0.02));
+  }
+
+  @Test
+  void keepsSubCentHourlyRateUntilTheTripChargeIsRounded() {
+    final Vessel vessel = mock(Vessel.class);
+    final Trip trip = mock(Trip.class);
+    when(trip.getTotalTimeAtSea()).thenReturn(Duration.ofHours(10));
+
+    final TimeCost<Trip> timeCost = new TimeCost<>(
+      (_, _) -> BigMoney.of(EUR, 94.0624),
+      new TotalTimeAtSea()
+    );
+
+    assertThat(timeCost.apply(vessel, trip)).isEqualTo(Money.of(EUR, 940.62));
   }
 }

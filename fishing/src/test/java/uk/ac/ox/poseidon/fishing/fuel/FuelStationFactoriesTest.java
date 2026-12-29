@@ -32,8 +32,8 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 
 import java.util.List;
 import java.util.stream.Stream;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Components;
@@ -66,7 +66,7 @@ final class FuelStationFactoriesTest {
   @Test
   void createsOneStationPerPortWithTheGivenPriceAndPumpRate() {
     when(ports.stream()).thenReturn(Stream.of(portA, portB));
-    final Money price = Money.of(CurrencyUnit.EUR, 1.5);
+    final BigMoney price = BigMoney.of(CurrencyUnit.EUR, 1.5);
 
     final FuelStations fuelStations = resolve(
       new OneFuelStationPerPortFactory(

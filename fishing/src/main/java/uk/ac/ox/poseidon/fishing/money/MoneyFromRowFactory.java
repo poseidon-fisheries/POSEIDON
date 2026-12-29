@@ -31,8 +31,8 @@ import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link DerivedLevelFactory} for a {@link MoneyFromRow}. Built via
- * {@link Factories#moneyFromRow}.
+ * A {@link DerivedLevelFactory} for a {@link MoneyFromRow}, which keeps every
+ * decimal read without rounding. Built via {@link Factories#moneyFromRow}.
  *
  * @param <S> the scope
  */

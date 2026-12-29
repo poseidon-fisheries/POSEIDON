@@ -26,6 +26,7 @@ import static java.math.RoundingMode.HALF_EVEN;
 import static tech.units.indriya.quantity.Quantities.getQuantity;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 
+import com.google.common.math.DoubleMath;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.measure.Unit;
 import javax.measure.quantity.Mass;
@@ -33,34 +34,39 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Value;
+import org.joda.money.BigMoney;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.biology.Content;
 
-/** A price per unit of biomass, e.g. "40000 IDR / kg". */
+/**
+ * A price per unit of biomass, e.g. "40000 IDR / kg". The rate keeps every
+ * decimal of its {@link BigMoney} {@link #amount}; rounding happens only when
+ * turning a content's value into payable minor units or {@link Money}.
+ */
 @Value
 public class Price {
 
-  /** The amount paid per {@link #biomassUnit}. */
+  /** The exact amount paid per {@link #biomassUnit}. */
   @NonNull
-  Money amount;
+  BigMoney amount;
 
   /** The unit of mass {@link #amount} is quoted per. */
   @NonNull
   Unit<Mass> biomassUnit;
 
   @Getter(AccessLevel.NONE)
-  double amountPerKg;
+  double minorUnitsPerKg;
 
   /**
-   * @param amount      the amount paid per {@code biomassUnit}
+   * @param amount      the exact amount paid per {@code biomassUnit}
    * @param biomassUnit the unit of mass {@code amount} is quoted per
    */
   @SuppressFBWarnings(
     value = "EI2",
-    justification = "Price stores Money/Unit references by design; they are treated as value objects."
+    justification = "Price stores BigMoney/Unit references by design; they are treated as value objects."
   )
   public Price(
-    final @NonNull Money amount,
+    final @NonNull BigMoney amount,
     final @NonNull Unit<Mass> biomassUnit
   ) {
     this.amount = amount;
@@ -69,26 +75,30 @@ public class Price {
       .to(KILOGRAM)
       .getValue()
       .doubleValue();
-    this.amountPerKg = amount.getAmount().doubleValue() / kgPerUnit;
-  }
-
-  /** @return this price's value for {@code content}'s biomass */
-  public Money valueFor(final Content content) {
-    return Money.of(
-      amount.getCurrencyUnit(),
-      valueAsDouble(content),
-      HALF_EVEN
+    final double minorUnitsPerMajorUnit = Math.pow(
+      10,
+      amount.getCurrencyUnit().getDecimalPlaces()
     );
+    this.minorUnitsPerKg =
+      (amount.getAmount().doubleValue() * minorUnitsPerMajorUnit) / kgPerUnit;
   }
 
   /**
-   * Add these values before converting the total to {@link Money}.
-   *
-   * @return the value of {@code content} in this price's currency, before
-   *         rounding to the currency's minor unit
+   * @return this price's value for {@code content}'s biomass, rounded half-even
+   *         to the currency's minor unit
    */
-  double valueAsDouble(final Content content) {
-    return amountPerKg * content.asKg();
+  public Money valueFor(final Content content) {
+    return Money.ofMinor(amount.getCurrencyUnit(), valueInMinorUnits(content));
+  }
+
+  /**
+   * @return the value of {@code content} in whole minor units of this price's
+   *         currency, rounded half-even
+   * @throws ArithmeticException if the value is NaN, infinite or outside the
+   *                             range of a {@code long}
+   */
+  long valueInMinorUnits(final Content content) {
+    return DoubleMath.roundToLong(minorUnitsPerKg * content.asKg(), HALF_EVEN);
   }
 
   @Override

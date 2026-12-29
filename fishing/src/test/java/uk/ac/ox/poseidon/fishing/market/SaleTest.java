@@ -32,6 +32,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
@@ -45,11 +46,11 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 class SaleTest {
 
   @Test
-  void summaryAggregatesByCurrencyWithDoubleTotals() {
+  void summaryAddsUpTheLinesOfEachCurrency() {
     final CurrencyUnit eur = CurrencyUnit.of("EUR");
     final CurrencyUnit usd = CurrencyUnit.of("USD");
-    final Price eurPrice = new Price(Money.of(eur, 2.0), KILOGRAM);
-    final Price usdPrice = new Price(Money.of(usd, 1.0), KILOGRAM);
+    final Price eurPrice = new Price(BigMoney.of(eur, 2.0), KILOGRAM);
+    final Price usdPrice = new Price(BigMoney.of(usd, 1.0), KILOGRAM);
     final CatchCategory category = new CatchCategory("C1");
     final Species species = new Species("S", null, null);
 
@@ -74,5 +75,32 @@ class SaleTest {
 
     assertThat(summary).containsEntry(eur, Money.of(eur, 30.0, HALF_EVEN));
     assertThat(summary).containsEntry(usd, Money.of(usd, 3.0, HALF_EVEN));
+  }
+
+  @Test
+  void summaryEqualsTheSumOfTheRoundedLineValues() {
+    final CurrencyUnit eur = CurrencyUnit.EUR;
+    final Price price = new Price(BigMoney.of(eur, 1.0), KILOGRAM);
+    final CatchCategory category = new CatchCategory("C1");
+    final Species species = new Species("S", null, null);
+
+    final List<Sale.Item> items = List.of(
+      new Sale.Item(category, species, Biomass.ofKg(10.334), price),
+      new Sale.Item(category, species, Biomass.ofKg(5.334), price),
+      new Sale.Item(category, species, Biomass.ofKg(2.334), price)
+    );
+
+    final Vessel vessel = mock(Vessel.class);
+    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    final Sale sale = new Sale(
+      LocalDateTime.now(),
+      "sale-2",
+      null,
+      vessel,
+      items,
+      CategorisedCatch.empty()
+    );
+
+    assertThat(sale.summary()).containsEntry(eur, Money.of(eur, 17.99));
   }
 }

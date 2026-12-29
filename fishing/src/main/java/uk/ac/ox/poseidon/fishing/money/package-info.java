@@ -21,8 +21,8 @@
  */
 
 /**
- * Constructing {@link org.joda.money.Money} amounts, either fixed or read from
- * tabular data. See {@link uk.ac.ox.poseidon.fishing.money.Factories} for the
- * entry points.
+ * Constructing unrounded {@link org.joda.money.BigMoney} amounts, either fixed
+ * or read from tabular data; rounding happens only when an amount is charged.
+ * See {@link uk.ac.ox.poseidon.fishing.money.Factories} for the entry points.
  */
 package uk.ac.ox.poseidon.fishing.money;

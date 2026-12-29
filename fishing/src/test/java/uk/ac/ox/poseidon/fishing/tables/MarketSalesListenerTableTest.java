@@ -29,8 +29,8 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.Table;
 import tech.units.indriya.unit.Units;
@@ -57,7 +57,7 @@ final class MarketSalesListenerTableTest {
     final Market market = mock(Market.class);
     when(market.getCode()).thenReturn("M1");
     final Price price = new Price(
-      Money.of(CurrencyUnit.EUR, 2.0),
+      BigMoney.of(CurrencyUnit.EUR, 2.0),
       Units.KILOGRAM
     );
     return new Sale(

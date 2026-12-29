@@ -27,28 +27,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 
 final class MoneyFactoryTest {
 
   @Test
-  void buildsAnAmountInTheCurrencyRoundedHalfToEven() {
-    final MoneyFactory down = MoneyFactory.builder()
+  void keepsEveryDecimalInTheCurrencyWithoutRounding() {
+    final MoneyFactory factory = MoneyFactory.builder()
       .amount(12.345)
       .currencyCode("USD")
       .build();
-    final MoneyFactory up = MoneyFactory.builder()
-      .amount(12.355)
-      .currencyCode("USD")
-      .build();
 
-    assertThat(resolve(down, GLOBAL_SCOPE).get()).isEqualTo(
-      Money.of(CurrencyUnit.USD, 12.34)
-    );
-    assertThat(resolve(up, GLOBAL_SCOPE).get()).isEqualTo(
-      Money.of(CurrencyUnit.USD, 12.36)
+    assertThat(resolve(factory, GLOBAL_SCOPE).get()).isEqualTo(
+      BigMoney.of(CurrencyUnit.USD, 12.345)
     );
   }
 

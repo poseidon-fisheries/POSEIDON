@@ -28,6 +28,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import org.joda.money.BigMoney;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -56,7 +57,7 @@ public class TimeCostFactory<T extends Trip> extends ReporterFactory<
   private final ReporterFactory<
     ? super Vessel,
     ? super Void,
-    ? extends Money
+    ? extends BigMoney
   > hourlyRate;
 
   private final ReporterFactory<

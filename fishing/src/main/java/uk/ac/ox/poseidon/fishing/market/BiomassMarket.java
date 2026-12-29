@@ -25,7 +25,6 @@ package uk.ac.ox.poseidon.fishing.market;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
-import static java.math.RoundingMode.HALF_EVEN;
 
 import com.google.common.collect.MapMaker;
 import com.google.common.collect.Maps;
@@ -200,14 +199,14 @@ public class BiomassMarket implements Market {
   }
 
   private Money calculateQuote(final CategorisedCatch categorisedCatch) {
-    final double[] unroundedQuoteAmount = { 0.0 };
+    final long[] quoteInMinorUnits = { 0L };
     matchCatchEntriesToPrices(
       categorisedCatch,
       (_, _, content, price) ->
-        unroundedQuoteAmount[0] += price.valueAsDouble(content),
+        quoteInMinorUnits[0] += price.valueInMinorUnits(content),
       (_, _, _) -> {}
     );
-    return Money.of(currencyUnit, unroundedQuoteAmount[0], HALF_EVEN);
+    return Money.ofMinor(currencyUnit, quoteInMinorUnits[0]);
   }
 
   private PricedCatch priceCatch(final CategorisedCatch categorisedCatch) {

@@ -31,8 +31,8 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.setTaskObject;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.vesselCruisingAtTenKph;
 
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStation;
@@ -54,7 +54,7 @@ class RefuelTest {
       port,
       "F",
       eventManager,
-      ignored -> Money.of(EUR, 2.0),
+      ignored -> BigMoney.of(EUR, 2.0),
       60.0
     );
   }

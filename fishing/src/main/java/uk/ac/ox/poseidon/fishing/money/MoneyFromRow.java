@@ -22,31 +22,30 @@
 
 package uk.ac.ox.poseidon.fishing.money;
 
-import java.math.RoundingMode;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import tech.tablesaw.api.Row;
 
 /**
- * Reads a {@link Money} amount off a table {@link Row}, from an amount column
- * and a currency column.
+ * Reads a {@link BigMoney} amount off a table {@link Row}, from an amount
+ * column and a currency column, keeping every decimal without rounding.
+ * Rounding happens only when an amount is charged.
  */
 @RequiredArgsConstructor
-public class MoneyFromRow implements Function<Row, Money> {
+public class MoneyFromRow implements Function<Row, BigMoney> {
 
   private final String amountColumnName;
   private final String currencyColumnName;
 
   @Override
-  public Money apply(final Row row) {
+  public BigMoney apply(final Row row) {
     // Reads any numeric column type.
     final double amount = row.getNumber(amountColumnName);
-    return Money.of(
+    return BigMoney.of(
       CurrencyUnit.of(row.getString(currencyColumnName)),
-      amount,
-      RoundingMode.HALF_EVEN
+      amount
     );
   }
 }

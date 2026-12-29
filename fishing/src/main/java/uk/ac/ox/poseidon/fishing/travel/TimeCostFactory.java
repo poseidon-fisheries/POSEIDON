@@ -30,7 +30,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -59,7 +59,7 @@ public class TimeCostFactory<A, T> extends AgentLevelFactory<A, TimeCost<T>> {
   private final ReporterFactory<
     ? super A,
     ? super Void,
-    ? extends Money
+    ? extends BigMoney
   > hourlyCost;
 
   @Override

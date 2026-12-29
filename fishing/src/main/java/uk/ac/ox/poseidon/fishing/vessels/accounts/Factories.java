@@ -24,7 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.accounts;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -49,7 +49,7 @@ public final class Factories {
    */
   public static FixedCostCollectorFactory fixedCostCollector(
     final Factory<? super SimulationScope<?>, ? extends Fleet> fleet,
-    final ReporterFactory<? super Vessel, ? super Void, ? extends Money> cost
+    final ReporterFactory<? super Vessel, ? super Void, ? extends BigMoney> cost
   ) {
     return new FixedCostCollectorFactory(fleet, cost);
   }
@@ -62,7 +62,7 @@ public final class Factories {
    */
   public static FixedCostCollectorFactory fixedCostCollector(
     final Factory<? super SimulationScope<?>, ? extends Fleet> fleet,
-    final Factory<? super SimulationScope<?>, ? extends Money> cost
+    final Factory<? super SimulationScope<?>, ? extends BigMoney> cost
   ) {
     return fixedCostCollector(fleet, constant(cost));
   }

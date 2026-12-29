@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static tech.units.indriya.unit.Units.GRAM;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
@@ -35,9 +36,9 @@ final class PriceTest {
 
   @Test
   void convertsAPricePerGramToAPricePerKilogram() {
-    final Price price = new Price(Money.of(CurrencyUnit.EUR, 2.0), GRAM);
+    final Price price = new Price(BigMoney.of(CurrencyUnit.EUR, 2.0), GRAM);
 
-    assertThat(price.valueAsDouble(Biomass.ofKg(1))).isEqualTo(2000.0);
+    assertThat(price.valueInMinorUnits(Biomass.ofKg(1))).isEqualTo(200_000L);
     assertThat(
       price.valueFor(Biomass.ofKg(0.5)).getAmount()
     ).isEqualByComparingTo("1000.00");
@@ -45,8 +46,42 @@ final class PriceTest {
 
   @Test
   void keepsAPricePerKilogramAsIs() {
-    final Price price = new Price(Money.of(CurrencyUnit.EUR, 2.0), KILOGRAM);
+    final Price price = new Price(BigMoney.of(CurrencyUnit.EUR, 2.0), KILOGRAM);
 
-    assertThat(price.valueAsDouble(Biomass.ofKg(3))).isEqualTo(6.0);
+    assertThat(price.valueFor(Biomass.ofKg(3))).isEqualTo(
+      Money.of(CurrencyUnit.EUR, 6.0)
+    );
+  }
+
+  @Test
+  void keepsSubCentDecimalsWhenSellingLargeQuantities() {
+    final Price price = new Price(
+      BigMoney.of(CurrencyUnit.EUR, 0.0025),
+      KILOGRAM
+    );
+
+    assertThat(price.getAmount()).isEqualTo(
+      BigMoney.of(CurrencyUnit.EUR, 0.0025)
+    );
+    assertThat(price.valueFor(Biomass.ofKg(10_000))).isEqualTo(
+      Money.of(CurrencyUnit.EUR, 25.0)
+    );
+  }
+
+  @Test
+  void roundsToTheCurrencysMinorUnitsForZeroAndThreeDecimalCurrencies() {
+    final CurrencyUnit clp = CurrencyUnit.of("CLP");
+    final CurrencyUnit kwd = CurrencyUnit.of("KWD");
+    final Price clpPrice = new Price(BigMoney.of(clp, 10.6), KILOGRAM);
+    final Price kwdPrice = new Price(BigMoney.of(kwd, 1.2346), KILOGRAM);
+
+    assertThat(clpPrice.valueInMinorUnits(Biomass.ofKg(1))).isEqualTo(11L);
+    assertThat(clpPrice.valueFor(Biomass.ofKg(1))).isEqualTo(
+      Money.ofMinor(clp, 11L)
+    );
+    assertThat(kwdPrice.valueInMinorUnits(Biomass.ofKg(1))).isEqualTo(1235L);
+    assertThat(kwdPrice.valueFor(Biomass.ofKg(1))).isEqualTo(
+      Money.ofMinor(kwd, 1235L)
+    );
   }
 }

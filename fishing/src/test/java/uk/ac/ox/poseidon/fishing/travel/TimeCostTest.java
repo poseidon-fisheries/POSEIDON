@@ -33,8 +33,8 @@ import static uk.ac.ox.poseidon.fishing.travel.Factories.timeCost;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.ToDoubleFunction;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
@@ -47,8 +47,8 @@ class TimeCostTest {
   private static final CurrencyUnit EUR = CurrencyUnit.of("EUR");
 
   private final Cell ninetyMinutesAway = new Cell(90, 0);
-  private final AtomicReference<Money> hourlyCost = new AtomicReference<>(
-    Money.of(EUR, 10)
+  private final AtomicReference<BigMoney> hourlyCost = new AtomicReference<>(
+    BigMoney.of(EUR, 10)
   );
   private final AtomicReference<Integer> minutesPerCell = new AtomicReference<>(
     1
@@ -75,7 +75,7 @@ class TimeCostTest {
 
   @Test
   void doesNotRoundToTheCurrencysMinorUnit() {
-    hourlyCost.set(Money.of(EUR, 10));
+    hourlyCost.set(BigMoney.of(EUR, 10));
 
     assertThat(
       timeCost.forCurrentCircumstances().applyAsDouble(new Cell(1, 0))
@@ -87,7 +87,7 @@ class TimeCostTest {
     final double costBefore = timeCost
       .forCurrentCircumstances()
       .applyAsDouble(ninetyMinutesAway);
-    hourlyCost.set(Money.of(EUR, 20));
+    hourlyCost.set(BigMoney.of(EUR, 20));
     final double costAfter = timeCost
       .forCurrentCircumstances()
       .applyAsDouble(ninetyMinutesAway);
@@ -99,7 +99,7 @@ class TimeCostTest {
   @Test
   void keepsTheHourlyCostReadForEveryCellCostedInTheComparison() {
     final ToDoubleFunction<Cell> cellCosts = timeCost.forCurrentCircumstances();
-    hourlyCost.set(Money.of(EUR, 20));
+    hourlyCost.set(BigMoney.of(EUR, 20));
 
     assertThat(cellCosts.applyAsDouble(ninetyMinutesAway)).isEqualTo(15.0);
   }
@@ -134,7 +134,7 @@ class TimeCostTest {
           : Duration.ofMinutes(cell.getX() * 2L)
       ),
       globalReporter((final Vessel costedVessel, final Object argument) ->
-        costedVessel == vessel ? Money.of(EUR, 10) : Money.of(EUR, 100)
+        costedVessel == vessel ? BigMoney.of(EUR, 10) : BigMoney.of(EUR, 100)
       )
     );
 

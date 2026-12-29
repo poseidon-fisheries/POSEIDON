@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.Streams.stream;
-import static java.math.RoundingMode.HALF_EVEN;
 import static java.util.Map.entry;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
@@ -45,8 +44,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
-import org.joda.money.Money;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
@@ -149,10 +148,9 @@ public class PriceUpdatesFromTableFactory<S extends Scope> extends DerivedLevelF
         final Unit<Mass> massUnit = Measurements.parseMassUnit(
           row.getString(measurementUnitColumn)
         );
-        final Money money = Money.of(
+        final BigMoney money = BigMoney.of(
           currencyUnit,
-          row.getDouble(priceColumn),
-          HALF_EVEN
+          row.getDouble(priceColumn)
         );
         final LocalDateTime localDateTime = row
           .getDate(dateColumn)

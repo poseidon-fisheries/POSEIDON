@@ -31,7 +31,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
@@ -58,7 +58,7 @@ public class OneFuelStationPerPortFactory
   private final ReporterFactory<
     ? super Void,
     ? super FuelStation,
-    Money
+    BigMoney
   > pricePerLitre;
   private final double pumpRateInLitresPerMinute;
   private final Factory<
@@ -72,10 +72,8 @@ public class OneFuelStationPerPortFactory
       this.eventPublisher,
       scope
     ).get();
-    final Function<? super FuelStation, Money> pricePerLitre = contextualised(
-      scope,
-      this.pricePerLitre
-    );
+    final Function<? super FuelStation, BigMoney> pricePerLitre =
+      contextualised(scope, this.pricePerLitre);
     final List<FuelStation> fuelStations = resolve(ports, scope)
       .get()
       .stream()

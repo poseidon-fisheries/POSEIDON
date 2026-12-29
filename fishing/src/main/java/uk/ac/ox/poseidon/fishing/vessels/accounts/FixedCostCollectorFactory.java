@@ -29,7 +29,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import org.joda.money.Money;
+import org.joda.money.BigMoney;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
@@ -54,7 +54,7 @@ public class FixedCostCollectorFactory
   private final ReporterFactory<
     ? super Vessel,
     ? super Void,
-    ? extends Money
+    ? extends BigMoney
   > cost;
 
   @Override
