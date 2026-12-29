@@ -117,6 +117,33 @@ final class FisheableBiomassGridsTest {
   }
 
   @Test
+  void nanCellIsEmptyWhenLookedAtOrExtractedAndKeepsNaN() {
+    codGrid.setBiomass(CELL, Double.NaN);
+    final Fisheable cell = grids.getFisheableCell(CELL);
+
+    final Bucket available = cell.availableFish();
+    assertThat(available.getSpecies()).containsExactly(HAD);
+    assertThat(available.getKg(COD)).isZero();
+    assertThat(codGrid.getValue(CELL)).isNaN();
+
+    assertThat(cell.extract(Bucket.of(COD, 5))).isSameAs(Bucket.empty());
+    assertThat(codGrid.getValue(CELL)).isNaN();
+    assertThat(haddockGrid.getValue(CELL)).isEqualTo(20);
+  }
+
+  @Test
+  void releaseIntoNaNCellIsRefusedNamingSpeciesAndCell() {
+    codGrid.setBiomass(CELL, Double.NaN);
+    final Fisheable cell = grids.getFisheableCell(CELL);
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> cell.release(Bucket.of(COD, 4)))
+      .withMessageContaining(COD.toString())
+      .withMessageContaining(CELL.toString());
+    assertThat(codGrid.getValue(CELL)).isNaN();
+  }
+
+  @Test
   void mappingBuildsNewGridsWithTheSameSpeciesIndex() {
     final FisheableBiomassGrids mapped = grids.mapValue(grid ->
       new DefaultBiomassGrid(modelGrid, grid.getSpecies(), 7)

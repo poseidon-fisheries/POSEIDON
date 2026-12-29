@@ -29,6 +29,7 @@ import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.FisheableGrid;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.grids.MutableDoubleGrid;
@@ -45,10 +46,12 @@ class DefaultBiomassGrid
 {
 
   private final Species species;
+  private final SpeciesIndex speciesIndex;
 
   public DefaultBiomassGrid(final ModelGrid modelGrid, final Species species) {
     super(modelGrid);
     this.species = species;
+    this.speciesIndex = SpeciesIndex.of(species);
   }
 
   public DefaultBiomassGrid(
@@ -58,6 +61,7 @@ class DefaultBiomassGrid
   ) {
     super(modelGrid, initialValue);
     this.species = species;
+    this.speciesIndex = SpeciesIndex.of(species);
   }
 
   public DefaultBiomassGrid(
@@ -67,6 +71,7 @@ class DefaultBiomassGrid
   ) {
     super(modelGrid, values);
     this.species = species;
+    this.speciesIndex = SpeciesIndex.of(species);
   }
 
   public DefaultBiomassGrid(
@@ -76,6 +81,7 @@ class DefaultBiomassGrid
   ) {
     super(modelGrid, grid);
     this.species = species;
+    this.speciesIndex = SpeciesIndex.of(species);
   }
 
   @Override
@@ -115,8 +121,10 @@ class DefaultBiomassGrid
   }
 
   /**
-   * Extracting takes at most what the cell holds (never over-draws it);
-   * releasing rejects any species other than this grid's own.
+   * Extracting takes at most what the cell holds (never over-draws it), and
+   * treats {@code NaN} cells as holding no fish without overwriting the
+   * {@code NaN}. Releasing rejects any species other than this grid's own, and
+   * refuses releasing into a {@code NaN} cell.
    */
   @RequiredArgsConstructor
   class FisheableCell implements Fisheable {
@@ -125,37 +133,56 @@ class DefaultBiomassGrid
 
     @Override
     public Bucket availableFish() {
-      return Bucket.of(species, getValue(cell));
+      final double biomassInKg = getValue(cell);
+      return Double.isNaN(biomassInKg) || biomassInKg == 0.0
+        ? Bucket.empty()
+        : Bucket.of(new double[] { biomassInKg }, speciesIndex);
     }
 
     @Override
     public void release(final Bucket fishToRelease) {
-      fishToRelease.forEachBiomassValue((s, biomass) -> {
-        if (s.equals(species)) setBiomass(
-          cell,
-          getBiomass(cell).asKg() + biomass
-        );
-        else {
+      fishToRelease.forEachBiomassInKg((releasedSpecies, biomassInKg) -> {
+        if (!releasedSpecies.equals(species)) {
           throw new IllegalArgumentException(
-            "Unable to release %s in a %s grid".formatted(s, species)
+            "Unable to release %s in a %s grid".formatted(
+              releasedSpecies,
+              species
+            )
           );
         }
+        final double currentBiomassInKg = getValue(cell);
+        if (Double.isNaN(currentBiomassInKg)) {
+          throw new IllegalArgumentException(
+            "Cannot release %s into cell %s because the species cannot live there".formatted(
+              releasedSpecies,
+              cell
+            )
+          );
+        }
+        setBiomass(cell, currentBiomassInKg + biomassInKg);
       });
     }
 
     @Override
     public Bucket extract(final Bucket fishToExtract) {
-      final double gridBiomass = getValue(cell);
-      final double biomassExtracted = Math.min(
-        fishToExtract.getKg(species),
-        gridBiomass
-      );
+      final double gridBiomassInKg = getValue(cell);
       final Bucket extracted;
-      if (biomassExtracted > 0) {
-        setValue(cell, gridBiomass - biomassExtracted);
-        extracted = Bucket.of(species, biomassExtracted);
-      } else {
+      if (Double.isNaN(gridBiomassInKg)) {
         extracted = Bucket.empty();
+      } else {
+        final double biomassExtractedInKg = Math.min(
+          fishToExtract.getKg(species),
+          gridBiomassInKg
+        );
+        if (biomassExtractedInKg > 0) {
+          setValue(cell, gridBiomassInKg - biomassExtractedInKg);
+          extracted = Bucket.of(
+            new double[] { biomassExtractedInKg },
+            speciesIndex
+          );
+        } else {
+          extracted = Bucket.empty();
+        }
       }
       return extracted;
     }

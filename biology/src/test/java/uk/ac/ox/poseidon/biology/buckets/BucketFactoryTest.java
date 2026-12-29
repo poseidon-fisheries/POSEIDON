@@ -23,54 +23,120 @@
 package uk.ac.ox.poseidon.biology.buckets;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.Content;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
 
 class BucketFactoryTest {
 
   private final Species a = new Species("A", null, "A");
+  private final Species b = new Species("B", null, "B");
 
   @Test
-  void ofSpeciesAndPositiveBiomassReturnsSingleSpeciesBucket() {
+  void ofSpeciesAndPositiveBiomassReturnsBiomassBucket() {
     final Bucket bucket = Bucket.of(a, 10.0);
-    assertThat(bucket).isInstanceOf(SingleSpeciesBiomassBucket.class);
+    assertThat(bucket).isInstanceOf(BiomassBucket.class);
     assertThat(bucket.getContent(a)).hasValueSatisfying(content ->
       assertThat(content).isEqualTo(Biomass.ofKg(10.0))
     );
   }
 
   @Test
-  void ofSpeciesAndZeroBiomassReturnsEmptyBucket() {
+  void buildingFromNothingOrZerosReturnsEmptyBucketByEveryRoute() {
+    final SpeciesIndex index = SpeciesIndex.of(a, b);
     assertThat(Bucket.of(a, 0.0)).isSameAs(Bucket.empty());
-  }
-
-  @Test
-  void ofSpeciesAndNaNBiomassReturnsEmptyBucket() {
-    assertThat(Bucket.of(a, Double.NaN)).isSameAs(Bucket.empty());
-  }
-
-  @Test
-  void ofSpeciesAndNegativeBiomassThrows() {
-    assertThatThrownBy(() -> Bucket.of(a, -1.0)).isInstanceOf(
-      IllegalArgumentException.class
+    assertThat(Bucket.of(a, Biomass.ZERO)).isSameAs(Bucket.empty());
+    assertThat(Bucket.of(Map.of())).isSameAs(Bucket.empty());
+    assertThat(Bucket.of(Map.of(a, Biomass.ZERO))).isSameAs(Bucket.empty());
+    assertThat(Bucket.newBuilder().build()).isSameAs(Bucket.empty());
+    assertThat(Bucket.of(new double[] {}, SpeciesIndex.of())).isSameAs(
+      Bucket.empty()
     );
+    assertThat(Bucket.of(new double[] { 0.0, 0.0 }, index)).isSameAs(
+      Bucket.empty()
+    );
+    assertThat(BiomassBucket.create(new double[] { 0.0, 0.0 }, index)).isSameAs(
+      Bucket.empty()
+    );
+    assertThat(BiomassBucket.ofBiomassMap(Map.of())).isSameAs(Bucket.empty());
+    assertThat(BiomassBucket.ofBiomassMap(Map.of(a, 0.0))).isSameAs(
+      Bucket.empty()
+    );
+    assertThat(BiomassBucket.ofContentMap(Map.of())).isSameAs(Bucket.empty());
+    assertThat(BiomassBucket.ofContentMap(Map.of(a, Biomass.ZERO))).isSameAs(
+      Bucket.empty()
+    );
+    assertThat(ContentBucket.ofBiomassMap(Map.of())).isSameAs(Bucket.empty());
+    assertThat(ContentBucket.ofBiomassMap(Map.of(a, 0.0))).isSameAs(
+      Bucket.empty()
+    );
+    assertThat(ContentBucket.ofContentMap(Map.of())).isSameAs(Bucket.empty());
+    assertThat(ContentBucket.ofContentMap(Map.of(a, Biomass.ZERO))).isSameAs(
+      Bucket.empty()
+    );
+  }
+
+  @Test
+  void ofSpeciesRefusesNaNInfinityAndNegativeNamingSpeciesAndAmount() {
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> Bucket.of(a, Double.NaN))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("NaN");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> Bucket.of(a, Double.POSITIVE_INFINITY))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("Infinity");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> Bucket.of(a, -1.0))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("-1.0");
+  }
+
+  @Test
+  void ofArrayRefusesNaNInfinityAndNegativeNamingSpeciesAndAmount() {
+    final SpeciesIndex index = SpeciesIndex.of(a, b);
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> Bucket.of(new double[] { 1.0, Double.NaN }, index))
+      .withMessageContaining(b.toString())
+      .withMessageContaining("NaN");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() ->
+        Bucket.of(new double[] { Double.POSITIVE_INFINITY, 1.0 }, index)
+      )
+      .withMessageContaining(a.toString())
+      .withMessageContaining("Infinity");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> Bucket.of(new double[] { 1.0, -2.5 }, index))
+      .withMessageContaining(b.toString())
+      .withMessageContaining("-2.5");
   }
 
   @Test
   void ofSpeciesAndContentFiltersEmptyContent() {
     final Content emptyContent = new Content() {
       @Override
-      public Biomass multiply(final double value) {
-        return Biomass.ZERO;
+      public Content add(final Content content) {
+        return content;
       }
 
       @Override
-      public Biomass divide(final double value) {
-        return Biomass.ZERO;
+      public Content subtract(final Content content) {
+        return this;
+      }
+
+      @Override
+      public Content takePortion(final double proportion) {
+        return this;
+      }
+
+      @Override
+      public Content multiply(final double factor) {
+        return this;
       }
 
       @Override

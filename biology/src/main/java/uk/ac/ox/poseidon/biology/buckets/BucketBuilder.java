@@ -27,25 +27,11 @@ import uk.ac.ox.poseidon.biology.Content;
 import uk.ac.ox.poseidon.biology.species.Species;
 
 /**
- * Accumulates per-species {@link Content} into a {@link Bucket}. {@code put}
- * replaces a species' content outright, while {@code add} combines with
- * whatever is already there. Obtained from {@link Bucket#newBuilder()} or
- * {@link Bucket#toBuilder()}; builders are mutable and not thread-safe, unlike
- * the buckets they produce.
+ * Accumulates per-species {@link Content} into a {@link Bucket} by adding to
+ * whatever is already there. Obtained from {@link Bucket#newBuilder()};
+ * builders are mutable and not thread-safe, unlike the buckets they produce.
  */
 public interface BucketBuilder {
-  /** @return this builder, with every species in {@code bucket} replaced */
-  BucketBuilder put(Bucket bucket);
-
-  /** @return this builder, with every species in {@code map} replaced */
-  BucketBuilder put(Map<Species, Content> map);
-
-  /**
-   * @return this builder, with {@code species}' content replaced by
-   *         {@code newContent}
-   */
-  BucketBuilder put(Species species, Content newContent);
-
   /**
    * @return this builder, with {@code bucket}'s content added species by
    *         species
@@ -61,8 +47,8 @@ public interface BucketBuilder {
   BucketBuilder add(Species species, Content content);
 
   /**
-   * @return a bucket holding the accumulated content, dropping empty entries;
-   *         the concrete implementation is chosen to suit that content
+   * @return a bucket holding the accumulated content, dropping entries without
+   *         positive weight; the concrete form is chosen to suit that content
    */
   Bucket build();
 }

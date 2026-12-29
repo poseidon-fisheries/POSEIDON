@@ -23,9 +23,9 @@
 /**
  * {@link uk.ac.ox.poseidon.biology.buckets.Bucket}s: immutable, per-species
  * quantities of {@link uk.ac.ox.poseidon.biology.Content}, the unit in which
- * fish are caught, carried, landed and sold. Only the {@code Bucket} and
- * {@link uk.ac.ox.poseidon.biology.buckets.BucketBuilder} interfaces are
- * visible outside this package; the implementations are specialized for
+ * fish are caught, carried, landed and sold. Only the {@code Bucket} abstract
+ * class and {@link uk.ac.ox.poseidon.biology.buckets.BucketBuilder} interface
+ * are visible outside this package; the implementations are specialized for
  * different shapes of content and chosen for you at build time, since buckets
  * sit on the model's hottest paths.
  *

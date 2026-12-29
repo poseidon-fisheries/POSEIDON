@@ -26,14 +26,15 @@ import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 
 import lombok.NonNull;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 
 /**
  * Applies per-species discard mortality rates to discarded catch, using a
- * pre-indexed rate array for efficient array-based operations. The factory
- * asks the per-species reporter once at construction; later changes to
- * its inputs are not seen.
+ * pre-indexed rate array for efficient array-based operations. Refuses a
+ * species it has no rate for. The factory asks the per-species reporter once at
+ * construction; later changes to its inputs are not seen.
  */
 public class IndexedDiscardMortality implements DiscardMortality {
 
@@ -55,6 +56,14 @@ public class IndexedDiscardMortality implements DiscardMortality {
     final Bucket discards,
     final ExtendedFishingAction action
   ) {
-    return SpeciesSpecificRateBuckets.applyRates(discards, mortalityRates);
+    final SpeciesIndex rateIndex = mortalityRates.getSpeciesIndex();
+    discards.forEachBiomassInKg((species, _) -> {
+      if (rateIndex.indexOf(species) == -1) {
+        throw new IllegalArgumentException(
+          "No mortality rate for species %s".formatted(species)
+        );
+      }
+    });
+    return discards.takePortion(mortalityRates);
   }
 }

@@ -25,13 +25,12 @@ package uk.ac.ox.poseidon.biology.buckets;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
 
 final class BiomassBucketIndexedTest {
 
@@ -41,98 +40,52 @@ final class BiomassBucketIndexedTest {
   private final SpeciesIndex speciesIndex = SpeciesIndex.of(a, b, c);
 
   @Test
-  void mappingWithSharedIndexUsesBiomassAndPositionAndSkipsAbsentSpecies() {
-    final BiomassBucket bucket = BiomassBucket.create(
+  void takePortionWithSharedIndexScalesPresentSpeciesAndDropsZeroResults() {
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 0, 30 },
       speciesIndex
     );
-    final List<Integer> visited = new ArrayList<>();
-
-    final Bucket mapped = bucket.mapWithIndex(bucket, (value, index) -> {
-      visited.add(index);
-      return value + index;
-    });
-
-    assertThat(visited).containsExactly(0, 2);
-    assertThat(mapped.getKg(a)).isEqualTo(10);
-    assertThat(mapped.getKg(b)).isZero();
-    assertThat(mapped.getKg(c)).isEqualTo(32);
-    assertThat(mapped.getSpecies()).containsExactlyInAnyOrder(a, c);
-  }
-
-  @Test
-  void mappingWithSharedIndexDropsNaNAndZeroButKeepsPositiveResults() {
-    final BiomassBucket bucket = BiomassBucket.create(
-      new double[] { 10, 20, 30 },
-      speciesIndex
-    );
-    final double[] results = { Double.NaN, 0, 7 };
-
-    final Bucket mapped = bucket.mapWithIndex(
-      bucket,
-      (value, index) -> results[index]
-    );
-
-    assertThat(mapped.getSpecies()).containsExactly(c);
-    assertThat(mapped.getKg(a)).isZero();
-    assertThat(mapped.getKg(b)).isZero();
-    assertThat(mapped.getKg(c)).isEqualTo(7);
-  }
-
-  @Test
-  void mappingWithSharedIndexReturnsEmptyWhenAllResultsAreAbsent() {
-    final BiomassBucket bucket = BiomassBucket.create(
-      new double[] { 10, 20, 30 },
+    final SpeciesIndexedDoubleArray proportions = SpeciesIndexedDoubleArray.of(
+      new double[] { 0.5, 0.9, 0.0 },
       speciesIndex
     );
 
-    assertThat(bucket.mapWithIndex(bucket, (value, index) -> 0)).isSameAs(
-      Bucket.empty()
-    );
-    assertThat(
-      bucket.mapWithIndex(bucket, (value, index) -> Double.NaN)
-    ).isSameAs(Bucket.empty());
-  }
+    final Bucket portion = bucket.takePortion(proportions);
 
-  @Test
-  void mappingWithSharedIndexRejectsNegativeResults() {
-    final BiomassBucket bucket = BiomassBucket.create(
-      new double[] { 10, 20, 30 },
+    assertThat(portion.getSpecies()).containsExactly(a);
+    assertThat(portion.getKg(a)).isEqualTo(5);
+    assertThat(portion.getKg(b)).isZero();
+    assertThat(portion.getKg(c)).isZero();
+    assertThat(((BiomassBucket) portion).getSpeciesIndex()).isSameAs(
       speciesIndex
-    );
-
-    assertThatIllegalArgumentException().isThrownBy(() ->
-      bucket.mapWithIndex(bucket, (value, index) -> -2)
     );
   }
 
   @Test
-  void mappingWithDifferentIndexUsesOtherPositionsAndDropsMissingSpecies() {
-    final BiomassBucket bucket = BiomassBucket.create(
+  void takePortionWithDifferentIndexOmitsMissingSpeciesAndKeepsBucketIndex() {
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 20, 30 },
       speciesIndex
     );
-    final BiomassBucket other = BiomassBucket.create(
-      new double[] { 1, 1 },
+    final SpeciesIndexedDoubleArray proportions = SpeciesIndexedDoubleArray.of(
+      new double[] { 0.5, 0.1 },
       SpeciesIndex.of(b, c)
     );
-    final List<Integer> visited = new ArrayList<>();
 
-    final Bucket mapped = bucket.mapWithIndex(other, (value, index) -> {
-      visited.add(index);
-      return value + index;
-    });
+    final Bucket portion = bucket.takePortion(proportions);
 
-    assertThat(visited).containsExactly(0, 1);
-    assertThat(mapped.getSpecies()).containsExactlyInAnyOrder(b, c);
-    assertThat(mapped.getKg(a)).isZero();
-    assertThat(mapped.getKg(b)).isEqualTo(20);
-    assertThat(mapped.getKg(c)).isEqualTo(31);
+    assertThat(portion.getSpecies()).containsExactly(b, c);
+    assertThat(portion.getKg(a)).isZero();
+    assertThat(portion.getKg(b)).isEqualTo(10);
+    assertThat(portion.getKg(c)).isEqualTo(3);
+    assertThat(((BiomassBucket) portion).getSpeciesIndex()).isSameAs(
+      speciesIndex
+    );
   }
 
   @Test
   void iterationWithSharedIndexVisitsOnlyPresentSpecies() {
-    final BiomassBucket bucket = BiomassBucket.create(
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 0, 30 },
       speciesIndex
     );
@@ -140,7 +93,7 @@ final class BiomassBucketIndexedTest {
     final Map<Species, Double> missing = new HashMap<>();
 
     bucket.forEachWithIndex(
-      bucket,
+      speciesIndex,
       (value, index) -> visited.put(index, value),
       missing::put
     );
@@ -151,37 +104,22 @@ final class BiomassBucketIndexedTest {
 
   @Test
   void iterationWithDifferentIndexReportsMissingSpeciesAndUsesOtherPositions() {
-    final BiomassBucket bucket = BiomassBucket.create(
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 20, 30 },
       speciesIndex
     );
-    final BiomassBucket other = BiomassBucket.create(
-      new double[] { 1, 1 },
-      SpeciesIndex.of(b, c)
-    );
+    final SpeciesIndex otherIndex = SpeciesIndex.of(b, c);
     final Map<Integer, Double> visited = new HashMap<>();
     final Map<Species, Double> missing = new HashMap<>();
 
     bucket.forEachWithIndex(
-      other,
+      otherIndex,
       (value, index) -> visited.put(index, value),
       missing::put
     );
 
     assertThat(visited).containsOnly(Map.entry(0, 20.0), Map.entry(1, 30.0));
     assertThat(missing).containsOnly(Map.entry(a, 10.0));
-  }
-
-  @Test
-  void indexedAccessReturnsStoredBiomassIncludingAbsentSlots() {
-    final BiomassBucket bucket = BiomassBucket.create(
-      new double[] { 10, 0, 30 },
-      speciesIndex
-    );
-
-    assertThat(bucket.getDouble(0)).isEqualTo(10);
-    assertThat(bucket.getDouble(1)).isZero();
-    assertThat(bucket.getDouble(c)).isEqualTo(30);
   }
 
   @Test
@@ -196,11 +134,11 @@ final class BiomassBucketIndexedTest {
 
   @Test
   void subtractionOnASharedIndexKeepsRemaindersAndDropsExhaustedSpecies() {
-    final BiomassBucket bucket = BiomassBucket.create(
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 20, 0 },
       speciesIndex
     );
-    final BiomassBucket removed = BiomassBucket.create(
+    final Bucket removed = BiomassBucket.create(
       new double[] { 3, 20, 0 },
       speciesIndex
     );
@@ -215,7 +153,7 @@ final class BiomassBucketIndexedTest {
 
   @Test
   void subtractingAllBiomassOnASharedIndexReturnsTheEmptyBucket() {
-    final BiomassBucket bucket = BiomassBucket.create(
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 20, 0 },
       speciesIndex
     );
@@ -225,7 +163,7 @@ final class BiomassBucketIndexedTest {
 
   @Test
   void subtractionRejectsSpeciesOutsideTheIndex() {
-    final BiomassBucket bucket = BiomassBucket.create(
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 20, 0 },
       speciesIndex
     );
@@ -234,35 +172,39 @@ final class BiomassBucketIndexedTest {
 
     assertThatIllegalArgumentException()
       .isThrownBy(() -> bucket.subtract(bucketToSubtract))
-      .withMessageContaining(unindexedSpecies.toString());
+      .withMessageContaining(unindexedSpecies.toString())
+      .withMessageContaining("1.0");
   }
 
   @Test
   void subtractionRejectsSpeciesInIndexWithZeroBiomassOnSharedIndex() {
-    final BiomassBucket bucket = BiomassBucket.create(
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 20, 0 },
       speciesIndex
     );
-    final BiomassBucket bucketToSubtract = BiomassBucket.create(
+    final Bucket bucketToSubtract = BiomassBucket.create(
       new double[] { 0, 0, 5 },
       speciesIndex
     );
 
     assertThatIllegalArgumentException()
       .isThrownBy(() -> bucket.subtract(bucketToSubtract))
-      .withMessageContaining(c.toString());
+      .withMessageContaining(c.toString())
+      .withMessageContaining("5.0");
   }
 
   @Test
   void subtractionRejectsOverdrawingContentFromAnotherBucketRepresentation() {
-    final BiomassBucket bucket = BiomassBucket.create(
+    final Bucket bucket = BiomassBucket.create(
       new double[] { 10, 20, 0 },
       speciesIndex
     );
     final Bucket removed = Bucket.of(a, 11);
 
-    assertThatIllegalArgumentException().isThrownBy(() ->
-      bucket.subtract(removed)
-    );
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.subtract(removed))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("10.0")
+      .withMessageContaining("11.0");
   }
 }

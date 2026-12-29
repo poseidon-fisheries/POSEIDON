@@ -32,11 +32,14 @@ import static org.assertj.core.data.Offset.offset;
 
 import dev.hegel.HegelTest;
 import dev.hegel.TestCase;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
 
 final class BucketPropertyTest {
 
@@ -55,7 +58,6 @@ final class BucketPropertyTest {
   );
   private static final List<BucketRepresentation> NON_EMPTY_REPRESENTATIONS =
     List.of(
-      BucketRepresentation.SINGLE_SPECIES,
       BucketRepresentation.BIOMASS_OWN_INDEX,
       BucketRepresentation.BIOMASS_SHARED_INDEX,
       BucketRepresentation.CONTENT
@@ -68,7 +70,6 @@ final class BucketPropertyTest {
 
   private enum BucketRepresentation {
     EMPTY,
-    SINGLE_SPECIES,
     BIOMASS_OWN_INDEX,
     BIOMASS_SHARED_INDEX,
     CONTENT
@@ -80,13 +81,6 @@ final class BucketPropertyTest {
   ) {
     return switch (representation) {
       case EMPTY -> EmptyBucket.INSTANCE;
-      case SINGLE_SPECIES -> {
-        final Map.Entry<Species, Double> entry = positiveBiomassesInKg
-          .entrySet()
-          .iterator()
-          .next();
-        yield new SingleSpeciesBiomassBucket(entry.getKey(), entry.getValue());
-      }
       case BIOMASS_OWN_INDEX -> BiomassBucket.ofBiomassMap(
         positiveBiomassesInKg
       );
@@ -104,11 +98,10 @@ final class BucketPropertyTest {
 
   private static Map<Species, Double> drawPositiveBiomassesInKg(
     final TestCase testCase,
-    final List<Species> candidateSpecies,
     final String labelPrefix
   ) {
     final Map<Species, Double> positiveBiomassesInKg = new LinkedHashMap<>();
-    for (final Species species : candidateSpecies) {
+    for (final Species species : SPECIES) {
       final double biomassInKg = testCase.draw(
         oneOf(just(0.0), doubles().min(0.0).max(MAX_BIOMASS_IN_KG)),
         labelPrefix + "." + species
@@ -129,28 +122,10 @@ final class BucketPropertyTest {
       sampledFrom(ALL_REPRESENTATIONS),
       representationLabel
     );
-    final Map<Species, Double> positiveBiomassesInKg = switch (representation) {
-      case EMPTY -> Map.of();
-      case SINGLE_SPECIES -> {
-        final Species species = testCase.draw(
-          sampledFrom(SPECIES),
-          biomassLabelPrefix + ".species"
-        );
-        final double biomassInKg = testCase.draw(
-          doubles().min(Double.MIN_VALUE).max(MAX_BIOMASS_IN_KG),
-          biomassLabelPrefix + "." + species
-        );
-        yield Map.of(species, biomassInKg);
-      }
-      case
-        BIOMASS_OWN_INDEX,
-        BIOMASS_SHARED_INDEX,
-        CONTENT -> drawPositiveBiomassesInKg(
-        testCase,
-        SPECIES,
-        biomassLabelPrefix
-      );
-    };
+    final Map<Species, Double> positiveBiomassesInKg =
+      representation == BucketRepresentation.EMPTY
+        ? Map.of()
+        : drawPositiveBiomassesInKg(testCase, biomassLabelPrefix);
     return buildBucket(positiveBiomassesInKg, representation);
   }
 
@@ -162,12 +137,7 @@ final class BucketPropertyTest {
     final Map<Species, Double> originalBiomassesInKg,
     final Map<Species, Double> removalBiomassesInKg
   ) {
-    final boolean originalAllowsOthers =
-      originalRepresentation != BucketRepresentation.EMPTY &&
-      originalRepresentation != BucketRepresentation.SINGLE_SPECIES;
-    final boolean removalAllowsOthers =
-      removalRepresentation != BucketRepresentation.SINGLE_SPECIES;
-    if (originalAllowsOthers) {
+    if (originalRepresentation != BucketRepresentation.EMPTY) {
       for (final Species species : SPECIES) {
         if (!species.equals(targetSpecies)) {
           final double originalBiomassInKg = testCase.draw(
@@ -176,14 +146,12 @@ final class BucketPropertyTest {
           );
           if (originalBiomassInKg > 0.0) {
             originalBiomassesInKg.put(species, originalBiomassInKg);
-            if (removalAllowsOthers) {
-              final double removalBiomassInKg = testCase.draw(
-                oneOf(just(0.0), doubles().min(0.0).max(originalBiomassInKg)),
-                "removal." + species
-              );
-              if (removalBiomassInKg > 0.0) {
-                removalBiomassesInKg.put(species, removalBiomassInKg);
-              }
+            final double removalBiomassInKg = testCase.draw(
+              oneOf(just(0.0), doubles().min(0.0).max(originalBiomassInKg)),
+              "removal." + species
+            );
+            if (removalBiomassInKg > 0.0) {
+              removalBiomassesInKg.put(species, removalBiomassInKg);
             }
           }
         }
@@ -191,31 +159,198 @@ final class BucketPropertyTest {
     }
   }
 
-  private static void checkAddThenSubtractLeavesOriginalContents(
-    final Bucket originalBucket,
-    final Bucket addedBucket
-  ) {
-    final Bucket restoredBucket = originalBucket
-      .add(addedBucket)
-      .subtract(addedBucket);
-
-    for (final Species species : SPECIES) {
-      final double originalBiomassInKg = originalBucket.getKg(species);
-      final double addedBiomassInKg = addedBucket.getKg(species);
-      final double toleranceInKg =
-        RELATIVE_TOLERANCE * Math.max(originalBiomassInKg, addedBiomassInKg);
-      assertThat(restoredBucket.getKg(species))
-        .as("kg of %s after add and subtract", species)
-        .isCloseTo(originalBiomassInKg, offset(toleranceInKg));
+  private static void checkNoEmptyEntriesAndEmptyIdentity(final Bucket bucket) {
+    if (bucket.isEmpty()) {
+      assertThat(bucket).isSameAs(Bucket.empty());
+    } else {
+      assertThat(bucket.getContentBySpecies()).isNotEmpty();
+      bucket
+        .getContentBySpecies()
+        .forEach((species, content) ->
+          assertThat(content.asKg())
+            .as("weight of listed species %s", species)
+            .isPositive()
+        );
     }
   }
 
-  private static void checkSubtractRefused(
-    final Bucket bucket,
-    final Bucket disallowedRemovalBucket
+  private static void checkReadingsMatch(
+    final Bucket biomassBucket,
+    final Bucket contentBucket
   ) {
-    assertThatIllegalArgumentException().isThrownBy(() ->
-      bucket.subtract(disallowedRemovalBucket)
+    checkNoEmptyEntriesAndEmptyIdentity(biomassBucket);
+    checkNoEmptyEntriesAndEmptyIdentity(contentBucket);
+    assertThat(biomassBucket).isEqualTo(contentBucket);
+    assertThat(biomassBucket.hashCode()).isEqualTo(contentBucket.hashCode());
+    assertThat(biomassBucket.isEmpty()).isEqualTo(contentBucket.isEmpty());
+    assertThat(biomassBucket.getTotalBiomassInKg()).isEqualTo(
+      contentBucket.getTotalBiomassInKg()
+    );
+    assertThat(biomassBucket.getTotalBiomass()).isEqualTo(
+      contentBucket.getTotalBiomass()
+    );
+    assertThat(biomassBucket.getSpecies()).containsExactlyElementsOf(
+      contentBucket.getSpecies()
+    );
+    assertThat(
+      biomassBucket.getContentBySpecies().entrySet()
+    ).containsExactlyElementsOf(contentBucket.getContentBySpecies().entrySet());
+    for (final Species species : SPECIES) {
+      assertThat(biomassBucket.getContent(species)).isEqualTo(
+        contentBucket.getContent(species)
+      );
+      assertThat(biomassBucket.getKg(species)).isEqualTo(
+        contentBucket.getKg(species)
+      );
+    }
+
+    final List<Species> fastOrder = new ArrayList<>();
+    final List<Species> generalOrder = new ArrayList<>();
+    biomassBucket.forEach((species, _) -> fastOrder.add(species));
+    contentBucket.forEach((species, _) -> generalOrder.add(species));
+    assertThat(fastOrder).containsExactlyElementsOf(generalOrder);
+
+    final List<Species> fastKgOrder = new ArrayList<>();
+    final List<Species> generalKgOrder = new ArrayList<>();
+    biomassBucket.forEachBiomassInKg((species, _) -> fastKgOrder.add(species));
+    contentBucket.forEachBiomassInKg((species, _) ->
+      generalKgOrder.add(species)
+    );
+    assertThat(fastKgOrder).containsExactlyElementsOf(generalKgOrder);
+
+    final List<String> fastIndexed = new ArrayList<>();
+    final List<String> generalIndexed = new ArrayList<>();
+    biomassBucket.forEachWithIndex(
+      SHARED_SPECIES_INDEX,
+      (kg, i) -> fastIndexed.add(i + ":" + kg),
+      (s, kg) -> fastIndexed.add("missing:" + s + ":" + kg)
+    );
+    contentBucket.forEachWithIndex(
+      SHARED_SPECIES_INDEX,
+      (kg, i) -> generalIndexed.add(i + ":" + kg),
+      (s, kg) -> generalIndexed.add("missing:" + s + ":" + kg)
+    );
+    assertThat(fastIndexed).containsExactlyElementsOf(generalIndexed);
+  }
+
+  private static void checkSameResultOrSameRefusal(
+    final Supplier<Bucket> fastOperation,
+    final Supplier<Bucket> generalOperation
+  ) {
+    Bucket fastResult = null;
+    IllegalArgumentException fastException = null;
+    try {
+      fastResult = fastOperation.get();
+    } catch (final IllegalArgumentException e) {
+      fastException = e;
+    }
+
+    Bucket generalResult = null;
+    IllegalArgumentException generalException = null;
+    try {
+      generalResult = generalOperation.get();
+    } catch (final IllegalArgumentException e) {
+      generalException = e;
+    }
+
+    if (fastException != null || generalException != null) {
+      assertThat(fastException).isNotNull();
+      assertThat(generalException).isNotNull();
+      assertThat(fastException.getMessage()).isEqualTo(
+        generalException.getMessage()
+      );
+    } else {
+      checkNoEmptyEntriesAndEmptyIdentity(fastResult);
+      checkNoEmptyEntriesAndEmptyIdentity(generalResult);
+      assertThat(fastResult).isEqualTo(generalResult);
+    }
+  }
+
+  @HegelTest
+  void fastAndGeneralFormsAgreeOnAllOperationsAndReadings(
+    final TestCase testCase
+  ) {
+    final Map<Species, Double> firstBiomasses = drawPositiveBiomassesInKg(
+      testCase,
+      "first"
+    );
+    final Map<Species, Double> secondBiomasses = drawPositiveBiomassesInKg(
+      testCase,
+      "second"
+    );
+    final Bucket fastFirst = buildBucket(
+      firstBiomasses,
+      BucketRepresentation.BIOMASS_SHARED_INDEX
+    );
+    final Bucket generalFirst = buildBucket(
+      firstBiomasses,
+      BucketRepresentation.CONTENT
+    );
+    final Bucket fastSecond = buildBucket(
+      secondBiomasses,
+      BucketRepresentation.BIOMASS_SHARED_INDEX
+    );
+    final Bucket generalSecond = buildBucket(
+      secondBiomasses,
+      BucketRepresentation.CONTENT
+    );
+
+    checkReadingsMatch(fastFirst, generalFirst);
+    checkReadingsMatch(fastSecond, generalSecond);
+
+    checkSameResultOrSameRefusal(
+      () -> fastFirst.add(fastSecond),
+      () -> generalFirst.add(generalSecond)
+    );
+    checkSameResultOrSameRefusal(
+      () -> fastFirst.subtract(fastSecond),
+      () -> generalFirst.subtract(generalSecond)
+    );
+
+    final double proportion = testCase.draw(
+      oneOf(just(0.0), just(1.0), doubles().min(0.0).max(1.0)),
+      "proportion"
+    );
+    checkSameResultOrSameRefusal(
+      () -> fastFirst.takePortion(proportion),
+      () -> generalFirst.takePortion(proportion)
+    );
+    checkSameResultOrSameRefusal(
+      () -> fastFirst.averageWith(fastSecond, proportion),
+      () -> generalFirst.averageWith(generalSecond, proportion)
+    );
+
+    final double[] proportionValues = new double[SPECIES.size()];
+    for (int i = 0; i < SPECIES.size(); i++) {
+      proportionValues[i] = testCase.draw(
+        oneOf(just(0.0), just(1.0), doubles().min(0.0).max(1.0)),
+        "proportions." + SPECIES.get(i)
+      );
+    }
+    final SpeciesIndexedDoubleArray sharedProportions =
+      SpeciesIndexedDoubleArray.of(proportionValues, SHARED_SPECIES_INDEX);
+    checkSameResultOrSameRefusal(
+      () -> fastFirst.takePortion(sharedProportions),
+      () -> generalFirst.takePortion(sharedProportions)
+    );
+
+    final SpeciesIndexedDoubleArray subsetProportions =
+      SpeciesIndexedDoubleArray.of(
+        new double[] { proportionValues[0], proportionValues[2] },
+        SpeciesIndex.of(A, B_JUVENILE)
+      );
+    checkSameResultOrSameRefusal(
+      () -> fastFirst.takePortion(subsetProportions),
+      () -> generalFirst.takePortion(subsetProportions)
+    );
+
+    final double thresholdInKg = testCase.draw(
+      doubles().min(0.0).max(MAX_BIOMASS_IN_KG),
+      "thresholdInKg"
+    );
+    checkSameResultOrSameRefusal(
+      () -> fastFirst.filter((_, content) -> content.asKg() >= thresholdInKg),
+      () -> generalFirst.filter((_, content) -> content.asKg() >= thresholdInKg)
     );
   }
 
@@ -234,7 +369,20 @@ final class BucketPropertyTest {
       "added"
     );
 
-    checkAddThenSubtractLeavesOriginalContents(originalBucket, addedBucket);
+    final Bucket restoredBucket = originalBucket
+      .add(addedBucket)
+      .subtract(addedBucket);
+
+    checkNoEmptyEntriesAndEmptyIdentity(restoredBucket);
+    for (final Species species : SPECIES) {
+      final double originalBiomassInKg = originalBucket.getKg(species);
+      final double addedBiomassInKg = addedBucket.getKg(species);
+      final double toleranceInKg =
+        RELATIVE_TOLERANCE * Math.max(originalBiomassInKg, addedBiomassInKg);
+      assertThat(restoredBucket.getKg(species))
+        .as("kg of %s after add and subtract", species)
+        .isCloseTo(originalBiomassInKg, offset(toleranceInKg));
+    }
   }
 
   @HegelTest
@@ -260,38 +408,14 @@ final class BucketPropertyTest {
       "removal." + absentSpecies
     );
     removalBiomassesInKg.put(absentSpecies, absentSpeciesRemovalBiomassInKg);
-    if (originalRepresentation == BucketRepresentation.SINGLE_SPECIES) {
-      final List<Species> otherSpecies = SPECIES.stream()
-        .filter(species -> !species.equals(absentSpecies))
-        .toList();
-      final Species heldSpecies = testCase.draw(
-        sampledFrom(otherSpecies),
-        "original.species"
-      );
-      final double heldBiomassInKg = testCase.draw(
-        doubles().min(Double.MIN_VALUE).max(MAX_BIOMASS_IN_KG),
-        "original." + heldSpecies
-      );
-      originalBiomassesInKg.put(heldSpecies, heldBiomassInKg);
-      if (removalRepresentation != BucketRepresentation.SINGLE_SPECIES) {
-        final double removalBiomassInKg = testCase.draw(
-          oneOf(just(0.0), doubles().min(0.0).max(heldBiomassInKg)),
-          "removal." + heldSpecies
-        );
-        if (removalBiomassInKg > 0.0) {
-          removalBiomassesInKg.put(heldSpecies, removalBiomassInKg);
-        }
-      }
-    } else {
-      drawOtherSpeciesBiomasses(
-        testCase,
-        absentSpecies,
-        originalRepresentation,
-        removalRepresentation,
-        originalBiomassesInKg,
-        removalBiomassesInKg
-      );
-    }
+    drawOtherSpeciesBiomasses(
+      testCase,
+      absentSpecies,
+      originalRepresentation,
+      removalRepresentation,
+      originalBiomassesInKg,
+      removalBiomassesInKg
+    );
     final Bucket originalBucket = buildBucket(
       originalBiomassesInKg,
       originalRepresentation
@@ -301,7 +425,9 @@ final class BucketPropertyTest {
       removalRepresentation
     );
 
-    checkSubtractRefused(originalBucket, removalBucket);
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      originalBucket.subtract(removalBucket)
+    );
   }
 
   @HegelTest
@@ -351,6 +477,8 @@ final class BucketPropertyTest {
       removalRepresentation
     );
 
-    checkSubtractRefused(originalBucket, removalBucket);
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      originalBucket.subtract(removalBucket)
+    );
   }
 }

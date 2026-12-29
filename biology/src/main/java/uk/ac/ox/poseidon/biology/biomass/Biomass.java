@@ -22,9 +22,9 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static tech.units.indriya.unit.Units.KILOGRAM;
-import static uk.ac.ox.poseidon.core.utils.Preconditions.checkNonNegative;
-import static uk.ac.ox.poseidon.core.utils.Preconditions.checkPositive;
+import static uk.ac.ox.poseidon.core.utils.Preconditions.checkUnitRange;
 
 import javax.measure.Quantity;
 import javax.measure.Unit;
@@ -34,23 +34,34 @@ import tech.units.indriya.quantity.Quantities;
 import uk.ac.ox.poseidon.biology.Content;
 
 /**
- * A single quantity of fish mass, immutable and always non-negative. The
- * canonical, concrete {@link Content} implementation — every other
- * {@code Content} method reduces to one of these.
+ * A single quantity of fish mass, immutable, finite and always non-negative.
  */
 @EqualsAndHashCode
 public class Biomass implements Content {
 
   public static final Biomass ZERO = new Biomass(0);
 
+  private static double checkFiniteNonNegative(
+    final double value,
+    final String name
+  ) {
+    checkArgument(
+      Double.isFinite(value) && value >= 0,
+      "%s must be finite and non-negative but was %s",
+      name,
+      value
+    );
+    return value;
+  }
+
   // Biomass stored internally in kilograms
   private final double biomassInKg;
 
   /**
-   * @param biomassInKg the mass, in kilograms; must be non-negative
+   * @param biomassInKg the mass, in kilograms; must be finite and non-negative
    */
   public Biomass(final double biomassInKg) {
-    this.biomassInKg = checkNonNegative(biomassInKg, "Biomass");
+    this.biomassInKg = checkFiniteNonNegative(biomassInKg, "Biomass");
   }
 
   /**
@@ -77,6 +88,19 @@ public class Biomass implements Content {
     return this.asQuantity().to(biomassUnit).getValue().doubleValue();
   }
 
+  @Override
+  public Biomass add(final Content content) {
+    if (!(content instanceof final Biomass otherBiomass)) {
+      throw new IllegalArgumentException(
+        "Cannot add %s to %s".formatted(
+          content.getClass().getSimpleName(),
+          getClass().getSimpleName()
+        )
+      );
+    }
+    return add(otherBiomass);
+  }
+
   /**
    * @return the sum of this and {@code content}
    */
@@ -84,32 +108,46 @@ public class Biomass implements Content {
     return new Biomass(this.biomassInKg + content.biomassInKg);
   }
 
+  @Override
+  public Biomass subtract(final Content content) {
+    if (!(content instanceof final Biomass otherBiomass)) {
+      throw new IllegalArgumentException(
+        "Cannot subtract %s from %s".formatted(
+          content.getClass().getSimpleName(),
+          getClass().getSimpleName()
+        )
+      );
+    }
+    return subtract(otherBiomass);
+  }
+
   /**
-   * @param content the amount to subtract; must not exceed this biomass, or the
-   *                resulting negative mass is rejected by the constructor
+   * @param content the amount to subtract; must not exceed this biomass
    * @return this minus {@code content}
    */
   public Biomass subtract(final Biomass content) {
-    return new Biomass(this.biomassInKg - content.biomassInKg);
+    final double remainingBiomassInKg = this.biomassInKg - content.biomassInKg;
+    if (remainingBiomassInKg < 0) {
+      throw new IllegalArgumentException(
+        "Cannot subtract %s kg from %s kg held".formatted(
+          content.biomassInKg,
+          this.biomassInKg
+        )
+      );
+    }
+    return new Biomass(remainingBiomassInKg);
   }
 
-  /**
-   * @param value the non-negative factor to scale by
-   */
   @Override
-  public Biomass multiply(final double value) {
-    checkNonNegative(value, "Amount by which to multiply biomass");
-    return new Biomass(this.biomassInKg * value);
+  public Biomass takePortion(final double proportion) {
+    checkUnitRange(proportion, "proportion");
+    return new Biomass(this.biomassInKg * proportion);
   }
 
-  /**
-   * @param value the strictly positive divisor; {@code 0} is rejected rather
-   *              than silently producing an infinite biomass
-   */
   @Override
-  public Biomass divide(final double value) {
-    checkPositive(value, "Amount by which to divide biomass");
-    return new Biomass(this.biomassInKg / value);
+  public Biomass multiply(final double factor) {
+    checkFiniteNonNegative(factor, "factor");
+    return new Biomass(this.biomassInKg * factor);
   }
 
   public boolean isEmpty() {

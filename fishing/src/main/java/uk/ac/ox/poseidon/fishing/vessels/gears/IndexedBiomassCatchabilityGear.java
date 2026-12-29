@@ -85,21 +85,20 @@ public class IndexedBiomassCatchabilityGear implements Gear {
   }
 
   /**
-   * @return each species' {@link #proportions} entry times its available
-   *         biomass in {@code fisheable}, zeroed out per species below
-   *         {@link #minimumCatchThresholdInKg}, removed from {@code fisheable}
-   *         in the process
+   * Takes each species' {@link #proportions} fraction of its available fish in
+   * {@code fisheable}, keeps only species whose catch weighs at least
+   * {@link #minimumCatchThresholdInKg}, and extracts that catch from
+   * {@code fisheable}. A species without a proportion in {@link #proportions}
+   * isn't caught.
+   *
+   * @return the fish extracted from {@code fisheable}
    */
   @Override
   public Bucket fish(final Fisheable fisheable) {
-    final Bucket availableFish = fisheable.availableFish();
-    final Bucket fishToCatch = availableFish.mapWithIndex(
-      proportions,
-      (biomass, i) -> {
-        final double v = proportions.getDouble(i) * biomass;
-        return v >= minimumCatchThresholdInKg ? v : 0;
-      }
-    );
+    final Bucket fishToCatch = fisheable
+      .availableFish()
+      .takePortion(proportions)
+      .filter((_, content) -> content.asKg() >= minimumCatchThresholdInKg);
     return fisheable.extract(fishToCatch);
   }
 }

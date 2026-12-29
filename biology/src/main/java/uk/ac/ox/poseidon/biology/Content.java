@@ -43,26 +43,43 @@ import uk.ac.ox.poseidon.biology.biomass.Biomass;
  * every piece of surrounding machinery had to be written twice.
  */
 public interface Content {
-  /** @return this content plus {@code content}, as a {@link Biomass} */
-  default Content add(final Content content) {
-    return this.asBiomass().add(content.asBiomass());
-  }
+  /**
+   * @return this content plus {@code content}
+   * @throws IllegalArgumentException if {@code content} is a different kind of
+   *                                  content
+   */
+  Content add(Content content);
 
-  /** @return this content minus {@code content}, as a {@link Biomass} */
-  default Content subtract(final Content content) {
-    return this.asBiomass().subtract(content.asBiomass());
-  }
+  /**
+   * @return this content minus {@code content}
+   * @throws IllegalArgumentException if {@code content} is a different kind of
+   *                                  content, or cannot be subtracted from this
+   *                                  content
+   */
+  Content subtract(Content content);
 
   /** @return this content's mass, in {@code biomassUnit} */
   default double as(final Unit<Mass> biomassUnit) {
     return this.asBiomass().as(biomassUnit);
   }
 
-  /** @return this content scaled by {@code value} */
-  Biomass multiply(double value);
+  /**
+   * @param proportion the fraction to take, in {@code [0, 1]}
+   * @return that portion of this content, in the same kind of content
+   * @throws IllegalArgumentException if {@code proportion} is outside
+   *                                  {@code [0, 1]}, including {@code NaN}
+   */
+  Content takePortion(double proportion);
 
-  /** @return this content divided by {@code value} */
-  Biomass divide(double value);
+  /**
+   * @param factor the finite, non-negative factor to scale by
+   * @return this content scaled by {@code factor}, in a kind that can hold the
+   *         exact result for any non-negative finite factor, and the same kind
+   *         whatever the factor (even {@code 0} or {@code 1})
+   * @throws IllegalArgumentException if {@code factor} is negative, {@code NaN}
+   *                                  or infinite
+   */
+  Content multiply(double factor);
 
   /** @return whether this content has zero mass */
   boolean isEmpty();

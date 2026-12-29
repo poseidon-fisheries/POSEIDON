@@ -45,8 +45,6 @@ public class SelectedSpeciesRetention implements CatchSorting {
 
   @Override
   public Bucket keep(final Bucket catches, final double freeCapacityInKg) {
-    return catches
-      .partitionBy((species, _) -> selectedSpecies.contains(species))
-      .get(true);
+    return catches.filter((species, _) -> selectedSpecies.contains(species));
   }
 }

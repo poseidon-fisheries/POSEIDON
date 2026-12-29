@@ -22,14 +22,11 @@
 
 package uk.ac.ox.poseidon.biology.buckets;
 
-import static com.google.common.collect.ImmutableSortedMap.toImmutableSortedMap;
-import static java.util.Comparator.naturalOrder;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.common.collect.ImmutableSortedMap;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Optional;
 import lombok.Getter;
 import lombok.ToString;
 import uk.ac.ox.poseidon.biology.Content;
@@ -39,104 +36,67 @@ import uk.ac.ox.poseidon.biology.species.Species;
 /**
  * The general-purpose {@link Bucket}, holding arbitrary {@link Content} per
  * species in a map sorted by species, so that it iterates in the same order
- * however it was built, whatever the species' hash codes. Used only when the
- * content isn't all {@link Biomass}, which no scenario produces yet since
- * {@code Biomass} is currently the only {@code Content} implementation — but
- * this is the shape the whole abstraction is built for: an age- or
- * length-structured abundance is just another {@code Content}, so adding one
- * doesn't require duplicating any of the machinery that moves fish around.
- * Keep it that way when touching this package.
+ * however it was built, whatever the species' hash codes. Always holds at least
+ * one species with positive weight; uses {@link Bucket}'s general operations
+ * and readings.
  */
 @Getter
 @ToString
-final class ContentBucket implements Bucket {
+final class ContentBucket extends Bucket {
 
-  private final ImmutableSortedMap<Species, Content> map;
+  private final ImmutableSortedMap<Species, Content> contentBySpecies;
 
-  private ContentBucket(final ImmutableSortedMap<Species, Content> map) {
-    this.map = map;
-  }
-
-  @Override
-  public boolean equals(final Object obj) {
-    return Bucket.contentEquals(this, obj);
-  }
-
-  @Override
-  public int hashCode() {
-    return Bucket.contentHashCode(this);
+  private ContentBucket(
+    final ImmutableSortedMap<Species, Content> contentBySpecies
+  ) {
+    this.contentBySpecies = contentBySpecies;
   }
 
   /**
-   * @return a bucket holding {@code map}'s entries, dropping those with no
-   *         positive mass
+   * @return a bucket holding {@code contentBySpecies}'s entries with positive
+   *         weight, or {@link Bucket#empty()} if there are none
+   * @throws IllegalArgumentException if any entry's weight is {@code NaN},
+   *                                  infinite or negative
    */
-  static ContentBucket ofContentMap(final Map<Species, Content> map) {
-    return new ContentBucket(
-      map
-        .entrySet()
-        .stream()
-        .filter(e -> e.getValue() != null && e.getValue().asKg() > 0.0)
-        .collect(
-          toImmutableSortedMap(naturalOrder(), Entry::getKey, Entry::getValue)
-        )
-    );
+  static Bucket ofContentMap(final Map<Species, Content> contentBySpecies) {
+    checkNotNull(contentBySpecies, "contentBySpecies");
+    final ImmutableSortedMap.Builder<Species, Content> builder =
+      ImmutableSortedMap.naturalOrder();
+    boolean hasFish = false;
+    for (final Entry<Species, Content> entry : contentBySpecies.entrySet()) {
+      final Species species = checkNotNull(entry.getKey(), "species");
+      final Content content = checkNotNull(entry.getValue(), "content");
+      checkContentAmountInKg(species, content);
+      final double amountInKg = content.asKg();
+      if (amountInKg > 0.0) {
+        builder.put(species, content);
+        hasFish = true;
+      }
+    }
+    return hasFish ? new ContentBucket(builder.buildOrThrow()) : empty();
   }
 
   /**
-   * @return a bucket holding {@code map}'s biomasses in kilograms, dropping
-   *         non-positive entries. Exists so the shared bucket test suite can
-   *         build a {@code ContentBucket} from the same fixture as its
-   *         siblings; production code goes through {@link #ofContentMap}.
+   * @return a bucket holding {@code biomassInKgBySpecies}'s positive entries,
+   *         or {@link Bucket#empty()} if there are none. Exists so the bucket
+   *         tests can build a {@code ContentBucket} directly.
+   * @throws IllegalArgumentException if any entry is {@code NaN}, infinite or
+   *                                  negative
    */
-  static ContentBucket ofBiomassMap(final Map<Species, Double> map) {
-    return new ContentBucket(
-      map
-        .entrySet()
-        .stream()
-        .filter(e -> e.getValue() != null && e.getValue() > 0.0)
-        .collect(
-          toImmutableSortedMap(naturalOrder(), Entry::getKey, e ->
-            Biomass.ofKg(e.getValue())
-          )
-        )
-    );
-  }
-
-  @Override
-  public Optional<Content> getContent(final Species species) {
-    return Optional.ofNullable(getMap().get(species));
-  }
-
-  @Override
-  @SuppressWarnings("checkstyle:ReturnCount")
-  public Bucket add(final Bucket other) {
-    final Map<Species, Content> results = new HashMap<>(getMap());
-    for (final Entry<Species, Content> entry : other.getMap().entrySet()) {
-      results.merge(entry.getKey(), entry.getValue(), Content::add);
+  static Bucket ofBiomassMap(final Map<Species, Double> biomassInKgBySpecies) {
+    checkNotNull(biomassInKgBySpecies, "biomassInKgBySpecies");
+    final ImmutableSortedMap.Builder<Species, Content> builder =
+      ImmutableSortedMap.naturalOrder();
+    boolean hasFish = false;
+    for (final Entry<Species, Double> entry : biomassInKgBySpecies.entrySet()) {
+      final Species species = checkNotNull(entry.getKey(), "species");
+      final Double amountInKg = checkNotNull(entry.getValue(), "biomassInKg");
+      checkAmountInKg(species, amountInKg);
+      if (amountInKg > 0.0) {
+        builder.put(species, Biomass.ofKg(amountInKg));
+        hasFish = true;
+      }
     }
-    results.values().removeIf(Content::isEmpty);
-    if (results.isEmpty()) {
-      return Bucket.empty();
-    }
-    if (results.values().stream().allMatch(Biomass.class::isInstance)) {
-      return BiomassBucket.ofContentMap(results);
-    }
-    return ContentBucket.ofContentMap(results);
-  }
-
-  @Override
-  public boolean isEmpty() {
-    return getMap().isEmpty();
-  }
-
-  @Override
-  public Biomass getTotalBiomass() {
-    return getMap()
-      .values()
-      .stream()
-      .map(Content::asBiomass)
-      .reduce(Biomass::add)
-      .orElse(Biomass.ZERO);
+    return hasFish ? new ContentBucket(builder.buildOrThrow()) : empty();
   }
 }

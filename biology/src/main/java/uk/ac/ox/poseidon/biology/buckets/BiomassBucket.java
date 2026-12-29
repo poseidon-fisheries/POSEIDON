@@ -23,14 +23,13 @@
 package uk.ac.ox.poseidon.biology.buckets;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.collect.ImmutableMap.toImmutableMap;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static lombok.AccessLevel.PRIVATE;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-import java.util.*;
+import com.google.common.collect.ImmutableSortedMap;
+import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.ObjDoubleConsumer;
@@ -42,111 +41,136 @@ import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
 import uk.ac.ox.poseidon.biology.species.SpeciesIndexed;
-import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubles;
-import uk.ac.ox.poseidon.core.functions.DoubleIntToDoubleFunction;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
 import uk.ac.ox.poseidon.core.utils.DoubleIntConsumer;
-import uk.ac.ox.poseidon.core.utils.ObjDoubleToDoubleFunction;
 
 /**
- * A {@link Bucket} holding several species' {@link Biomass} as a flat
+ * A {@link Bucket} holding one or more species' {@link Biomass} as a flat
  * {@code double} array indexed by a shared {@link SpeciesIndex}, which lets it
- * add, subtract and map against another bucket on the same index without boxing
- * or map lookups. A species' slot is simply zero when absent, so a bucket's
- * index may well be wider than the species it actually holds; {@link #getMap()}
- * and {@link #getSpecies()} report only the present ones.
+ * add, subtract, average, filter and take portions without boxing or map
+ * lookups on the fast path. An absent species holds zero, so a bucket's index
+ * may be wider than the species it holds, and an instance always holds at least one species with positive biomass. {@link #getContentBySpecies()} and
+ * {@link #getSpecies()} report only the present species, in sorted order.
  */
 @ToString
 @RequiredArgsConstructor(access = PRIVATE)
-class BiomassBucket implements Bucket, SpeciesIndexedDoubles<BiomassBucket> {
+final class BiomassBucket extends Bucket implements SpeciesIndexed {
 
-  private static boolean isPresent(final double biomass) {
-    return biomass > 0;
+  private static boolean isPositive(final double biomassInKg) {
+    return biomassInKg > 0.0;
   }
 
-  private final double[] biomasses;
+  private final double[] biomassesInKg;
 
   @Getter
   private final SpeciesIndex speciesIndex;
 
-  @Override
-  public boolean equals(final Object obj) {
-    return Bucket.contentEquals(this, obj);
-  }
-
-  @Override
-  public int hashCode() {
-    return Bucket.contentHashCode(this);
-  }
-
   @Getter(lazy = true)
-  private final ImmutableMap<Species, Content> map = speciesIndex
-    .asMap()
-    .entrySet()
-    .stream()
-    .filter(entry -> isPresent(biomasses[entry.getValue()]))
-    .collect(
-      toImmutableMap(Entry::getKey, entry ->
-        Biomass.ofKg(biomasses[entry.getValue()])
-      )
-    );
+  private final ImmutableSortedMap<Species, Content> contentBySpecies =
+    buildContentBySpecies();
 
-  /**
-   * @return a bucket over a fresh index of {@code map}'s species, holding their
-   *         biomasses
-   */
-  static BiomassBucket ofContentMap(final Map<Species, Content> map) {
-    return ofBiomassMap(Maps.transformValues(map, Content::asKg));
-  }
-
-  /**
-   * @return a bucket over a fresh index of {@code map}'s species, holding their
-   *         biomasses
-   */
-  static BiomassBucket ofBiomassMap(final Map<Species, Double> map) {
-    final SpeciesIndex speciesIndex = SpeciesIndex.of(map.keySet());
-    final double[] biomasses = speciesIndex.newDoubleArray();
-    final Map<Species, Integer> speciesIndexMap = speciesIndex.asMap();
-    for (final Entry<Species, Double> entry : map.entrySet()) {
-      final int index = speciesIndexMap.get(entry.getKey());
-      biomasses[index] = entry.getValue();
+  private ImmutableSortedMap<Species, Content> buildContentBySpecies() {
+    final ImmutableSortedMap.Builder<Species, Content> builder =
+      ImmutableSortedMap.naturalOrder();
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      if (isPositive(biomassesInKg[i])) {
+        builder.put(speciesIndex.speciesAt(i), Biomass.ofKg(biomassesInKg[i]));
+      }
     }
-    return create(biomasses, speciesIndex);
+    return builder.buildOrThrow();
   }
 
   /**
-   * @param biomasses    the biomass of each species, in kilograms, indexed by
-   *                     {@code speciesIndex}; copied, and {@link Double#NaN}
-   *                     entries are stored as zero
-   * @param speciesIndex the index giving each array position's species
-   * @return a bucket over {@code speciesIndex} holding {@code biomasses}
-   * @throws IllegalArgumentException if the array's length doesn't match the
-   *                                  index's size, or any entry is negative
+   * @return a bucket over a fresh index of {@code contentBySpecies}'s species,
+   *         or {@link Bucket#empty()} if none has positive weight
    */
-  static BiomassBucket create(
-    final double[] biomasses,
+  static Bucket ofContentMap(final Map<Species, Content> contentBySpecies) {
+    checkNotNull(contentBySpecies, "contentBySpecies");
+    final Bucket bucket;
+    if (contentBySpecies.isEmpty()) {
+      bucket = empty();
+    } else {
+      final SpeciesIndex speciesIndex = SpeciesIndex.of(
+        contentBySpecies.keySet()
+      );
+      final double[] biomassesInKg = speciesIndex.newDoubleArray();
+      for (final Entry<Species, Content> entry : contentBySpecies.entrySet()) {
+        final Species species = checkNotNull(entry.getKey(), "species");
+        final Content content = checkNotNull(entry.getValue(), "content");
+        checkContentAmountInKg(species, content);
+        biomassesInKg[speciesIndex.indexOf(species)] = content.asKg();
+      }
+      bucket = createFromOwnedArray(biomassesInKg, speciesIndex);
+    }
+    return bucket;
+  }
+
+  /**
+   * @return a bucket over a fresh index of {@code biomassInKgBySpecies}'s
+   *         species, or {@link Bucket#empty()} if none has positive weight
+   */
+  static Bucket ofBiomassMap(final Map<Species, Double> biomassInKgBySpecies) {
+    checkNotNull(biomassInKgBySpecies, "biomassInKgBySpecies");
+    final Bucket bucket;
+    if (biomassInKgBySpecies.isEmpty()) {
+      bucket = empty();
+    } else {
+      final SpeciesIndex speciesIndex = SpeciesIndex.of(
+        biomassInKgBySpecies.keySet()
+      );
+      final double[] biomassesInKg = speciesIndex.newDoubleArray();
+      for (final Entry<
+        Species,
+        Double
+      > entry : biomassInKgBySpecies.entrySet()) {
+        final Species species = checkNotNull(entry.getKey(), "species");
+        final Double amountInKg = checkNotNull(entry.getValue(), "biomassInKg");
+        checkAmountInKg(species, amountInKg);
+        biomassesInKg[speciesIndex.indexOf(species)] = amountInKg;
+      }
+      bucket = createFromOwnedArray(biomassesInKg, speciesIndex);
+    }
+    return bucket;
+  }
+
+  /**
+   * @param biomassesInKg the biomass of each species, in kilograms, indexed by
+   *                      {@code speciesIndex}; copied
+   * @param speciesIndex  the index giving each array position's species
+   * @return a bucket over {@code speciesIndex} holding {@code biomassesInKg},
+   *         or {@link Bucket#empty()} if no entry is positive
+   * @throws IllegalArgumentException if the array's length doesn't match the
+   *                                  index's size, or any entry is {@code NaN},
+   *                                  infinite or negative
+   */
+  static Bucket create(
+    final double[] biomassesInKg,
     final SpeciesIndex speciesIndex
   ) {
+    checkNotNull(biomassesInKg, "biomassesInKg");
+    checkNotNull(speciesIndex, "speciesIndex");
     checkArgument(
-      biomasses.length == speciesIndex.size(),
+      biomassesInKg.length == speciesIndex.size(),
       "Biomass array length must match species index size"
     );
-    final double[] normalized = biomasses.clone();
-    for (int i = 0; i < normalized.length; i++) {
-      if (normalized[i] < 0) {
-        throw new IllegalArgumentException(
-          "Negative biomass (" +
-            normalized[i] +
-            ") at index " +
-            i +
-            " in array: " +
-            Arrays.toString(biomasses)
-        );
-      }
-      if (Double.isNaN(normalized[i])) {
-        normalized[i] = 0;
+    return createFromOwnedArray(biomassesInKg.clone(), speciesIndex);
+  }
+
+  private static Bucket createFromOwnedArray(
+    final double[] ownedBiomassesInKg,
+    final SpeciesIndex speciesIndex
+  ) {
+    boolean hasFish = false;
+    for (int i = 0; i < ownedBiomassesInKg.length; i++) {
+      final double amountInKg = ownedBiomassesInKg[i];
+      checkAmountInKg(speciesIndex.speciesAt(i), amountInKg);
+      if (isPositive(amountInKg)) {
+        hasFish = true;
       }
     }
-    return new BiomassBucket(normalized, speciesIndex);
+    return hasFish
+      ? new BiomassBucket(ownedBiomassesInKg, speciesIndex)
+      : empty();
   }
 
   @Override
@@ -154,308 +178,276 @@ class BiomassBucket implements Bucket, SpeciesIndexedDoubles<BiomassBucket> {
   public Optional<Content> getContent(final Species species) {
     final int i = speciesIndex.indexOf(species);
     if (i == -1) return Optional.empty();
-    final double biomass = biomasses[i];
-    if (!isPresent(biomass)) return Optional.empty();
-    return Optional.of(Biomass.ofKg(biomass));
+    final double biomassInKg = biomassesInKg[i];
+    if (!isPositive(biomassInKg)) return Optional.empty();
+    return Optional.of(Biomass.ofKg(biomassInKg));
   }
 
   @Override
-  public Bucket add(final Bucket other) {
-    return switch (other) {
-      case final BiomassBucket otherBucket when (
-        sameIndex(otherBucket)
-      ) -> addBiomassArrayBucket(otherBucket);
-      default -> addOtherBucket(other);
-    };
+  public double getKg(final Species species) {
+    final int i = speciesIndex.indexOf(species);
+    return i == -1 ? 0.0 : biomassesInKg[i];
   }
 
-  private Bucket addBiomassArrayBucket(final BiomassBucket other) {
-    final double[] newBiomasses = new double[biomasses.length];
-    boolean hasPresent = false;
-    for (int i = 0; i < biomasses.length; i++) {
-      newBiomasses[i] = biomasses[i] + other.biomasses[i];
-      if (isPresent(newBiomasses[i])) hasPresent = true;
-    }
-    return hasPresent
-      ? new BiomassBucket(newBiomasses, speciesIndex)
-      : Bucket.empty();
-  }
-
-  private Bucket addOtherBucket(final Bucket other) {
-    final SpeciesIndex speciesIndex = commonIndex(other);
-    final double[] newBiomasses = speciesIndex.newDoubleArray();
-    boolean hasPresent = false;
-    for (final var entry : speciesIndex.asMap().entrySet()) {
-      final var species = entry.getKey();
-      final int index = entry.getValue();
-      newBiomasses[index] = this.getKg(species) + other.getKg(species);
-      if (isPresent(newBiomasses[index])) hasPresent = true;
-    }
-    return hasPresent
-      ? new BiomassBucket(newBiomasses, speciesIndex)
-      : Bucket.empty();
-  }
-
-  @SuppressWarnings("checkstyle:ReturnCount")
-  private SpeciesIndex commonIndex(final Bucket other) {
-    if (containsAll(speciesIndex, other.getSpecies())) return speciesIndex;
+  @Override
+  Bucket addNonEmpty(final Bucket otherBucket) {
+    final Bucket result;
     if (
-      other instanceof final BiomassBucket otherBucket &&
-      containsAll(otherBucket.speciesIndex, this.getSpecies())
+      otherBucket instanceof final BiomassBucket otherBiomassBucket &&
+      sameIndex(otherBiomassBucket)
     ) {
-      return otherBucket.speciesIndex;
+      result = addWithSameIndex(otherBiomassBucket);
+    } else {
+      result = super.addNonEmpty(otherBucket);
     }
-    return SpeciesIndex.of(Sets.union(this.getSpecies(), other.getSpecies()));
+    return result;
   }
 
-  @SuppressWarnings("checkstyle:ReturnCount")
-  private static boolean containsAll(
-    final SpeciesIndex index,
-    final Set<Species> species
-  ) {
-    if (species.size() > index.size()) return false;
-    for (final Species s : species) {
-      if (index.indexOf(s) == -1) return false;
-    }
-    return true;
-  }
-
-  @Override
-  public Bucket subtract(final Bucket other) {
-    return switch (other) {
-      case final BiomassBucket otherBucket when (
-        sameIndex(otherBucket)
-      ) -> subtractBiomassArrayBucket(otherBucket);
-      default -> Bucket.super.subtract(other);
-    };
-  }
-
-  private Bucket subtractBiomassArrayBucket(final BiomassBucket other) {
-    boolean hasPresent = false;
-    final double[] newBiomasses = new double[biomasses.length];
-    for (int i = 0; i < biomasses.length; i++) {
-      final double otherBiomass = other.biomasses[i];
-      newBiomasses[i] = biomasses[i] - other.biomasses[i];
-      if (isPresent(newBiomasses[i])) hasPresent = true;
-      checkBiomassNonNegativeWhenSubtracting(newBiomasses[i], otherBiomass, i);
-    }
-    return hasPresent
-      ? new BiomassBucket(newBiomasses, speciesIndex)
-      : Bucket.empty();
-  }
-
-  private void checkBiomassNonNegativeWhenSubtracting(
-    final double newBiomass,
-    final double otherBiomass,
-    final int i
-  ) {
-    if (newBiomass < 0) throw new IllegalArgumentException(
-      "Subtracting " +
-        otherBiomass +
-        " kg from " +
-        biomasses[i] +
-        " kg for species " +
-        speciesIndex.speciesAt(i) +
-        " results in negative biomass " +
-        newBiomass
-    );
-  }
-
-  @Override
-  @SuppressWarnings("checkstyle:ReturnCount")
-  public Bucket replaceContent(
-    final Species species,
-    final Content newContent
-  ) {
-    if (newContent instanceof Biomass) {
-      final int i = speciesIndex.indexOf(species);
-      if (i != -1) {
-        final double rawValue = newContent.asKg();
-        final double newValue = Double.isNaN(rawValue) ? 0.0 : rawValue;
-        final double[] newBiomasses = biomasses.clone();
-        newBiomasses[i] = newValue;
-        if (!isPresent(newValue)) {
-          for (final double b : newBiomasses) {
-            if (isPresent(b)) return new BiomassBucket(
-              newBiomasses,
-              speciesIndex
-            );
-          }
-          return Bucket.empty();
-        }
-        return new BiomassBucket(newBiomasses, speciesIndex);
+  private Bucket addWithSameIndex(final BiomassBucket otherBiomassBucket) {
+    final double[] summedBiomassesInKg = new double[biomassesInKg.length];
+    boolean hasFish = false;
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      final double sumInKg =
+        biomassesInKg[i] + otherBiomassBucket.biomassesInKg[i];
+      if (!Double.isFinite(sumInKg) || sumInKg < 0) {
+        throw cannotAddInvalidAmount(speciesIndex.speciesAt(i), sumInKg);
+      }
+      summedBiomassesInKg[i] = sumInKg;
+      if (isPositive(sumInKg)) {
+        hasFish = true;
       }
     }
-    return Bucket.super.replaceContent(species, newContent);
+    return hasFish
+      ? new BiomassBucket(summedBiomassesInKg, speciesIndex)
+      : empty();
   }
 
-  /**
-   * @throws IllegalArgumentException if {@code mapper} returns a negative
-   *                                  biomass
-   */
   @Override
-  @SuppressWarnings("checkstyle:ReturnCount")
-  public Bucket mapBiomassValue(
-    final ObjDoubleToDoubleFunction<Species> mapper
-  ) {
-    final double[] mapped = speciesIndex.newDoubleArray();
-    boolean hasPositive = false;
-    for (int i = 0; i < speciesIndex.size(); i++) {
-      if (!isPresent(biomasses[i])) continue;
-      final double v = mapper.applyAsDouble(
-        speciesIndex.speciesAt(i),
-        biomasses[i]
-      );
-      if (Double.isNaN(v)) continue;
-      if (v < 0) {
-        throw new IllegalArgumentException(
-          "Negative biomass (" +
-            v +
-            ") from mapper for species " +
-            speciesIndex.speciesAt(i)
+  Bucket subtractNonEmpty(final Bucket otherBucket) {
+    final Bucket result;
+    if (
+      otherBucket instanceof final BiomassBucket otherBiomassBucket &&
+      sameIndex(otherBiomassBucket)
+    ) {
+      result = subtractWithSameIndex(otherBiomassBucket);
+    } else {
+      result = super.subtractNonEmpty(otherBucket);
+    }
+    return result;
+  }
+
+  private Bucket subtractWithSameIndex(final BiomassBucket otherBiomassBucket) {
+    final double[] remainingBiomassesInKg = new double[biomassesInKg.length];
+    boolean hasFish = false;
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      final double heldBiomassInKg = biomassesInKg[i];
+      final double takenBiomassInKg = otherBiomassBucket.biomassesInKg[i];
+      if (takenBiomassInKg == 0.0) {
+        remainingBiomassesInKg[i] = heldBiomassInKg;
+      } else if (heldBiomassInKg == 0.0) {
+        throw cannotSubtractAbsentSpecies(
+          speciesIndex.speciesAt(i),
+          Biomass.ofKg(takenBiomassInKg)
         );
-      }
-      mapped[i] = v;
-      if (isPresent(v)) hasPositive = true;
-    }
-    if (!hasPositive) return Bucket.empty();
-    return new BiomassBucket(mapped, speciesIndex);
-  }
-
-  /**
-   * @throws IllegalArgumentException if {@code mapper} returns a negative
-   *                                  biomass
-   */
-  @Override
-  @SuppressWarnings("checkstyle:ReturnCount")
-  public Bucket mapWithIndex(
-    final SpeciesIndexed other,
-    final DoubleIntToDoubleFunction mapper
-  ) {
-    if (!sameIndex(other)) return Bucket.super.mapWithIndex(other, mapper);
-    final double[] mapped = speciesIndex.newDoubleArray();
-    boolean hasPositive = false;
-    for (int i = 0; i < speciesIndex.size(); i++) {
-      if (!isPresent(biomasses[i])) continue;
-      final double v = mapper.applyAsDouble(biomasses[i], i);
-      if (Double.isNaN(v)) continue;
-      if (v < 0) {
-        throw new IllegalArgumentException(
-          "Negative biomass (" +
-            v +
-            ") from mapper for species " +
-            speciesIndex.speciesAt(i)
+      } else if (takenBiomassInKg > heldBiomassInKg) {
+        throw cannotSubtractMoreThanHeld(
+          speciesIndex.speciesAt(i),
+          heldBiomassInKg,
+          takenBiomassInKg
         );
-      }
-      mapped[i] = v;
-      if (isPresent(v)) hasPositive = true;
-    }
-    if (!hasPositive) return Bucket.empty();
-    return new BiomassBucket(mapped, speciesIndex);
-  }
-
-  @Override
-  public Map<Boolean, Bucket> partitionBy(
-    final BiPredicate<Species, Content> predicate
-  ) {
-    final double[] t = speciesIndex.newDoubleArray();
-    final double[] f = speciesIndex.newDoubleArray();
-    boolean hasTrue = false;
-    boolean hasFalse = false;
-    for (int i = 0; i < speciesIndex.size(); i++) {
-      if (!isPresent(biomasses[i])) continue;
-      final boolean b = predicate.test(
-        speciesIndex.speciesAt(i),
-        Biomass.ofKg(biomasses[i])
-      );
-      if (b) {
-        t[i] = biomasses[i];
-        hasTrue = true;
       } else {
-        f[i] = biomasses[i];
-        hasFalse = true;
+        final double remainingBiomassInKg = heldBiomassInKg - takenBiomassInKg;
+        checkAmountInKg(speciesIndex.speciesAt(i), remainingBiomassInKg);
+        remainingBiomassesInKg[i] = remainingBiomassInKg;
+      }
+      if (isPositive(remainingBiomassesInKg[i])) {
+        hasFish = true;
       }
     }
-    return Map.of(
-      true,
-      hasTrue ? BiomassBucket.create(t, speciesIndex) : Bucket.empty(),
-      false,
-      hasFalse ? BiomassBucket.create(f, speciesIndex) : Bucket.empty()
-    );
+    return hasFish
+      ? new BiomassBucket(remainingBiomassesInKg, speciesIndex)
+      : empty();
+  }
+
+  @Override
+  Bucket takePortionOfNonEmpty(final double proportion) {
+    return multiplyNonEmpty(proportion);
+  }
+
+  @Override
+  Bucket takePortionOfNonEmpty(final SpeciesIndexedDoubleArray proportions) {
+    return sameIndex(proportions)
+      ? takePortionWithSameIndex(proportions)
+      : takePortionWithDifferentIndex(proportions);
+  }
+
+  private Bucket takePortionWithSameIndex(
+    final SpeciesIndexedDoubleArray proportions
+  ) {
+    final double[] scaledBiomassesInKg = new double[biomassesInKg.length];
+    boolean hasFish = false;
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      final double scaledBiomassInKg =
+        biomassesInKg[i] * proportions.getDouble(i);
+      checkAmountInKg(speciesIndex.speciesAt(i), scaledBiomassInKg);
+      scaledBiomassesInKg[i] = scaledBiomassInKg;
+      if (isPositive(scaledBiomassInKg)) {
+        hasFish = true;
+      }
+    }
+    return hasFish
+      ? new BiomassBucket(scaledBiomassesInKg, speciesIndex)
+      : empty();
+  }
+
+  private Bucket takePortionWithDifferentIndex(
+    final SpeciesIndexedDoubleArray proportions
+  ) {
+    final SpeciesIndex proportionIndex = proportions.getSpeciesIndex();
+    final double[] scaledBiomassesInKg = new double[biomassesInKg.length];
+    boolean hasFish = false;
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      final double heldBiomassInKg = biomassesInKg[i];
+      if (isPositive(heldBiomassInKg)) {
+        final Species species = speciesIndex.speciesAt(i);
+        final int indexInProportions = proportionIndex.indexOf(species);
+        if (indexInProportions != -1) {
+          final double scaledBiomassInKg =
+            heldBiomassInKg * proportions.getDouble(indexInProportions);
+          checkAmountInKg(species, scaledBiomassInKg);
+          scaledBiomassesInKg[i] = scaledBiomassInKg;
+          if (isPositive(scaledBiomassInKg)) {
+            hasFish = true;
+          }
+        }
+      }
+    }
+    return hasFish
+      ? new BiomassBucket(scaledBiomassesInKg, speciesIndex)
+      : empty();
+  }
+
+  @Override
+  Bucket multiplyNonEmpty(final double factor) {
+    final double[] scaledBiomassesInKg = new double[biomassesInKg.length];
+    boolean hasFish = false;
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      final double scaledBiomassInKg = biomassesInKg[i] * factor;
+      checkAmountInKg(speciesIndex.speciesAt(i), scaledBiomassInKg);
+      scaledBiomassesInKg[i] = scaledBiomassInKg;
+      if (isPositive(scaledBiomassInKg)) {
+        hasFish = true;
+      }
+    }
+    return hasFish
+      ? new BiomassBucket(scaledBiomassesInKg, speciesIndex)
+      : empty();
+  }
+
+  @Override
+  Bucket averageWithNonEmpty(
+    final Bucket otherBucket,
+    final double otherBucketProportion
+  ) {
+    final Bucket result;
+    if (
+      otherBucket instanceof final BiomassBucket otherBiomassBucket &&
+      sameIndex(otherBiomassBucket)
+    ) {
+      result = averageWithSameIndex(otherBiomassBucket, otherBucketProportion);
+    } else {
+      result = super.averageWithNonEmpty(otherBucket, otherBucketProportion);
+    }
+    return result;
+  }
+
+  private Bucket averageWithSameIndex(
+    final BiomassBucket otherBiomassBucket,
+    final double otherBucketProportion
+  ) {
+    final double thisProportion = 1.0 - otherBucketProportion;
+    final double[] averagedBiomassesInKg = new double[biomassesInKg.length];
+    boolean hasFish = false;
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      final double averagedBiomassInKg =
+        biomassesInKg[i] * thisProportion +
+        otherBiomassBucket.biomassesInKg[i] * otherBucketProportion;
+      checkAmountInKg(speciesIndex.speciesAt(i), averagedBiomassInKg);
+      averagedBiomassesInKg[i] = averagedBiomassInKg;
+      if (isPositive(averagedBiomassInKg)) {
+        hasFish = true;
+      }
+    }
+    return hasFish
+      ? new BiomassBucket(averagedBiomassesInKg, speciesIndex)
+      : empty();
+  }
+
+  @Override
+  Bucket filterNonEmpty(final BiPredicate<Species, Content> predicate) {
+    final double[] keptBiomassesInKg = new double[biomassesInKg.length];
+    boolean hasFish = false;
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      final double heldBiomassInKg = biomassesInKg[i];
+      if (
+        isPositive(heldBiomassInKg) &&
+        predicate.test(speciesIndex.speciesAt(i), Biomass.ofKg(heldBiomassInKg))
+      ) {
+        keptBiomassesInKg[i] = heldBiomassInKg;
+        hasFish = true;
+      }
+    }
+    return hasFish
+      ? new BiomassBucket(keptBiomassesInKg, speciesIndex)
+      : empty();
   }
 
   @Override
   public void forEach(final BiConsumer<Species, Content> action) {
-    for (int i = 0; i < biomasses.length; i++) {
-      if (!isPresent(biomasses[i])) continue;
-      action.accept(speciesIndex.speciesAt(i), Biomass.ofKg(biomasses[i]));
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      if (isPositive(biomassesInKg[i])) {
+        action.accept(
+          speciesIndex.speciesAt(i),
+          Biomass.ofKg(biomassesInKg[i])
+        );
+      }
     }
   }
 
   @Override
-  public void forEachBiomassValue(final ObjDoubleConsumer<Species> action) {
-    for (int i = 0; i < biomasses.length; i++) {
-      if (!isPresent(biomasses[i])) continue;
-      action.accept(speciesIndex.speciesAt(i), biomasses[i]);
+  public void forEachBiomassInKg(final ObjDoubleConsumer<Species> action) {
+    for (int i = 0; i < biomassesInKg.length; i++) {
+      if (isPositive(biomassesInKg[i])) {
+        action.accept(speciesIndex.speciesAt(i), biomassesInKg[i]);
+      }
     }
   }
 
   @Override
-  @SuppressWarnings("checkstyle:ReturnCount")
   public void forEachWithIndex(
-    final SpeciesIndexed other,
+    final SpeciesIndex otherSpeciesIndex,
     final DoubleIntConsumer action,
     final ObjDoubleConsumer<Species> missingSpeciesAction
   ) {
-    if (!sameIndex(other)) {
-      Bucket.super.forEachWithIndex(other, action, missingSpeciesAction);
-      return;
+    if (this.speciesIndex == otherSpeciesIndex) {
+      for (int i = 0; i < biomassesInKg.length; i++) {
+        if (isPositive(biomassesInKg[i])) {
+          action.accept(biomassesInKg[i], i);
+        }
+      }
+    } else {
+      super.forEachWithIndex(otherSpeciesIndex, action, missingSpeciesAction);
     }
-    for (int i = 0; i < biomasses.length; i++) {
-      if (!isPresent(biomasses[i])) continue;
-      action.accept(biomasses[i], i);
-    }
-  }
-
-  @Override
-  @SuppressWarnings("checkstyle:ReturnCount")
-  public boolean isEmpty() {
-    for (final double b : biomasses) {
-      if (isPresent(b)) return false;
-    }
-    return true;
-  }
-
-  @Override
-  public double getDouble(final int index) {
-    return biomasses[index];
-  }
-
-  @Override
-  public BiomassBucket newInstance(final double[] values) {
-    return BiomassBucket.create(values, speciesIndex);
-  }
-
-  @Override
-  public Biomass getTotalBiomass() {
-    return Biomass.ofKg(getTotalBiomassInKg());
   }
 
   @Override
   public double getTotalBiomassInKg() {
-    double sum = 0.0;
-    for (final double biomass : biomasses) {
-      if (isPresent(biomass)) sum += biomass;
+    double sumInKg = 0.0;
+    for (final double biomassInKg : biomassesInKg) {
+      if (isPositive(biomassInKg)) {
+        sumInKg += biomassInKg;
+      }
     }
-    return sum;
-  }
-
-  @Override
-  public Set<Species> getSpecies() {
-    final HashSet<Species> species = new HashSet<>();
-    for (int i = 0; i < biomasses.length; i++) {
-      if (isPresent(biomasses[i])) species.add(speciesIndex.speciesAt(i));
-    }
-    return species;
+    return sumInKg;
   }
 }

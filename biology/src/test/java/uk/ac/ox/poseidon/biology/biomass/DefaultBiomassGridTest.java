@@ -94,4 +94,26 @@ final class DefaultBiomassGridTest {
     assertThat(grid.getBiomass(CELL).asKg()).isEqualTo(12);
     assertThat(grid.getValue(new Cell(1, 0))).isZero();
   }
+
+  @Test
+  void nanCellIsEmptyWhenLookedAtOrExtractedAndKeepsNaN() {
+    final BiomassGrid grid = new DefaultBiomassGrid(modelGrid, COD, Double.NaN);
+    final Fisheable cell = grid.getFisheableCell(CELL);
+
+    assertThat(cell.availableFish()).isSameAs(Bucket.empty());
+    assertThat(cell.extract(Bucket.of(COD, 5))).isSameAs(Bucket.empty());
+    assertThat(grid.getValue(CELL)).isNaN();
+  }
+
+  @Test
+  void releaseIntoNaNCellIsRefusedNamingSpeciesAndCell() {
+    final BiomassGrid grid = new DefaultBiomassGrid(modelGrid, COD, Double.NaN);
+    final Fisheable cell = grid.getFisheableCell(CELL);
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> cell.release(Bucket.of(COD, 3)))
+      .withMessageContaining(COD.toString())
+      .withMessageContaining(CELL.toString());
+    assertThat(grid.getValue(CELL)).isNaN();
+  }
 }

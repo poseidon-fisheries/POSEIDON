@@ -122,8 +122,8 @@ public class FishingEventListenerTable
     // hash codes
     final Table<Species, String, Double> table = TreeBasedTable.create();
     buckets.forEach((columnName, bucket) ->
-      bucket.forEachBiomassValue((species, biomass) ->
-        table.put(species, columnName, biomass)
+      bucket.forEachBiomassInKg((species, biomassInKg) ->
+        table.put(species, columnName, biomassInKg)
       )
     );
     final var endCoordinate = event.getAction().getEndCoordinate();

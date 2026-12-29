@@ -22,41 +22,23 @@
 
 package uk.ac.ox.poseidon.biology.buckets;
 
-import com.google.common.collect.ImmutableMap;
-import java.util.Map;
+import com.google.common.collect.ImmutableSortedMap;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
 import java.util.function.ObjDoubleConsumer;
 import uk.ac.ox.poseidon.biology.Content;
-import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.species.Species;
 
 /**
  * The shared, contentless {@link Bucket}, obtained from {@link Bucket#empty()}.
- * A singleton (a plain class rather than an enum, since
- * {@link Enum#equals}/{@link Enum#hashCode} are {@code final} and this class
- * needs to define content-based equality like every other {@link Bucket}
- * implementation), so the many operations that end up with nothing left need
- * not allocate.
+ * It is the only form with no fish in it, so the many operations that end up
+ * with nothing left need not allocate.
  */
-final class EmptyBucket implements Bucket {
+final class EmptyBucket extends Bucket {
 
   static final EmptyBucket INSTANCE = new EmptyBucket();
 
   private EmptyBucket() {}
-
-  @Override
-  public boolean equals(final Object obj) {
-    return Bucket.contentEquals(this, obj);
-  }
-
-  @Override
-  public int hashCode() {
-    return Bucket.contentHashCode(this);
-  }
 
   @Override
   public Optional<Content> getContent(final Species species) {
@@ -69,54 +51,13 @@ final class EmptyBucket implements Bucket {
   }
 
   @Override
-  public Bucket add(final Bucket other) {
-    return other;
-  }
-
-  /** @throws IllegalArgumentException unless {@code other} is itself empty */
-  @Override
-  public Bucket subtract(final Bucket other) {
-    if (other.isEmpty()) return this;
-    throw new IllegalArgumentException(
-      "Cannot subtract " + other.getSpecies() + " from empty bucket"
-    );
+  public double getTotalBiomassInKg() {
+    return 0.0;
   }
 
   @Override
-  public Bucket mapContent(final BiFunction<Species, Content, Content> mapper) {
-    return this;
-  }
-
-  @Override
-  public Map<Boolean, Bucket> partitionBy(
-    final BiPredicate<Species, Content> predicate
-  ) {
-    return Map.of(true, this, false, this);
-  }
-
-  @Override
-  public boolean isEmpty() {
-    return true;
-  }
-
-  @Override
-  public Biomass getTotalBiomass() {
-    return Biomass.ofKg(0.0);
-  }
-
-  @Override
-  public ImmutableMap<Species, Content> getMap() {
-    return ImmutableMap.of();
-  }
-
-  @Override
-  public Set<Species> getSpecies() {
-    return Set.of();
-  }
-
-  @Override
-  public BucketBuilder toBuilder() {
-    return Bucket.newBuilder();
+  public ImmutableSortedMap<Species, Content> getContentBySpecies() {
+    return ImmutableSortedMap.of();
   }
 
   @Override
@@ -125,7 +66,7 @@ final class EmptyBucket implements Bucket {
   }
 
   @Override
-  public void forEachBiomassValue(final ObjDoubleConsumer<Species> action) {
+  public void forEachBiomassInKg(final ObjDoubleConsumer<Species> action) {
     // noop
   }
 }

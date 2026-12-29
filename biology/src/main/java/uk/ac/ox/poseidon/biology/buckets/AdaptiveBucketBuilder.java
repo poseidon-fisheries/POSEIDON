@@ -32,48 +32,19 @@ import uk.ac.ox.poseidon.biology.species.Species;
 
 /**
  * The default {@link BucketBuilder}: accumulates content in a plain map, then
- * picks the {@link Bucket} implementation that best suits it at
- * {@link #build()} time — {@link Bucket#empty()} if nothing is left once empty
- * entries are dropped, {@link SingleSpeciesBiomassBucket} for a lone species'
- * biomass, {@link BiomassBucket} when everything is {@link Biomass}, and
- * {@link ContentBucket} otherwise.
+ * picks the {@link Bucket} form that best suits it at {@link #build()} time —
+ * {@link Bucket#empty()} if nothing has positive weight, {@link BiomassBucket}
+ * when everything is {@link Biomass}, and {@link ContentBucket} otherwise.
  */
 final class AdaptiveBucketBuilder implements BucketBuilder {
 
   private final Map<Species, Content> map = new HashMap<>();
 
   @Override
-  public AdaptiveBucketBuilder put(final Bucket bucket) {
-    checkNotNull(bucket, "bucket");
-    return put(bucket.getMap());
-  }
-
-  @Override
-  public AdaptiveBucketBuilder put(final Map<Species, Content> map) {
-    checkNotNull(map, "map");
-    map.forEach((species, content) -> {
-      checkNotNull(species, "species");
-      checkNotNull(content, "content");
-      this.map.put(species, content);
-    });
-    return this;
-  }
-
-  @Override
-  public AdaptiveBucketBuilder put(
-    final Species species,
-    final Content newContent
-  ) {
-    checkNotNull(species, "species");
-    checkNotNull(newContent, "newContent");
-    map.put(species, newContent);
-    return this;
-  }
-
-  @Override
   public AdaptiveBucketBuilder add(final Bucket bucket) {
     checkNotNull(bucket, "bucket");
-    return add(bucket.getMap());
+    bucket.forEach(this::add);
+    return this;
   }
 
   @Override
@@ -90,62 +61,59 @@ final class AdaptiveBucketBuilder implements BucketBuilder {
   ) {
     checkNotNull(species, "species");
     checkNotNull(content, "content");
-    map.merge(species, content, Content::add);
+    Bucket.checkContentAmountInKg(species, content);
+    final Content existingContent = map.get(species);
+    if (existingContent == null) {
+      map.put(species, content);
+    } else {
+      try {
+        final Content summedContent = existingContent.add(content);
+        Bucket.checkContentAmountInKg(species, summedContent);
+        map.put(species, summedContent);
+      } catch (final IllegalArgumentException e) {
+        if (
+          existingContent instanceof final Biomass heldBiomass &&
+          content instanceof final Biomass addedBiomass
+        ) {
+          final double sumInKg = heldBiomass.asKg() + addedBiomass.asKg();
+          if (!Double.isFinite(sumInKg) || sumInKg < 0) {
+            throw Bucket.cannotAddInvalidAmount(species, sumInKg);
+          }
+        }
+        throw new IllegalArgumentException(
+          "Cannot add for species %s: %s".formatted(species, e.getMessage()),
+          e
+        );
+      }
+    }
     return this;
   }
 
   @Override
   @SuppressWarnings("checkstyle:ReturnCount")
   public Bucket build() {
-    // Performance note:
-    // This method is intentionally implemented as a single-pass loop (instead
-    // of stream/filter/collect) because it sits on a profiled hot path. The
-    // loop avoids transient stream/collector allocations while still preserving
-    // builder semantics:
-    // 1) drop empty content,
-    // 2) return Bucket.empty() if everything is empty,
-    // 3) specialize one-species biomass into SingleSpeciesBiomassBucket,
-    // 4) otherwise choose BiomassBucket vs ContentBucket based on filtered
-    //    entries.
-    Species firstSpecies = null;
-    Content firstContent = null;
     boolean allBiomass = true;
-    Map<Species, Content> filteredMap = null;
+    Map<Species, Content> positiveContentBySpecies = null;
 
     for (final var entry : map.entrySet()) {
       final Species species = entry.getKey();
       final Content content = entry.getValue();
-      if (content.isEmpty()) continue;
+      if (!(content.asKg() > 0.0)) continue;
 
-      if (firstContent == null) {
-        firstSpecies = species;
-        firstContent = content;
-        allBiomass = content instanceof Biomass;
-        continue;
+      if (positiveContentBySpecies == null) {
+        positiveContentBySpecies = new HashMap<>(map.size());
       }
 
-      if (filteredMap == null) {
-        filteredMap = new HashMap<>(map.size());
-        filteredMap.put(firstSpecies, firstContent);
-      }
-
-      filteredMap.put(species, content);
+      positiveContentBySpecies.put(species, content);
       allBiomass &= content instanceof Biomass;
     }
 
-    if (firstContent == null) {
+    if (positiveContentBySpecies == null) {
       return Bucket.empty();
     }
 
-    if (filteredMap == null) {
-      if (!(firstContent instanceof Biomass)) {
-        return ContentBucket.ofContentMap(Map.of(firstSpecies, firstContent));
-      }
-      return new SingleSpeciesBiomassBucket(firstSpecies, firstContent.asKg());
-    }
-
     return allBiomass
-      ? BiomassBucket.ofContentMap(filteredMap)
-      : ContentBucket.ofContentMap(filteredMap);
+      ? BiomassBucket.ofContentMap(positiveContentBySpecies)
+      : ContentBucket.ofContentMap(positiveContentBySpecies);
   }
 }

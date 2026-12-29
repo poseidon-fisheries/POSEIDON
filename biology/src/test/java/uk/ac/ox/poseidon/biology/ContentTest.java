@@ -56,11 +56,4 @@ final class ContentTest {
     assertThat(quantity.getValue().doubleValue()).isEqualTo(2.5);
     assertThat(quantity.getUnit()).isEqualTo(KILOGRAM);
   }
-
-  @Test
-  void subtractsTheOtherContentsBiomass() {
-    final Content result = content.subtract(Biomass.ofKg(1));
-
-    assertThat(result.asKg()).isEqualTo(1.5);
-  }
 }

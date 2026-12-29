@@ -85,19 +85,19 @@ public class FixedBiomassProportionGear implements Gear {
   }
 
   /**
-   * @return {@link #proportion} of each species' available biomass in
-   *         {@code fisheable}, zeroed out per species below
-   *         {@link #minimumCatchThresholdInKg}, removed from {@code fisheable}
-   *         in the process
+   * Takes {@link #proportion} of each species' available fish in
+   * {@code fisheable}, keeps only species whose catch weighs at least
+   * {@link #minimumCatchThresholdInKg}, and extracts that catch from
+   * {@code fisheable}.
+   *
+   * @return the fish extracted from {@code fisheable}
    */
   @Override
   public Bucket fish(final Fisheable fisheable) {
     final Bucket fishToCatch = fisheable
       .availableFish()
-      .mapBiomassValue((_, biomass) -> {
-        final double v = biomass * proportion;
-        return v >= minimumCatchThresholdInKg ? v : 0;
-      });
+      .takePortion(proportion)
+      .filter((_, content) -> content.asKg() >= minimumCatchThresholdInKg);
     final Bucket fishExtracted = fisheable.extract(fishToCatch);
     assert fishExtracted.equals(fishToCatch);
     return fishExtracted;

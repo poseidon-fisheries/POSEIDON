@@ -23,12 +23,15 @@
 package uk.ac.ox.poseidon.biology.buckets;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
 
 class EmptyBucketTest {
 
@@ -41,7 +44,8 @@ class EmptyBucketTest {
     assertThat(empty.getKg(a)).isEqualTo(0.0);
     assertThat(empty.isEmpty()).isTrue();
     assertThat(empty.getTotalBiomass()).isEqualTo(Biomass.ZERO);
-    assertThat(empty.getMap()).isEmpty();
+    assertThat(empty.getTotalBiomassInKg()).isZero();
+    assertThat(empty.getContentBySpecies()).isEmpty();
     assertThat(empty.getSpecies()).isEmpty();
   }
 
@@ -59,60 +63,60 @@ class EmptyBucketTest {
   }
 
   @Test
-  void subtractingNonEmptyFromEmptyThrows() {
+  void subtractingNonEmptyFromEmptyThrowsNamingSpeciesAndAmount() {
     final Bucket empty = EmptyBucket.INSTANCE;
     final Bucket other = Bucket.of(Map.of(a, Biomass.ofKg(10.0)));
     assertThatThrownBy(() -> empty.subtract(other))
       .isInstanceOf(IllegalArgumentException.class)
-      .hasMessageContaining(a.toString());
+      .hasMessageContaining(a.toString())
+      .hasMessageContaining("10.0");
   }
 
   @Test
-  void replaceContentCreatesNewBucket() {
+  void takePortionReturnsEmptyForValidProportionAndRefusesInvalid() {
     final Bucket empty = EmptyBucket.INSTANCE;
-    final Bucket replaced = empty.replaceContent(a, Biomass.ofKg(25.0));
-    assertThat(replaced.getContent(a)).hasValueSatisfying(content ->
-      assertThat(content).isEqualTo(Biomass.ofKg(25.0))
-    );
+    assertThat(empty.takePortion(0.5)).isSameAs(empty);
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> empty.takePortion(1.5))
+      .withMessageContaining("1.5");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> empty.takePortion(Double.NaN))
+      .withMessageContaining("NaN");
   }
 
   @Test
-  void mapContentIsNoOp() {
+  void takePortionPerSpeciesChecksEveryProportionEvenWhenEmpty() {
     final Bucket empty = EmptyBucket.INSTANCE;
+    final SpeciesIndexedDoubleArray invalidProportions =
+      SpeciesIndexedDoubleArray.of(new double[] { 1.2 }, SpeciesIndex.of(a));
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> empty.takePortion(invalidProportions))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("1.2");
+  }
+
+  @Test
+  void averageWithEmptyReturnsEmpty() {
+    final Bucket empty = EmptyBucket.INSTANCE;
+    assertThat(empty.averageWith(empty, 0.25)).isSameAs(empty);
+  }
+
+  @Test
+  void filterAndMapContentAreNoOps() {
+    final Bucket empty = EmptyBucket.INSTANCE;
+    assertThat(empty.filter((species, content) -> true)).isSameAs(empty);
     assertThat(
       empty.mapContent((species, content) -> content.multiply(2.0))
     ).isSameAs(empty);
   }
 
   @Test
-  void partitionByReturnsEmptyBuckets() {
-    final Bucket empty = EmptyBucket.INSTANCE;
-    final var partitions = empty.partitionBy((species, content) -> true);
-    assertThat(partitions.get(true)).isSameAs(empty);
-    assertThat(partitions.get(false)).isSameAs(empty);
-  }
-
-  @Test
-  void forEachIsNoOp() {
+  void forEachAndForEachBiomassInKgAreNoOps() {
     final Bucket empty = EmptyBucket.INSTANCE;
     final boolean[] visited = { false };
     empty.forEach((species, content) -> visited[0] = true);
+    empty.forEachBiomassInKg((species, value) -> visited[0] = true);
     assertThat(visited[0]).isFalse();
-  }
-
-  @Test
-  void forEachBiomassValueIsNoOp() {
-    final Bucket empty = EmptyBucket.INSTANCE;
-    final boolean[] visited = { false };
-    empty.forEachBiomassValue((species, value) -> visited[0] = true);
-    assertThat(visited[0]).isFalse();
-  }
-
-  @Test
-  void mapBiomassValueReturnsEmpty() {
-    final Bucket empty = EmptyBucket.INSTANCE;
-    final Bucket result = empty.mapBiomassValue((species, value) -> 10.0);
-    assertThat(result).isSameAs(empty);
   }
 
   @Test
@@ -125,16 +129,12 @@ class EmptyBucketTest {
   }
 
   @Test
-  void toBuilderBuildsEmptyBucket() {
-    final Bucket empty = EmptyBucket.INSTANCE;
-    assertThat(empty.toBuilder().build()).isSameAs(empty);
-  }
-
-  @Test
   void equalsAndHashCodeAreContentBased() {
     final Bucket empty = EmptyBucket.INSTANCE;
     assertThat(empty).isEqualTo(EmptyBucket.INSTANCE);
-    assertThat(empty.hashCode()).isEqualTo(empty.getMap().hashCode());
+    assertThat(empty.hashCode()).isEqualTo(
+      empty.getContentBySpecies().hashCode()
+    );
     assertThat(empty).isNotEqualTo(Bucket.of(Map.of(a, Biomass.ofKg(10.0))));
   }
 }

@@ -25,9 +25,9 @@ package uk.ac.ox.poseidon.biology.buckets;
 import static java.util.stream.Collectors.toMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -35,6 +35,8 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.Content;
 import uk.ac.ox.poseidon.biology.biomass.Biomass;
 import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndex;
+import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
 
 abstract class BucketTest {
 
@@ -108,8 +110,8 @@ abstract class BucketTest {
   void additionIsCommutative() {
     final Bucket bucket1 = newBucket(Map.of(a, 100.0, bA, 200.0));
     final Bucket bucket2 = newBucket(Map.of(bA, 50.0, c, 300.0));
-    assertThat(bucket1.add(bucket2).getMap()).isEqualTo(
-      bucket2.add(bucket1).getMap()
+    assertThat(bucket1.add(bucket2).getContentBySpecies()).isEqualTo(
+      bucket2.add(bucket1).getContentBySpecies()
     );
   }
 
@@ -118,15 +120,15 @@ abstract class BucketTest {
     final Bucket bucket1 = newBucket(Map.of(a, 100.0, bA, 200.0));
     final Bucket bucket2 = newBucket(Map.of(bA, 50.0, c, 300.0));
     final Bucket bucket3 = newBucket(Map.of(a, 25.0, d, 75.0));
-    assertThat(bucket1.add(bucket2).add(bucket3).getMap()).isEqualTo(
-      bucket1.add(bucket2.add(bucket3)).getMap()
-    );
+    assertThat(
+      bucket1.add(bucket2).add(bucket3).getContentBySpecies()
+    ).isEqualTo(bucket1.add(bucket2.add(bucket3)).getContentBySpecies());
   }
 
   @Test
-  void addingEmptyBucketIsNoOp() {
+  void addingEmptyBucketReturnsThisSameInstance() {
     final Bucket bucket = newBucket(Map.of(a, 100.0, bA, 200.0));
-    assertThat(bucket.add(Bucket.empty()).getMap()).isEqualTo(bucket.getMap());
+    assertThat(bucket.add(Bucket.empty())).isSameAs(bucket);
   }
 
   @Test
@@ -139,7 +141,7 @@ abstract class BucketTest {
   }
 
   @Test
-  void subtraction() {
+  void subtractionToZeroReturnsBucketEmpty() {
     final Bucket bucket1 = newBucket(
       Map.of(a, 100.0, bA, 200.0, bJ, 300.0, c, 400.0)
     );
@@ -147,11 +149,7 @@ abstract class BucketTest {
       Map.of(a, 100.0, bA, 200.0, bJ, 300.0, c, 400.0)
     );
     final Bucket bucket3 = bucket1.subtract(bucket2);
-    assertThat(bucket3.getContent(a)).isEmpty();
-    assertThat(bucket3.getContent(bA)).isEmpty();
-    assertThat(bucket3.getContent(bJ)).isEmpty();
-    assertThat(bucket3.getContent(c)).isEmpty();
-    assertThat(bucket3.getTotalBiomass()).isEqualTo(Biomass.ZERO);
+    assertThat(bucket3).isSameAs(Bucket.empty());
   }
 
   @Test
@@ -163,7 +161,7 @@ abstract class BucketTest {
 
     assertThat(remainder.getKg(a)).isEqualTo(6.0);
     assertThat(remainder.getKg(bA)).isEqualTo(5.0);
-    assertThat(remainder.getSpecies()).containsExactlyInAnyOrder(a, bA);
+    assertThat(remainder.getSpecies()).containsExactly(a, bA);
   }
 
   @Test
@@ -173,32 +171,116 @@ abstract class BucketTest {
   }
 
   @Test
-  void subtractingAbsentSpeciesThrows() {
+  void subtractingAbsentSpeciesThrowsNamingSpeciesAndAmount() {
     final Bucket bucket = newBucket(Map.of(a, 100.0));
     final Bucket absentSpeciesBucket = newBucket(Map.of(bA, 10.0));
 
     assertThatIllegalArgumentException()
       .isThrownBy(() -> bucket.subtract(absentSpeciesBucket))
-      .withMessageContaining(bA.toString());
+      .withMessageContaining(bA.toString())
+      .withMessageContaining("10.0");
   }
 
   @Test
-  void subtractingMoreThanAvailableThrows() {
+  void subtractingMoreThanAvailableThrowsNamingSpeciesAndBothAmounts() {
     final Bucket bucket1 = newBucket(Map.of(a, 100.0));
     final Bucket bucket2 = newBucket(Map.of(a, 200.0));
-    assertThatThrownBy(() -> bucket1.subtract(bucket2)).isInstanceOf(
-      IllegalArgumentException.class
-    );
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket1.subtract(bucket2))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("100.0")
+      .withMessageContaining("200.0");
   }
 
   @Test
-  void replaceContent() {
+  void takePortionScalesEverySpeciesAndRefusesInvalidProportions() {
+    final Bucket bucket = newBucket(Map.of(a, 100.0, bA, 50.0));
+
+    final Bucket portion = bucket.takePortion(0.25);
+
+    assertThat(portion.getKg(a)).isEqualTo(25.0);
+    assertThat(portion.getKg(bA)).isEqualTo(12.5);
+    assertThat(bucket.takePortion(0.0)).isSameAs(Bucket.empty());
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.takePortion(-0.1))
+      .withMessageContaining("-0.1");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.takePortion(1.1))
+      .withMessageContaining("1.1");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.takePortion(Double.NaN))
+      .withMessageContaining("NaN");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.takePortion(Double.POSITIVE_INFINITY))
+      .withMessageContaining("Infinity");
+  }
+
+  @Test
+  void takePortionPerSpeciesOmitsMissingSpeciesAndChecksUnheldProportions() {
+    final Bucket bucket = newBucket(Map.of(a, 100.0, bA, 50.0, c, 20.0));
+    final SpeciesIndexedDoubleArray proportions = SpeciesIndexedDoubleArray.of(
+      new double[] { 0.5, 0.2 },
+      SpeciesIndex.of(a, c)
+    );
+
+    final Bucket portion = bucket.takePortion(proportions);
+
+    assertThat(portion.getSpecies()).containsExactly(a, c);
+    assertThat(portion.getKg(a)).isEqualTo(50.0);
+    assertThat(portion.getKg(c)).isEqualTo(4.0);
+
+    final SpeciesIndexedDoubleArray invalidUnheldProportions =
+      SpeciesIndexedDoubleArray.of(
+        new double[] { 0.5, 1.5 },
+        SpeciesIndex.of(a, d)
+      );
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket.takePortion(invalidUnheldProportions))
+      .withMessageContaining(d.toString())
+      .withMessageContaining("1.5");
+  }
+
+  @Test
+  void averageWithAppliesProportionToOtherBucket() {
+    final Bucket bucket1 = newBucket(Map.of(a, 10.0, bA, 20.0));
+    final Bucket bucket2 = newBucket(Map.of(a, 2.0, c, 8.0));
+
+    final Bucket averagedBucket = bucket1.averageWith(bucket2, 0.25);
+
+    assertThat(averagedBucket.getKg(a)).isEqualTo(10.0 * 0.75 + 2.0 * 0.25);
+    assertThat(averagedBucket.getKg(bA)).isEqualTo(20.0 * 0.75);
+    assertThat(averagedBucket.getKg(c)).isEqualTo(8.0 * 0.25);
+  }
+
+  @Test
+  void averageWithRefusesInvalidProportionsWithMessage() {
+    final Bucket bucket1 = newBucket(Map.of(a, 10.0));
+    final Bucket bucket2 = newBucket(Map.of(a, 5.0));
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket1.averageWith(bucket2, -0.1))
+      .withMessageContaining("-0.1");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket1.averageWith(bucket2, 1.2))
+      .withMessageContaining("1.2");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket1.averageWith(bucket2, Double.NaN))
+      .withMessageContaining("NaN");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> bucket1.averageWith(bucket2, Double.POSITIVE_INFINITY))
+      .withMessageContaining("Infinity");
+  }
+
+  @Test
+  void filterKeepsOnlyMatchingSpecies() {
     final Bucket bucket = newBucket(
       Map.of(a, 100.0, bA, 200.0, bJ, 300.0, c, 400.0)
     );
-    final Bucket newBucket = bucket.replaceContent(a, Biomass.ofKg(50.0));
-    assertContainsBiomass(bucket.getContent(a), 100.0);
-    assertContainsBiomass(newBucket.getContent(a), 50.0);
+    final Bucket keptBucket = bucket.filter(
+      (species, content) -> species.getLifeStage() == null
+    );
+    assertThat(keptBucket.getSpecies()).containsExactly(a, c);
+    assertThat(bucket.filter((_, _) -> false)).isSameAs(Bucket.empty());
   }
 
   @Test
@@ -216,18 +298,6 @@ abstract class BucketTest {
   }
 
   @Test
-  void partitionBy() {
-    final Bucket bucket = newBucket(
-      Map.of(a, 100.0, bA, 200.0, bJ, 300.0, c, 400.0)
-    );
-    final Map<Boolean, Bucket> result = bucket.partitionBy(
-      (species, content) -> species.getLifeStage() == null
-    );
-    assertThat(result.get(true).getSpecies()).isEqualTo(Set.of(a, c));
-    assertThat(result.get(false).getSpecies()).isEqualTo(Set.of(bA, bJ));
-  }
-
-  @Test
   void isEmpty() {
     final Bucket b1 = newBucket(Map.of());
     assertThat(b1.isEmpty()).isTrue();
@@ -238,163 +308,58 @@ abstract class BucketTest {
   }
 
   @Test
-  void getTotalBiomass() {
+  void getTotalBiomassAndGetTotalBiomassInKg() {
     final Bucket bucket = newBucket(
       Map.of(a, 100.0, bA, 200.0, bJ, 300.0, c, 400.0)
     );
     assertThat(bucket.getTotalBiomass()).isEqualTo(Biomass.ofKg(1000.0));
+    assertThat(bucket.getTotalBiomassInKg()).isEqualTo(1000.0);
   }
 
   @Test
-  void getMap() {
+  void getContentBySpeciesAndGetSpeciesAndIterationsAreSorted() {
     final Bucket bucket = newBucket(
-      Map.of(a, 100.0, bA, 200.0, bJ, 300.0, c, 400.0)
+      Map.of(c, 400.0, bJ, 300.0, a, 100.0, bA, 200.0)
     );
-    final Map<Species, Content> map = bucket.getMap();
-    assertThat(map).isEqualTo(
-      Map.of(
-        a,
-        Biomass.ofKg(100.0),
-        bA,
-        Biomass.ofKg(200.0),
-        bJ,
-        Biomass.ofKg(300.0),
-        c,
-        Biomass.ofKg(400.0)
-      )
+    final List<Species> expectedOrder = List.of(a, bA, bJ, c);
+    assertThat(bucket.getContentBySpecies().keySet()).containsExactlyElementsOf(
+      expectedOrder
     );
-  }
+    assertThat(bucket.getSpecies()).containsExactlyElementsOf(expectedOrder);
 
-  @Test
-  void getSpecies() {
-    final Bucket b1 = newBucket(
-      Map.of(a, 100.0, bA, 200.0, bJ, 300.0, c, 400.0)
-    );
-    assertThat(b1.getSpecies()).containsExactlyInAnyOrder(a, bA, bJ, c);
-    final Bucket b2 = newBucket(Map.of(a, 100.0, c, 400.0));
-    assertThat(b2.getSpecies()).containsExactlyInAnyOrder(a, c);
+    final List<Species> forEachOrder = new ArrayList<>();
+    bucket.forEach((species, _) -> forEachOrder.add(species));
+    assertThat(forEachOrder).containsExactlyElementsOf(expectedOrder);
+
+    final List<Species> forEachBiomassOrder = new ArrayList<>();
+    bucket.forEachBiomassInKg((species, _) -> forEachBiomassOrder.add(species));
+    assertThat(forEachBiomassOrder).containsExactlyElementsOf(expectedOrder);
   }
 
   @Test
   void forEachSkipsZeroBiomassSpecies() {
     final Bucket bucket = newBucket(Map.of(a, 0.0, bA, 100.0, bJ, 200.0));
-    final Set<Species> visited = new HashSet<>();
+    final List<Species> visited = new ArrayList<>();
     bucket.forEach((species, content) -> visited.add(species));
-    assertThat(visited).isEqualTo(Set.of(bA, bJ));
+    assertThat(visited).containsExactly(bA, bJ);
   }
 
   @Test
-  void forEachBiomassValueSkipsZeroBiomassSpecies() {
+  void forEachBiomassInKgSkipsZeroBiomassSpecies() {
     final Bucket bucket = newBucket(Map.of(a, 0.0, bA, 100.0, bJ, 200.0));
-    final Set<Species> visited = new HashSet<>();
-    bucket.forEachBiomassValue((species, value) -> visited.add(species));
-    assertThat(visited).isEqualTo(Set.of(bA, bJ));
+    final List<Species> visited = new ArrayList<>();
+    bucket.forEachBiomassInKg((species, value) -> visited.add(species));
+    assertThat(visited).containsExactly(bA, bJ);
   }
 
   @Test
-  void partitionBySkipsZeroBiomassSpecies() {
-    final Bucket bucket = newBucket(Map.of(a, 0.0, bA, 100.0, bJ, 200.0));
-    final Map<Boolean, Bucket> partitions = bucket.partitionBy(
-      (species, content) -> true
-    );
-    final Set<Species> trueVisited = new HashSet<>();
-    partitions
-      .get(true)
-      .forEach((species, content) -> trueVisited.add(species));
-    assertThat(trueVisited).isEqualTo(Set.of(bA, bJ));
-    assertThat(partitions.get(false).isEmpty()).isTrue();
-  }
-
-  @Test
-  void mapBiomassValueDoesNotVisitZeroBiomassSpecies() {
-    final Bucket bucket = newBucket(Map.of(a, 0.0, bA, 100.0));
-    final Set<Species> visited = new HashSet<>();
-    final Bucket mapped = bucket.mapBiomassValue((species, value) -> {
-      visited.add(species);
-      return value;
-    });
-    assertThat(visited).isEqualTo(Set.of(bA));
-    assertContainsBiomass(mapped.getContent(bA), 100.0);
-  }
-
-  @Test
-  void mapBiomassValueReturningNaNRemovesSpecies() {
-    final Bucket bucket = newBucket(Map.of(a, 100.0));
-    final Bucket mapped = bucket.mapBiomassValue(
-      (species, value) -> Double.NaN
-    );
-    assertThat(mapped).isSameAs(Bucket.empty());
-  }
-
-  @Test
-  void replaceContentWithZeroDoesNotVisitRemovedSpecies() {
-    final Bucket bucket = newBucket(Map.of(a, 100.0, bA, 200.0));
-    final Bucket replaced = bucket.replaceContent(a, Biomass.ofKg(0.0));
-    final Set<Species> visited = new HashSet<>();
-    replaced.forEach((species, content) -> visited.add(species));
-    assertThat(visited).isEqualTo(Set.of(bA));
-  }
-
-  @Test
-  void replacingLastPositiveContentWithZeroReturnsBucketEmpty() {
-    final Bucket bucket = newBucket(Map.of(a, 100.0));
-    final Bucket replaced = bucket.replaceContent(a, Biomass.ofKg(0.0));
-    assertThat(replaced).isSameAs(Bucket.empty());
-  }
-
-  @Test
-  void bucketWithNaNBiomassIsObservablyEmpty() {
-    final Bucket bucket = newBucket(Map.of(a, Double.NaN));
-    assertThat(bucket.isEmpty()).isTrue();
-    assertThat(bucket.getContent(a)).isEmpty();
-    assertThat(bucket.getKg(a)).isEqualTo(0.0);
-    assertThat(bucket.getSpecies()).isEmpty();
-    assertThat(bucket.getTotalBiomass()).isEqualTo(Biomass.ZERO);
-  }
-
-  @Test
-  void forEachSkipsNaNBiomassSpecies() {
-    final Bucket bucket = newBucket(Map.of(a, Double.NaN, bA, 100.0));
-    final Set<Species> visited = new HashSet<>();
-    bucket.forEach((species, content) -> visited.add(species));
-    assertThat(visited).isEqualTo(Set.of(bA));
-  }
-
-  @Test
-  void partitionByAllEntriesMatchPredicate() {
-    final Bucket bucket = newBucket(Map.of(a, 100.0, bA, 200.0));
-    final Map<Boolean, Bucket> partitions = bucket.partitionBy(
-      (species, content) -> true
-    );
-    assertThat(partitions.get(true).getSpecies()).isEqualTo(Set.of(a, bA));
-    assertThat(partitions.get(false).isEmpty()).isTrue();
-  }
-
-  @Test
-  void partitionByNoEntriesMatchPredicate() {
-    final Bucket bucket = newBucket(Map.of(a, 100.0, bA, 200.0));
-    final Map<Boolean, Bucket> partitions = bucket.partitionBy(
-      (species, content) -> false
-    );
-    assertThat(partitions.get(true).isEmpty()).isTrue();
-    assertThat(partitions.get(false).getSpecies()).isEqualTo(Set.of(a, bA));
-  }
-
-  @Test
-  void replaceContentForAbsentSpeciesAddsEntry() {
-    final Bucket bucket = newBucket(Map.of(a, 100.0));
-    final Bucket replaced = bucket.replaceContent(bA, Biomass.ofKg(50.0));
-    assertThat(replaced.getKg(a)).isEqualTo(100.0);
-    assertThat(replaced.getKg(bA)).isEqualTo(50.0);
-    assertThat(replaced.getSpecies()).isEqualTo(Set.of(a, bA));
-  }
-
-  @Test
-  void hashCodeMatchesGetMapHashCode() {
+  void hashCodeMatchesGetContentBySpeciesHashCode() {
     final Bucket bucket = newBucket(
       Map.of(a, 100.0, bA, 200.0, bJ, 300.0, c, 400.0)
     );
-    assertThat(bucket.hashCode()).isEqualTo(bucket.getMap().hashCode());
+    assertThat(bucket.hashCode()).isEqualTo(
+      bucket.getContentBySpecies().hashCode()
+    );
   }
 
   @Test
@@ -433,7 +398,30 @@ abstract class BucketTest {
   @Test
   void emptyBucketsFromDifferentImplementationsCompareEqual() {
     final Bucket bucket = newBucket(Map.of());
-    assertThat(bucket).isEqualTo(Bucket.empty());
+    assertThat(bucket).isSameAs(Bucket.empty());
     assertThat(bucket.hashCode()).isEqualTo(Bucket.empty().hashCode());
+  }
+
+  @Test
+  void creationRejectsNaNAndInfinityAndNegative() {
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> newBucket(Map.of(a, Double.NaN)))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("NaN");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> newBucket(Map.of(a, Double.POSITIVE_INFINITY)))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("Infinity");
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> newBucket(Map.of(a, -5.0)))
+      .withMessageContaining(a.toString())
+      .withMessageContaining("-5.0");
+  }
+
+  @Test
+  void getSpeciesReturnsUnmodifiableSortedSet() {
+    final Bucket bucket = newBucket(Map.of(c, 3.0, a, 1.0, bA, 2.0));
+    final Set<Species> species = bucket.getSpecies();
+    assertThat(species).containsExactly(a, bA, c);
   }
 }

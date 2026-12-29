@@ -47,9 +47,9 @@ final class BucketValueTest {
   @Test
   void bucketDoesNotEqualNullOrAnUnrelatedObject() {
     final Bucket bucket = Bucket.of(COD, 3);
+    final Object unrelated = "COD";
 
-    assertThat(Bucket.contentEquals(bucket, null)).isFalse();
-    assertThat(Bucket.contentEquals(bucket, "COD")).isFalse();
+    assertThat(bucket).isNotEqualTo(null).isNotEqualTo(unrelated);
   }
 
   @Test

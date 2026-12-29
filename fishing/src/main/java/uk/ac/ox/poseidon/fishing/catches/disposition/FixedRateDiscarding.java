@@ -30,9 +30,9 @@ import uk.ac.ox.poseidon.biology.species.SpeciesIndexedDoubleArray;
 
 /**
  * Applies per-species discard rates to retained catch, using a pre-indexed rate
- * array for efficient array-based operations. The factory asks the
- * per-species reporter once at construction; later changes to its inputs
- * are not seen.
+ * array for efficient array-based operations. A species without a rate in
+ * {@code discardRates} is all kept. The factory asks the per-species reporter
+ * once at construction; later changes to its inputs are not seen.
  */
 public class FixedRateDiscarding implements CatchSorting {
 
@@ -51,10 +51,7 @@ public class FixedRateDiscarding implements CatchSorting {
 
   @Override
   public Bucket keep(final Bucket catches, final double freeCapacityInKg) {
-    final Bucket discards = SpeciesSpecificRateBuckets.applyRates(
-      catches,
-      discardRates
-    );
+    final Bucket discards = catches.takePortion(discardRates);
     return catches.subtract(discards);
   }
 }

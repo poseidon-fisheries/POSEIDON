@@ -110,7 +110,9 @@ public final class FisheableBiomassGrids
   /**
    * Extracting and releasing act on every species' grid at this cell at once,
    * indexed by {@link #speciesIndex}; extracting never over-draws a species'
-   * grid, and releasing a species with no backing grid throws.
+   * grid and treats {@code NaN} cells as holding no fish without overwriting
+   * the {@code NaN}. Releasing throws for a species with no backing grid or
+   * into a cell holding {@code NaN} for that species.
    */
   @RequiredArgsConstructor
   class FisheableCell implements Fisheable {
@@ -119,46 +121,60 @@ public final class FisheableBiomassGrids
 
     @Override
     public Bucket extract(final Bucket fishToExtract) {
-      final double[] biomassExtracted = speciesIndex.newDoubleArray();
-      fishToExtract.forEachWithIndex(FisheableBiomassGrids.this, (biomass, i) ->
-        extractBiomass(i, biomass, biomassExtracted)
+      final double[] biomassesExtractedInKg = speciesIndex.newDoubleArray();
+      fishToExtract.forEachWithIndex(speciesIndex, (biomassInKg, i) ->
+        extractBiomass(i, biomassInKg, biomassesExtractedInKg)
       );
-      return Bucket.of(biomassExtracted, speciesIndex);
+      return Bucket.of(biomassesExtractedInKg, speciesIndex);
     }
 
     private void extractBiomass(
       final int gridIndex,
-      final double biomassToExtract,
-      final double[] biomassExtracted
+      final double biomassToExtractInKg,
+      final double[] biomassesExtractedInKg
     ) {
       final BiomassGrid grid = grids[gridIndex];
-      final double currentBiomass = grid.getValue(cell);
-      final double extractedBiomass = Math.min(
-        biomassToExtract,
-        currentBiomass
-      );
-      biomassExtracted[gridIndex] = extractedBiomass;
-      grid.setBiomass(cell, currentBiomass - extractedBiomass);
+      final double currentBiomassInKg = grid.getValue(cell);
+      if (!Double.isNaN(currentBiomassInKg)) {
+        final double extractedBiomassInKg = Math.min(
+          biomassToExtractInKg,
+          currentBiomassInKg
+        );
+        biomassesExtractedInKg[gridIndex] = extractedBiomassInKg;
+        grid.setBiomass(cell, currentBiomassInKg - extractedBiomassInKg);
+      }
     }
 
     @Override
     public Bucket availableFish() {
-      final double[] biomasses = new double[speciesIndex.size()];
+      final double[] biomassesInKg = new double[speciesIndex.size()];
       for (int i = 0; i < grids.length; i++) {
-        biomasses[i] = grids[i].getValue(cell);
+        final double cellBiomassInKg = grids[i].getValue(cell);
+        biomassesInKg[i] = Double.isNaN(cellBiomassInKg)
+          ? 0.0
+          : cellBiomassInKg;
       }
-      return Bucket.of(biomasses, speciesIndex);
+      return Bucket.of(biomassesInKg, speciesIndex);
     }
 
     @Override
     public void release(@NonNull final Bucket fishToRelease) {
       fishToRelease.forEachWithIndex(
-        FisheableBiomassGrids.this,
-        (biomass, i) -> {
+        speciesIndex,
+        (biomassInKg, i) -> {
           final BiomassGrid grid = grids[i];
-          grid.setBiomass(cell, grid.getValue(cell) + biomass);
+          final double currentBiomassInKg = grid.getValue(cell);
+          if (Double.isNaN(currentBiomassInKg)) {
+            throw new IllegalArgumentException(
+              "Cannot release %s into cell %s because the species cannot live there".formatted(
+                speciesIndex.speciesAt(i),
+                cell
+              )
+            );
+          }
+          grid.setBiomass(cell, currentBiomassInKg + biomassInKg);
         },
-        (species, biomass) -> {
+        (species, biomassInKg) -> {
           throw new IllegalArgumentException(
             "No grid available to release %s.".formatted(species)
           );

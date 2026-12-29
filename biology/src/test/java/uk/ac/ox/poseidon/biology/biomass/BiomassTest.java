@@ -23,12 +23,14 @@
 package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static tech.units.indriya.unit.Units.GRAM;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 
 import javax.measure.Quantity;
 import javax.measure.quantity.Mass;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.biology.Content;
 
 class BiomassTest {
 
@@ -94,21 +96,92 @@ class BiomassTest {
   }
 
   @Test
-  void testDivide_WithPositiveValue() {
+  void testTakePortion_WithValidProportion() {
     final Biomass biomass = Biomass.ofKg(10.0);
 
-    final Biomass result = biomass.divide(2.0);
+    final Biomass result = biomass.takePortion(0.25);
 
-    assertThat(result.asKg()).isEqualTo(5.0);
+    assertThat(result.asKg()).isEqualTo(2.5);
   }
 
   @Test
-  void testDivide_ByValueGreaterThanBiomass() {
+  void testTakePortion_RejectsOutOfRangeAndNaNAndInfinity() {
+    final Biomass biomass = Biomass.ofKg(10.0);
+
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      assertThat(biomass.takePortion(-0.1)).isNull()
+    );
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      assertThat(biomass.takePortion(1.1)).isNull()
+    );
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      assertThat(biomass.takePortion(Double.NaN)).isNull()
+    );
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      assertThat(biomass.takePortion(Double.POSITIVE_INFINITY)).isNull()
+    );
+  }
+
+  @Test
+  void testConstructorAndMultiply_RejectNaNAndInfinityAndNegative() {
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      Biomass.ofKg(Double.NaN)
+    );
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      Biomass.ofKg(Double.POSITIVE_INFINITY)
+    );
+    assertThatIllegalArgumentException().isThrownBy(() -> Biomass.ofKg(-1.0));
     final Biomass biomass = Biomass.ofKg(2.0);
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      assertThat(biomass.multiply(Double.NaN)).isNull()
+    );
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      assertThat(biomass.multiply(Double.POSITIVE_INFINITY)).isNull()
+    );
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      assertThat(biomass.multiply(-1.0)).isNull()
+    );
+  }
 
-    final Biomass result = biomass.divide(4.0);
+  @Test
+  void testAddAndSubtract_RefuseDifferentKindOfContent() {
+    final Biomass biomass = Biomass.ofKg(10.0);
+    final Content other = new Content() {
+      @Override
+      public Content add(final Content content) {
+        return this;
+      }
 
-    assertThat(result.asKg()).isEqualTo(0.5);
+      @Override
+      public Content subtract(final Content content) {
+        return this;
+      }
+
+      @Override
+      public Content takePortion(final double proportion) {
+        return this;
+      }
+
+      @Override
+      public Content multiply(final double factor) {
+        return this;
+      }
+
+      @Override
+      public boolean isEmpty() {
+        return false;
+      }
+
+      @Override
+      public Biomass asBiomass() {
+        return Biomass.ofKg(1.0);
+      }
+    };
+
+    assertThatIllegalArgumentException().isThrownBy(() -> biomass.add(other));
+    assertThatIllegalArgumentException().isThrownBy(() ->
+      biomass.subtract(other)
+    );
   }
 
   @Test

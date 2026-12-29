@@ -62,4 +62,20 @@ class IndexedDiscardMortalityTest {
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("mortality rate");
   }
+
+  @Test
+  void refusesDiscardsWithASpeciesThatHasNoRate() {
+    final Species a = new Species("A", null, null);
+    final Species b = new Species("B", null, null);
+    final SpeciesIndexedDoubleArray rates = SpeciesIndexedDoubleArray.of(
+      new double[] { 0.5 },
+      SpeciesIndex.of(a)
+    );
+    final IndexedDiscardMortality process = new IndexedDiscardMortality(rates);
+    final Bucket discards = Bucket.of(a, 10.0).add(Bucket.of(b, 5.0));
+
+    assertThatThrownBy(() -> process.deaths(discards, null))
+      .isInstanceOf(IllegalArgumentException.class)
+      .hasMessageContaining(b.toString());
+  }
 }

@@ -31,8 +31,7 @@ import uk.ac.ox.poseidon.core.utils.ObjDoubleToDoubleFunction;
 
 /**
  * A {@link SpeciesIndexed} array of primitive {@code double} values, one per
- * species. Implemented by {@link SpeciesIndexedDoubleArray} (a plain array) and
- * {@code BiomassBucket} in {@code biology.buckets}.
+ * species. Implemented by {@link SpeciesIndexedDoubleArray}.
  */
 public interface SpeciesIndexedDoubles<S extends SpeciesIndexedDoubles<S>> extends
   SpeciesIndexed {

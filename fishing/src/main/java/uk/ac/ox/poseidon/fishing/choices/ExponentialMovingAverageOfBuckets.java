@@ -32,17 +32,13 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 
 /**
- * An {@link UpdateRule} for {@link Bucket}s: an exponential moving
- * average taken species by species, which remembers
+ * An {@link UpdateRule} for {@link Bucket}s: an exponential moving average
+ * taken species by species, which remembers
  * {@code recollection × (1 − alpha) + observation × alpha} of each species'
- * biomass, with {@code alpha} read on each update. The first observation is
+ * content, with {@code alpha} read on each update. The first observation is
  * remembered unchanged. Thereafter, a species missing from either bucket counts
  * as zero there, so a species that is remembered but not observed decays, and
- * one newly observed enters at {@code alpha} of its observed biomass.
- * <p>
- * Every species' content is averaged as
- * {@link uk.ac.ox.poseidon.biology.biomass.Biomass}, so any structure a content
- * has beyond its weight in kilograms is lost.
+ * one newly observed enters at {@code alpha} of its observed amount.
  */
 @RequiredArgsConstructor(access = PACKAGE)
 public class ExponentialMovingAverageOfBuckets
@@ -58,12 +54,10 @@ public class ExponentialMovingAverageOfBuckets
     final Bucket observation,
     final LocalDateTime observationDateTime
   ) {
-    final double weight = checkUnitRange(alpha.get(), "alpha");
+    final double observationProportion = checkUnitRange(alpha.get(), "alpha");
     return remembered
       .map(recollection ->
-        recollection
-          .mapBiomassValue((species, kg) -> kg * (1 - weight))
-          .add(observation.mapBiomassValue((species, kg) -> kg * weight))
+        recollection.averageWith(observation, observationProportion)
       )
       .orElse(observation);
   }
