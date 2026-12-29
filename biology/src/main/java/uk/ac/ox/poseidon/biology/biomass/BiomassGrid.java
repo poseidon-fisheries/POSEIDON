@@ -39,6 +39,19 @@ import uk.ac.ox.poseidon.geography.grids.MutableGrid;
  * means that there is none there now, which doesn't say whether the species
  * could live there. Keep the two apart: map windows draw {@code NaN} as
  * transparent and 0 as the lowest colour of the palette.
+ *
+ * <p>
+ * A biomass map never holds a negative or infinite amount: building one with
+ * such an amount or writing one with {@link #setBiomass} throws an
+ * {@link IllegalArgumentException} naming the species, the cell and the amount.
+ * Zero is accepted. Which cells hold {@code NaN} is fixed when the map is
+ * built: {@code NaN} is accepted at construction, and {@link #setBiomass}
+ * accepts {@code NaN} over {@code NaN}, but refuses writing a number over
+ * {@code NaN} or {@code NaN} over a number with an
+ * {@link IllegalArgumentException} that also gives what the cell held. Writes
+ * directly to the array returned by {@link #getField()} are not checked;
+ * POSEIDON's own code makes none, but a GUI user can change a cell from the map
+ * or the console's Model tab.
  */
 public interface BiomassGrid
   extends SpeciesGrid, MutableGrid<DoubleGrid2D>, FisheableGrid
@@ -53,6 +66,13 @@ public interface BiomassGrid
     setBiomass(cell, biomass.asKg());
   }
 
-  /** Sets the biomass at {@code cell}, in kilograms, to {@code value}. */
-  void setBiomass(final Cell cell, final double value);
+  /**
+   * Sets the biomass at {@code cell}, in kilograms, to {@code biomassInKg}.
+   *
+   * @throws IllegalArgumentException if {@code biomassInKg} is negative or
+   *                                  infinite, or if it would replace a number
+   *                                  with {@code NaN} or {@code NaN} with a
+   *                                  number
+   */
+  void setBiomass(final Cell cell, final double biomassInKg);
 }

@@ -23,8 +23,11 @@
 package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
@@ -63,5 +66,43 @@ class ImmutableBiomassGridTest {
 
     assertThat(grid.getValue(new Cell(0, 0))).isEqualTo(1.0);
     assertThat(grid.getSpecies()).isEqualTo(COD);
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+    doubles = { -1.0, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY }
+  )
+  void constructorRefusesNegativeOrInfiniteAmount(
+    final double invalidBiomassInKg
+  ) {
+    final ModelGrid modelGrid = ModelGrid.create(
+      2,
+      1,
+      new Envelope(0, 2, 0, 1)
+    );
+    final double[][] biomassesInKg = { { 1.0 }, { invalidBiomassInKg } };
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> new ImmutableBiomassGrid(modelGrid, COD, biomassesInKg))
+      .withMessageContaining(COD.toString())
+      .withMessageContaining(new Cell(1, 0).toString())
+      .withMessageContaining(Double.toString(invalidBiomassInKg));
+  }
+
+  @Test
+  void constructorAcceptsNaN() {
+    final ModelGrid modelGrid = ModelGrid.create(
+      2,
+      1,
+      new Envelope(0, 2, 0, 1)
+    );
+    final ImmutableBiomassGrid grid = new ImmutableBiomassGrid(
+      modelGrid,
+      COD,
+      new double[][] { { 0.0 }, { Double.NaN } }
+    );
+
+    assertThat(grid.getValue(new Cell(0, 0))).isZero();
+    assertThat(grid.getValue(new Cell(1, 0))).isNaN();
   }
 }

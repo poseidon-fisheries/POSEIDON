@@ -46,16 +46,25 @@ public class ImmutableBiomassGrid
   private final Species species;
 
   /**
-   * @param modelGrid the grid the values are defined over
-   * @param species   the species whose biomass the values are
-   * @param values    the biomass of each cell, indexed {@code [x][y]}
+   * @param modelGrid     the grid the values are defined over
+   * @param species       the species whose biomass the values are
+   * @param biomassesInKg the biomass of each cell in kilograms, indexed
+   *                      {@code [x][y]}; {@code NaN} is accepted, negative or
+   *                      infinite amounts are refused
+   * @throws IllegalArgumentException if any cell holds a negative or infinite
+   *                                  amount
    */
   public ImmutableBiomassGrid(
     final ModelGrid modelGrid,
     final Species species,
-    final double[][] values
+    final double[][] biomassesInKg
   ) {
-    super(new BaseDoubleGrid(modelGrid, values));
+    super(
+      new BaseDoubleGrid(
+        modelGrid,
+        DefaultBiomassGrid.checkBiomassesInKg(species, biomassesInKg)
+      )
+    );
     this.species = species;
   }
 }

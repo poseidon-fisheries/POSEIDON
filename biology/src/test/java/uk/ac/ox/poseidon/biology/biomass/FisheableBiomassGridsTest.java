@@ -118,29 +118,45 @@ final class FisheableBiomassGridsTest {
 
   @Test
   void nanCellIsEmptyWhenLookedAtOrExtractedAndKeepsNaN() {
-    codGrid.setBiomass(CELL, Double.NaN);
-    final Fisheable cell = grids.getFisheableCell(CELL);
+    final BiomassGrid codGridWithNaNCell = new DefaultBiomassGrid(
+      modelGrid,
+      COD,
+      new double[][] { { Double.NaN }, { 10 } }
+    );
+    final FisheableBiomassGrids gridsWithNaNCell = resolve(
+      fisheableBiomassGrids(globally(List.of(haddockGrid, codGridWithNaNCell))),
+      SimulationScope.of(simulation)
+    ).get();
+    final Fisheable cell = gridsWithNaNCell.getFisheableCell(CELL);
 
     final Bucket available = cell.availableFish();
     assertThat(available.getSpecies()).containsExactly(HAD);
     assertThat(available.getKg(COD)).isZero();
-    assertThat(codGrid.getValue(CELL)).isNaN();
+    assertThat(codGridWithNaNCell.getValue(CELL)).isNaN();
 
     assertThat(cell.extract(Bucket.of(COD, 5))).isSameAs(Bucket.empty());
-    assertThat(codGrid.getValue(CELL)).isNaN();
+    assertThat(codGridWithNaNCell.getValue(CELL)).isNaN();
     assertThat(haddockGrid.getValue(CELL)).isEqualTo(20);
   }
 
   @Test
   void releaseIntoNaNCellIsRefusedNamingSpeciesAndCell() {
-    codGrid.setBiomass(CELL, Double.NaN);
-    final Fisheable cell = grids.getFisheableCell(CELL);
+    final BiomassGrid codGridWithNaNCell = new DefaultBiomassGrid(
+      modelGrid,
+      COD,
+      new double[][] { { Double.NaN }, { 10 } }
+    );
+    final FisheableBiomassGrids gridsWithNaNCell = resolve(
+      fisheableBiomassGrids(globally(List.of(haddockGrid, codGridWithNaNCell))),
+      SimulationScope.of(simulation)
+    ).get();
+    final Fisheable cell = gridsWithNaNCell.getFisheableCell(CELL);
 
     assertThatIllegalArgumentException()
       .isThrownBy(() -> cell.release(Bucket.of(COD, 4)))
       .withMessageContaining(COD.toString())
       .withMessageContaining(CELL.toString());
-    assertThat(codGrid.getValue(CELL)).isNaN();
+    assertThat(codGridWithNaNCell.getValue(CELL)).isNaN();
   }
 
   @Test

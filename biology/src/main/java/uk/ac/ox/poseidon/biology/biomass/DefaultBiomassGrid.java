@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import sim.field.grid.DoubleGrid2D;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.FisheableGrid;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
@@ -57,9 +56,12 @@ class DefaultBiomassGrid
   public DefaultBiomassGrid(
     final ModelGrid modelGrid,
     final Species species,
-    final double initialValue
+    final double initialBiomassPerCellInKg
   ) {
-    super(modelGrid, initialValue);
+    super(
+      modelGrid,
+      checkInitialBiomassPerCellInKg(species, initialBiomassPerCellInKg)
+    );
     this.species = species;
     this.speciesIndex = SpeciesIndex.of(species);
   }
@@ -67,21 +69,84 @@ class DefaultBiomassGrid
   public DefaultBiomassGrid(
     final ModelGrid modelGrid,
     final Species species,
-    final double[][] values
+    final double[][] initialBiomassesInKg
   ) {
-    super(modelGrid, values);
+    super(modelGrid, checkBiomassesInKg(species, initialBiomassesInKg));
     this.species = species;
     this.speciesIndex = SpeciesIndex.of(species);
   }
 
-  public DefaultBiomassGrid(
-    final ModelGrid modelGrid,
+  static double checkInitialBiomassPerCellInKg(
     final Species species,
-    final DoubleGrid2D grid
+    final double initialBiomassPerCellInKg
   ) {
-    super(modelGrid, grid);
-    this.species = species;
-    this.speciesIndex = SpeciesIndex.of(species);
+    if (isNegativeOrInfinite(initialBiomassPerCellInKg)) {
+      throw new IllegalArgumentException(
+        "Biomass for %s in every cell cannot be negative or infinite, but was %s kg.".formatted(
+          species,
+          initialBiomassPerCellInKg
+        )
+      );
+    }
+    return initialBiomassPerCellInKg;
+  }
+
+  static double[][] checkBiomassesInKg(
+    final Species species,
+    final double[][] biomassesInKg
+  ) {
+    for (int x = 0; x < biomassesInKg.length; x++) {
+      final double[] columnBiomassesInKg = biomassesInKg[x];
+      for (int y = 0; y < columnBiomassesInKg.length; y++) {
+        final double biomassInKg = columnBiomassesInKg[y];
+        if (isNegativeOrInfinite(biomassInKg)) {
+          throw negativeOrInfiniteBiomassException(
+            species,
+            new Cell(x, y),
+            biomassInKg
+          );
+        }
+      }
+    }
+    return biomassesInKg;
+  }
+
+  private static boolean isNegativeOrInfinite(final double biomassInKg) {
+    return biomassInKg < 0.0 || Double.isInfinite(biomassInKg);
+  }
+
+  private static IllegalArgumentException negativeOrInfiniteBiomassException(
+    final Species species,
+    final Cell cell,
+    final double biomassInKg
+  ) {
+    return new IllegalArgumentException(
+      "Biomass for %s in cell %s cannot be negative or infinite, but was %s kg.".formatted(
+        species,
+        cell,
+        biomassInKg
+      )
+    );
+  }
+
+  private static IllegalArgumentException invalidBiomassTransitionException(
+    final Species species,
+    final Cell cell,
+    final double currentBiomassInKg,
+    final double newBiomassInKg
+  ) {
+    return new IllegalArgumentException(
+      "Biomass for %s in cell %s cannot change from %s to %s.".formatted(
+        species,
+        cell,
+        formatBiomassInKg(currentBiomassInKg),
+        formatBiomassInKg(newBiomassInKg)
+      )
+    );
+  }
+
+  private static String formatBiomassInKg(final double biomassInKg) {
+    return Double.isNaN(biomassInKg) ? "NaN" : biomassInKg + " kg";
   }
 
   @Override
@@ -90,8 +155,31 @@ class DefaultBiomassGrid
   }
 
   @Override
-  public void setBiomass(final Cell cell, final double value) {
-    setValue(cell, value);
+  public void setBiomass(final Cell cell, final double biomassInKg) {
+    final double currentBiomassInKg = getValue(cell);
+    if (Double.isNaN(biomassInKg)) {
+      if (!Double.isNaN(currentBiomassInKg)) {
+        throw invalidBiomassTransitionException(
+          species,
+          cell,
+          currentBiomassInKg,
+          biomassInKg
+        );
+      }
+    } else {
+      if (isNegativeOrInfinite(biomassInKg)) {
+        throw negativeOrInfiniteBiomassException(species, cell, biomassInKg);
+      }
+      if (Double.isNaN(currentBiomassInKg)) {
+        throw invalidBiomassTransitionException(
+          species,
+          cell,
+          currentBiomassInKg,
+          biomassInKg
+        );
+      }
+    }
+    setValue(cell, biomassInKg);
   }
 
   @Override

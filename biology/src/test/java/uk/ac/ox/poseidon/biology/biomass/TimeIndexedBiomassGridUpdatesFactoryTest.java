@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
@@ -147,6 +148,65 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
 
     assertThat(hkeGrid.getValue(CELL)).isEqualTo(3.0);
     assertThat(aneGrid.getValue(CELL)).isEqualTo(7.0);
+  }
+
+  @Test
+  void localUpdateRefusesNaNOverNumber() {
+    final DefaultBiomassGrid target = new DefaultBiomassGrid(
+      modelGrid,
+      HKE,
+      5.0
+    );
+    final BiomassGridUpdate update = new BiomassGridUpdate(
+      List.of(snapshot(HKE, Double.NaN)),
+      new FisheableBiomassGrids(List.of(target))
+    );
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> update.step(null))
+      .withMessageContaining(HKE.toString())
+      .withMessageContaining(CELL.toString())
+      .withMessageContaining("5.0")
+      .withMessageContaining("NaN");
+    assertThat(target.getValue(CELL)).isEqualTo(5.0);
+  }
+
+  @Test
+  void localUpdateRefusesNumberOverNaN() {
+    final DefaultBiomassGrid target = new DefaultBiomassGrid(
+      modelGrid,
+      HKE,
+      Double.NaN
+    );
+    final BiomassGridUpdate update = new BiomassGridUpdate(
+      List.of(snapshot(HKE, 5.0)),
+      new FisheableBiomassGrids(List.of(target))
+    );
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> update.step(null))
+      .withMessageContaining(HKE.toString())
+      .withMessageContaining(CELL.toString())
+      .withMessageContaining("NaN")
+      .withMessageContaining("5.0");
+    assertThat(target.getValue(CELL)).isNaN();
+  }
+
+  @Test
+  void localUpdateAcceptsNaNOverNaN() {
+    final DefaultBiomassGrid target = new DefaultBiomassGrid(
+      modelGrid,
+      HKE,
+      Double.NaN
+    );
+    final BiomassGridUpdate update = new BiomassGridUpdate(
+      List.of(snapshot(HKE, Double.NaN)),
+      new FisheableBiomassGrids(List.of(target))
+    );
+
+    update.step(null);
+
+    assertThat(target.getValue(CELL)).isNaN();
   }
 
   private ImmutableBiomassGrid snapshot(

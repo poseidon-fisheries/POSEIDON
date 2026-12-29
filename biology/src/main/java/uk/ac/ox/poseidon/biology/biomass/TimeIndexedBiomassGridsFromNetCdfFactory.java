@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
@@ -133,15 +134,25 @@ public class TimeIndexedBiomassGridsFromNetCdfFactory<S extends Scope> extends D
         toImmutableMap(identity(), dateTime ->
           configuredSpecies
             .stream()
-            .map(currentSpecies ->
-              new ImmutableBiomassGrid(
+            .map(currentSpecies -> {
+              final ImmutableMap<LocalDateTime, double[][]> gridsByDateTime =
+                checkNotNull(
+                  gridsByDateTimeBySpeciesKey.get(currentSpecies.getKey()),
+                  "Missing biomass grids for species %s.",
+                  currentSpecies
+                );
+              final double[][] biomassesInKg = checkNotNull(
+                gridsByDateTime.get(dateTime),
+                "Missing biomass grid for species %s at %s.",
+                currentSpecies,
+                dateTime
+              );
+              return new ImmutableBiomassGrid(
                 modelGrid,
                 currentSpecies,
-                gridsByDateTimeBySpeciesKey
-                  .get(currentSpecies.getKey())
-                  .get(dateTime)
-              )
-            )
+                biomassesInKg
+              );
+            })
             .collect(toImmutableList())
         )
       );

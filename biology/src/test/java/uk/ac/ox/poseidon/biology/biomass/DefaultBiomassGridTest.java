@@ -26,6 +26,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.biology.species.Species;
@@ -115,5 +117,125 @@ final class DefaultBiomassGridTest {
       .withMessageContaining(COD.toString())
       .withMessageContaining(CELL.toString());
     assertThat(grid.getValue(CELL)).isNaN();
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+    doubles = { -1.0, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY }
+  )
+  void constructorWithInitialBiomassPerCellRefusesNegativeOrInfiniteAmount(
+    final double invalidBiomassInKg
+  ) {
+    assertThatIllegalArgumentException()
+      .isThrownBy(() ->
+        new DefaultBiomassGrid(modelGrid, COD, invalidBiomassInKg)
+      )
+      .withMessageContaining(COD.toString())
+      .withMessageContaining("cell")
+      .withMessageContaining(Double.toString(invalidBiomassInKg));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+    doubles = { -1.0, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY }
+  )
+  void constructorWithInitialBiomassesRefusesNegativeOrInfiniteAmount(
+    final double invalidBiomassInKg
+  ) {
+    final double[][] initialBiomassesInKg = {
+      { 1.0, 2.0 },
+      { invalidBiomassInKg, 4.0 }
+    };
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() ->
+        new DefaultBiomassGrid(modelGrid, COD, initialBiomassesInKg)
+      )
+      .withMessageContaining(COD.toString())
+      .withMessageContaining(new Cell(1, 0).toString())
+      .withMessageContaining(Double.toString(invalidBiomassInKg));
+  }
+
+  @Test
+  void constructorsAcceptZeroAndNaN() {
+    final DefaultBiomassGrid zeroGrid = new DefaultBiomassGrid(
+      modelGrid,
+      COD,
+      0.0
+    );
+    final DefaultBiomassGrid nanGrid = new DefaultBiomassGrid(
+      modelGrid,
+      COD,
+      Double.NaN
+    );
+    final DefaultBiomassGrid mixedGrid = new DefaultBiomassGrid(
+      modelGrid,
+      COD,
+      new double[][] { { 0.0, Double.NaN }, { Double.NaN, 5.0 } }
+    );
+
+    assertThat(zeroGrid.getValue(CELL)).isZero();
+    assertThat(nanGrid.getValue(CELL)).isNaN();
+    assertThat(mixedGrid.getValue(CELL)).isZero();
+    assertThat(mixedGrid.getValue(new Cell(0, 1))).isNaN();
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+    doubles = { -1.0, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY }
+  )
+  void setBiomassRefusesNegativeOrInfiniteAmount(
+    final double invalidBiomassInKg
+  ) {
+    final BiomassGrid grid = new DefaultBiomassGrid(modelGrid, COD, 5.0);
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> grid.setBiomass(CELL, invalidBiomassInKg))
+      .withMessageContaining(COD.toString())
+      .withMessageContaining(CELL.toString())
+      .withMessageContaining(Double.toString(invalidBiomassInKg));
+    assertThat(grid.getValue(CELL)).isEqualTo(5.0);
+  }
+
+  @Test
+  void setBiomassRefusesNaNOverNumberNamingSpeciesCellAndPreviousAmount() {
+    final BiomassGrid grid = new DefaultBiomassGrid(modelGrid, COD, 5.0);
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> grid.setBiomass(CELL, Double.NaN))
+      .withMessageContaining(COD.toString())
+      .withMessageContaining(CELL.toString())
+      .withMessageContaining("NaN")
+      .withMessageContaining("5.0");
+    assertThat(grid.getValue(CELL)).isEqualTo(5.0);
+  }
+
+  @Test
+  void setBiomassRefusesNumberOverNaNNamingSpeciesCellAmountAndNaN() {
+    final BiomassGrid grid = new DefaultBiomassGrid(modelGrid, COD, Double.NaN);
+
+    assertThatIllegalArgumentException()
+      .isThrownBy(() -> grid.setBiomass(CELL, 5.0))
+      .withMessageContaining(COD.toString())
+      .withMessageContaining(CELL.toString())
+      .withMessageContaining("5.0")
+      .withMessageContaining("NaN");
+    assertThat(grid.getValue(CELL)).isNaN();
+  }
+
+  @Test
+  void setBiomassAcceptsZeroOverNumberAndNaNOverNaN() {
+    final BiomassGrid numberGrid = new DefaultBiomassGrid(modelGrid, COD, 5.0);
+    final BiomassGrid nanGrid = new DefaultBiomassGrid(
+      modelGrid,
+      COD,
+      Double.NaN
+    );
+
+    numberGrid.setBiomass(CELL, 0.0);
+    nanGrid.setBiomass(CELL, Double.NaN);
+
+    assertThat(numberGrid.getValue(CELL)).isZero();
+    assertThat(nanGrid.getValue(CELL)).isNaN();
   }
 }
