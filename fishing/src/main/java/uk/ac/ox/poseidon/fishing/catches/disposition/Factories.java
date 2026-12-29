@@ -43,8 +43,8 @@ public final class Factories {
   /**
    * @param species       the species to index rates over
    * @param rateBySpecies the proportion of retained catch to discard, per
-   *                     species, asked with the vessel as context;
-   *                     evaluated once when built
+   *                      species, asked with the vessel as context;
+   *                      evaluated once when built
    * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for a
    *         {@link FixedRateDiscarding}
    * @see FixedRateDiscarding
@@ -78,7 +78,7 @@ public final class Factories {
   /**
    * @param species       the species to index rates over
    * @param rateBySpecies the discard mortality rate, per species; evaluated
-   *                     once when built, so later input changes are not seen
+   *                      once when built, so later input changes are not seen
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for an
    *         {@link IndexedDiscardMortality}
    * @see IndexedDiscardMortality

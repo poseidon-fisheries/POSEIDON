@@ -371,23 +371,23 @@ class DerivedLevelFactoryTest {
     Object
   > {
 
-    private final Factory<? super S, ?> left;
-    private final Factory<? super S, ?> right;
+    private final Factory<? super S, ?> leftInput;
+    private final Factory<? super S, ?> rightInput;
 
     TwoScopesFactory(
-      final Factory<? super S, ?> left,
-      final Factory<? super S, ?> right
+      final Factory<? super S, ?> leftInput,
+      final Factory<? super S, ?> rightInput
     ) {
-      this.left = left;
-      this.right = right;
+      this.leftInput = leftInput;
+      this.rightInput = rightInput;
     }
 
-    public Factory<? super S, ?> getLeft() {
-      return left;
+    public Factory<? super S, ?> getLeftInput() {
+      return leftInput;
     }
 
-    public Factory<? super S, ?> getRight() {
-      return right;
+    public Factory<? super S, ?> getRightInput() {
+      return rightInput;
     }
 
     @Override

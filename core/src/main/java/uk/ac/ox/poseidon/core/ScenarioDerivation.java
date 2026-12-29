@@ -184,14 +184,14 @@ final class ScenarioDerivation {
     changes.forEach((name, value) -> {
       // A builder made by toBuilder() holds the original's elements, which
       // the method of a collection marked @Singular adds to
-      final String clear =
+      final String clearMethodName =
         "clear" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
       if (
         Arrays.stream(builder.getClass().getMethods()).anyMatch(method ->
-          method.getName().equals(clear)
+          method.getName().equals(clearMethodName)
         )
       ) {
-        Builders.invoke(builder, clear);
+        Builders.invoke(builder, clearMethodName);
       }
       Builders.invoke(builder, name, value);
     });

@@ -37,10 +37,10 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param code the port's unique code
-   * @param name the port's display name
+   * @param code              the port's unique code
+   * @param name              the port's display name
    * @param harbourCoordinate the harbour's longitude and latitude
-   * @param bathymetricGrid the map the port is placed on
+   * @param bathymetricGrid   the map the port is placed on
    * @return a {@link DerivedLevelFactory} for a {@link Port}
    * @see Port
    */
@@ -72,7 +72,7 @@ public final class Factories {
    * @param portNameColumnName  the name of the column holding port names
    * @param longitudeColumnName the name of the column holding port longitudes
    * @param latitudeColumnName  the name of the column holding port latitudes
-   * @param bathymetricGrid the map the ports are placed on
+   * @param bathymetricGrid     the map the ports are placed on
    * @return a {@link DerivedLevelFactory} for the model's {@link Ports} in
    *         table order
    * @see Ports

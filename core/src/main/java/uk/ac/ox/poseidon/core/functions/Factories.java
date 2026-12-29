@@ -149,11 +149,11 @@ public final class Factories {
   }
 
   /**
-   * @param number the reporter that reads the number to place
+   * @param number      the reporter that reads the number to place
    * @param lowerBounds the intervals' lower bounds, each written as
-   *               {@code entry(label, lowerBound)}; an interval runs up to the
-   *               next lower bound in numerical order, and the last has no
-   *               upper bound
+   *                    {@code entry(label, lowerBound)}; an interval runs up to
+   *                    the next lower bound in numerical order, and the last
+   *                    has no upper bound
    * @return a {@link DerivedLevelFactory} for an {@link IntervalLabel} of the
    *         number among the given intervals
    * @see IntervalLabel

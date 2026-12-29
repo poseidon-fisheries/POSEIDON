@@ -644,11 +644,11 @@ final class ShortestRouteFinderPropertyTest {
     }
 
     boolean hasClearLine(final Double2D origin, final Double2D destination) {
-      final boolean clear;
+      final boolean lineIsClear;
       if (!coversPoint(origin) || !coversPoint(destination)) {
-        clear = false;
+        lineIsClear = false;
       } else if (origin.equals(destination)) {
-        clear = true;
+        lineIsClear = true;
       } else {
         final LineString segment = GEOMETRY_FACTORY.createLineString(
           new Coordinate[] {
@@ -656,11 +656,11 @@ final class ShortestRouteFinderPropertyTest {
             new Coordinate(destination.x, destination.y)
           }
         );
-        clear =
+        lineIsClear =
           waterUnion.covers(segment) &&
           pinchedPoints.stream().noneMatch(segment::contains);
       }
-      return clear;
+      return lineIsClear;
     }
 
     boolean isPinchedVertex(final Double2D point) {

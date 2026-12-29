@@ -48,7 +48,7 @@ public final class Factories {
   private Factories() {}
 
   /**
-   * @param port       the market's port
+   * @param port         the market's port
    * @param marketCode   the market's code; the port's own code is used if this
    *                     is null
    * @param currencyCode the code of the currency the market trades in

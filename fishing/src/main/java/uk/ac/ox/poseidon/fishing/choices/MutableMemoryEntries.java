@@ -45,11 +45,12 @@ public class MutableMemoryEntries<K, M> implements MemoryEntries<K, M> {
   private final Map<K, M> contents = new LinkedHashMap<>();
 
   /**
-   * @param key the key to record under
-   * @param observation what was observed
+   * @param key                 the key to record under
+   * @param observation         what was observed
    * @param observationDateTime when it was observed
-   * @param rule how to update what is remembered
-   * @param <T> the observation type, which may differ from the remembered type
+   * @param rule                how to update what is remembered
+   * @param <T>                 the observation type, which may differ from the
+   *                            remembered type
    */
   public <T> void record(
     final K key,

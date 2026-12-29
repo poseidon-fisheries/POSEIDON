@@ -54,9 +54,9 @@ public class IntervalLabel<C, T, R> implements Reporter<C, T, R> {
   private final List<R> labels;
 
   /**
-   * @param number the reporter that reads the number to place
+   * @param number             the reporter that reads the number to place
    * @param labelsByLowerBound each interval's label, by its lower bound, in
-   *               ascending order of bound
+   *                           ascending order of bound
    */
   public IntervalLabel(
     @NonNull final Reporter<? super C, ? super T, ? extends Double> number,

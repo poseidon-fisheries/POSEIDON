@@ -76,7 +76,7 @@ public class SimulationScope<X> extends Scope {
   }
 
   /**
-   * @param scope the scope whose simulation reference this scope shares
+   * @param scope   the scope whose simulation reference this scope shares
    * @param context supplies the context when a reporter is called
    */
   protected SimulationScope(

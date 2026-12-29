@@ -34,8 +34,8 @@ import java.util.Optional;
 @FunctionalInterface
 public interface UpdateRule<T, M> {
   /**
-   * @param remembered what was remembered, or empty for a new key
-   * @param observation what was observed
+   * @param remembered          what was remembered, or empty for a new key
+   * @param observation         what was observed
    * @param observationDateTime when the observation was made
    * @return what to remember; must not be null
    */

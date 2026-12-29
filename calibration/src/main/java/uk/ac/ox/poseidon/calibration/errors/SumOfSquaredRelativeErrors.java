@@ -80,8 +80,8 @@ public class SumOfSquaredRelativeErrors<K> implements
   }
 
   /**
-   * @param simulatedValuesByRun each run's simulated values, in an order that is the
-   *                          same for every candidate
+   * @param simulatedValuesByRun each run's simulated values, in an order that
+   *                             is the same for every candidate
    * @return the sum of the squared relative errors of the runs' mean values
    * @throws IllegalArgumentException if a run has no value for a target, or
    *                                  one that is {@code NaN} or infinite

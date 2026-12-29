@@ -299,10 +299,10 @@ public final class Factories {
   }
 
   /**
-   * @param optionValues the values to compare, the agent's own
+   * @param optionValues               the values to compare, the agent's own
    * @param optionEligibilityCriterion which options may be selected
-   * @param <A> the type of the agents it builds for
-   * @param <O> the option type
+   * @param <A>                        the type of the agents it builds for
+   * @param <O>                        the option type
    * @return an agent-level factory for a greedy picker
    * @see GreedyPicker
    */
@@ -326,8 +326,8 @@ public final class Factories {
 
   /**
    * @param optionValues the values to compare without an eligibility filter
-   * @param <A> the type of the agents it builds for
-   * @param <O> the option type
+   * @param <A>          the type of the agents it builds for
+   * @param <O>          the option type
    * @return an agent-level factory for an unfiltered greedy picker
    * @see GreedyPicker
    */
@@ -378,7 +378,8 @@ public final class Factories {
 
   /**
    * @param optionValues the values before cost subtraction
-   * @param cost the cost in the same unit, subtracted once per visited option
+   * @param cost         the cost in the same unit, subtracted once per visited
+   *                     option
    * @return an {@link uk.ac.ox.poseidon.core.AgentLevelFactory} for
    *         {@link NetOptionValues}
    * @see NetOptionValues
@@ -394,10 +395,11 @@ public final class Factories {
   }
 
   /**
-   * @param candidates the stable, distinct candidates, read once per pick
+   * @param candidates                 the stable, distinct candidates, read
+   *                                   once per pick
    * @param optionEligibilityCriterion which options may be selected
-   * @param <A> the type of the agents it builds for
-   * @param <O> the option type
+   * @param <A>                        the type of the agents it builds for
+   * @param <O>                        the option type
    * @return an agent-level factory for a random picker
    * @see RandomPicker
    */
@@ -422,8 +424,8 @@ public final class Factories {
 
   /**
    * @param candidates the stable, distinct candidates, read once per pick
-   * @param <A> the type of the agents it builds for
-   * @param <O> the option type
+   * @param <A>        the type of the agents it builds for
+   * @param <O>        the option type
    * @return an agent-level factory for an unfiltered random picker
    * @see RandomPicker
    */
@@ -675,11 +677,11 @@ public final class Factories {
   }
 
   /**
-   * @param epsilon the live exploration probability, in [0, 1]
-   * @param explorer the exploration picker
+   * @param epsilon   the live exploration probability, in [0, 1]
+   * @param explorer  the exploration picker
    * @param exploiter the exploitation picker
-   * @param <A> the type of the agents it builds for
-   * @param <O> the option type
+   * @param <A>       the type of the agents it builds for
+   * @param <O>       the option type
    * @return an agent-level factory for epsilon-greedy picking
    * @see EpsilonGreedyPicker
    */
@@ -697,11 +699,11 @@ public final class Factories {
   }
 
   /**
-   * @param epsilon the exploration probability, in [0, 1]
-   * @param explorer the exploration picker
+   * @param epsilon   the exploration probability, in [0, 1]
+   * @param explorer  the exploration picker
    * @param exploiter the exploitation picker
-   * @param <A> the type of the agents it builds for
-   * @param <O> the option type
+   * @param <A>       the type of the agents it builds for
+   * @param <O>       the option type
    * @return an agent-level factory for epsilon-greedy picking
    * @see EpsilonGreedyPicker
    */
@@ -715,8 +717,8 @@ public final class Factories {
 
   /**
    * @param pickers the pickers to try in order
-   * @param <A> the agent type
-   * @param <O> the option type
+   * @param <A>     the agent type
+   * @param <O>     the option type
    * @return an agent-level factory for picking with explicit fallback
    * @see FallbackPicker
    */

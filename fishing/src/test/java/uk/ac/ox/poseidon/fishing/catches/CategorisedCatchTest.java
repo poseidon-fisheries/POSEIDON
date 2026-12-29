@@ -47,18 +47,18 @@ class CategorisedCatchTest {
 
   @Test
   void addWithEmptyRightReturnsThisInstance() {
-    final CategorisedCatch left = new CategorisedCatch(
+    final CategorisedCatch leftCatch = new CategorisedCatch(
       Map.of(c1, Bucket.of(a, Biomass.ofKg(10.0)))
     );
-    assertThat(left.add(CategorisedCatch.empty())).isSameAs(left);
+    assertThat(leftCatch.add(CategorisedCatch.empty())).isSameAs(leftCatch);
   }
 
   @Test
   void addMergesBucketsByCategory() {
-    final CategorisedCatch left = new CategorisedCatch(
+    final CategorisedCatch leftCatch = new CategorisedCatch(
       Map.of(c1, Bucket.of(a, Biomass.ofKg(10.0)))
     );
-    final CategorisedCatch right = new CategorisedCatch(
+    final CategorisedCatch rightCatch = new CategorisedCatch(
       Map.of(
         c1,
         Bucket.of(a, Biomass.ofKg(2.0)),
@@ -67,7 +67,7 @@ class CategorisedCatchTest {
       )
     );
 
-    final CategorisedCatch merged = left.add(right);
+    final CategorisedCatch merged = leftCatch.add(rightCatch);
     assertThat(merged.getBuckets().get(c1).getTotalBiomassInKg()).isEqualTo(
       12.0
     );

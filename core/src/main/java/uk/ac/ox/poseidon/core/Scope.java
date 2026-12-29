@@ -52,8 +52,8 @@ public class Scope {
    *
    * @param input the source of the component
    * @param scope the asking scope
-   * @param <S> the type of the asking scope
-   * @param <C> the type of the component
+   * @param <S>   the type of the asking scope
+   * @param <C>   the type of the component
    * @return a supplier of the resolved component
    * @throws IllegalArgumentException if the scope is wider than the input's
    *                                  level or the source kind is unknown

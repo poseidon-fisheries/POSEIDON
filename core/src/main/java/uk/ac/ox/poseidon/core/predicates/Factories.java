@@ -99,7 +99,7 @@ public final class Factories {
 
   /**
    * @param members factory for the collection the resulting predicate tests
-   *               membership against
+   *                membership against
    * @return a {@link DerivedLevelFactory} for an {@link In} predicate over the
    *         resolved collection
    * @see In
