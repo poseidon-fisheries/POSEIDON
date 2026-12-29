@@ -61,7 +61,7 @@ import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCell;
+import uk.ac.ox.poseidon.geography.predicates.CellIsActiveWater;
 import uk.ac.ox.poseidon.geography.routes.Route;
 import uk.ac.ox.poseidon.geography.routes.RouteFinder;
 import uk.ac.ox.poseidon.geography.routes.ShortestRouteFinder;
@@ -240,11 +240,11 @@ class NearbyCellPickerTest {
       new double[][] { { -1 }, { -1 }, { -1 }, { -1 } }
     );
     final var shortestRouteFinder = new ShortestRouteFinder(bathymetricGrid);
-    final var isActiveWaterCell = new IsActiveWaterCell(bathymetricGrid);
+    final var cellIsActiveWater = new CellIsActiveWater(bathymetricGrid);
     final var picker = new NearbyCellPicker(
       () -> new Double2D(0.5, 0.5),
       shortestRouteFinder,
-      cell -> isActiveWaterCell.apply(null, cell),
+      cell -> cellIsActiveWater.apply(null, cell),
       () -> 3,
       () -> 0,
       () -> Optional.of(new Cell(0, 0)),

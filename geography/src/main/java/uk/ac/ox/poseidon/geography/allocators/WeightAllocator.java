@@ -22,40 +22,25 @@
 
 package uk.ac.ox.poseidon.geography.allocators;
 
-import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
-
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
-import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import java.util.function.Supplier;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link SupplierAllocator},
- * built via {@link Factories#supplierAllocator(ReporterFactory)}.
+ * An {@link Allocator} that ignores the cell entirely and returns the same
+ * resolved {@link Supplier}'s value for every cell. Built via
+ * {@link Factories#weightAllocator(uk.ac.ox.poseidon.core.ReporterFactory)} in this
+ * package.
  */
-@Getter
-@ToString
-@AllArgsConstructor
-@EqualsAndHashCode(callSuper = true)
-@SuperBuilder(toBuilder = true)
-public class SupplierAllocatorFactory
-  extends SimulationLevelFactory<SupplierAllocator>
-{
+@RequiredArgsConstructor
+public class WeightAllocator implements Allocator {
 
-  private final ReporterFactory<
-    ? super Void,
-    ? super Void,
-    Double
-  > weightSupplier;
+  @NonNull
+  private final Supplier<Double> weightSupplier;
 
   @Override
-  protected SupplierAllocator newInstance(final SimulationScope<Void> scope) {
-    return new SupplierAllocator(
-      toSupplier(contextualised(scope, weightSupplier))
-    );
+  public double applyAsDouble(final Cell cell) {
+    return weightSupplier.get();
   }
 }

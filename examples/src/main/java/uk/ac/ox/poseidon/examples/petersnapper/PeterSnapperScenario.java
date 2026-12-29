@@ -86,7 +86,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselIsPres
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fullFuelTank;
 import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationTable;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.waterCells;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridFromLonLatTable;
@@ -94,8 +94,8 @@ import static uk.ac.ox.poseidon.geography.grids.Factories.normalisedDoubleGridFr
 import static uk.ac.ox.poseidon.geography.grids.suppliers.Factories.gridSum;
 import static uk.ac.ox.poseidon.geography.ports.Factories.port;
 import static uk.ac.ox.poseidon.geography.ports.Factories.ports;
+import static uk.ac.ox.poseidon.geography.predicates.Factories.cellIsActiveWater;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inDepthRange;
-import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
 import static uk.ac.ox.poseidon.geography.routes.Factories.shortestRouteFinder;
 import static uk.ac.ox.poseidon.geography.utils.Factories.elevationTable;
 import static uk.ac.ox.poseidon.io.paths.Factories.path;
@@ -217,14 +217,14 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     );
 
     final var cellIsSnapperHabitat = allOf(
-      isActiveWaterCell(bathymetricGrid),
+      cellIsActiveWater(bathymetricGrid),
       inDepthRange(bathymetricGrid, 30, 800)
     );
 
     final var carryingCapacityGrid = carryingCapacityGrid(
       normalisedDoubleGridFromAllocator(
         modelGrid,
-        filteredAllocator(supplierAllocator(1.0), cellIsSnapperHabitat),
+        filteredAllocator(weightAllocator(1.0), cellIsSnapperHabitat),
         kilograms(TOTAL_CARRYING_CAPACITY)
       )
     );

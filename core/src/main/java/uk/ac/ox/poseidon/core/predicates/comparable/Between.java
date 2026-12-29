@@ -71,11 +71,15 @@ public class Between<C, T> implements Reporter<C, Comparable<T>, Boolean> {
       argument,
       upperBound
     );
-    final int comparedToMinimum = checkedArgument.compareTo(checkedLowerBound);
-    final int comparedToMaximum = checkedArgument.compareTo(checkedUpperBound);
+    final int comparisonToMinimum = checkedArgument.compareTo(
+      checkedLowerBound
+    );
+    final int comparisonToMaximum = checkedArgument.compareTo(
+      checkedUpperBound
+    );
     return (
-      (includeMinimum ? comparedToMinimum >= 0 : comparedToMinimum > 0) &&
-      (includeMaximum ? comparedToMaximum <= 0 : comparedToMaximum < 0)
+      (includeMinimum ? comparisonToMinimum >= 0 : comparisonToMinimum > 0) &&
+      (includeMaximum ? comparisonToMaximum <= 0 : comparisonToMaximum < 0)
     );
   }
 }

@@ -28,7 +28,7 @@ components:
       allocator: !!uk.ac.ox.poseidon.geography.allocators.FilteredAllocatorFactory
         cellPredicate: &id014 !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
           predicates:
-          - !!uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory
+          - !!uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory
             bathymetricGrid: *id003
           - !!uk.ac.ox.poseidon.core.predicates.ConditionFactory
             predicate: !!uk.ac.ox.poseidon.core.predicates.comparable.BetweenFactory
@@ -44,7 +44,7 @@ components:
                 }
             subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
               grid: *id003
-        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.SupplierAllocatorFactory
+        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.WeightAllocatorFactory
           weightSupplier: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
               value: 1.0

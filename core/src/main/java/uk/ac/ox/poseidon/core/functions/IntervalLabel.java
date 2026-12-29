@@ -95,8 +95,11 @@ public class IntervalLabel<C, T, R> implements Reporter<C, T, R> {
       value
     );
     // Adding 0.0 turns -0.0 into 0.0, which the search would place below it
-    final int found = Arrays.binarySearch(lowerBounds, checkedValue + 0.0);
-    final int index = found >= 0 ? found : -found - 2;
+    final int searchResult = Arrays.binarySearch(
+      lowerBounds,
+      checkedValue + 0.0
+    );
+    final int index = searchResult >= 0 ? searchResult : -searchResult - 2;
     return index < 0 ? null : labels.get(index);
   }
 }

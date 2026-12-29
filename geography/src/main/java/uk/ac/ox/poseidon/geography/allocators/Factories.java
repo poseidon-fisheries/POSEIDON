@@ -61,23 +61,21 @@ public final class Factories {
    * @param weightSupplier the reporter of every cell's weight, asked with no
    *                       context
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
-   *         {@link SupplierAllocator}
-   * @see SupplierAllocator
+   *         {@link WeightAllocator}
+   * @see WeightAllocator
    */
-  public static SupplierAllocatorFactory supplierAllocator(
+  public static WeightAllocatorFactory weightAllocator(
     final ReporterFactory<? super Void, ? super Void, Double> weightSupplier
   ) {
-    return new SupplierAllocatorFactory(weightSupplier);
+    return new WeightAllocatorFactory(weightSupplier);
   }
 
   /**
    * @param weight the weight allocated to every cell
-   * @return the same as {@link #supplierAllocator(ReporterFactory)}, with a
+   * @return the same as {@link #weightAllocator(ReporterFactory)}, with a
    *         constant {@code weight}
    */
-  public static SupplierAllocatorFactory supplierAllocator(
-    final double weight
-  ) {
-    return supplierAllocator(constant(weight));
+  public static WeightAllocatorFactory weightAllocator(final double weight) {
+    return weightAllocator(constant(weight));
   }
 }

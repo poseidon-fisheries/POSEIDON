@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.doubleGridFromAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridWithActiveCells;
 import static uk.ac.ox.poseidon.geography.grids.Factories.mutableDoubleGridFromAllocator;
@@ -83,7 +83,7 @@ final class FactoriesTest {
   @Test
   void doubleGridFromAllocatorTakesEachCellValueFromTheAllocator() {
     final DoubleGrid grid = resolve(
-      doubleGridFromAllocator(globally(modelGrid), supplierAllocator(2.5)),
+      doubleGridFromAllocator(globally(modelGrid), weightAllocator(2.5)),
       simulationScope
     ).get();
 
@@ -94,10 +94,7 @@ final class FactoriesTest {
   @Test
   void mutableDoubleGridFromAllocatorTakesEachCellValueFromTheAllocator() {
     final MutableDoubleGrid grid = resolve(
-      mutableDoubleGridFromAllocator(
-        globally(modelGrid),
-        supplierAllocator(2.5)
-      ),
+      mutableDoubleGridFromAllocator(globally(modelGrid), weightAllocator(2.5)),
       simulationScope
     ).get();
 
@@ -109,7 +106,7 @@ final class FactoriesTest {
     final DoubleGrid grid = resolve(
       normalisedDoubleGridFromAllocator(
         globally(modelGrid),
-        supplierAllocator(1.0),
+        weightAllocator(1.0),
         globally(8)
       ),
       simulationScope
@@ -124,7 +121,7 @@ final class FactoriesTest {
     final MutableDoubleGrid grid = resolve(
       normalisedMutableDoubleGridFromAllocator(
         globally(modelGrid),
-        supplierAllocator(1.0),
+        weightAllocator(1.0),
         globally(8)
       ),
       simulationScope

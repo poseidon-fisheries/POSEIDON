@@ -25,7 +25,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.timeIndexedNetCdfGridReader;
 
 import java.nio.file.Path;
@@ -45,7 +45,7 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 import uk.ac.ox.poseidon.geography.grids.DoubleGridFromAllocatorFactory;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 import uk.ac.ox.poseidon.geography.grids.NormalisedDoubleGridFromAllocatorFactory;
-import uk.ac.ox.poseidon.geography.predicates.IsActiveWaterCellFactory;
+import uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory;
 
 /**
  * Factories for biomass-based biology: per-species and per-community biomass
@@ -168,8 +168,8 @@ public final class Factories {
       new DoubleGridFromAllocatorFactory<>(
         modelGrid,
         filteredAllocator(
-          supplierAllocator(constant(new KilogramsFactory<>(carryingCapacity))),
-          new IsActiveWaterCellFactory(bathymetricGrid)
+          weightAllocator(constant(new KilogramsFactory<>(carryingCapacity))),
+          new CellIsActiveWaterFactory(bathymetricGrid)
         )
       )
     );
@@ -198,8 +198,8 @@ public final class Factories {
       new NormalisedDoubleGridFromAllocatorFactory<>(
         modelGrid,
         filteredAllocator(
-          supplierAllocator(constant(1.0)),
-          new IsActiveWaterCellFactory(bathymetricGrid)
+          weightAllocator(constant(1.0)),
+          new CellIsActiveWaterFactory(bathymetricGrid)
         ),
         new KilogramsFactory<>(totalCarryingCapacity)
       )

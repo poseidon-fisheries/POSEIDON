@@ -20,42 +20,42 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.geography.predicates;
+package uk.ac.ox.poseidon.geography.allocators;
+
+import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.DerivedLevelFactory;
-import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
-import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A {@link DerivedLevelFactory} counterpart of {@link IsActiveWaterCell},
- * built via {@link Factories#isActiveWaterCell(Factory)}.
+ * A {@link SimulationLevelFactory} counterpart of {@link WeightAllocator},
+ * built via {@link Factories#weightAllocator(ReporterFactory)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class IsActiveWaterCellFactory
-  extends ReporterFactory<Object, Cell, Boolean>
+public class WeightAllocatorFactory
+  extends SimulationLevelFactory<WeightAllocator>
 {
 
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends BathymetricGrid
-  > bathymetricGrid;
+  private final ReporterFactory<
+    ? super Void,
+    ? super Void,
+    Double
+  > weightSupplier;
 
   @Override
-  protected Reporter<Object, Cell, Boolean> newInstance(final Scope scope) {
-    return new IsActiveWaterCell(resolve(bathymetricGrid, scope).get());
+  protected WeightAllocator newInstance(final SimulationScope<Void> scope) {
+    return new WeightAllocator(
+      toSupplier(contextualised(scope, weightSupplier))
+    );
   }
 }

@@ -28,10 +28,10 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.geography.predicates.Factories.cellIsActiveWater;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inDepthRange;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inGeometries;
 import static uk.ac.ox.poseidon.geography.predicates.Factories.inRectangularArea;
-import static uk.ac.ox.poseidon.geography.predicates.Factories.isActiveWaterCell;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -73,10 +73,10 @@ final class FactoriesTest {
   }
 
   @Test
-  void isActiveWaterCellFollowsTheBathymetricGrid() {
+  void cellIsActiveWaterFollowsTheBathymetricGrid() {
     when(bathymetricGrid.isActiveWater(cell)).thenReturn(true);
     final var predicate = resolve(
-      isActiveWaterCell(globally(bathymetricGrid)),
+      cellIsActiveWater(globally(bathymetricGrid)),
       GLOBAL_SCOPE
     ).get();
 

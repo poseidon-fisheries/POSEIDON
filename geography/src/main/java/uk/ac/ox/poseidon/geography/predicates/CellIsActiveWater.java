@@ -20,27 +20,28 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.geography.allocators;
+package uk.ac.ox.poseidon.geography.predicates;
 
-import java.util.function.Supplier;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * An {@link Allocator} that ignores the cell entirely and returns the same
- * resolved {@link Supplier}'s value for every cell. Built via
- * {@link Factories#supplierAllocator(uk.ac.ox.poseidon.core.ReporterFactory)} in this
+ * A yes/no reporter of cells, whatever the context, that delegates to a
+ * resolved {@link BathymetricGrid}'s {@code isActiveWater} check. Built via
+ * {@link Factories#cellIsActiveWater(uk.ac.ox.poseidon.core.Factory)} in this
  * package.
  */
 @RequiredArgsConstructor
-public class SupplierAllocator implements Allocator {
+public class CellIsActiveWater implements Reporter<Object, Cell, Boolean> {
 
   @NonNull
-  private final Supplier<Double> weightSupplier;
+  private final BathymetricGrid bathymetricGrid;
 
   @Override
-  public double applyAsDouble(final Cell cell) {
-    return weightSupplier.get();
+  public Boolean apply(final Object context, final Cell cell) {
+    return bathymetricGrid.isActiveWater(cell);
   }
 }

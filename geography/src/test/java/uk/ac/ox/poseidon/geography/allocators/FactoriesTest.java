@@ -27,7 +27,7 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.supplierAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
@@ -50,9 +50,9 @@ final class FactoriesTest {
   private final Cell cell = new Cell(1, 2);
 
   @Test
-  void supplierAllocatorFromAConstantGivesThatValueEverywhere() {
+  void weightAllocatorFromAConstantGivesThatValueEverywhere() {
     final Allocator allocator = resolve(
-      supplierAllocator(2.5),
+      weightAllocator(2.5),
       simulationScope
     ).get();
 
@@ -61,9 +61,9 @@ final class FactoriesTest {
   }
 
   @Test
-  void supplierAllocatorFromAReporterFactoryGivesThatValueEverywhere() {
+  void weightAllocatorFromAReporterFactoryGivesThatValueEverywhere() {
     final Allocator allocator = resolve(
-      supplierAllocator(constant(4.0)),
+      weightAllocator(constant(4.0)),
       simulationScope
     ).get();
 
@@ -75,7 +75,7 @@ final class FactoriesTest {
     final Reporter<Void, Cell, Boolean> predicate = (ignored, c) ->
       c.getX() == 1;
     final Allocator allocator = resolve(
-      filteredAllocator(supplierAllocator(3.0), globalReporter(predicate)),
+      filteredAllocator(weightAllocator(3.0), globalReporter(predicate)),
       simulationScope
     ).get();
 

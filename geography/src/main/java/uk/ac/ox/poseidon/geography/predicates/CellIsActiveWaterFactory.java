@@ -22,26 +22,40 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.ToString;
+import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 
 /**
- * A yes/no reporter of cells, whatever the context, that delegates to a
- * resolved {@link BathymetricGrid}'s {@code isActiveWater} check. Built via
- * {@link Factories#isActiveWaterCell(uk.ac.ox.poseidon.core.Factory)} in this
- * package.
+ * A {@link DerivedLevelFactory} counterpart of {@link CellIsActiveWater},
+ * built via {@link Factories#cellIsActiveWater(Factory)}.
  */
-@RequiredArgsConstructor
-public class IsActiveWaterCell implements Reporter<Object, Cell, Boolean> {
+@Getter
+@ToString
+@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@SuperBuilder(toBuilder = true)
+public class CellIsActiveWaterFactory
+  extends ReporterFactory<Object, Cell, Boolean>
+{
 
-  @NonNull
-  private final BathymetricGrid bathymetricGrid;
+  private final Factory<
+    ? super SimulationScope<?>,
+    ? extends BathymetricGrid
+  > bathymetricGrid;
 
   @Override
-  public Boolean apply(final Object context, final Cell cell) {
-    return bathymetricGrid.isActiveWater(cell);
+  protected Reporter<Object, Cell, Boolean> newInstance(final Scope scope) {
+    return new CellIsActiveWater(resolve(bathymetricGrid, scope).get());
   }
 }

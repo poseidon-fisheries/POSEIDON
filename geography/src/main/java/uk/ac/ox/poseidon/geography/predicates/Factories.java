@@ -45,17 +45,17 @@ public final class Factories {
 
   /**
    * @param bathymetricGrid factory for the grid to test cells against
-   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
-   *         {@link IsActiveWaterCell}
-   * @see IsActiveWaterCell
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link CellIsActiveWater}
+   * @see CellIsActiveWater
    */
-  public static IsActiveWaterCellFactory isActiveWaterCell(
+  public static CellIsActiveWaterFactory cellIsActiveWater(
     final Factory<
       ? super SimulationScope<?>,
       ? extends BathymetricGrid
     > bathymetricGrid
   ) {
-    return new IsActiveWaterCellFactory(bathymetricGrid);
+    return new CellIsActiveWaterFactory(bathymetricGrid);
   }
 
   /**
