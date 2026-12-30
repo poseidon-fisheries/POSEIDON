@@ -17,13 +17,6 @@ prettier-plugin-java (options in `.prettierrc`), Markdown wrapped at 80 columns
 - Prettier leaves comments as they are: wrap them by hand within 80 columns.
 - It moves a comment placed at the start of a lambda body down the method chain,
   so put such a comment above the call that takes the lambda.
-- SURIMI-POSEIDON duplicates this setup: `.prettierrc`, `package.json`, the
-  Spotless block and license header in `build.gradle.kts`, the
-  `nodejs`/`node-gradle`/`spotless` versions in `libs.versions.toml`, the
-  Node.js repository in `settings.gradle.kts`, and the `buildscript` block in
-  `build.gradle.kts` that pins node-gradle's Jackson 2 with the `jackson2`
-  version. The `checkstyle` version in `libs.versions.toml` is duplicated too.
-  Change both repos together.
 
 ### Optional local setup
 
@@ -65,13 +58,12 @@ to lambdas. Factory products follow the concrete-product rule in
 For a `Listener` used as a local callback, which has two abstract methods, use
 `new SimpleListener<>(EventClass.class, consumer)`.
 
-Scenario classes (such as `PeterSnapperScenario`, or `NorthwesternMedScenario`
-in SURIMI-POSEIDON) are the exception: they stay readable for people new to
-Java, with no method references or other clever tricks; safety nets belong in
-tests, not in call-site syntax. Every local is declared `final var`, so a
-scenario reads as a list of named parts, not a list of types. Checkstyle fails
-the build on any other local in a scenario class (a `*Scenario` class other than
-`Scenario`).
+Scenario classes (such as `PeterSnapperScenario`) are the exception: they stay
+readable for people new to Java, with no method references or other clever
+tricks; safety nets belong in tests, not in call-site syntax. Every local is
+declared `final var`, so a scenario reads as a list of named parts, not a list
+of types. Checkstyle fails the build on any other local in a scenario class (a
+`*Scenario` class other than `Scenario`).
 
 A local with an explicit type, such as
 `final ComponentPropertyFactory<Duration> x = componentProperty(…)`, is a helper
@@ -90,13 +82,10 @@ scenario.
 
 ## Expression readability
 
-When writing or reviewing Java, read each changed expression as an explanation
-of the operation. Ask whether it mixes distinct steps. When an argument contains
-a separate lookup, validation or failure path that interrupts that explanation,
-consider resolving it into a named local first. Extract it when the name and
-separation make the operation easier to follow; assess the meaning rather than
-counting nesting levels. Scenario composition retains its nested-helper rule in
-`factories-and-scenarios.md`.
+Extract an argument into a named local when it hides a separate lookup,
+validation or failure path that interrupts reading the outer operation — judge
+by meaning, not nesting depth. Scenario composition keeps its nested-helper rule
+in `factories-and-scenarios.md`.
 
 ## Yes/no inputs
 
@@ -125,10 +114,9 @@ A method or lambda has at most one `return`, as its last statement, and a void
 one has none; Checkstyle's `ReturnCount` check enforces this.
 
 - Guard clauses throw (`checkArgument`, `checkState`) rather than return.
-- For a chain of conditions, assign a `final` local in an `if`/`else if`/`else`
-  chain, or use a switch expression, and return it once. Where a choice between
-  two values fits a single ternary, prefer the ternary to an `if`/`else`; never
-  nest ternaries.
+- For branching results, assign a `final` local in an `if`/`else if`/`else`
+  chain or use a `switch` expression, then return once. Prefer a single (never
+  nested) ternary over `if`/`else` for a two-way value choice.
 - Don't carry "done" out of a loop in a flag: write a search as a stream
   (`anyMatch`, `filter(...).findFirst()`), and a loop that stops on an event as
   recursion over a `switch`.

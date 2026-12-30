@@ -35,6 +35,12 @@ word that turns the pair into a statement. `actionCellPredicate` and
 no single verb reads cleanly before every shape the inner predicate takes
 (`in(...)`, `condition(...)`, a full statement).
 
+## Spelling
+
+Spell POSEIDON's own identifiers, comments and docs in British English
+(`CatchCategoriser`, `minimise`). Names from stock libraries keep their own
+spelling (Jenetics' `minimizing()`).
+
 ## Name the thing, not an adjective
 
 Name the thing itself, as a noun or a noun with its qualifier (`keyedMemory`,
@@ -88,20 +94,24 @@ so every use moves with it.
 
 For each naming violation found while writing or reviewing code, check whether
 Checkstyle catches it. If a missed case is a reusable naming failure likely to
-recur, search its identifier uses in POSEIDON and SURIMI-POSEIDON and assess
-false positives. Add an exact-name restriction where it fits, rename affected
+recur, search its identifier uses across the codebase and assess false
+positives. Add an exact-name restriction where it fits, rename affected
 identifiers in the same change, and run the relevant Checkstyle checks. Scope
 the restriction to the kinds of identifier where the word is unsuitable: a word
 used as a verb can still fit a method name. Keep unusual or contextual cases in
 the manual audit; explain when a proposed ban would reject valid names. Use the
 published Checkstyle checks and their options.
 
-## Cell and location
+## Cell, location and "field"
 
 Name anything that is a grid cell (`Int2D`) with "cell" (`currentCell`,
 `fishingCell`). Keep "location" for the general notion that could be a
 continuous coordinate or a cell. Third-party APIs keep their own names (MASON's
 `setObjectLocation`).
+
+"Field" in a name is for MASON's field classes and for quantities with a value
+at every point of the map, such as bathymetry. Name anything else for what it
+holds: `Positions` (`vesselPositions`) for where each vessel is.
 
 ## Fields
 

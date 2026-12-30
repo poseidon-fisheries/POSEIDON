@@ -22,19 +22,12 @@ The model is built around a declarative configuration → runtime object pattern
   scenario code does itself.
 - Extend one of the `ComponentFactory` level classes (`GlobalLevelFactory`,
   `SimulationLevelFactory`, `SchedulingFactory`, `AgentLevelFactory`,
-  `DerivedLevelFactory`), which fix the scope that may resolve the factory and
-  the scope its build receives. Every input is a `ComponentSource`, a factory or
-  a `ComponentSelector` (`selectedBy(...)`), and an owner (the simulation, an
-  agent, a global factory) holds one component per factory in its `Components`.
-  In a build, obtain an input with `resolve(input, scope)`, which gives a
-  `Supplier`. Call `get()` on it when the component is used, so that a
-  selector's current selection is followed; read an input needed during the
-  build with `resolve(input, scope).get()`, which only a factory allows: a
-  selector's supplier refuses during a build. A reporter's factory extends
-  `ReporterFactory`, a `DerivedLevelFactory` whose build never receives an
-  agent; see "Levels and scopes" in `../how-it-works/runtime-model.md`.
-  `ComponentFactory.get(scope)` is package-private, called only by core; tests
-  and other code outside core resolve with `resolve(factory, scope).get()` too.
+  `DerivedLevelFactory`, or `ReporterFactory` for a reporter). In a build,
+  obtain every `ComponentSource` input with `resolve(input, scope)`: call
+  `get()` on the returned `Supplier` on use (required for a
+  `ComponentSelector`), or `resolve(input, scope).get()` during the build for a
+  factory (also how tests and code outside `core` resolve factories). See
+  "Levels and scopes" in `../how-it-works/runtime-model.md`.
 - **Each kind of thing is an agent's, the run's or nobody's, and every factory
   that builds that kind takes the matching level.** The kind is the type the
   factory's consumers ask for, such as `Gear`, and that type's Javadoc says
@@ -104,8 +97,7 @@ The model is built around a declarative configuration → runtime object pattern
   nobody's cannot contextualise. When it has to ask a reporter, as an
   allocator's may, it is a `SimulationLevelFactory` instead of a derived one.
 
-  A derived factory takes the narrowest level of its inputs, global if it has
-  none. See `DerivedLevelFactory` for which properties count as inputs. Use
+  See `DerivedLevelFactory` for which properties count as inputs, and use
   `Scope` or `<S extends Scope>` for the build scope.
 
 - `Scenario` is an immutable (Lombok `@Builder`) bag of named component
@@ -118,13 +110,10 @@ The model is built around a declarative configuration → runtime object pattern
   `withStartingDateTime(start)` moves the start. Calibration derives one
   scenario per candidate. A run is started with its seed and, optionally, its
   id: `startNewSimulation(seed[, simulationId])`.
-- A scenario author gives a factory a variable and passes the variable wherever
-  the same thing is meant: each owner has one component per factory, so a
-  variable given to two inputs shares one component, and two things take two
-  variables. Whose component a variable means is in "Component ownership" in
-  `../how-it-works/runtime-model.md`. A value that varies by a vessel attribute
-  is a selector over factories, not a reporter: see "Vessel components" in
-  `../how-it-works/runtime-model.md`.
+- Share a component by reusing one factory variable (two things take two
+  variables; see "Component ownership" in `../how-it-works/runtime-model.md`). A
+  value that varies by a vessel attribute is a selector over factories, not a
+  reporter (see "Vessel components" in `../how-it-works/runtime-model.md`).
 - **Nothing goes on `Vessel` unless every possible model needs it.** State or
   queries that only some models need (a chosen destination, the current fishing
   trip, whether a fishing trip started today) live in components of their own,
@@ -144,7 +133,9 @@ The model is built around a declarative configuration → runtime object pattern
 - What runs when is said in the scenario, by wrapping a steppable in one of
   core's scheduling wrappers (`scheduledOnce`, `scheduledRepeating`,
   `scheduledByDateTime` and the rest); see "Scheduling" in
-  `../how-it-works/runtime-model.md`.
+  `../how-it-works/runtime-model.md`. Never rely on scheduler ordering for
+  correctness. This does not mean that results are the same in any processing
+  order: they may differ, and each order must be valid.
 - Scenarios are serialized to/from YAML via SnakeYAML (`io/.../ScenarioLoader`,
   `ScenarioWriter`); `ScenarioLoader` restricts deserializable classes to
   configured prefixes (`uk.ac.ox.poseidon`, `java`, plus caller-supplied extras)
@@ -153,13 +144,10 @@ The model is built around a declarative configuration → runtime object pattern
 - **Every `Scenario` must remain serializable to YAML.** Anything hung off a
   `Scenario` (components, factories, nested config) has to survive a SnakeYAML
   round-trip — don't introduce fields/types that can't be represented that way.
-- **YAML scenario files are output of their writer task**
-  (`writePeterSnapperScenario`). To change one, change the Java that generates
-  it and rerun the writer; a rename is a Java rename, then a rerun. Commit
-  whatever the writer produces with the Java change: the YAML needs no review,
-  and drift from earlier changes goes in the same commit. Never edit the
-  checked-in file, by hand or by script, even when the result would be
-  identical.
+- **Never edit scenario YAML files** (by hand or script, even for an identical
+  diff): change the Java (including renames), rerun the writer
+  (`writePeterSnapperScenario`), and commit its output as-is with the Java
+  change (no YAML review; include any prior drift).
 - **When building a `Scenario`, use the static helper methods of each package's
   `Factories` class, never a factory's builder.**
 - **In scenario-building code, write a factory inline where it is used, and give
@@ -202,6 +190,10 @@ constructor.
 
 Validate in the constructor, including that hand-written builder constructor:
 the builder calls it, so construction and YAML loading reject the same inputs.
+More generally, every check lives in the part that has the value or input, and
+fails as early as that part can: through the type system first, else when the
+part is built or resolves its input, else when it uses it, with a message naming
+the cause.
 
 A scenario has one kind of part: a factory or a literal (a scalar, an enum, a
 list or a map). Every builder property of a factory is a factory, a literal, or
@@ -216,11 +208,8 @@ too. Returned lambdas and method references are appropriate for forwarding to
 behaviour already defined elsewhere, or for explicitly agreed plain-function
 products.
 
-When designing a new factory, favor composition over a new bespoke
-implementation: check whether existing factories (in the same package or in
-`core`, e.g. constant/random/temporal providers) can be combined or
-parameterized to produce the desired behavior before writing a new `Factory`
-class from scratch.
+Prefer composing or parameterising existing factories (in the package or `core`,
+e.g. constant/random/temporal providers) over writing a bespoke `Factory`.
 
 Compose at the level of the parts a scenario wires: each piece of a composition
 should mean something on its own to a reader of scenario code, and be used, or
@@ -247,9 +236,9 @@ computed at build time, or a value that legitimately varies per scope. A plain
 literal that's just configuration — a `String`, `double`, `int`, `boolean`, an
 enum — stays a plain field, exactly like `separator` on
 `TimeIndexedBiomassGridsFromNetCdfFactory`. Wrapping a literal in
-`Factory<String>` "for consistency" or "to be safe" is over-engineering: it adds
-a layer of indirection nothing resolves differently through, and every call site
-has to write `scope -> "value"` for no gain.
+`Factory<Scope, String>` "for consistency" or "to be safe" is over-engineering:
+it adds a layer of indirection nothing resolves differently through, and every
+call site has to write `object("value")` for no gain.
 
 Type each input that a build resolves, and each reporter lookup, on the scope of
 its level class:
@@ -388,7 +377,7 @@ takes its operands, so each call names what it computes.
 The package's `Factories` class offers the live version plus an overload taking
 a plain value that it wraps in `constant(...)`:
 
-- `lessThan(double)` and `lessThan(ReporterFactory)` in
+- `between(double, double)` and `between(ReporterFactory, ReporterFactory)` in
   `core/predicates/comparable`;
 - `dateTimeAfter(referenceDateTime, DurationFactory)` and
   `dateTimeAfter(referenceDateTime, ReporterFactory)` in
@@ -543,5 +532,4 @@ change that should leave results alone would then alter them. Where the order
 matters, use the same remedies as above. Randomness comes only from the
 simulation's random number generator. Each example scenario has a test that runs
 the same seed twice in one JVM and compares the results
-(`PeterSnapperScenarioTest.sameSeedGivesSameLandings`; SURIMI-POSEIDON's
-`ScenarioReproducibilityTest`).
+(`PeterSnapperScenarioTest.sameSeedGivesSameLandings`).

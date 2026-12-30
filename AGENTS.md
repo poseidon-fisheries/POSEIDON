@@ -8,7 +8,8 @@ packages:
 - `docs/how-it-works/modules.md` — before adding a class to a module or a
   dependency between modules.
 - `docs/how-it-works/runtime-model.md` — before changing `core` or `fishing`
-  internals.
+  internals, or working on component ownership, scopes, selectors, registration
+  or scheduling.
 
 `docs/coding-rules/` holds the rules for writing its code:
 
@@ -46,12 +47,11 @@ one module with `./gradlew :core:test`, one class or method with
 - Shared build configuration (dependencies, toolchain, compiler flags, test and
   analysis wiring) lives in the convention plugins in
   `buildSrc/src/main/kotlin/`, not in the modules' build files.
-- `build` runs `spotlessCheck`, which fails on any Java or Markdown file
-  `spotlessApply` would change: run `./gradlew spotlessApply` after editing
-  either. For license-header years, see "Licensing".
-- Compilation runs every javac lint category except `serial` and treats warnings
-  as errors (`-Werror -Xlint:all,-serial`), so an unchecked or deprecation
-  warning fails the build, not just linting.
+- `build` runs `spotlessCheck` on Java and Markdown: run
+  `./gradlew spotlessApply` after editing either (update license-header years
+  per "Licensing").
+- Javac runs `-Werror -Xlint:all,-serial`: every warning except `serial` fails
+  compilation.
 - Checkstyle (`config/checkstyle/checkstyle.xml`) fails the build on any
   violation; the checks code most often trips are listed in
   `docs/coding-rules/code-style.md`.
@@ -70,8 +70,7 @@ with a merge commit. If `main` has moved on, rebase the branch onto it first.
 
 ## Licensing
 
-All source files carry a GNU GPLv3 header (University of Oxford copyright);
-`./gradlew spotlessApply` adds it to new Java files. Spotless keeps whatever
-year a header has, so when you modify a file, end its year range at the current
-year yourself: with `YYYY` the current year, `2024` and `2024-2025` both become
-`2024-YYYY`, and `YYYY` stays.
+All source files carry a GPLv3 Oxford copyright header
+(`./gradlew spotlessApply` adds it to new Java files). Spotless leaves existing
+years untouched, so update the end year on every modified file yourself (`2024`
+or `2024-2025` → `2024-YYYY`; `YYYY` stays).
