@@ -65,7 +65,7 @@ public class BathymetricGridFromGridFileFactory<S extends Scope> extends Bathyme
    * @param aggregator factory for the aggregator combining a cell's samples
    * @param inverted   whether to negate every sample value
    */
-  public BathymetricGridFromGridFileFactory(
+  BathymetricGridFromGridFileFactory(
     final Factory<? super S, ? extends Path> path,
     final Factory<? super S, ? extends ModelGrid> modelGrid,
     final Factory<? super S, ? extends Aggregator> aggregator,

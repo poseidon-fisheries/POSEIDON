@@ -28,8 +28,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -41,12 +43,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 class ComponentSelectorTest {
 
   private final Simulation simulation = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation();
 

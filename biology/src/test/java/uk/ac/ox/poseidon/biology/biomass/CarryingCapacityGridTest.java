@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,6 @@ import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.BaseDoubleGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.grids.ModelGridFactory;
 
 class CarryingCapacityGridTest {
 
@@ -40,7 +40,7 @@ class CarryingCapacityGridTest {
   @BeforeEach
   void setUp() {
     final ModelGrid modelGrid = resolve(
-      new ModelGridFactory(1.0, -1.5, 1.5, -1.5, 1.5),
+      modelGrid(1.0, -1.5, 1.5, -1.5, 1.5),
       Scope.GLOBAL_SCOPE
     ).get();
     grid = new CarryingCapacityGrid(

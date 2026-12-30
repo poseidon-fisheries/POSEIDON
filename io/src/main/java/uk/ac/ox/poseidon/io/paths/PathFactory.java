@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.io.paths;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.nio.file.Path;
@@ -42,7 +43,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PathFactory<S extends Scope> extends DerivedLevelFactory<S, Path> {

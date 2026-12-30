@@ -27,6 +27,7 @@ import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import ec.util.MersenneTwisterFast;
@@ -57,7 +58,7 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RoughCoastalBathymetricGridFactory

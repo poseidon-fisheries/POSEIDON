@@ -29,17 +29,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.io.tables.Factories.durationFromRow;
 import static uk.ac.ox.poseidon.io.tables.Factories.hoursFromRow;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.DoubleColumn;
 import tech.tablesaw.api.IntColumn;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -100,7 +101,7 @@ final class DurationFromRowTest {
   @Test
   void rejectsMonthsWhenLoadingYaml() {
     final var scenario = Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .component("reader", durationFromRow("duration", MINUTES))
       .build();
     final String yaml = new ScenarioWriter()
@@ -116,7 +117,7 @@ final class DurationFromRowTest {
   void retainsTheTimeUnitThroughYaml() {
     final var factory = durationFromRow("duration_in_minutes", MINUTES);
     final var scenario = Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .component("reader", factory)
       .build();
     final var yaml = new ScenarioWriter().write(scenario);

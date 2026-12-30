@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.regulations;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.*;
 import lombok.Getter;
 import lombok.ToString;
@@ -36,7 +38,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PermittedIfFactory<A extends Action<?>> extends SimulationLevelFactory<

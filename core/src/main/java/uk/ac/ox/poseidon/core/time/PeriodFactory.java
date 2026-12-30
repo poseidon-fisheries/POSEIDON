@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.time;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.Period;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -38,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PeriodFactory extends GlobalLevelFactory<Period> {
@@ -50,7 +52,7 @@ public class PeriodFactory extends GlobalLevelFactory<Period> {
   /**
    * @param period the period to decompose into years/months/days
    */
-  public PeriodFactory(final Period period) {
+  PeriodFactory(final Period period) {
     this.years = period.getYears();
     this.months = period.getMonths();
     this.days = period.getDays();
@@ -60,7 +62,7 @@ public class PeriodFactory extends GlobalLevelFactory<Period> {
    * @param iso8601Period an ISO-8601 period string (e.g. {@code "P1Y2M"}), as
    *                      accepted by {@link Period#parse}
    */
-  public PeriodFactory(final String iso8601Period) {
+  PeriodFactory(final String iso8601Period) {
     this(Period.parse(iso8601Period));
   }
 

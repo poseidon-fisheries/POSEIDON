@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.examples.petersnapper;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -33,7 +35,7 @@ import uk.ac.ox.poseidon.core.events.SimulationEventListenerFactory;
  * {@code EventManager} (see {@link SimulationEventListenerFactory}), built via
  * {@link Factories#totalLandingsPerYearAccumulator()}.
  */
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class TotalLandingsPerYearAccumulatorFactory
   extends SimulationEventListenerFactory<TotalLandingsPerYearAccumulator>

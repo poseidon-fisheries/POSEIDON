@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -39,7 +41,7 @@ import uk.ac.ox.poseidon.fishing.trips.TripEndEvent;
  */
 @Getter
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ProfitPerHourFactory

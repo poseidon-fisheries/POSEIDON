@@ -46,7 +46,7 @@ public class AlwaysSucceedFactory
 {
 
   /** @param child factory for the child task to always report success for */
-  public AlwaysSucceedFactory(
+  AlwaysSucceedFactory(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);

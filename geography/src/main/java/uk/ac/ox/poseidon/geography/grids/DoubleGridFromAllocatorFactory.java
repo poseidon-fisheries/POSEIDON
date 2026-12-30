@@ -49,7 +49,7 @@ public class DoubleGridFromAllocatorFactory<S extends Scope> extends AbstractDou
    * @param modelGrid factory for the grid to build over
    * @param allocator factory for the allocator assigning each cell's value
    */
-  public DoubleGridFromAllocatorFactory(
+  DoubleGridFromAllocatorFactory(
     final Factory<? super S, ? extends ModelGrid> modelGrid,
     final Factory<? super S, ? extends Allocator> allocator
   ) {

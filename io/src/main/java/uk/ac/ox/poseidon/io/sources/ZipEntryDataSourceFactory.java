@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.io.sources;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.io.IOException;
@@ -48,7 +49,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ZipEntryDataSourceFactory<S extends Scope> extends DerivedLevelFactory<
@@ -67,7 +68,7 @@ public class ZipEntryDataSourceFactory<S extends Scope> extends DerivedLevelFact
    * @param entry the name of the entry to read within the archive, using the
    *              default UTF-8 encoding
    */
-  public ZipEntryDataSourceFactory(
+  ZipEntryDataSourceFactory(
     final Factory<S, ? extends Path> path,
     final String entry
   ) {

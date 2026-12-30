@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.fuel;
 
-import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
+import static uk.ac.ox.poseidon.core.Factories.eventPublisher;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 

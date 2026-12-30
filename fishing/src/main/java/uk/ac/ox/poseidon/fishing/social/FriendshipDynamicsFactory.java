@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.social;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import ec.util.MersenneTwisterFast;
@@ -46,7 +47,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FriendshipDynamicsFactory

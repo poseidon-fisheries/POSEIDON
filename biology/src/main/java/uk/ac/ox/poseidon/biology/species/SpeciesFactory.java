@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.biology.species;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static lombok.AccessLevel.PACKAGE;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -43,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SpeciesFactory extends GlobalLevelFactory<Species> {
@@ -58,7 +59,7 @@ public class SpeciesFactory extends GlobalLevelFactory<Species> {
    * @param code the species' code; {@code name} defaults to
    *             {@code "Species <code>"}
    */
-  public SpeciesFactory(final String code) {
+  SpeciesFactory(final String code) {
     this(code, PREFIX + " " + code, null);
   }
 

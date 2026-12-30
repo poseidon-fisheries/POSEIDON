@@ -24,7 +24,9 @@ package uk.ac.ox.poseidon.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +37,6 @@ import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * A factory building one component per agent receives the agent's scope, and
@@ -45,7 +46,7 @@ class AgentLevelFactoryTest {
 
   // Kept in fields: a scope holds its simulation and agent weakly
   private final Simulation simulation = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation();
   private final TestAgent agent = new TestAgent(Map.of("gear", "PS"));

@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.DoubleSummaryStatistics;
@@ -48,7 +49,7 @@ import uk.ac.ox.poseidon.geography.utils.LonLatTable;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ModelGridFromLonLatTableFactory<S extends Scope> extends DerivedLevelFactory<

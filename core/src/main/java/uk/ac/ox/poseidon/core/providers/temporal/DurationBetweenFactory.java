@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -40,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DurationBetweenFactory<C> extends ReporterFactory<

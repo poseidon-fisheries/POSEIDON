@@ -26,13 +26,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static uk.ac.ox.poseidon.core.testing.ScenarioAddresses.addressOf;
 import static uk.ac.ox.poseidon.core.testing.ScenarioAddresses.factoryAt;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
+import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.core.utils.ListOfFactory;
 import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 
@@ -40,7 +41,7 @@ class ScenarioAddressesTest {
 
   private final ObjectFactory<Double> two = object(2.0);
   private final Scenario scenario = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .components(Map.of("numbers", listOf(object(1.0), two)))
     .build();
 

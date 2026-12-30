@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.time.windows;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -41,7 +43,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class WithinTimeWindowFactory<C> extends ReporterFactory<

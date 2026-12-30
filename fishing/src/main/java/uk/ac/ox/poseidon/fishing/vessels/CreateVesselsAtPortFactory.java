@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
@@ -42,7 +43,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CreateVesselsAtPortFactory

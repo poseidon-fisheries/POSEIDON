@@ -26,13 +26,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationValues;
+import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
 
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.grids.ModelGridFactory;
 
 class BathymetricGridFromElevationValuesFactoryTest {
 
@@ -75,7 +75,7 @@ class BathymetricGridFromElevationValuesFactoryTest {
     // Three cells wide and two high
     final BathymetricGrid bathymetricGrid = resolve(
       bathymetricGridFromElevationValues(
-        new ModelGridFactory(1, -1, 2, -1, 1),
+        modelGrid(1, -1, 2, -1, 1),
         List.<Double>of(0.0, 1.0, 2.0, 3.0, 4.0, 5.0)
       ),
       Scope.GLOBAL_SCOPE
@@ -90,7 +90,7 @@ class BathymetricGridFromElevationValuesFactoryTest {
     final List<Double> elevationValues
   ) {
     return bathymetricGridFromElevationValues(
-      new ModelGridFactory(1, -1, 1, -1, 1),
+      modelGrid(1, -1, 1, -1, 1),
       elevationValues
     );
   }

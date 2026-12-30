@@ -44,7 +44,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 public class InvertFactory extends DecoratorTaskFactory<Invert<Vessel>> {
 
   /** @param child factory for the child task whose outcome gets inverted */
-  public InvertFactory(
+  InvertFactory(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);

@@ -23,6 +23,9 @@
 package uk.ac.ox.poseidon.io.tables;
 
 import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
+import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
+import static uk.ac.ox.poseidon.io.sources.Factories.fileDataSource;
+import static uk.ac.ox.poseidon.io.sources.Factories.stringDataSource;
 
 import com.google.common.collect.ImmutableList;
 import java.nio.file.Path;
@@ -43,10 +46,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.functions.MapLookupFactory;
-import uk.ac.ox.poseidon.core.utils.ListOfFactory;
 import uk.ac.ox.poseidon.io.sources.DataSource;
-import uk.ac.ox.poseidon.io.sources.FileDataSourceFactory;
-import uk.ac.ox.poseidon.io.sources.StringDataSourceFactory;
 
 /**
  * Factories for {@code tablesaw} {@link Table} components: building tables from
@@ -68,7 +68,7 @@ public final class Factories {
   public static TableFromCsvFactory<Scope> tableFromCsvString(
     final String data
   ) {
-    return new TableFromCsvFactory<>(new StringDataSourceFactory(data));
+    return new TableFromCsvFactory<>(stringDataSource(data));
   }
 
   /**
@@ -80,7 +80,7 @@ public final class Factories {
   public static <S extends Scope> TableFromCsvFactory<S> tableFromCsvFile(
     final Factory<S, ? extends Path> pathFactory
   ) {
-    return new TableFromCsvFactory<>(new FileDataSourceFactory<>(pathFactory));
+    return new TableFromCsvFactory<>(fileDataSource(pathFactory));
   }
 
   /**
@@ -193,9 +193,7 @@ public final class Factories {
   > TableDefinitionFactory<S> tableDefinition(
     final Factory<? super S, T>... columnDefinitions
   ) {
-    return tableDefinition(
-      new ListOfFactory<S, T>(ImmutableList.copyOf(columnDefinitions))
-    );
+    return tableDefinition(listOf(columnDefinitions));
   }
 
   /**

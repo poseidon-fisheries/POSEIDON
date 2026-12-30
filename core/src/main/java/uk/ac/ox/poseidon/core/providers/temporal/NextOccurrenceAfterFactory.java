@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -45,7 +47,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NextOccurrenceAfterFactory<C> extends ReporterFactory<

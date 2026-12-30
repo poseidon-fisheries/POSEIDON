@@ -28,6 +28,7 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.aggregators.Factories.meanAggregator;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationTable;
+import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
 
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.DoubleColumn;
@@ -35,13 +36,12 @@ import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.grids.ModelGridFactory;
 import uk.ac.ox.poseidon.geography.utils.ElevationTable;
 
 final class BathymetricGridFromElevationTableFactoryTest {
 
   private final ModelGrid modelGrid = resolve(
-    new ModelGridFactory(1, -1, 1, -1, 1),
+    modelGrid(1, -1, 1, -1, 1),
     GLOBAL_SCOPE
   ).get();
 

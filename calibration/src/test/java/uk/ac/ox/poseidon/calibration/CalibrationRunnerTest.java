@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD;
 import static uk.ac.ox.poseidon.calibration.CalibrationRunner.evaluateSeparately;
 import static uk.ac.ox.poseidon.calibration.CalibrationRunner.formatReport;
+import static uk.ac.ox.poseidon.core.time.Factories.period;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.primitives.ImmutableLongArray;
@@ -57,7 +58,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import uk.ac.ox.poseidon.calibration.CalibrationProblem.SimulationTimes;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.time.PeriodFactory;
 
 class CalibrationRunnerTest {
 
@@ -65,7 +65,7 @@ class CalibrationRunnerTest {
   void optimizationReturnsAnIntegerThatCanBeReappliedToTheScenario() {
     final var scenario = new Scenario(
       LocalDate.of(2020, 1, 1),
-      Map.of("period", new PeriodFactory(0, 0, 1))
+      Map.of("period", period(Period.ofDays(1)))
     );
     final var problem = new CalibrationProblem(
       scenario,
@@ -89,7 +89,7 @@ class CalibrationRunnerTest {
     final var problem = new CalibrationProblem(
       new Scenario(
         LocalDate.of(2020, 1, 1),
-        Map.of("period", new PeriodFactory(0, 0, 1))
+        Map.of("period", period(Period.ofDays(1)))
       ),
       Period.ofDays(1),
       ImmutableMap.of("period.days", new IntegerParameterRange(0, 4)),
@@ -225,7 +225,7 @@ class CalibrationRunnerTest {
     return new CalibrationProblem(
       new Scenario(
         LocalDate.of(2020, 1, 1),
-        Map.of("period", new PeriodFactory(0, 0, 1))
+        Map.of("period", period(Period.ofDays(1)))
       ),
       Period.ofDays(1),
       ImmutableMap.of("period.days", new IntegerParameterRange(0, maxDays)),

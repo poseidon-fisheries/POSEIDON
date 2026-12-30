@@ -26,16 +26,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.ComponentsTest.isCollected;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import java.lang.ref.Reference;
 import java.lang.ref.WeakReference;
+import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * Global products are built once and shared by every simulation of a
@@ -133,7 +134,7 @@ class GlobalProductSharingTest {
     final Factory<? super SimulationScope<?>, ?> factory
   ) {
     return Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .component("product", factory)
       .build();
   }

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.Duration;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -37,7 +39,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * {@link TotalTimeFished}, built via
  * {@link Factories#totalTimeFished()}.
  */
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class TotalTimeFishedFactory
   extends ReporterFactory<Vessel, FishingTrip, Duration>

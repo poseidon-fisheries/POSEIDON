@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.bathymetry;
 
-import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.rng;
 
 import com.google.common.collect.ImmutableList;
 import java.nio.file.Path;

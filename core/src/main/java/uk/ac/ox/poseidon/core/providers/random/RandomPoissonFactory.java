@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import ec.util.MersenneTwisterFast;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -43,7 +45,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomPoissonFactory<C> extends ReporterFactory<

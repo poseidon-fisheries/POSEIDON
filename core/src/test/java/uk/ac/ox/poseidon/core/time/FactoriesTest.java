@@ -65,7 +65,7 @@ class FactoriesTest {
   );
 
   private final Simulation simulation = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation(42);
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.geography.predicates;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.util.Collection;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -43,7 +45,7 @@ import uk.ac.ox.poseidon.geography.Coordinate;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class InGeometriesFactory

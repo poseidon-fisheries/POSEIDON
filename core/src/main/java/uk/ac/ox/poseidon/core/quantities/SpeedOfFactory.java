@@ -44,7 +44,7 @@ public class SpeedOfFactory extends AbstractQuantityFactory<Speed> {
    * @param unitString the unit, in the format produced by
    *                   {@code Unit.toString()}
    */
-  public SpeedOfFactory(final double value, final String unitString) {
+  SpeedOfFactory(final double value, final String unitString) {
     super(value, unitString);
   }
 
@@ -52,7 +52,7 @@ public class SpeedOfFactory extends AbstractQuantityFactory<Speed> {
    * @param value the numeric speed value
    * @param unit  the unit the value is expressed in
    */
-  public SpeedOfFactory(final double value, final Unit<Speed> unit) {
+  SpeedOfFactory(final double value, final Unit<Speed> unit) {
     super(value, unit.toString());
   }
 

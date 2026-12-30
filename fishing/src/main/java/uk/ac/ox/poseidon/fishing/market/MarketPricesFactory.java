@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.List;
@@ -42,7 +43,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MarketPricesFactory<S extends Scope> extends DerivedLevelFactory<

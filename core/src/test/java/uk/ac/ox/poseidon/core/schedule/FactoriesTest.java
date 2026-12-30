@@ -32,7 +32,9 @@ import static uk.ac.ox.poseidon.core.schedule.Factories.steppableSequence;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,14 +45,13 @@ import sim.engine.Steppable;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 class FactoriesTest {
 
   private static final LocalDateTime START = LocalDateTime.of(2000, 1, 1, 0, 0);
 
   private final Simulation simulation = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation();
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);

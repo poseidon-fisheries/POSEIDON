@@ -25,15 +25,16 @@ package uk.ac.ox.poseidon.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.lang.ref.Reference;
 import java.lang.ref.WeakReference;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Value;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * Components end with their owner, running its teardowns in reverse order, and ended
@@ -106,7 +107,7 @@ class ComponentsTest {
 
   private Scenario scenario() {
     return Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .component("product", factory)
       .build();
   }

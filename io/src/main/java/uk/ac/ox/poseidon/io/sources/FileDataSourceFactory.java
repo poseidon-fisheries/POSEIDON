@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.io.sources;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.nio.charset.Charset;
@@ -43,7 +44,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class FileDataSourceFactory<S extends Scope> extends DerivedLevelFactory<
@@ -59,7 +60,7 @@ public class FileDataSourceFactory<S extends Scope> extends DerivedLevelFactory<
   /**
    * @param path factory for the file to read, using the default UTF-8 encoding
    */
-  public FileDataSourceFactory(final Factory<S, ? extends Path> path) {
+  FileDataSourceFactory(final Factory<S, ? extends Path> path) {
     this.path = path;
     this.encoding = DEFAULT_ENCODING;
   }

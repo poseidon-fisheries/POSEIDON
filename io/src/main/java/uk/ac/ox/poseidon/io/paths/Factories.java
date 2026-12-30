@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.io.paths;
 
-import static uk.ac.ox.poseidon.core.utils.Factories.runId;
+import static uk.ac.ox.poseidon.core.Factories.runId;
 
 import java.nio.file.Path;
 import uk.ac.ox.poseidon.core.Factory;

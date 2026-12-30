@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.engines;
 
+import static lombok.AccessLevel.PACKAGE;
 import static tech.units.indriya.unit.Units.KILOMETRE_PER_HOUR;
 import static tech.units.indriya.unit.Units.LITRE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
@@ -45,7 +46,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SimpleEngineFactory extends AgentLevelFactory<Vessel, Engine> {

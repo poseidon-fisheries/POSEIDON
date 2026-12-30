@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.utils;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -41,7 +43,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PrefixedIdFactory extends ReporterFactory<Object, Object, String> {

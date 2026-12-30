@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.io.paths;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.nio.file.Path;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -38,7 +40,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class WorkingDirectoryFactory extends GlobalLevelFactory<Path> {

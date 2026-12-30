@@ -29,14 +29,15 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.intervalLabel;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.constructor.DuplicateKeyException;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.functions.IntervalLabelFactory;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /** Interval definitions are written and loaded as label-to-bound maps. */
 class IntervalLabelYamlTest {
@@ -46,7 +47,7 @@ class IntervalLabelYamlTest {
     constant(7.0);
 
   private static final Scenario SCENARIO = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .component(
       "label",
       intervalLabel(

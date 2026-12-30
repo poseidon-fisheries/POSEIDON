@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.functions;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import lombok.AllArgsConstructor;
@@ -41,7 +43,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CombinedDurationFactory<

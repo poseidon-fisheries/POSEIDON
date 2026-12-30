@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static uk.ac.ox.poseidon.core.Factories.rng;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
-import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.temporal;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -42,7 +44,7 @@ import uk.ac.ox.poseidon.regulations.TemporalAction;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class BetweenDatesFactory

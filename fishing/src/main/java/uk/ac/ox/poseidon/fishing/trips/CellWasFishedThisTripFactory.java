@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
@@ -35,7 +37,7 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
  * A {@link DerivedLevelFactory} counterpart of {@link CellWasFishedThisTrip},
  * built via {@link Factories#cellWasFishedThisTrip()}.
  */
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class CellWasFishedThisTripFactory
   extends ReporterFactory<Vessel, Cell, Boolean>

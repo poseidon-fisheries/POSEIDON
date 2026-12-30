@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.geography.grids;
 
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.math.DoubleMath.isMathematicalInteger;
+import static lombok.AccessLevel.PACKAGE;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -42,7 +43,7 @@ import uk.ac.ox.poseidon.geography.Envelope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ModelGridFactory extends GlobalLevelFactory<ModelGrid> {

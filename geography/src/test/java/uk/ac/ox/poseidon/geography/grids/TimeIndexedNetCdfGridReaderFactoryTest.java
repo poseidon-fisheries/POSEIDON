@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.geography.grids.Factories.timeIndexedNetCdfGridReader;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -53,7 +54,7 @@ class TimeIndexedNetCdfGridReaderFactoryTest {
     // only when the supplier's own get() is called does the file actually get
     // opened.
     final TimeIndexedNetCdfGridReaderFactory<Scope> factory =
-      new TimeIndexedNetCdfGridReaderFactory<>(
+      timeIndexedNetCdfGridReader(
         globally(tempDir.resolve("does-not-exist.nc")),
         "time",
         "latitude",
@@ -70,7 +71,7 @@ class TimeIndexedNetCdfGridReaderFactoryTest {
     final Path fixture = writeFixture();
 
     final TimeIndexedNetCdfGridReaderFactory<Scope> factory =
-      new TimeIndexedNetCdfGridReaderFactory<>(
+      timeIndexedNetCdfGridReader(
         globally(fixture),
         "time",
         "latitude",

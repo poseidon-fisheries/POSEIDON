@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.util.UUID;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -29,13 +31,12 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link SimulationLevelFactory} for the id of the simulation run, given
- * when the run starts. A factory that needs the id takes this as an input
- * rather than reading the simulation. Built via
- * {@link uk.ac.ox.poseidon.core.utils.Factories#runId()}.
+ * A {@link SimulationLevelFactory} for the simulation's run id
+ * ({@link UUID}),
+ * built via {@link Factories#runId()}.
  */
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RunIdFactory extends SimulationLevelFactory<UUID> {

@@ -23,9 +23,10 @@
 package uk.ac.ox.poseidon.core.providers.temporal;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Factories.clock;
+import static uk.ac.ox.poseidon.core.Factories.startingDateTime;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dateOf;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dateTimeAfter;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dateTimeBefore;
@@ -34,7 +35,6 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dayOfWeekOf;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.durationBetween;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.nextOccurrenceAfter;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.startingDateTime;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.thisYear;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.timeOfDay;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.timeOfDayOf;
@@ -44,16 +44,17 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.core.time.Factories.duration;
 import static uk.ac.ox.poseidon.core.time.Factories.period;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.core.time.Factories.time;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * Each entry point resolves to a value that reads the simulation's clock, or
@@ -84,7 +85,7 @@ class FactoriesTest {
   > REFERENCE_FACTORY = constant(globally(REFERENCE));
 
   private final Simulation simulation = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation(42);
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);

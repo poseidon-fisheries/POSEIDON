@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
@@ -35,7 +37,7 @@ import uk.ac.ox.poseidon.geography.Destination;
  * A {@link DerivedLevelFactory} counterpart of {@link CurrentTripDestination},
  * built via {@link Factories#currentTripDestination()}.
  */
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class CurrentTripDestinationFactory
   extends ReporterFactory<Vessel, Object, Destination>

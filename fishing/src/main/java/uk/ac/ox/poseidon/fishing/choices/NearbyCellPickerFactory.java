@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.choices;
 
 import static java.lang.Math.max;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
@@ -52,7 +53,7 @@ import uk.ac.ox.poseidon.geography.routes.RouteFinder;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NearbyCellPickerFactory<A extends Located> extends AgentLevelFactory<
@@ -120,7 +121,7 @@ public class NearbyCellPickerFactory<A extends Located> extends AgentLevelFactor
 
   @Getter
   @ToString
-  @NoArgsConstructor
+  @NoArgsConstructor(access = PACKAGE)
   @EqualsAndHashCode(callSuper = true)
   @SuperBuilder(toBuilder = true)
   static final class LocatedPointFactory

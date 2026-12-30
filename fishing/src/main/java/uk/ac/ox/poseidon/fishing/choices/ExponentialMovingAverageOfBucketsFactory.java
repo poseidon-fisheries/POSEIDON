@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import lombok.AllArgsConstructor;
@@ -42,7 +43,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ExponentialMovingAverageOfBucketsFactory<A> extends AgentLevelFactory<

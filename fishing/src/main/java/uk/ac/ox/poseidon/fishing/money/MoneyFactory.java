@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.money;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static lombok.AccessLevel.PACKAGE;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -41,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MoneyFactory extends GlobalLevelFactory<BigMoney> {

@@ -25,13 +25,14 @@ package uk.ac.ox.poseidon.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.ScenarioCheck.ReachedNode;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * The checks in a description run before a simulation of it starts, over
@@ -85,7 +86,7 @@ class ScenarioCheckTest {
 
   private static Scenario scenarioWith(final Factory<Scope, ?> component) {
     return Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .component("check", component)
       .build();
   }

@@ -23,8 +23,9 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static lombok.AccessLevel.PACKAGE;
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
@@ -46,7 +47,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class VesselSpecificationFactory

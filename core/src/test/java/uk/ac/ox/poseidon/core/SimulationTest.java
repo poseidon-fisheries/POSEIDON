@@ -27,7 +27,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.ArrayList;
@@ -37,7 +39,6 @@ import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * A simulation starts once and finishes by running its final processes and
@@ -49,7 +50,7 @@ class SimulationTest {
 
   private static Scenario newScenario() {
     return Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .build();
   }
 

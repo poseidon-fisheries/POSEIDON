@@ -40,6 +40,7 @@ final class FactoriesHelpersTest {
     "volumeOf",
     "volumetricFlowRateOf",
     "duration",
+    "monthDay",
     "period"
   );
 

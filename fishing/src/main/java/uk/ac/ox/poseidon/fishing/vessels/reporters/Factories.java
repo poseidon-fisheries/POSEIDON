@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import java.time.Duration;
 import org.joda.money.BigMoney;

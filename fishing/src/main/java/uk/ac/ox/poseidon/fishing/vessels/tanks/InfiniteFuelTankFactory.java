@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.tanks;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -34,7 +36,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * via {@link Factories#infiniteFuelTank()}.
  */
 @EqualsAndHashCode(callSuper = true)
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class InfiniteFuelTankFactory
   extends AgentLevelFactory<Vessel, InfiniteFuelTank>

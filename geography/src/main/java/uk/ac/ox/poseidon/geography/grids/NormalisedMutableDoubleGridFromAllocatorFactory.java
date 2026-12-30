@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.grids;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.geography.grids.AbstractDoubleGridFromAllocatorFactory.valuesFromAllocator;
 import static uk.ac.ox.poseidon.geography.grids.AbstractNormalisedDoubleGridFromAllocatorFactory.rescaleToTotal;
@@ -45,7 +46,7 @@ import uk.ac.ox.poseidon.geography.allocators.Allocator;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NormalisedMutableDoubleGridFromAllocatorFactory

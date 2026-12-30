@@ -28,9 +28,11 @@ import static si.uom.NonSI.KNOT;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.io.tables.Factories.massFromRow;
 import static uk.ac.ox.poseidon.io.tables.Factories.speedFromRow;
 
+import java.time.LocalDate;
 import javax.measure.quantity.Mass;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.DoubleColumn;
@@ -39,7 +41,6 @@ import tech.tablesaw.api.Table;
 import tech.units.indriya.quantity.Quantities;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Scope;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -141,7 +142,7 @@ final class QuantityFromRowTest {
 
   private static String yamlWithUnit(final String unitString) {
     final var scenario = Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .component("reader", massFromRow("capacity", KILOGRAM))
       .build();
     return new ScenarioWriter()
@@ -153,7 +154,7 @@ final class QuantityFromRowTest {
   void retainsTheQuantityClassAndUnitThroughYaml() {
     final var factory = speedFromRow("cruising_speed_in_knots", KNOT);
     final var scenario = Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .component("reader", factory)
       .build();
     final var yaml = new ScenarioWriter().write(scenario);

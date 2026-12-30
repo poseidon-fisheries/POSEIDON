@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.LocalDateTime;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -29,12 +31,12 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link SimulationLevelFactory} for the date-time the simulation's clock
- * starts at. Built via
- * {@link uk.ac.ox.poseidon.core.providers.temporal.Factories#startingDateTime()}.
+ * A {@link SimulationLevelFactory} for the simulation's starting
+ * {@link LocalDateTime},
+ * built via {@link Factories#startingDateTime()}.
  */
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class StartingDateTimeFactory

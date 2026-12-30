@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.io.paths;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.nio.file.Files;
@@ -45,7 +46,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SimulationFolderFactory extends SimulationLevelFactory<Path> {

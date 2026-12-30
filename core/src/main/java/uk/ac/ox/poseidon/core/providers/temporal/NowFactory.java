@@ -20,7 +20,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package uk.ac.ox.poseidon.core;
+package uk.ac.ox.poseidon.core.providers.temporal;
+
+import static lombok.AccessLevel.PACKAGE;
 
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -28,15 +30,21 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
-import uk.ac.ox.poseidon.core.providers.temporal.Now;
+import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
+import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.Scope;
+import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * A {@link DerivedLevelFactory} counterpart of {@link Now}, built via
- * {@link uk.ac.ox.poseidon.core.providers.temporal.Factories#now()}.
+ * {@link Factories#now()}.
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class NowFactory extends ReporterFactory<Object, Object, LocalDateTime> {

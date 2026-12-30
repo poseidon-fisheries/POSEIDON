@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.catches.disposition;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
@@ -44,7 +45,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class CompositeCatchSortingFactory
@@ -59,7 +60,7 @@ public class CompositeCatchSortingFactory
   /** @param steps the steps to chain, in order */
   @SafeVarargs
   @SuppressWarnings("varargs")
-  public CompositeCatchSortingFactory(
+  CompositeCatchSortingFactory(
     final Factory<? super AgentScope<Vessel>, ? extends CatchSorting>... steps
   ) {
     this(ImmutableList.copyOf(steps));

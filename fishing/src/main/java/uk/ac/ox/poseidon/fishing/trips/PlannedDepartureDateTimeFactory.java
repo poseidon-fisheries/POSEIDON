@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -45,7 +47,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PlannedDepartureDateTimeFactory<C extends Agent> extends ReporterFactory<

@@ -25,12 +25,13 @@ package uk.ac.ox.poseidon.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledOnceAtStart;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 
+import java.time.LocalDate;
 import lombok.Value;
 import org.junit.jupiter.api.Test;
 import sim.engine.SimState;
 import sim.engine.Steppable;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * Only the build of a scheduling factory receives a scope that schedules: the
@@ -39,7 +40,7 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 class SchedulingFactoryTest {
 
   private final Simulation simulation = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation();
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.collectors;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import com.google.common.collect.ImmutableSet;
 import java.util.stream.Collector;
 import lombok.EqualsAndHashCode;
@@ -40,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
  * @param <T> the type of the elements collected
  */
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ToSetFactory<

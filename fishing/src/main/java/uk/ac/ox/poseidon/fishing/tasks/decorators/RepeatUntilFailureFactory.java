@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 
 import com.badlogic.gdx.ai.btree.Task;
 import lombok.EqualsAndHashCode;
@@ -48,7 +48,7 @@ public class RepeatUntilFailureFactory
 {
 
   /** @param child factory for the child task to repeat */
-  public RepeatUntilFailureFactory(
+  RepeatUntilFailureFactory(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);

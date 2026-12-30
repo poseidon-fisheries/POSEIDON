@@ -23,8 +23,8 @@
 package uk.ac.ox.poseidon.gui.portrayals;
 
 import static java.time.temporal.ChronoField.*;
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 import static uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory.UpdateFrequency.EVERY_DAY;
 
 import java.awt.*;

@@ -23,16 +23,17 @@
 package uk.ac.ox.poseidon.core.providers.random;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.Factories.rng;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.randomDouble;
-import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * The entry points wire each provider to the simulation's shared RNG and keep
@@ -41,7 +42,7 @@ import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 class FactoriesTest {
 
   private final Simulation simulation = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation(42);
   private final SimulationScope<Void> scope = SimulationScope.of(simulation);

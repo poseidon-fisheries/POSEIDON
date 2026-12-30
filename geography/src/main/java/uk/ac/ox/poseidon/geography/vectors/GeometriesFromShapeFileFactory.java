@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.vectors;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
@@ -54,7 +55,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class GeometriesFromShapeFileFactory<S extends Scope> extends DerivedLevelFactory<

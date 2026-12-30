@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
@@ -35,7 +37,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
  * A {@link DerivedLevelFactory} counterpart of {@link HomePort}, built via
  * {@link Factories#homePort()}.
  */
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class HomePortFactory extends ReporterFactory<Vessel, Object, Port> {
 

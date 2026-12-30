@@ -43,7 +43,7 @@ public class MassOfFactory extends AbstractQuantityFactory<Mass> {
    * @param unitString the unit, in the format produced by
    *                   {@code Unit.toString()}
    */
-  public MassOfFactory(final double value, final String unitString) {
+  MassOfFactory(final double value, final String unitString) {
     super(value, unitString);
   }
 

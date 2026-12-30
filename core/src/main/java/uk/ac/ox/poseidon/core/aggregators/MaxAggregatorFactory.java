@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.aggregators;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,7 +38,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MaxAggregatorFactory extends GlobalLevelFactory<MaxAggregator> {

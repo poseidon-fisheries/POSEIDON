@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
@@ -35,7 +37,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * built via {@link Factories#lastFishingTripStart()}.
  */
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class LastFishingTripStartFactory

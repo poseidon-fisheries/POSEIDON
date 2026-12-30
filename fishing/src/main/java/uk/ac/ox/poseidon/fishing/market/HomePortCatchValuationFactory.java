@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
@@ -44,7 +45,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class HomePortCatchValuationFactory

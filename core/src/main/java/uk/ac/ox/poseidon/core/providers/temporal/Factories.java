@@ -22,21 +22,17 @@
 
 package uk.ac.ox.poseidon.core.providers.temporal;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.temporal.TemporalAmount;
-import uk.ac.ox.poseidon.core.Clock;
-import uk.ac.ox.poseidon.core.ClockFactory;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.NowFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.StartingDateTimeFactory;
 import uk.ac.ox.poseidon.core.time.DurationFactory;
 import uk.ac.ox.poseidon.core.time.PeriodFactory;
 
@@ -48,15 +44,6 @@ import uk.ac.ox.poseidon.core.time.PeriodFactory;
 public final class Factories {
 
   private Factories() {}
-
-  /**
-   * @return a {@link SimulationLevelFactory} for the simulation's
-   *         {@link Clock}, which components hold to read the present
-   * @see ClockFactory
-   */
-  public static ClockFactory clock() {
-    return new ClockFactory();
-  }
 
   /**
    * @return a {@link DerivedLevelFactory} for a {@link Now}: the present
@@ -129,15 +116,6 @@ public final class Factories {
   /** @return the day of the week of {@link #now()} */
   public static <C> DayOfWeekOfFactory<C> dayOfWeek() {
     return dayOfWeekOf(now());
-  }
-
-  /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
-   *         date-time the simulation's clock starts at
-   * @see StartingDateTimeFactory
-   */
-  public static StartingDateTimeFactory startingDateTime() {
-    return new StartingDateTimeFactory();
   }
 
   /**

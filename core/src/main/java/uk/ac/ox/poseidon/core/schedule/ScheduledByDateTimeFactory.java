@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.core.schedule;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.time.LocalDateTime;
@@ -50,7 +51,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ScheduledByDateTimeFactory<P extends Steppable> extends SchedulingFactory<

@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.ports;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
@@ -42,7 +43,7 @@ import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PortsFromTableFactory<S extends Scope> extends DerivedLevelFactory<

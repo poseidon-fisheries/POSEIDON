@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -38,7 +40,7 @@ import uk.ac.ox.poseidon.core.events.SimulationEventListenerFactory;
  */
 @Getter
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class BiomassSaleAccumulatorFactory

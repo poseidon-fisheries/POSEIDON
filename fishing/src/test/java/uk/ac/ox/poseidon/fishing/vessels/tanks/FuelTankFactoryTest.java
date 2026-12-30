@@ -25,7 +25,10 @@ package uk.ac.ox.poseidon.fishing.vessels.tanks;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static tech.units.indriya.unit.Units.CUBIC_METRE;
+import static tech.units.indriya.unit.Units.LITRE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.quantities.Factories.volumeOf;
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fuelTank;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +37,6 @@ import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.Components;
 import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.quantities.VolumeOfFactory;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 class FuelTankFactoryTest {
@@ -53,8 +55,8 @@ class FuelTankFactoryTest {
   @Test
   void createsSimpleFuelTankFromVolumes() {
     final FuelTankFactory factory = fuelTank(
-      new VolumeOfFactory(2.0, "m3"),
-      new VolumeOfFactory(0.1255, "m3")
+      volumeOf(2.0, CUBIC_METRE),
+      volumeOf(0.1255, CUBIC_METRE)
     );
 
     final FuelTank tank = resolve(factory, componentScope(vessel)).get();
@@ -67,8 +69,8 @@ class FuelTankFactoryTest {
   @Test
   void createsOneFuelTankPerVessel() {
     final FuelTankFactory factory = fuelTank(
-      new VolumeOfFactory(100.0, "l"),
-      new VolumeOfFactory(100.0, "l")
+      volumeOf(100.0, LITRE),
+      volumeOf(100.0, LITRE)
     );
 
     final FuelTank firstTank = resolve(factory, componentScope(vessel)).get();

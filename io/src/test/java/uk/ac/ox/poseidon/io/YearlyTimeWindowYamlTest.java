@@ -28,12 +28,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.time.Factories.monthDay;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.yearlyTimeWindow;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.core.time.windows.TimeWindow;
 import uk.ac.ox.poseidon.core.time.windows.YearlyTimeWindowFactory;
 
@@ -41,7 +42,7 @@ import uk.ac.ox.poseidon.core.time.windows.YearlyTimeWindowFactory;
 class YearlyTimeWindowYamlTest {
 
   private static final Scenario SCENARIO = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .component(
       "season",
       yearlyTimeWindow(monthDay(MARCH, 1), monthDay(APRIL, 30))

@@ -50,7 +50,7 @@ public class NormalisedDoubleGridFromAllocatorFactory<S extends Scope> extends A
    * @param totalValue factory for the value the grid's values should sum to
    *                   once normalised
    */
-  public NormalisedDoubleGridFromAllocatorFactory(
+  NormalisedDoubleGridFromAllocatorFactory(
     final Factory<? super S, ? extends ModelGrid> modelGrid,
     final Factory<? super S, ? extends Allocator> allocator,
     final Factory<? super S, ? extends Number> totalValue

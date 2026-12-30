@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
@@ -29,14 +31,12 @@ import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.events.EventPublisher;
 
 /**
- * A {@link SimulationLevelFactory} for the simulation's event manager as an
- * {@link EventPublisher}: the one its products broadcast their events on, and
- * nothing more, so no build can subscribe through it. A factory whose product
- * publishes events takes this as an input rather than reading the simulation.
- * Built via {@link uk.ac.ox.poseidon.core.events.Factories#eventPublisher()}.
+ * A {@link SimulationLevelFactory} for the simulation's
+ * {@link EventPublisher},
+ * built via {@link Factories#eventPublisher()}.
  */
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class EventPublisherFactory

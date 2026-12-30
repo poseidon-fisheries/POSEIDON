@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core.time;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.Month;
 import java.time.MonthDay;
 import lombok.AllArgsConstructor;
@@ -33,17 +35,12 @@ import uk.ac.ox.poseidon.core.GlobalLevelFactory;
 import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link GlobalLevelFactory} for a fixed {@link MonthDay} (a
- * month/day-of-month pair with no year, e.g. for recurring yearly dates). No
- * separate plain component class here: the produced value is a bare JDK type,
- * with no wrapper to carry documentation. Built via
- * {@link Factories#monthDay(int, int)} or
- * {@link Factories#monthDay(java.time.Month, int)}, via {@link #parse}, or as a
- * YAML bean.
+ * A {@link GlobalLevelFactory} for a {@link MonthDay}, built via
+ * {@link Factories Factories.monthDay(...)}.
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class MonthDayFactory extends GlobalLevelFactory<MonthDay> {
@@ -55,21 +52,8 @@ public class MonthDayFactory extends GlobalLevelFactory<MonthDay> {
    * @param month      the month
    * @param dayOfMonth the day of the month
    */
-  public MonthDayFactory(final Month month, final int dayOfMonth) {
+  MonthDayFactory(final Month month, final int dayOfMonth) {
     this(month.getValue(), dayOfMonth);
-  }
-
-  /**
-   * @param text a month-day string as accepted by {@link MonthDay#parse} (e.g.
-   *             {@code "--12-03"})
-   * @return a factory for the parsed month-day
-   */
-  public static MonthDayFactory parse(final CharSequence text) {
-    final var monthDay = MonthDay.parse(text);
-    return new MonthDayFactory(
-      monthDay.getMonthValue(),
-      monthDay.getDayOfMonth()
-    );
   }
 
   @Override

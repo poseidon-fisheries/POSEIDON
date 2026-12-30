@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.holds;
 
+import static lombok.AccessLevel.PACKAGE;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
@@ -46,7 +47,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class StandardBiomassHoldFactory

@@ -55,10 +55,7 @@ public class VolumetricFlowRateOfFactory
    * @param unitString the unit, in the format produced by
    *                   {@code Unit.toString()}
    */
-  public VolumetricFlowRateOfFactory(
-    final double value,
-    final String unitString
-  ) {
+  VolumetricFlowRateOfFactory(final double value, final String unitString) {
     super(value, unitString);
   }
 
@@ -66,7 +63,7 @@ public class VolumetricFlowRateOfFactory
    * @param value the numeric flow rate value
    * @param unit  the unit the value is expressed in
    */
-  public VolumetricFlowRateOfFactory(
+  VolumetricFlowRateOfFactory(
     final double value,
     final Unit<VolumetricFlowRate> unit
   ) {

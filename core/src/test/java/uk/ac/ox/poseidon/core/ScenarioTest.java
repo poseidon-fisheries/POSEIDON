@@ -26,9 +26,12 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
+import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import com.google.common.collect.ImmutableList;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -48,13 +51,8 @@ import uk.ac.ox.poseidon.core.utils.ObjectFactory;
 
 class ScenarioTest {
 
-  private static final DateTimeFactory START = new DateTimeFactory(
-    2000,
-    1,
-    1,
-    0,
-    0,
-    0
+  private static final DateTimeFactory START = startOf(
+    LocalDate.of(2000, 1, 1)
   );
 
   @Test
@@ -134,7 +132,7 @@ class ScenarioTest {
         "table",
         object(Map.of("DBO;adult", 1.0, "HKE;adult", 3.0)),
         "list",
-        new ListOfFactory<>(ImmutableList.of(number(1), number(2)))
+        listOf(number(1), number(2))
       )
     );
 
@@ -160,9 +158,7 @@ class ScenarioTest {
     final Factory<? super SimulationScope<?>, ?> table = object(
       Map.of("key", 1.0)
     );
-    final Factory<? super SimulationScope<?>, ?> list = new ListOfFactory<>(
-      ImmutableList.of(number(1))
-    );
+    final Factory<? super SimulationScope<?>, ?> list = listOf(number(1));
     final Scenario scenario = scenario(
       Map.of("number", number(1), "table", table, "list", list)
     );
@@ -231,7 +227,7 @@ class ScenarioTest {
         "table",
         object(Map.of("key", 1.0)),
         "list",
-        new ListOfFactory<>(ImmutableList.of(number(1)))
+        listOf(number(1))
       )
     );
 

@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.travel;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
 import java.time.Duration;
@@ -46,7 +47,7 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TimeCostFactory<A, T> extends AgentLevelFactory<A, TimeCost<T>> {

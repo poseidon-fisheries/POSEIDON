@@ -44,7 +44,7 @@ public class FishingEventPropertyFactory<R> extends ObjectPropertyFactory<
    * @param propertyPath the dotted path of properties to follow from the
    *                     fishing event
    */
-  public FishingEventPropertyFactory(final String propertyPath) {
+  FishingEventPropertyFactory(final String propertyPath) {
     super(propertyPath);
   }
 

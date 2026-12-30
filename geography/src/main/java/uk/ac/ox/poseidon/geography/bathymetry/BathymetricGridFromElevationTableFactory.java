@@ -58,7 +58,7 @@ public class BathymetricGridFromElevationTableFactory<S extends Scope> extends B
    * @param aggregator     factory for the aggregator combining a cell's samples
    * @param inverted       whether to negate every sample value
    */
-  public BathymetricGridFromElevationTableFactory(
+  BathymetricGridFromElevationTableFactory(
     @NonNull final Factory<? super S, ? extends ElevationTable> elevationTable,
     @NonNull final Factory<? super S, ? extends ModelGrid> modelGrid,
     @NonNull final Factory<? super S, ? extends Aggregator> aggregator,

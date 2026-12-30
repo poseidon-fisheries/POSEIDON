@@ -27,18 +27,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.io.tables.Factories.stringFromRow;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableLookup;
 import static uk.ac.ox.poseidon.io.tables.Factories.timeOfDayFromRow;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.api.StringColumn;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Scenario;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
 
@@ -110,7 +111,7 @@ final class TimeOfDayFromRowTest {
   void retainsTheColumnNameThroughYaml() {
     final var factory = timeOfDayFromRow("start_time");
     final var scenario = Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .component("reader", factory)
       .build();
 

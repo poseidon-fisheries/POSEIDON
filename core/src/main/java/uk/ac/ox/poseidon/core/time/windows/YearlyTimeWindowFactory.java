@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.core.time.windows;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.time.MonthDay;
@@ -40,7 +41,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class YearlyTimeWindowFactory<C> extends DerivedLevelFactory<

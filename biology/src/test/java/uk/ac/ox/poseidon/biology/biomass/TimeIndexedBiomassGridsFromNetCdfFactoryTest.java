@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.geography.grids.Factories.timeIndexedNetCdfGridReader;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -47,7 +48,6 @@ import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.grids.TimeIndexedNetCdfGridReaderFactory;
 
 class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
 
@@ -87,7 +87,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(ANE_ADULT, HKE)),
         "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(fixture),
           "time",
           "latitude",
@@ -142,7 +142,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(HKE)),
         "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(fixture),
           "time",
           "latitude",
@@ -170,7 +170,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(HKE)),
         "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(fixture),
           "time",
           "latitude",
@@ -198,7 +198,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(HKE, ANE_ADULT)),
         "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(fixture),
           "time",
           "latitude",
@@ -230,7 +230,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(HKE)),
         "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(fixture),
           "time",
           "latitude",
@@ -263,7 +263,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(codLarva, codSpawner)),
         "-",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(fixture),
           "time",
           "latitude",
@@ -302,7 +302,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(HKE)),
         "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(fixture),
           "time",
           "latitude",
@@ -324,7 +324,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(badSpecies)),
         "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(tempDir.resolve("does-not-need-to-exist.nc")),
           "time",
           "latitude",
@@ -381,7 +381,7 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
         globally(modelGrid),
         globally(List.of(HKE)),
         "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
+        timeIndexedNetCdfGridReader(
           globally(fixture),
           "time",
           "latitude",

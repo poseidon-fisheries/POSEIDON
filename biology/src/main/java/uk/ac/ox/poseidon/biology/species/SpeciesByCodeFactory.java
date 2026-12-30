@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.biology.species;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableSet;
@@ -45,7 +46,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class SpeciesByCodeFactory<S extends Scope> extends DerivedLevelFactory<

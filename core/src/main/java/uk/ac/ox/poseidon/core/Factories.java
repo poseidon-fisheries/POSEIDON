@@ -23,13 +23,65 @@
 package uk.ac.ox.poseidon.core;
 
 import com.google.common.collect.ImmutableMap;
+import ec.util.MersenneTwisterFast;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.UUID;
+import uk.ac.ox.poseidon.core.events.EventManager;
+import uk.ac.ox.poseidon.core.events.EventPublisher;
+import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 
-/** Helpers for selecting an agent's components. */
+/**
+ * Helpers for obtaining simulation services and selecting an agent's
+ * components.
+ */
 public final class Factories {
 
   private Factories() {}
+
+  /**
+   * @return a {@link SimulationLevelFactory} for the simulation's
+   *         {@link TemporalSchedule} viewed as a read-only {@link Clock}
+   * @see Clock
+   */
+  public static ClockFactory clock() {
+    return new ClockFactory();
+  }
+
+  /**
+   * @return a {@link SimulationLevelFactory} for the {@link LocalDateTime}
+   *         the simulation's clock starts at
+   */
+  public static StartingDateTimeFactory startingDateTime() {
+    return new StartingDateTimeFactory();
+  }
+
+  /**
+   * @return a {@link SimulationLevelFactory} for the simulation's
+   *         {@link MersenneTwisterFast} random number generator
+   * @see MersenneTwisterFast
+   */
+  public static RandomNumberGeneratorFactory rng() {
+    return new RandomNumberGeneratorFactory();
+  }
+
+  /**
+   * @return a {@link SimulationLevelFactory} for the {@link UUID}
+   *         identifying the simulation run
+   */
+  public static RunIdFactory runId() {
+    return new RunIdFactory();
+  }
+
+  /**
+   * @return a {@link SimulationLevelFactory} for the
+   *         simulation's {@link EventManager}, as an {@link EventPublisher}
+   * @see EventPublisher
+   */
+  public static EventPublisherFactory eventPublisher() {
+    return new EventPublisherFactory();
+  }
 
   /**
    * @param attribute the attribute whose value chooses an entry

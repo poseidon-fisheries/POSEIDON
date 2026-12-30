@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import ec.util.MersenneTwisterFast;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -29,14 +31,12 @@ import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link SimulationLevelFactory} for the simulation's random number
- * generator: the one every draw of a run makes, so that a seed gives the same
- * run. A factory that draws takes this as an input rather than reading the
- * simulation. Built via
- * {@link uk.ac.ox.poseidon.core.providers.random.Factories#rng()}.
+ * A {@link SimulationLevelFactory} for the simulation's
+ * {@link MersenneTwisterFast} random number generator,
+ * built via {@link Factories#rng()}.
  */
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class RandomNumberGeneratorFactory

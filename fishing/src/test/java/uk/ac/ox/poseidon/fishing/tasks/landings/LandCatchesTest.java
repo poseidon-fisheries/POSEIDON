@@ -29,6 +29,7 @@ import static org.mockito.Mockito.*;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.fishing.market.Factories.biomassMarket;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
@@ -52,7 +53,6 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarket;
-import uk.ac.ox.poseidon.fishing.market.BiomassMarketFactory;
 import uk.ac.ox.poseidon.fishing.market.Market;
 import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.market.Price;
@@ -150,13 +150,9 @@ class LandCatchesTest {
   void throwsWhenPartOfTheCatchHasNoPrice() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     final EventManager eventManager = mock(EventManager.class);
+    when(simulation.getEventManager()).thenReturn(eventManager);
     final BiomassMarket market = resolve(
-      new BiomassMarketFactory(
-        globally(homePort),
-        "MARKET",
-        "EUR",
-        globally(eventManager)
-      ),
+      biomassMarket(globally(homePort), "MARKET", "EUR"),
       SimulationScope.of(simulation)
     ).get();
     when(markets.marketAt(homePort)).thenReturn(market);

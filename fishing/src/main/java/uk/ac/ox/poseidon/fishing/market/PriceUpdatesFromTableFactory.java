@@ -28,6 +28,7 @@ import static java.util.Map.entry;
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.utils.Utils.multiStringKey;
 
@@ -69,7 +70,7 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class PriceUpdatesFromTableFactory<S extends Scope> extends DerivedLevelFactory<

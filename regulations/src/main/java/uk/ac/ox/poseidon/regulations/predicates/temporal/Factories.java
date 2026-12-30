@@ -22,12 +22,13 @@
 
 package uk.ac.ox.poseidon.regulations.predicates.temporal;
 
+import static uk.ac.ox.poseidon.core.time.Factories.monthDay;
+
 import java.time.LocalDate;
 import java.time.MonthDay;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.time.MonthDayFactory;
 
 /**
  * Factories for predicates over a
@@ -64,9 +65,9 @@ public final class Factories {
 
   /**
    * @param start the inclusive start of the range, parsed via
-   *              {@link MonthDayFactory#parse}
+   *              {@link MonthDay#parse}
    * @param end   the inclusive end of the range, parsed via
-   *              {@link MonthDayFactory#parse}
+   *              {@link MonthDay#parse}
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link BetweenYearlyDates}, resolvable against any {@link Scope}
    * @see BetweenYearlyDatesFactory
@@ -76,8 +77,8 @@ public final class Factories {
     final CharSequence end
   ) {
     return new BetweenYearlyDatesFactory(
-      MonthDayFactory.parse(start),
-      MonthDayFactory.parse(end)
+      monthDay(start.toString()),
+      monthDay(end.toString())
     );
   }
 

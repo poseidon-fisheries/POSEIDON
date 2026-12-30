@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
@@ -34,7 +36,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * A {@link DerivedLevelFactory} counterpart of {@link VesselIsPresent}, built
  * via {@link Factories#vesselIsPresent()}.
  */
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class VesselIsPresentFactory
   extends ReporterFactory<Vessel, Object, Boolean>

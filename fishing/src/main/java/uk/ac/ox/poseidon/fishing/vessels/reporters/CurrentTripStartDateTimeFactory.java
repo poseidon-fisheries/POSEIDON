@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import java.time.LocalDateTime;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -36,7 +38,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * {@link CurrentTripStartDateTime}, built via
  * {@link Factories#currentTripStartDateTime()}.
  */
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class CurrentTripStartDateTimeFactory
   extends ReporterFactory<Vessel, Object, LocalDateTime>

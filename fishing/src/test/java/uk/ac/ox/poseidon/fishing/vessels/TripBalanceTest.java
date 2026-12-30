@@ -41,6 +41,7 @@ import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporte
 import static uk.ac.ox.poseidon.core.time.Factories.hours;
 import static uk.ac.ox.poseidon.fishing.catches.disposition.Factories.*;
 import static uk.ac.ox.poseidon.fishing.market.Factories.biomassMarket;
+import static uk.ac.ox.poseidon.fishing.tasks.travel.Factories.travelTo;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselPositions;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
@@ -87,7 +88,6 @@ import uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestination;
 import uk.ac.ox.poseidon.fishing.tasks.travel.Refuel;
 import uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOrigin;
 import uk.ac.ox.poseidon.fishing.tasks.travel.TravelTo;
-import uk.ac.ox.poseidon.fishing.tasks.travel.TravelToFactory;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.accounts.FixedCostCollector;
@@ -376,7 +376,7 @@ class TripBalanceTest {
       }
     };
     return resolve(
-      new TravelToFactory(
+      travelTo(
         globalReporter((givenVessel, _) ->
           givenVessel.getCurrentTrip().getDestination()
         ),

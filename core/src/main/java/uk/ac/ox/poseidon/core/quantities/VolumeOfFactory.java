@@ -43,7 +43,7 @@ public class VolumeOfFactory extends AbstractQuantityFactory<Volume> {
    * @param unitString the unit, in the format produced by
    *                   {@code Unit.toString()}
    */
-  public VolumeOfFactory(final double value, final String unitString) {
+  VolumeOfFactory(final double value, final String unitString) {
     super(value, unitString);
   }
 

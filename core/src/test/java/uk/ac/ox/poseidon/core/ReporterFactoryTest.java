@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.core;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.Factories.mapLookup;
@@ -33,14 +34,16 @@ import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.not;
 import static uk.ac.ox.poseidon.core.predicates.temporal.Factories.dateTimeIsBefore;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.dayOfWeek;
 import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
+import static uk.ac.ox.poseidon.core.time.Factories.time;
 import static uk.ac.ox.poseidon.core.time.windows.Factories.dailyTimeWindow;
 
 import com.google.common.collect.Maps;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.EnumSet;
@@ -58,13 +61,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
-import uk.ac.ox.poseidon.core.time.TimeFactory;
 
 class ReporterFactoryTest {
 
   private final Scenario scenario = Scenario.builder()
-    .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+    .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build();
   private final Simulation simulation = scenario.startNewSimulation();
   private final Simulation otherSimulation = scenario.startNewSimulation();
@@ -290,7 +291,7 @@ class ReporterFactoryTest {
     final var isNotBefore2001 = not(
       condition(
         now,
-        dateTimeIsBefore(constant(new DateTimeFactory(2001, 1, 1, 0, 0, 0)))
+        dateTimeIsBefore(constant(startOf(LocalDate.of(2001, 1, 1))))
       )
     );
 
@@ -321,7 +322,7 @@ class ReporterFactoryTest {
     assertIsTheRuns(
       dailyTimeWindow(
         mapLookup(dayOfWeek(), globally(openingTimes)),
-        constant(new TimeFactory(18, 0, 0))
+        constant(time(18, 0, 0))
       )
     );
   }

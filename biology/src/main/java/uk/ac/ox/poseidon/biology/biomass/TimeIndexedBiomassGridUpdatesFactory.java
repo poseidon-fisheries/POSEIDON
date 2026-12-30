@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.biology.biomass;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static java.util.Map.entry;
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.time.LocalDateTime;
@@ -51,7 +52,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class TimeIndexedBiomassGridUpdatesFactory<S extends Scope> extends DerivedLevelFactory<

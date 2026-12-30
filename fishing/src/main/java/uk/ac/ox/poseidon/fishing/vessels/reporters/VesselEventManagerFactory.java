@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.DerivedLevelFactory;
@@ -36,7 +38,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * {@link VesselEventManager}, built via
  * {@link Factories#vesselEventManager()}.
  */
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class VesselEventManagerFactory
   extends ReporterFactory<Vessel, Object, EventPublisher>

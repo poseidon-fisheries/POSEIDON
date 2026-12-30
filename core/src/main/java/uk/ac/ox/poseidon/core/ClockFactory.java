@@ -22,19 +22,19 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 /**
- * A {@link SimulationLevelFactory} for the simulation's {@link Clock}: its
- * {@link uk.ac.ox.poseidon.core.schedule.TemporalSchedule}, seen as a read-only
- * clock. Built via
- * {@link uk.ac.ox.poseidon.core.providers.temporal.Factories#clock()}.
+ * A {@link SimulationLevelFactory} for the simulation's {@link Clock},
+ * built via {@link Factories#clock()}.
  */
 @ToString
-@NoArgsConstructor
+@NoArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ClockFactory extends SimulationLevelFactory<Clock> {

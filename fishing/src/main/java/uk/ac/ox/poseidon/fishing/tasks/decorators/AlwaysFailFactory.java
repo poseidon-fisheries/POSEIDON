@@ -46,7 +46,7 @@ public class AlwaysFailFactory
 {
 
   /** @param child factory for the child task to always report failure for */
-  public AlwaysFailFactory(
+  AlwaysFailFactory(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
     super(child);

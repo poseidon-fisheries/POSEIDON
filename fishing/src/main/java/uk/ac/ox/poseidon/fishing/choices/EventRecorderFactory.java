@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.util.Optional;
@@ -47,7 +48,7 @@ import uk.ac.ox.poseidon.core.events.HasDateTime;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class EventRecorderFactory<

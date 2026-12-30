@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
+import static lombok.AccessLevel.PACKAGE;
+
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -46,7 +48,7 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @SuperBuilder(toBuilder = true)
 public class DepartureNowFactory
   extends ReporterFactory<Vessel, Object, DepartureAction>

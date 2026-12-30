@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.core.schedule;
 
+import static lombok.AccessLevel.PACKAGE;
 import static sim.engine.Schedule.EPOCH;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
@@ -46,7 +47,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class ScheduledOnceAtStartFactory<P extends Steppable> extends SchedulingFactory<P> {

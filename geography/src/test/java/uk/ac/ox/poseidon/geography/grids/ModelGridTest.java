@@ -33,6 +33,7 @@ import static org.assertj.core.api.Assertions.within;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
+import static uk.ac.ox.poseidon.geography.grids.Factories.modelGrid;
 
 import dev.hegel.HegelTest;
 import dev.hegel.TestCase;
@@ -208,7 +209,7 @@ class ModelGridTest {
 
   @Test
   void rejectsAWestLongitudeEastOfTheEastLongitude() {
-    final ModelGridFactory factory = new ModelGridFactory(1.0, 170, -170, 0, 1);
+    final ModelGridFactory factory = modelGrid(1.0, 170, -170, 0, 1);
     assertThatIllegalStateException()
       .isThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
       .withMessageContaining("antimeridian");
@@ -216,7 +217,7 @@ class ModelGridTest {
 
   @Test
   void rejectsAnEmptyLongitudeRange() {
-    final ModelGridFactory factory = new ModelGridFactory(1.0, 10, 10, 0, 1);
+    final ModelGridFactory factory = modelGrid(1.0, 10, 10, 0, 1);
 
     assertThatIllegalStateException()
       .isThrownBy(() -> resolve(factory, Scope.GLOBAL_SCOPE).get())
@@ -226,7 +227,7 @@ class ModelGridTest {
   @Test
   void gridSizeIsTheExtentOverTheResolution() {
     final ModelGrid grid = resolve(
-      new ModelGridFactory(0.5, 0, 2, 0, 1),
+      modelGrid(0.5, 0, 2, 0, 1),
       Scope.GLOBAL_SCOPE
     ).get();
 
@@ -236,8 +237,8 @@ class ModelGridTest {
 
   @Test
   void rejectsAnExtentThatIsNotAMultipleOfTheResolution() {
-    final ModelGridFactory wide = new ModelGridFactory(0.5, 0, 1.3, 0, 1);
-    final ModelGridFactory high = new ModelGridFactory(0.5, 0, 1, 0, 1.3);
+    final ModelGridFactory wide = modelGrid(0.5, 0, 1.3, 0, 1);
+    final ModelGridFactory high = modelGrid(0.5, 0, 1, 0, 1.3);
 
     assertThatIllegalStateException()
       .isThrownBy(() -> resolve(wide, Scope.GLOBAL_SCOPE).get())
@@ -270,7 +271,7 @@ class ModelGridTest {
   @Test
   void crossesTheAntimeridianWithLongitudesPast180() {
     final ModelGrid modelGrid = resolve(
-      new ModelGridFactory(1.0, 170, 190, 0, 1),
+      modelGrid(1.0, 170, 190, 0, 1),
       Scope.GLOBAL_SCOPE
     ).get();
     assertThat(modelGrid.getGridWidth()).isEqualTo(20);
@@ -279,7 +280,7 @@ class ModelGridTest {
   @Test
   void testCoordToXyAndBack() {
     final ModelGrid modelGrid = resolve(
-      new ModelGridFactory(1.0, -171, -70, -50, 50),
+      modelGrid(1.0, -171, -70, -50, 50),
       Scope.GLOBAL_SCOPE
     ).get();
     final Envelope envelope = modelGrid.getEnvelope();

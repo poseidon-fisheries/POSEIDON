@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.trips;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import java.time.LocalDateTime;
@@ -47,7 +48,7 @@ import uk.ac.ox.poseidon.geography.Destination;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class BasicTripPlannerFactory<

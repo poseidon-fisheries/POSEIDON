@@ -22,14 +22,15 @@
 
 package uk.ac.ox.poseidon.core.time;
 
-import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.startingDateTime;
+import static uk.ac.ox.poseidon.core.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.startingDateTime;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkWholeSeconds;
 
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Month;
+import java.time.MonthDay;
 import java.time.Period;
 import java.time.temporal.TemporalAmount;
 import uk.ac.ox.poseidon.core.Factory;
@@ -152,6 +153,17 @@ public final class Factories {
     final int second
   ) {
     return new TimeFactory(hour, minute, second);
+  }
+
+  /**
+   * @param monthDayText the month and day as text, such as {@code "--12-03"}
+   * @return a {@link uk.ac.ox.poseidon.core.GlobalLevelFactory} for the parsed
+   *         {@link MonthDay}
+   * @see MonthDay#parse
+   */
+  public static MonthDayFactory monthDay(final String monthDayText) {
+    final var monthDay = MonthDay.parse(monthDayText);
+    return monthDay(monthDay.getMonthValue(), monthDay.getDayOfMonth());
   }
 
   /**

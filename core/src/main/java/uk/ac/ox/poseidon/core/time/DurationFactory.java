@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.core.time;
 
+import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkWholeSeconds;
 
 import java.time.Duration;
@@ -41,7 +42,7 @@ import uk.ac.ox.poseidon.core.Scope;
  */
 @Getter
 @ToString
-@AllArgsConstructor
+@AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
 public class DurationFactory extends GlobalLevelFactory<Duration> {
@@ -55,7 +56,7 @@ public class DurationFactory extends GlobalLevelFactory<Duration> {
    * @param duration the duration to decompose into days/hours/minutes/seconds
    * @throws IllegalArgumentException if it has a fractional second
    */
-  public DurationFactory(final Duration duration) {
+  DurationFactory(final Duration duration) {
     checkWholeSeconds(duration);
     days = duration.toDaysPart();
     hours = duration.toHoursPart();
@@ -69,7 +70,7 @@ public class DurationFactory extends GlobalLevelFactory<Duration> {
    *                        {@link Duration#parse}
    * @throws IllegalArgumentException if it has a fractional second
    */
-  public DurationFactory(final String iso8601Duration) {
+  DurationFactory(final String iso8601Duration) {
     this(Duration.parse(iso8601Duration));
   }
 

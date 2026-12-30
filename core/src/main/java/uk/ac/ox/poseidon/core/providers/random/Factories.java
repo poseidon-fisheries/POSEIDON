@@ -22,9 +22,9 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
+import static uk.ac.ox.poseidon.core.Factories.rng;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import uk.ac.ox.poseidon.core.RandomNumberGeneratorFactory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
 
 /**
@@ -34,15 +34,6 @@ import uk.ac.ox.poseidon.core.ReporterFactory;
 public final class Factories {
 
   private Factories() {}
-
-  /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
-   *         simulation's random number generator
-   * @see RandomNumberGeneratorFactory
-   */
-  public static RandomNumberGeneratorFactory rng() {
-    return new RandomNumberGeneratorFactory();
-  }
 
   /**
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a

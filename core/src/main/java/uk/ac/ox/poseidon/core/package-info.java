@@ -21,21 +21,9 @@
  */
 
 /**
- * The framework's foundation: {@link uk.ac.ox.poseidon.core.Factory}, the
- * declarative configuration-to-runtime-object producer at the heart of the
- * Factory/Scenario pattern (see {@code docs/agents/architecture.md}), its
- * {@link uk.ac.ox.poseidon.core.ComponentFactory} base and {@code *ScopeFactory}
- * caching variants ({@link uk.ac.ox.poseidon.core.GlobalLevelFactory},
- * {@link uk.ac.ox.poseidon.core.SimulationLevelFactory},
- * {@link uk.ac.ox.poseidon.core.DerivedLevelFactory}), the scopes a build
- * receives ({@link uk.ac.ox.poseidon.core.Scope},
- * {@link uk.ac.ox.poseidon.core.SimulationScope}, and the
- * {@link uk.ac.ox.poseidon.core.SchedulingScope} of a
- * {@link uk.ac.ox.poseidon.core.SchedulingFactory}), the factories of the
- * simulation's services, and
- * {@link uk.ac.ox.poseidon.core.Scenario}/{@link uk.ac.ox.poseidon.core.Simulation},
- * the declarative description of a run and its resolved, runnable form. See
- * {@link uk.ac.ox.poseidon.core.MasonUtils} for MASON-specific helpers used
- * throughout the framework.
+ * The simulation framework provides services, scopes and levels for components
+ * configured by a {@link uk.ac.ox.poseidon.core.Scenario}. See
+ * {@link uk.ac.ox.poseidon.core.Factory} and
+ * {@link uk.ac.ox.poseidon.core.Factories}.
  */
 package uk.ac.ox.poseidon.core;

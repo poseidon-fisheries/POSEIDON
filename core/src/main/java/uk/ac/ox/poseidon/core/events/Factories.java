@@ -22,26 +22,15 @@
 
 package uk.ac.ox.poseidon.core.events;
 
-import uk.ac.ox.poseidon.core.EventPublisherFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * Factories for the simulation's event manager, and for scheduling
- * maintenance steppables over the event subsystem.
+ * Factories for scheduling maintenance steppables over the event subsystem.
  */
 public final class Factories {
 
   private Factories() {}
-
-  /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for the
-   *         simulation's {@link EventManager}, as an {@link EventPublisher}
-   * @see EventPublisherFactory
-   */
-  public static EventPublisherFactory eventPublisher() {
-    return new EventPublisherFactory();
-  }
 
   /**
    * @param eventAccumulator factory for the accumulator to periodically clear

@@ -22,8 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
-import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.startingDateTime;
+import static uk.ac.ox.poseidon.core.Factories.eventPublisher;
+import static uk.ac.ox.poseidon.core.Factories.startingDateTime;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;

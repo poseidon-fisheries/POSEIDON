@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.regulations.actions;
 
-import static uk.ac.ox.poseidon.core.providers.temporal.Factories.clock;
+import static uk.ac.ox.poseidon.core.Factories.clock;
 
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;

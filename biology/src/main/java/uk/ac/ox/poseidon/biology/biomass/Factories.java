@@ -22,11 +22,15 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
+import static uk.ac.ox.poseidon.core.Factories.rng;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
-import static uk.ac.ox.poseidon.core.providers.random.Factories.rng;
+import static uk.ac.ox.poseidon.core.quantities.Factories.kilograms;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
+import static uk.ac.ox.poseidon.geography.grids.Factories.doubleGridFromAllocator;
+import static uk.ac.ox.poseidon.geography.grids.Factories.normalisedDoubleGridFromAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.timeIndexedNetCdfGridReader;
+import static uk.ac.ox.poseidon.geography.predicates.Factories.cellIsActiveWater;
 
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -38,14 +42,10 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.core.SimulationScope;
-import uk.ac.ox.poseidon.core.quantities.KilogramsFactory;
 import uk.ac.ox.poseidon.geography.allocators.Allocator;
 import uk.ac.ox.poseidon.geography.bathymetry.BathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
-import uk.ac.ox.poseidon.geography.grids.DoubleGridFromAllocatorFactory;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.grids.NormalisedDoubleGridFromAllocatorFactory;
-import uk.ac.ox.poseidon.geography.predicates.CellIsActiveWaterFactory;
 
 /**
  * Factories for biomass-based biology: per-species and per-community biomass
@@ -165,11 +165,11 @@ public final class Factories {
     > carryingCapacity
   ) {
     return new CarryingCapacityGridFactory<>(
-      new DoubleGridFromAllocatorFactory<>(
+      doubleGridFromAllocator(
         modelGrid,
         filteredAllocator(
-          weightAllocator(constant(new KilogramsFactory<>(carryingCapacity))),
-          new CellIsActiveWaterFactory(bathymetricGrid)
+          weightAllocator(constant(kilograms(carryingCapacity))),
+          cellIsActiveWater(bathymetricGrid)
         )
       )
     );
@@ -195,13 +195,13 @@ public final class Factories {
     > totalCarryingCapacity
   ) {
     return new CarryingCapacityGridFactory<>(
-      new NormalisedDoubleGridFromAllocatorFactory<>(
+      normalisedDoubleGridFromAllocator(
         modelGrid,
         filteredAllocator(
           weightAllocator(constant(1.0)),
-          new CellIsActiveWaterFactory(bathymetricGrid)
+          cellIsActiveWater(bathymetricGrid)
         ),
-        new KilogramsFactory<>(totalCarryingCapacity)
+        kilograms(totalCarryingCapacity)
       )
     );
   }

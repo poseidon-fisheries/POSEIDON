@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Timeout.ThreadMode.SEPARATE_THREAD;
+import static uk.ac.ox.poseidon.core.time.Factories.period;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
 
 import com.google.common.collect.ImmutableMap;
@@ -53,7 +54,6 @@ import org.junit.jupiter.api.Timeout;
 import uk.ac.ox.poseidon.calibration.CalibrationProblem.SimulationTimes;
 import uk.ac.ox.poseidon.core.Scenario;
 import uk.ac.ox.poseidon.core.Simulation;
-import uk.ac.ox.poseidon.core.time.PeriodFactory;
 
 /**
  * Runs an empty scenario for a day; the evaluator's score is the simulation's
@@ -301,7 +301,7 @@ class CalibrationProblemTest {
     final var problem = new CalibrationProblem(
       new Scenario(
         LocalDate.of(2020, 1, 1),
-        Map.of("number", new PeriodFactory(0, 0, 1))
+        Map.of("number", period(Period.ofDays(1)))
       ),
       Period.ofDays(1),
       ImmutableMap.of("number.days", new IntegerParameterRange(0, 4)),

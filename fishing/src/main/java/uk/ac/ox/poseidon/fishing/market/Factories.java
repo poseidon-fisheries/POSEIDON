@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
-import static uk.ac.ox.poseidon.core.events.Factories.eventPublisher;
+import static uk.ac.ox.poseidon.core.Factories.eventPublisher;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 
 import com.google.common.collect.ImmutableList;

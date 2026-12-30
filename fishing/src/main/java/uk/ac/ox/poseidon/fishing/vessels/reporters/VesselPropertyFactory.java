@@ -44,7 +44,7 @@ public class VesselPropertyFactory<R> extends ContextPropertyFactory<
   /**
    * @param propertyPath the dotted path of properties to follow from the vessel
    */
-  public VesselPropertyFactory(final String propertyPath) {
+  VesselPropertyFactory(final String propertyPath) {
     super(propertyPath);
   }
 

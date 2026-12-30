@@ -38,7 +38,7 @@ class MonthDayFactoryTest {
   @Test
   void parsesAMonthDayString() {
     assertThat(
-      resolve(MonthDayFactory.parse("--12-03"), GLOBAL_SCOPE).get()
+      resolve(Factories.monthDay("--12-03"), GLOBAL_SCOPE).get()
     ).isEqualTo(MonthDay.of(12, 3));
   }
 

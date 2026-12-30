@@ -45,7 +45,7 @@ public class SpeciesPropertyFactory<R> extends ObjectPropertyFactory<
    * @param propertyPath the dotted path of properties to follow from the
    *                     species
    */
-  public SpeciesPropertyFactory(final String propertyPath) {
+  SpeciesPropertyFactory(final String propertyPath) {
     super(propertyPath);
   }
 

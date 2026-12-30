@@ -29,13 +29,14 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.core.time.Factories.startOf;
 import static uk.ac.ox.poseidon.core.utils.Factories.pair;
 
+import java.time.LocalDate;
 import java.util.function.Function;
 import lombok.Value;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.time.DateTimeFactory;
 
 /**
  * A factory's level is declared by its base class, or derived by a relative
@@ -63,7 +64,7 @@ class LevelsTest {
 
   private static Simulation newSimulation() {
     return Scenario.builder()
-      .startingDateTime(new DateTimeFactory(2000, 1, 1, 0, 0, 0))
+      .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
       .build()
       .startNewSimulation();
   }
