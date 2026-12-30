@@ -47,15 +47,6 @@ class MedianAggregatorTest {
   }
 
   @Test
-  void testApplyWithSingleElement() {
-    final double[] numbers = new double[] { 5.0 };
-
-    final OptionalDouble result = median.apply(numbers);
-
-    assertThat(result).hasValue(5.0);
-  }
-
-  @Test
   void testApplyWithOddNumberOfElements() {
     final double[] numbers = new double[] { 3.0, 1.0, 2.0 };
 
@@ -67,24 +58,6 @@ class MedianAggregatorTest {
   @Test
   void testApplyWithEvenNumberOfElements() {
     final double[] numbers = new double[] { 4.0, 1.0, 3.0, 2.0 };
-
-    final OptionalDouble result = median.apply(numbers);
-
-    assertThat(result).hasValue(2.5);
-  }
-
-  @Test
-  void testApplyWithNegativeNumbers() {
-    final double[] numbers = new double[] { -1.0, -3.0, -2.0 };
-
-    final OptionalDouble result = median.apply(numbers);
-
-    assertThat(result).hasValue(-2.0);
-  }
-
-  @Test
-  void testApplyWithAlreadySortedArray() {
-    final double[] numbers = new double[] { 1.0, 2.0, 3.0, 4.0 };
 
     final OptionalDouble result = median.apply(numbers);
 

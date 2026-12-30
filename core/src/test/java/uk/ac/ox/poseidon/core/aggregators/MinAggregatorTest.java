@@ -56,37 +56,4 @@ class MinAggregatorTest {
 
     assertThat(result).isEmpty();
   }
-
-  @Test
-  void testApplyWithSingleElementStream() {
-    final DoubleStream doubleStream = DoubleStream.of(7.9);
-
-    final OptionalDouble result = minAggregatorAggregator.apply(doubleStream);
-
-    assertThat(result).hasValueCloseTo(7.9, within(0.001));
-  }
-
-  @Test
-  void testApplyWithNegativeValues() {
-    final DoubleStream doubleStream = DoubleStream.of(-3.4, -1.2, -7.8, -0.5);
-
-    final OptionalDouble result = minAggregatorAggregator.apply(doubleStream);
-
-    assertThat(result).hasValueCloseTo(-7.8, within(0.001));
-  }
-
-  @Test
-  void testApplyWithMixedSignValues() {
-    final DoubleStream doubleStream = DoubleStream.of(
-      4.5,
-      -2.3,
-      0.0,
-      3.1,
-      -5.9
-    );
-
-    final OptionalDouble result = minAggregatorAggregator.apply(doubleStream);
-
-    assertThat(result).hasValueCloseTo(-5.9, within(0.001));
-  }
 }

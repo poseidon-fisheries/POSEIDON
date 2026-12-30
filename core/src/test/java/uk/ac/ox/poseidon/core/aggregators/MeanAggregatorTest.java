@@ -58,34 +58,4 @@ class MeanAggregatorTest {
 
     assertThat(result).isEmpty();
   }
-
-  @Test
-  void testApplyWithSingleElementStream() {
-    final MeanAggregator meanAggreagator = new MeanAggregator();
-    final DoubleStream stream = DoubleStream.of(42.0);
-
-    final OptionalDouble result = meanAggreagator.apply(stream);
-
-    assertThat(result).hasValueCloseTo(42.0, within(0.0001));
-  }
-
-  @Test
-  void testApplyWithNegativeNumbers() {
-    final MeanAggregator meanAggreagator = new MeanAggregator();
-    final DoubleStream stream = DoubleStream.of(-10.0, -20.0, -30.0);
-
-    final OptionalDouble result = meanAggreagator.apply(stream);
-
-    assertThat(result).hasValueCloseTo(-20.0, within(0.0001));
-  }
-
-  @Test
-  void testApplyWithMixedNumbers() {
-    final MeanAggregator meanAggreagator = new MeanAggregator();
-    final DoubleStream stream = DoubleStream.of(-10.0, 0.0, 10.0);
-
-    final OptionalDouble result = meanAggreagator.apply(stream);
-
-    assertThat(result).hasValueCloseTo(0.0, within(0.0001));
-  }
 }

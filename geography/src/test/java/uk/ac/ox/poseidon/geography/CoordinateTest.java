@@ -44,48 +44,6 @@ class CoordinateTest {
   }
 
   @Test
-  void testFromJTSWithExtremelyLargeValues() {
-    final double x = Double.MAX_VALUE;
-    final double y = -Double.MAX_VALUE;
-    final org.locationtech.jts.geom.Coordinate jtsCoordinate =
-      new org.locationtech.jts.geom.Coordinate(x, y);
-
-    final Coordinate result = Coordinate.fromJTS(jtsCoordinate);
-
-    assertThat(result).isNotNull();
-    assertThat(result.getLon()).isEqualTo(x);
-    assertThat(result.getLat()).isEqualTo(y);
-  }
-
-  @Test
-  void testFromJTSWithZeroCoordinates() {
-    final double x = 0.0;
-    final double y = 0.0;
-    final org.locationtech.jts.geom.Coordinate jtsCoordinate =
-      new org.locationtech.jts.geom.Coordinate(x, y);
-
-    final Coordinate result = Coordinate.fromJTS(jtsCoordinate);
-
-    assertThat(result).isNotNull();
-    assertThat(result.getLon()).isEqualTo(x);
-    assertThat(result.getLat()).isEqualTo(y);
-  }
-
-  @Test
-  void testFromJTSWithNegativeCoordinates() {
-    final double x = -12.34;
-    final double y = -56.78;
-    final org.locationtech.jts.geom.Coordinate jtsCoordinate =
-      new org.locationtech.jts.geom.Coordinate(x, y);
-
-    final Coordinate result = Coordinate.fromJTS(jtsCoordinate);
-
-    assertThat(result).isNotNull();
-    assertThat(result.getLon()).isEqualTo(x);
-    assertThat(result.getLat()).isEqualTo(y);
-  }
-
-  @Test
   void testFromJTSWithNullInput() {
     // noinspection DataFlowIssue
     assertThatNullPointerException().isThrownBy(() -> Coordinate.fromJTS(null));

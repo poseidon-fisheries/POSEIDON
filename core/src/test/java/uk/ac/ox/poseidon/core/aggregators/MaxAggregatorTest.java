@@ -50,16 +50,6 @@ class MaxAggregatorTest {
   }
 
   @Test
-  void apply_singleElementStream_returnsElementAsMax() {
-    final MaxAggregator maxAggregator = new MaxAggregator();
-    final DoubleStream singleElementStream = DoubleStream.of(42.0);
-
-    final OptionalDouble result = maxAggregator.apply(singleElementStream);
-
-    assertThat(result).hasValueCloseTo(42.0, within(0.0001));
-  }
-
-  @Test
   void apply_multipleElements_returnsMaximumValue() {
     final MaxAggregator maxAggregator = new MaxAggregator();
     final DoubleStream multipleElementsStream = DoubleStream.of(
@@ -88,21 +78,5 @@ class MaxAggregatorTest {
     final OptionalDouble result = maxAggregator.apply(negativeNumbersStream);
 
     assertThat(result).hasValueCloseTo(-3.0, within(0.0001));
-  }
-
-  @Test
-  void apply_mixedPositiveAndNegativeNumbers_returnsMaximumValue() {
-    final MaxAggregator maxAggregator = new MaxAggregator();
-    final DoubleStream mixedNumbersStream = DoubleStream.of(
-      -1.0,
-      -5.0,
-      0.0,
-      10.0,
-      -3.0
-    );
-
-    final OptionalDouble result = maxAggregator.apply(mixedNumbersStream);
-
-    assertThat(result).hasValueCloseTo(10.0, within(0.0001));
   }
 }

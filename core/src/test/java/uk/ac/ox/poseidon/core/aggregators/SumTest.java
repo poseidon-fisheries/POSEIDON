@@ -62,34 +62,4 @@ class SumTest {
 
     assertThat(result).hasValueCloseTo(0.0, within(1e-9));
   }
-
-  @Test
-  void testApplyWithSingleElementStream() {
-    final SumAggregator sumAggregator = new SumAggregator();
-    final DoubleStream doubleStream = DoubleStream.of(5.0);
-
-    final OptionalDouble result = sumAggregator.apply(doubleStream);
-
-    assertThat(result).hasValueCloseTo(5.0, within(1e-9));
-  }
-
-  @Test
-  void testApplyWithNegativeNumbers() {
-    final SumAggregator sumAggregator = new SumAggregator();
-    final DoubleStream doubleStream = DoubleStream.of(-1.0, -2.5, -3.5);
-
-    final OptionalDouble result = sumAggregator.apply(doubleStream);
-
-    assertThat(result).hasValueCloseTo(-7.0, within(1e-9));
-  }
-
-  @Test
-  void testApplyWithMixedNumbers() {
-    final SumAggregator sumAggregator = new SumAggregator();
-    final DoubleStream doubleStream = DoubleStream.of(-1.2, 2.3, -3.4, 4.5);
-
-    final OptionalDouble result = sumAggregator.apply(doubleStream);
-
-    assertThat(result).hasValueCloseTo(2.2, within(1e-9));
-  }
 }

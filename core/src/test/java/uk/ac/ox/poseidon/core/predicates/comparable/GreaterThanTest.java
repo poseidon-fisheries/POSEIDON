@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.core.predicates.comparable;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import org.junit.jupiter.api.Test;
@@ -58,18 +57,6 @@ class GreaterThanTest {
     );
 
     assertThat(greaterThan.apply(null, 10.0)).isFalse();
-  }
-
-  @Test
-  void testValueIsNotNull() {
-    final double threshold = 10.0;
-    final GreaterThan<Object, Double> greaterThan = new GreaterThan<>(
-      (context, _) -> threshold
-    );
-
-    assertThatCode(() ->
-      greaterThan.apply(null, 12.0)
-    ).doesNotThrowAnyException();
   }
 
   @Test

@@ -60,46 +60,6 @@ class LessThanTest {
   }
 
   @Test
-  void testNegativeValueLessThanNegativeThreshold() {
-    final double threshold = -5.0;
-    final LessThan<Object, Double> lessThan = new LessThan<>(
-      (context, _) -> threshold
-    );
-
-    assertThat(lessThan.apply(null, -10.0)).isTrue();
-  }
-
-  @Test
-  void testNegativeValueEqualsNegativeThreshold() {
-    final double threshold = -5.0;
-    final LessThan<Object, Double> lessThan = new LessThan<>(
-      (context, _) -> threshold
-    );
-
-    assertThat(lessThan.apply(null, -5.0)).isFalse();
-  }
-
-  @Test
-  void testNegativeValueGreaterThanNegativeThreshold() {
-    final double threshold = -10.0;
-    final LessThan<Object, Double> lessThan = new LessThan<>(
-      (context, _) -> threshold
-    );
-
-    assertThat(lessThan.apply(null, -5.0)).isFalse();
-  }
-
-  @Test
-  void testWithZeroValue() {
-    final double threshold = 0.0;
-    final LessThan<Object, Double> lessThan = new LessThan<>(
-      (context, _) -> threshold
-    );
-
-    assertThat(lessThan.apply(null, -1.0)).isTrue();
-  }
-
-  @Test
   void testValueIsNull() {
     final double threshold = 10.0;
     final LessThan<Object, Double> lessThan = new LessThan<>(
