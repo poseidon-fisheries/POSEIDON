@@ -35,16 +35,16 @@ import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
- * A {@link SimulationLevelFactory} counterpart of {@link WeightAllocator},
- * built via {@link Factories#weightAllocator(ReporterFactory)}.
+ * A {@link SimulationLevelFactory} counterpart of {@link UniformAllocator},
+ * built via {@link Factories#uniformAllocator(ReporterFactory)}.
  */
 @Getter
 @ToString
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class WeightAllocatorFactory
-  extends SimulationLevelFactory<WeightAllocator>
+public class UniformAllocatorFactory
+  extends SimulationLevelFactory<UniformAllocator>
 {
 
   private final ReporterFactory<
@@ -54,8 +54,8 @@ public class WeightAllocatorFactory
   > weightSupplier;
 
   @Override
-  protected WeightAllocator newInstance(final SimulationScope<Void> scope) {
-    return new WeightAllocator(
+  protected UniformAllocator newInstance(final SimulationScope<Void> scope) {
+    return new UniformAllocator(
       toSupplier(contextualised(scope, weightSupplier))
     );
   }

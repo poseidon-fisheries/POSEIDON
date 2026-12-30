@@ -57,7 +57,7 @@ public class ZipEntryDataSourceFactory<S extends Scope> extends DerivedLevelFact
 > {
 
   private final Factory<S, ? extends Path> path;
-  private final String entry;
+  private final String entryName;
   private final String encoding;
 
   @Override
@@ -67,9 +67,9 @@ public class ZipEntryDataSourceFactory<S extends Scope> extends DerivedLevelFact
       final Charset charset = Charset.forName(encoding);
       final ZipFile zipFile = new ZipFile(zipPath.toFile(), charset);
       final ZipEntry zipEntry = checkNotNull(
-        zipFile.getEntry(entry),
+        zipFile.getEntry(entryName),
         "Zip entry %s not found in %s",
-        entry,
+        entryName,
         zipPath
       );
       return new ZipEntryDataSource(zipFile, zipEntry, charset);

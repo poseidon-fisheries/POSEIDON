@@ -9,7 +9,7 @@ components:
       table: !!uk.ac.ox.poseidon.io.tables.TableFromCsvFactory
         dataSource: !!uk.ac.ox.poseidon.io.sources.ZipEntryDataSourceFactory
           encoding: UTF-8
-          entry: elevations.csv
+          entryName: elevations.csv
           path: !!uk.ac.ox.poseidon.io.paths.PathFactory
             parent: !!uk.ac.ox.poseidon.io.paths.PathFactory
               parent: !!uk.ac.ox.poseidon.io.paths.WorkingDirectoryFactory {
@@ -44,7 +44,7 @@ components:
                 }
             subject: !!uk.ac.ox.poseidon.geography.grids.extractors.GridReadingFactory
               grid: *id003
-        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.WeightAllocatorFactory
+        delegateAllocator: !!uk.ac.ox.poseidon.geography.allocators.UniformAllocatorFactory
           weightSupplier: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
             object: !!uk.ac.ox.poseidon.core.utils.ObjectFactory {
               value: 1.0

@@ -72,15 +72,15 @@ public final class Factories {
   }
 
   /**
-   * @param pathFactory factory for the CSV file to read
+   * @param path factory for the CSV file to read
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link Table} parsed from the resolved file
    * @see TableFromCsvFactory
    */
   public static <S extends Scope> TableFromCsvFactory<S> tableFromCsvFile(
-    final Factory<S, ? extends Path> pathFactory
+    final Factory<S, ? extends Path> path
   ) {
-    return new TableFromCsvFactory<>(fileDataSource(pathFactory));
+    return new TableFromCsvFactory<>(fileDataSource(path));
   }
 
   /**

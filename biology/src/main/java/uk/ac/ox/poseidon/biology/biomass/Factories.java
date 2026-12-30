@@ -26,7 +26,7 @@ import static uk.ac.ox.poseidon.core.Factories.rng;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.quantities.Factories.kilograms;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.uniformAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.doubleGridFromAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.normalisedDoubleGridFromAllocator;
 import static uk.ac.ox.poseidon.geography.grids.Factories.timeIndexedNetCdfGridReader;
@@ -168,7 +168,7 @@ public final class Factories {
       doubleGridFromAllocator(
         modelGrid,
         filteredAllocator(
-          weightAllocator(constant(kilograms(carryingCapacity))),
+          uniformAllocator(constant(kilograms(carryingCapacity))),
           cellIsActiveWater(bathymetricGrid)
         )
       )
@@ -198,7 +198,7 @@ public final class Factories {
       normalisedDoubleGridFromAllocator(
         modelGrid,
         filteredAllocator(
-          weightAllocator(constant(1.0)),
+          uniformAllocator(constant(1.0)),
           cellIsActiveWater(bathymetricGrid)
         ),
         kilograms(totalCarryingCapacity)

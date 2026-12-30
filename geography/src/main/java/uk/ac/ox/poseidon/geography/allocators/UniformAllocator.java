@@ -30,11 +30,11 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 /**
  * An {@link Allocator} that ignores the cell entirely and returns the same
  * resolved {@link Supplier}'s value for every cell. Built via
- * {@link Factories#weightAllocator(uk.ac.ox.poseidon.core.ReporterFactory)} in this
- * package.
+ * {@link Factories#uniformAllocator(uk.ac.ox.poseidon.core.ReporterFactory)}
+ * in this package.
  */
 @RequiredArgsConstructor
-public class WeightAllocator implements Allocator {
+public class UniformAllocator implements Allocator {
 
   @NonNull
   private final Supplier<Double> weightSupplier;

@@ -47,60 +47,59 @@ public final class Factories {
   }
 
   /**
-   * @param pathFactory factory for the file to read, using the default UTF-8
-   *                    encoding
+   * @param path factory for the file to read, using the default UTF-8 encoding
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FileDataSource} over the resolved file
    * @see FileDataSource
    */
   public static <S extends Scope> FileDataSourceFactory<S> fileDataSource(
-    final Factory<S, ? extends Path> pathFactory
+    final Factory<S, ? extends Path> path
   ) {
-    return new FileDataSourceFactory<>(pathFactory, UTF_8.name());
+    return new FileDataSourceFactory<>(path, UTF_8.name());
   }
 
   /**
-   * @param pathFactory factory for the file to read
-   * @param encoding    the character encoding to read the file with
+   * @param path     factory for the file to read
+   * @param encoding the character encoding to read the file with
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link FileDataSource} over the resolved file
    * @see FileDataSource
    */
   public static <S extends Scope> FileDataSourceFactory<S> fileDataSource(
-    final Factory<S, ? extends Path> pathFactory,
+    final Factory<S, ? extends Path> path,
     final String encoding
   ) {
-    return new FileDataSourceFactory<>(pathFactory, encoding);
+    return new FileDataSourceFactory<>(path, encoding);
   }
 
   /**
-   * @param pathFactory factory for the zip archive to read
-   * @param entry       the name of the entry to read within the archive, using
-   *                    the default UTF-8 encoding
+   * @param path      factory for the zip archive to read
+   * @param entryName the name of the entry to read within the archive, using
+   *                  the default UTF-8 encoding
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ZipEntryDataSource} over the resolved archive entry
    * @see ZipEntryDataSource
    */
   public static <S extends Scope> ZipEntryDataSourceFactory<S> zipEntryDataSource(
-    final Factory<S, ? extends Path> pathFactory,
-    final String entry
+    final Factory<S, ? extends Path> path,
+    final String entryName
   ) {
-    return new ZipEntryDataSourceFactory<>(pathFactory, entry, UTF_8.name());
+    return new ZipEntryDataSourceFactory<>(path, entryName, UTF_8.name());
   }
 
   /**
-   * @param pathFactory factory for the zip archive to read
-   * @param entry       the name of the entry to read within the archive
-   * @param encoding    the character encoding to read the entry with
+   * @param path      factory for the zip archive to read
+   * @param entryName the name of the entry to read within the archive
+   * @param encoding  the character encoding to read the entry with
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link ZipEntryDataSource} over the resolved archive entry
    * @see ZipEntryDataSource
    */
   public static <S extends Scope> ZipEntryDataSourceFactory<S> zipEntryDataSource(
-    final Factory<S, ? extends Path> pathFactory,
-    final String entry,
+    final Factory<S, ? extends Path> path,
+    final String entryName,
     final String encoding
   ) {
-    return new ZipEntryDataSourceFactory<>(pathFactory, entry, encoding);
+    return new ZipEntryDataSourceFactory<>(path, entryName, encoding);
   }
 }

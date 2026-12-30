@@ -87,7 +87,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselIsPres
 import static uk.ac.ox.poseidon.fishing.vessels.tanks.Factories.fullFuelTank;
 import static uk.ac.ox.poseidon.geography.Factories.coordinate;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
-import static uk.ac.ox.poseidon.geography.allocators.Factories.weightAllocator;
+import static uk.ac.ox.poseidon.geography.allocators.Factories.uniformAllocator;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.bathymetricGridFromElevationTable;
 import static uk.ac.ox.poseidon.geography.bathymetry.Factories.waterCells;
 import static uk.ac.ox.poseidon.geography.grids.Factories.modelGridFromLonLatTable;
@@ -225,7 +225,7 @@ public class PeterSnapperScenario implements Supplier<Scenario> {
     final var carryingCapacityGrid = carryingCapacityGrid(
       normalisedDoubleGridFromAllocator(
         modelGrid,
-        filteredAllocator(weightAllocator(1.0), cellIsSnapperHabitat),
+        filteredAllocator(uniformAllocator(1.0), cellIsSnapperHabitat),
         kilograms(TOTAL_CARRYING_CAPACITY)
       )
     );
