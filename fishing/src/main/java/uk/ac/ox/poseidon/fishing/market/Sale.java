@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.LocalDateTime;
@@ -60,7 +61,7 @@ public class Sale implements HasAttributes, HasVessel {
   /** The selling vessel. */
   private final Vessel vessel;
   /** What sold, one item per (category, species) combination. */
-  private final List<Item> items;
+  private final ImmutableList<Item> items;
   /** What was offered but didn't sell. */
   private final CategorisedCatch unsold;
   /** The selling vessel's attributes when it sold. */
@@ -80,7 +81,7 @@ public class Sale implements HasAttributes, HasVessel {
    */
   @SuppressFBWarnings(
     value = "EI2",
-    justification = "A sale keeps the vessel that sold and the items sold, as given."
+    justification = "A sale refers to the vessel that sold and the market it sold at."
   )
   public Sale(
     final LocalDateTime dateTime,
@@ -94,7 +95,7 @@ public class Sale implements HasAttributes, HasVessel {
     this.id = id;
     this.market = market;
     this.vessel = vessel;
-    this.items = items;
+    this.items = ImmutableList.copyOf(items);
     this.unsold = unsold;
     this.attributes = ImmutableMap.copyOf(vessel.getAttributes());
     this.homePort = new HomePort().apply(vessel, null);

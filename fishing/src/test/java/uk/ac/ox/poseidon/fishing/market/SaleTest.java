@@ -29,6 +29,7 @@ import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -102,5 +103,31 @@ class SaleTest {
     );
 
     assertThat(sale.summary()).containsEntry(eur, Money.of(eur, 17.99));
+  }
+
+  @Test
+  void keepsTheItemsAsTheyWereWhenItWasMade() {
+    final Price price = new Price(BigMoney.of(CurrencyUnit.EUR, 1.0), KILOGRAM);
+    final Sale.Item item = new Sale.Item(
+      new CatchCategory("C1"),
+      new Species("S", null, null),
+      Biomass.ofKg(10.0),
+      price
+    );
+    final List<Sale.Item> items = new ArrayList<>(List.of(item));
+    final Vessel vessel = mock(Vessel.class);
+    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    final Sale sale = new Sale(
+      LocalDateTime.now(),
+      "sale-3",
+      null,
+      vessel,
+      items,
+      CategorisedCatch.empty()
+    );
+
+    items.clear();
+
+    assertThat(sale.getItems()).containsExactly(item);
   }
 }
