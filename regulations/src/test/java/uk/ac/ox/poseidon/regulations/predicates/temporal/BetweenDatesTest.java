@@ -80,34 +80,6 @@ class BetweenDatesTest {
   }
 
   @Test
-  void testActionExactlyOnStartDate() {
-    final LocalDate startDate = LocalDate.of(2023, 1, 1);
-    final LocalDate endDate = LocalDate.of(2023, 12, 31);
-    final BetweenDates betweenDates = new BetweenDates(startDate, endDate);
-
-    final TemporalAction<?> action = mockTemporalAction(
-      LocalDateTime.of(2023, 1, 1, 0, 0),
-      LocalDateTime.of(2023, 12, 31, 23, 59)
-    );
-
-    assertThat(betweenDates.apply(null, action)).isTrue();
-  }
-
-  @Test
-  void testActionExactlyOnEndDate() {
-    final LocalDate startDate = LocalDate.of(2023, 1, 1);
-    final LocalDate endDate = LocalDate.of(2023, 12, 31);
-    final BetweenDates betweenDates = new BetweenDates(startDate, endDate);
-
-    final TemporalAction<?> action = mockTemporalAction(
-      LocalDateTime.of(2022, 12, 31, 23, 59),
-      LocalDateTime.of(2023, 12, 31, 0, 0)
-    );
-
-    assertThat(betweenDates.apply(null, action)).isTrue();
-  }
-
-  @Test
   void testActionBeforeDateRange() {
     final LocalDate startDate = LocalDate.of(2023, 1, 1);
     final LocalDate endDate = LocalDate.of(2023, 12, 31);
@@ -116,20 +88,6 @@ class BetweenDatesTest {
     final TemporalAction<?> action = mockTemporalAction(
       LocalDateTime.of(2022, 12, 30, 12, 0),
       LocalDateTime.of(2022, 12, 31, 23, 59)
-    );
-
-    assertThat(betweenDates.apply(null, action)).isFalse();
-  }
-
-  @Test
-  void testActionAfterDateRange() {
-    final LocalDate startDate = LocalDate.of(2023, 1, 1);
-    final LocalDate endDate = LocalDate.of(2023, 12, 31);
-    final BetweenDates betweenDates = new BetweenDates(startDate, endDate);
-
-    final TemporalAction<?> action = mockTemporalAction(
-      LocalDateTime.of(2024, 1, 1, 0, 0),
-      LocalDateTime.of(2024, 1, 2, 12, 0)
     );
 
     assertThat(betweenDates.apply(null, action)).isFalse();

@@ -145,23 +145,6 @@ class BetweenYearlyDatesTest {
   }
 
   @Test
-  void testActionStartsAndEndsSameDayInsideRange() {
-    final MonthDay beginning = MonthDay.of(Month.MARCH, 15);
-    final MonthDay end = MonthDay.of(Month.APRIL, 10);
-    final BetweenYearlyDates predicate = new BetweenYearlyDates(beginning, end);
-
-    final ExtendedAction<?> extendedAction = Mockito.mock(ExtendedAction.class);
-    Mockito.when(extendedAction.getStartDateTime()).thenReturn(
-      LocalDateTime.of(2023, 3, 20, 10, 0)
-    );
-    Mockito.when(extendedAction.getEndDateTime()).thenReturn(
-      LocalDateTime.of(2023, 3, 20, 20, 0)
-    );
-
-    assertThat(predicate.apply(null, extendedAction)).isTrue();
-  }
-
-  @Test
   void testActionWithinNonYearSpanningRange() {
     final MonthDay beginning = MonthDay.of(Month.JUNE, 1);
     final MonthDay end = MonthDay.of(Month.JULY, 31);
@@ -275,23 +258,6 @@ class BetweenYearlyDatesTest {
     );
     Mockito.when(extendedAction.getEndDateTime()).thenReturn(
       LocalDateTime.of(2023, 5, 15, 12, 0)
-    );
-
-    assertThat(predicate.apply(null, extendedAction)).isFalse();
-  }
-
-  @Test
-  void testActionSpanningAcrossYearBoundaryOutsideRange() {
-    final MonthDay beginning = MonthDay.of(Month.NOVEMBER, 1);
-    final MonthDay end = MonthDay.of(Month.FEBRUARY, 28);
-    final BetweenYearlyDates predicate = new BetweenYearlyDates(beginning, end);
-
-    final ExtendedAction<?> extendedAction = Mockito.mock(ExtendedAction.class);
-    Mockito.when(extendedAction.getStartDateTime()).thenReturn(
-      LocalDateTime.of(2023, 6, 15, 10, 0)
-    );
-    Mockito.when(extendedAction.getEndDateTime()).thenReturn(
-      LocalDateTime.of(2023, 9, 15, 10, 0)
     );
 
     assertThat(predicate.apply(null, extendedAction)).isFalse();

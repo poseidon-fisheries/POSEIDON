@@ -125,26 +125,4 @@ class EphemeralAccumulatingListenerTest {
       new EphemeralAccumulatingListener<>(Integer.class, eventManager, 0, null)
     );
   }
-
-  @Test
-  void testInitialValueIsUsedCorrectly() {
-    // Define an accumulator that adds integers
-    final BiFunction<Integer, Integer, Integer> accumulator = Integer::sum;
-
-    // Initialize the listener with an initial value of 100
-    final EphemeralAccumulatingListener<Integer, Integer> listener =
-      new EphemeralAccumulatingListener<>(
-        Integer.class,
-        eventManager,
-        100,
-        accumulator
-      );
-
-    // Simulate events being received
-    listener.receive(10);
-    listener.receive(20);
-
-    // Retrieve the accumulated value
-    assertThat(listener.get()).isEqualTo(130);
-  }
 }

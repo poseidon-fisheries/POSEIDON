@@ -72,4 +72,17 @@ class RandomIntTest {
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("within integer bounds");
   }
+
+  @Test
+  void testInclusiveRangeBounds() {
+    final MersenneTwisterFast rng = new MersenneTwisterFast(1234L);
+    final RandomInt supplier = new RandomInt(rng, 1, 3);
+
+    for (int i = 0; i < 1000; i++) {
+      final int value = supplier.apply(null, null);
+      assertThat(value)
+        .as("Value should be within inclusive bounds")
+        .isBetween(1, 3);
+    }
+  }
 }

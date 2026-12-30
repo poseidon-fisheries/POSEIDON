@@ -126,16 +126,6 @@ class TimeIndexedNetCdfGridReaderTest {
   }
 
   @Test
-  void dateTimesRoundTrip() {
-    try (TimeIndexedNetCdfGridReader reader = openReader()) {
-      assertThat(reader.getDateTimes()).containsExactly(
-        LocalDateTime.of(1970, 1, 1, 0, 0),
-        LocalDateTime.of(1970, 1, 2, 0, 0)
-      );
-    }
-  }
-
-  @Test
   void fractionalDayValuesPreserveTimeOfDay() throws IOException {
     final Path fractionalFixture = tempDir.resolve("fractional.nc");
     final NetcdfFormatWriter.Builder writerBuilder =

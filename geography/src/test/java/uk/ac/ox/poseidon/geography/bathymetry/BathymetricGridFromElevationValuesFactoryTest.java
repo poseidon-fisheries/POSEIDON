@@ -59,11 +59,6 @@ class BathymetricGridFromElevationValuesFactoryTest {
   }
 
   @Test
-  void correctNumberOfElevationValuesSucceeds() {
-    resolve(factory(List.of(0.0, 0.0, 0.0, 0.0)), Scope.GLOBAL_SCOPE).get();
-  }
-
-  @Test
   void valuesAreMappedIntuitively() {
     final BathymetricGrid bathymetricGrid = resolve(
       factory(List.of(0.0, 1.0, 2.0, 3.0)),

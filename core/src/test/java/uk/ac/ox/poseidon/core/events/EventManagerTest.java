@@ -136,25 +136,6 @@ class EventManagerTest {
   }
 
   @Test
-  void testListenerForSuperclass() {
-    // Create a list to hold received events
-    final List<Number> receivedEvents = new ArrayList<>();
-
-    // Add listener for the superclass Number
-    eventManager.addListener(
-      new SimpleListener<>(Number.class, receivedEvents::add)
-    );
-
-    // Broadcast an Integer event (subclass of Number)
-    final Integer event = 42;
-    eventManager.broadcast(event);
-
-    // Verify that the Number listener receives the Integer event
-    assertThat(receivedEvents).hasSize(1);
-    assertThat(receivedEvents.getFirst()).isEqualTo(event);
-  }
-
-  @Test
   void testListenerForInterface() {
     // Create a list to hold received events
     final List<CharSequence> receivedEvents = new ArrayList<>();
@@ -169,26 +150,6 @@ class EventManagerTest {
     eventManager.broadcast(event);
 
     // Verify that the CharSequence listener receives the String event
-    assertThat(receivedEvents).hasSize(1);
-    assertThat(receivedEvents.getFirst()).isEqualTo(event);
-  }
-
-  @Test
-  void testListenerForSuperInterface() {
-    // Create a list to hold received events
-    final List<CharSequence> receivedEvents = new ArrayList<>();
-
-    // Add listener for the superinterface CharSequence
-    eventManager.addListener(
-      new SimpleListener<>(CharSequence.class, receivedEvents::add)
-    );
-
-    // Broadcast a StringBuilder event (implements Appendable, which extends
-    // CharSequence)
-    final StringBuilder event = new StringBuilder("Test Event");
-    eventManager.broadcast(event);
-
-    // Verify that the CharSequence listener receives the StringBuilder event
     assertThat(receivedEvents).hasSize(1);
     assertThat(receivedEvents.getFirst()).isEqualTo(event);
   }

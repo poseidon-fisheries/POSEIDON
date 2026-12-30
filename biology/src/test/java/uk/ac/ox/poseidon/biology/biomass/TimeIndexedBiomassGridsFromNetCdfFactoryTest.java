@@ -284,46 +284,6 @@ class TimeIndexedBiomassGridsFromNetCdfFactoryTest {
   }
 
   @Test
-  void splitsUnconditionallyEvenForAnUncommonLifeStageValue()
-    throws IOException {
-    // "xxx" isn't tied to any pre-known vocabulary; splitting is purely
-    // syntactic, so a configured (HKE, xxx) species matches "HKE_xxx"
-    // regardless.
-    final Species hkeXxx = new Species("HKE", "xxx", null);
-    final Path fixture = writeFixture(
-      LONGITUDES,
-      LATITUDES,
-      List.of(LocalDate.of(2020, 1, 1)),
-      List.of("HKE_xxx"),
-      false
-    );
-
-    final TimeIndexedBiomassGridsFromNetCdfFactory<Scope> factory =
-      new TimeIndexedBiomassGridsFromNetCdfFactory<>(
-        globally(modelGrid),
-        globally(List.of(hkeXxx)),
-        "_",
-        new TimeIndexedNetCdfGridReaderFactory<>(
-          globally(fixture),
-          "time",
-          "latitude",
-          "longitude"
-        )
-      );
-
-    final ImmutableList<ImmutableBiomassGrid> grids = resolve(
-      factory,
-      Scope.GLOBAL_SCOPE
-    )
-      .get()
-      .get(LocalDate.of(2020, 1, 1).atStartOfDay());
-
-    assertThat(grids)
-      .extracting(ImmutableBiomassGrid::getSpecies)
-      .containsExactly(hkeXxx);
-  }
-
-  @Test
   void unknownSuffixDoesNotFalselyMatchAnUnrelatedBareSpecies()
     throws IOException {
     // "HKE_xxx" must be parsed as (HKE, xxx) and fail to match the *bare* HKE

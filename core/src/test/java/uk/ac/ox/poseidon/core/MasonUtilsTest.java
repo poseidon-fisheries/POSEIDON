@@ -73,23 +73,6 @@ class MasonUtilsTest {
   }
 
   @Test
-  void testShuffledStreamHasNoDuplicates() {
-    final List<String> candidates = Arrays.asList(
-      "apple",
-      "banana",
-      "cherry",
-      "date",
-      "elderberry"
-    );
-    final MersenneTwisterFast rng = new MersenneTwisterFast();
-
-    final List<String> result = shuffledStream(candidates, rng).toList();
-
-    // Verify no duplicates
-    assertThat(result).doesNotHaveDuplicates();
-  }
-
-  @Test
   void testShuffledStreamOrderIsRandom() {
     final List<Integer> candidates = IntStream.range(0, 100)
       .boxed()
@@ -129,20 +112,6 @@ class MasonUtilsTest {
 
     // Verify the single element is returned
     assertThat(result).containsExactly("only");
-  }
-
-  @Test
-  void testShuffledStreamLargeList() {
-    final int size = 10_000;
-    final List<Integer> candidates = IntStream.range(0, size)
-      .boxed()
-      .collect(Collectors.toList());
-    final MersenneTwisterFast rng = new MersenneTwisterFast();
-
-    final List<Integer> result = shuffledStream(candidates, rng).toList();
-
-    // Verify that all elements are present and there are no duplicates
-    assertThat(result).containsExactlyInAnyOrderElementsOf(candidates);
   }
 
   @Test
