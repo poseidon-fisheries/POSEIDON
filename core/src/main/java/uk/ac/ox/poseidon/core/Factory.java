@@ -24,7 +24,8 @@ package uk.ac.ox.poseidon.core;
 
 /**
  * A declarative description of a component, the type scenarios declare their
- * factory fields and parameters with (see {@code docs/agents/architecture.md}).
+ * factory fields and parameters with (see
+ * {@code docs/coding-rules/factories-and-scenarios.md}).
  * Every factory is a {@link ComponentFactory}: core resolves it with
  * {@link Scope#resolve}, and refuses a factory of any other class. Interfaces
  * such as {@link ReporterFactory} extend this one to name what a component

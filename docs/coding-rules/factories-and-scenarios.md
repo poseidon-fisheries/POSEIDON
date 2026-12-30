@@ -1,9 +1,11 @@
-# Core architectural pattern: Factory + Scenario
+# Factories and scenarios
 
-This document holds the rules for writing factories, scenarios and model time
-values. How the framework runs them (component ownership, levels and scopes,
-vessel components, vessel creation and statements, registration, services,
-scheduling) is in `runtime-model.md`.
+This document holds the rules for writing factories and scenarios, reading
+mutable state and input tables, model time precision, sharing data across
+simulations, and determinism. How the framework runs factories and scenarios
+(component ownership, levels and scopes, vessel components, vessel creation and
+statements, registration, services, scheduling) is in
+`../how-it-works/runtime-model.md`.
 
 The model is built around a declarative configuration → runtime object pattern:
 
@@ -30,7 +32,7 @@ The model is built around a declarative configuration → runtime object pattern
   build with `resolve(input, scope).get()`, which only a factory allows: a
   selector's supplier refuses during a build. A reporter's factory extends
   `ReporterFactory`, a `DerivedLevelFactory` whose build never receives an
-  agent; see "Levels and scopes" in `runtime-model.md`.
+  agent; see "Levels and scopes" in `../how-it-works/runtime-model.md`.
   `ComponentFactory.get(scope)` is package-private, called only by core; tests
   and other code outside core resolve with `resolve(factory, scope).get()` too.
 - **Each kind of thing is an agent's, the run's or nobody's, and every factory
@@ -88,7 +90,7 @@ The model is built around a declarative configuration → runtime object pattern
     goes through the protected statics of the level class that fixes where it
     registers, so only `SimulationLevelFactory` and `AgentLevelFactory` can
     register a listener, and only `SimulationLevelFactory` a final process; see
-    "Registration" in `runtime-model.md`;
+    "Registration" in `../how-it-works/runtime-model.md`;
   - **`newInstance` has side effects**, such as changing the objects its inputs
     give it (`InitialPricesFactory` sets the prices of the markets it is given).
     The scope decides how many times the side effect runs, so it shouldn't
@@ -120,8 +122,9 @@ The model is built around a declarative configuration → runtime object pattern
   the same thing is meant: each owner has one component per factory, so a
   variable given to two inputs shares one component, and two things take two
   variables. Whose component a variable means is in "Component ownership" in
-  `runtime-model.md`. A value that varies by a vessel attribute is a selector
-  over factories, not a reporter: see "Vessel components" in `runtime-model.md`.
+  `../how-it-works/runtime-model.md`. A value that varies by a vessel attribute
+  is a selector over factories, not a reporter: see "Vessel components" in
+  `../how-it-works/runtime-model.md`.
 - **Nothing goes on `Vessel` unless every possible model needs it.** State or
   queries that only some models need (a chosen destination, the current fishing
   trip, whether a fishing trip started today) live in components of their own,
@@ -138,7 +141,8 @@ The model is built around a declarative configuration → runtime object pattern
   reporter with `now()`.
 - What runs when is said in the scenario, by wrapping a steppable in one of
   core's scheduling wrappers (`scheduledOnce`, `scheduledRepeating`,
-  `scheduledByDateTime` and the rest); see "Scheduling" in `runtime-model.md`.
+  `scheduledByDateTime` and the rest); see "Scheduling" in
+  `../how-it-works/runtime-model.md`.
 - Scenarios are serialized to/from YAML via SnakeYAML (`io/.../ScenarioLoader`,
   `ScenarioWriter`); `ScenarioLoader` restricts deserializable classes to
   configured prefixes (`uk.ac.ox.poseidon`, `java`, plus caller-supplied extras)

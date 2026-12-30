@@ -24,7 +24,8 @@ every case — match the shape to the class's role:
   those the GUI reaches; a record is used only where a deconstruction pattern
   needs one.
 - **`Factory` YAML beans** (`*Factory` classes per the Factory/Scenario pattern
-  — see `docs/agents/architecture.md`): immutable, always the same five —
+  — see `docs/coding-rules/factories-and-scenarios.md`): immutable, always the
+  same five —
   `@Getter @ToString @AllArgsConstructor(access = PACKAGE) @EqualsAndHashCode(callSuper = true) @SuperBuilder(toBuilder = true)`,
   with `final` fields. The one exception is a factory that checks its own fields
   when built: it writes by hand the protected builder constructor

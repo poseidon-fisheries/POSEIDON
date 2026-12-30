@@ -61,8 +61,8 @@ violation. The checks code most often trips:
 
 For local callbacks, prefer lambdas to anonymous classes and method references
 to lambdas. Factory products follow the concrete-product rule in
-[architecture.md](architecture.md#factory-class-shape). For a `Listener` used as
-a local callback, which has two abstract methods, use
+[factories-and-scenarios.md](factories-and-scenarios.md#factory-class-shape).
+For a `Listener` used as a local callback, which has two abstract methods, use
 `new SimpleListener<>(EventClass.class, consumer)`.
 
 Scenario classes (such as `PeterSnapperScenario`, or `NorthwesternMedScenario`
@@ -96,14 +96,14 @@ a separate lookup, validation or failure path that interrupts that explanation,
 consider resolving it into a named local first. Extract it when the name and
 separation make the operation easier to follow; assess the meaning rather than
 counting nesting levels. Scenario composition retains its nested-helper rule in
-`architecture.md`.
+`factories-and-scenarios.md`.
 
 ## Yes/no inputs
 
 A component's yes/no input is a `Function` or `Reporter` with a `Boolean`
 result, the shape the predicate combinators (`condition`, `allOf`, `anyOf`,
 `not`) build. See
-[architecture.md](architecture.md#live-parameters-with-a-plain-value-overload)
+[factories-and-scenarios.md](factories-and-scenarios.md#live-parameters-with-a-plain-value-overload)
 for contextualising it.
 
 ## Streams

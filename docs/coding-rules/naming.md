@@ -17,8 +17,8 @@ subject is the thing tested, never what it is tested against: left unsaid
 date-time is within the time window", "the vessel is docked at the port"; the
 sentence must be true exactly when the test is. Then check that the call site
 reads naturally, for example `not(cellWasFishedThisTrip())`.
-[architecture.md](architecture.md) says why tests are built without their
-subject.
+[factories-and-scenarios.md](factories-and-scenarios.md) says why tests are
+built without their subject.
 
 A parameter or field that takes a test is a request: a noun naming what the
 component asks for (`predicate` in `not(predicate)`,

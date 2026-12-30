@@ -11,12 +11,20 @@
     <property name="files" value="[\\/]src[\\/]test[\\/]"/>
   </module>
 
+  <!-- Only main packages require a package-info.java description -->
+  <module name="SuppressionSingleFilter">
+    <property name="checks" value="JavadocPackage"/>
+    <property name="files" value="[\\/]src[\\/](test|testFixtures)[\\/]"/>
+  </module>
+  <module name="JavadocPackage"/>
+
   <!-- @SuppressWarnings("checkstyle:ReturnCount") marks a deliberate exception -->
   <module name="SuppressWarningsFilter"/>
 
   <module name="TreeWalker">
     <module name="SuppressWarningsHolder"/>
 
+    <module name="MissingJavadocPackage"/>
     <!-- Getters and setters, overrides, and comments made only of tags pass -->
     <module name="MissingJavadocType"/>
     <module name="MissingJavadocMethod">
@@ -38,7 +46,7 @@
 
     <!-- Known dangling names: these words can name methods, which read with
          their argument, but values need nouns. Contextual judgements are in
-         docs/agents/naming.md -->
+         docs/coding-rules/naming.md -->
     <module name="IllegalIdentifierName">
       <property name="tokens"
                 value="VARIABLE_DEF, PARAMETER_DEF, PATTERN_VARIABLE_DEF, RECORD_COMPONENT_DEF, LAMBDA"/>

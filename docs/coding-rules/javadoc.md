@@ -28,13 +28,13 @@ After editing Javadoc or renaming or moving a class or method it links to, run
 
 ## The component/`Factory`/`Factories` triplet
 
-The pattern itself is in `architecture.md`. Each part of the triplet is
-documented in one place, and every doc comment except the component's and the
-level base classes' is a pointer, not prose:
+The pattern itself is in `factories-and-scenarios.md`. Each part of the triplet
+is documented in one place. Within the triplet, every doc comment except the
+component's and the level base classes' is a pointer, not prose:
 
 - **The component class** (the class doing the work, e.g. `Constant`) carries
-  the behaviour: what it does, its semantics, its edge cases. Put depth here,
-  nowhere else.
+  the behaviour: what it does, its semantics, its edge cases. Put a component's
+  depth here, not on the triplet's other classes.
 - **The `Factory` subclass** (the YAML bean) gets a one-line pointer and no
   behaviour:
   `A {@link GlobalLevelFactory} counterpart of {@link Component}, built via {@link Factories#method(Factory)}.`
@@ -65,15 +65,30 @@ level base classes' is a pointer, not prose:
   for the behaviour.
 - **The `Factories` class** gets one or two sentences naming what its methods
   produce ("Factories for `Provider`s that always return a fixed value.").
-- **`package-info.java`**, in any package with a `Factories` class: one or two
-  sentences on what the package's components do, a `{@link Factories}` pointer,
-  and links back to `Factory` or `Scenario` rather than an explanation of the
-  pattern.
+  Describe the category rather than list the members: if a sentence would need
+  editing whenever a sibling class is added, it is a list, and goes stale.
 
-On the `Factories` class and in `package-info.java`, describe the category
-rather than list the members: a list of today's classes goes stale when the next
-one is added. Naming one or two as examples is fine; if the sentence would need
-editing whenever a sibling class is added, it is a list.
+## Package descriptions
+
+Every package in main code has a `package-info.java` explaining what the package
+is for and how its classes work together, at whatever length that takes. What
+one class does stays in that class's Javadoc. When the package has a `Factories`
+class, link to it, and leave the factory pattern to a link to `Factory` or
+`Scenario`.
+
+Say first what the package is for, in words a scenario author can follow: what
+it stands for in the modelled world or, if it stands for nothing there, what it
+lets a model do. When the description also explains how the package is built,
+put that in paragraphs of its own.
+
+Explain what happens, and name a class only in saying what it does there.
+Describe interchangeable classes, such as the kinds of picker, by what they have
+in common. If a sentence would need editing whenever a sibling class is added,
+it is a list, and goes stale.
+
+A subject that crosses packages has a page in `docs/how-it-works/`. The
+description explains its own package's part and names the page by path, as
+`{@code docs/how-it-works/<name>.md}`.
 
 ## Every public and protected member
 

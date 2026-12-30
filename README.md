@@ -83,13 +83,17 @@ Gradle subprojects, with dependencies flowing one way:
 ## Documentation
 
 - The [Javadoc](https://poseidon-fisheries.github.io/POSEIDON/) documents every
-  public type.
-- [`docs/agents/architecture.md`](docs/agents/architecture.md) explains the
-  factory and scenario pattern, which is the way into the code.
-- [`AGENTS.md`](AGENTS.md) lists the build commands, the module graph and the
-  coding conventions, with the topic documents in
-  [`docs/agents/`](docs/agents/). It is written for coding agents but serves
-  contributors equally.
+  public type and says what each package is for.
+- [`docs/how-it-works/`](docs/how-it-works/) explains how POSEIDON works,
+  including [`runtime-model.md`](docs/how-it-works/runtime-model.md) (how a
+  scenario runs) and [`modules.md`](docs/how-it-works/modules.md) (the module
+  graph).
+- [`docs/coding-rules/`](docs/coding-rules/) holds the rules for writing
+  POSEIDON's code, starting with
+  [`factories-and-scenarios.md`](docs/coding-rules/factories-and-scenarios.md)
+  for writing factories and scenarios.
+- [`AGENTS.md`](AGENTS.md) holds the build commands, and guidance that is
+  written for coding agents but serves contributors equally.
 
 ## Citing POSEIDON
 

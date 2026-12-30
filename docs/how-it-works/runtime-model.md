@@ -1,7 +1,8 @@
 # Runtime model
 
 How the framework turns a scenario into a running simulation. The rules for
-writing factories and scenarios are in `architecture.md`.
+writing factories and scenarios are in
+`../coding-rules/factories-and-scenarios.md`.
 
 ## Component ownership
 

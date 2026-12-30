@@ -1,22 +1,33 @@
 # AGENTS.md
 
-Longer topic-specific guidance lives in `docs/agents/`. Read the relevant doc
-before the work it covers:
+Read the relevant doc before the work it covers.
 
-- `docs/agents/modules.md` — before adding a class to a module or a dependency
-  between modules.
-- `docs/agents/architecture.md` — before writing or changing a factory, a
-  `Factories` helper or scenario code, or working with model time values.
-- `docs/agents/runtime-model.md` — before changing `core` or `fishing`
+`docs/how-it-works/` explains how POSEIDON works, where the subject crosses
+packages:
+
+- `docs/how-it-works/modules.md` — before adding a class to a module or a
+  dependency between modules.
+- `docs/how-it-works/runtime-model.md` — before changing `core` or `fishing`
   internals.
-- `docs/agents/javadoc.md` — before writing or editing Javadoc.
-- `docs/agents/lombok.md` — before writing a class or changing its Lombok
+
+`docs/coding-rules/` holds the rules for writing its code:
+
+- `docs/coding-rules/factories-and-scenarios.md` — before writing or changing a
+  factory, a `Factories` helper, scenario code, or code run in a simulation
+  (reading mutable state, model time, sharing data across simulations, and
+  determinism).
+- `docs/coding-rules/javadoc.md` — before writing or editing Javadoc.
+- `docs/coding-rules/lombok.md` — before writing a class or changing its Lombok
   annotations.
-- `docs/agents/code-style.md` — before writing or reviewing Java.
-- `docs/agents/testing.md` — before writing or editing a test.
-- `docs/agents/naming.md` — before naming or reviewing any identifier.
-- `docs/agents/conceptual-correctness.md` — before fixing a design problem or
-  giving missing state a default.
+- `docs/coding-rules/code-style.md` — before writing or reviewing Java.
+- `docs/coding-rules/testing.md` — before writing or editing a test.
+- `docs/coding-rules/naming.md` — before naming or reviewing any identifier.
+- `docs/coding-rules/conceptual-correctness.md` — before fixing a design problem
+  or giving missing state a default.
+
+Before changing a package, read its description, in its `package-info.java`, and
+any page in `docs/how-it-works/` it names. If the change makes either untrue,
+correct it in the same commit.
 
 ## What this is
 
@@ -43,7 +54,7 @@ one module with `./gradlew :core:test`, one class or method with
   warning fails the build, not just linting.
 - Checkstyle (`config/checkstyle/checkstyle.xml`) fails the build on any
   violation; the checks code most often trips are listed in
-  `docs/agents/code-style.md`.
+  `docs/coding-rules/code-style.md`.
 - Test tasks are auto-configured with a Mockito Java agent (`-javaagent`,
   `-Xshare:off`): keep it when editing
   `buildlogic.java-common-conventions.gradle.kts`.
