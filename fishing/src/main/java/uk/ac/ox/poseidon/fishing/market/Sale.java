@@ -61,7 +61,7 @@ public class Sale implements HasAttributes, HasVessel {
   /** The selling vessel. */
   private final Vessel vessel;
   /** What sold, one item per (category, species) combination. */
-  private final ImmutableList<Item> items;
+  private final List<Item> items;
   /** What was offered but didn't sell. */
   private final CategorisedCatch unsold;
   /** The selling vessel's attributes when it sold. */
