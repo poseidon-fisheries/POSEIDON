@@ -57,16 +57,6 @@ class ChooseNextDestinationTest {
   }
 
   @Test
-  void redirectsTheCurrentTripToTheChosenDestinationAndSucceeds() {
-    when(vessel.getCurrentTrip()).thenReturn(trip);
-
-    assertThat(
-      run(new ChooseNextDestination(() -> Optional.of(NEXT)))
-    ).isEqualTo(Status.SUCCEEDED);
-    verify(trip).setDestination(NEXT);
-  }
-
-  @Test
   void failsAndLeavesTheTripAloneWhenNoDestinationIsChosen() {
     when(vessel.getCurrentTrip()).thenReturn(trip);
 

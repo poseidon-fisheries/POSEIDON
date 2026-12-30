@@ -41,14 +41,6 @@ class PathFactoryTest {
   private static final String FILENAME = "file.txt";
 
   @Test
-  void newInstanceSimpleFile() {
-    final PathFactory<Scope> pathFactory = path(FILENAME);
-    assertThat(resolve(pathFactory, GLOBAL_SCOPE).get()).isEqualTo(
-      Path.of(FILENAME)
-    );
-  }
-
-  @Test
   void newInstanceFileInFolder() {
     final PathFactory<Scope> pathFactory = path(FOLDERS + FILENAME);
     assertThat(resolve(pathFactory, GLOBAL_SCOPE).get()).isEqualTo(
@@ -66,7 +58,9 @@ class PathFactoryTest {
   @Test
   void aRelativePathStaysRelativeToTheWorkingDirectory() {
     assertThat(path(FILENAME).getParent()).isEqualTo(workingDirectory());
-    assertThat(resolve(path(FILENAME), GLOBAL_SCOPE).get()).isRelative();
+    assertThat(resolve(path(FILENAME), GLOBAL_SCOPE).get())
+      .isRelative()
+      .isEqualTo(Path.of(FILENAME));
   }
 
   @Test

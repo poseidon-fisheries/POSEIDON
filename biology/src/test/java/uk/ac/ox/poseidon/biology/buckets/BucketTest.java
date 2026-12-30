@@ -104,6 +104,8 @@ abstract class BucketTest {
     assertContainsBiomass(bucket3.getContent(a), 100.0);
     assertContainsBiomass(bucket3.getContent(bA), 400.0);
     assertContainsBiomass(bucket3.getContent(bJ), 300.0);
+    assertThat(bucket3.getContent(d)).isEmpty();
+    assertThat(bucket3.getKg(d)).isEqualTo(0.0);
   }
 
   @Test
@@ -129,15 +131,6 @@ abstract class BucketTest {
   void addingEmptyBucketReturnsThisSameInstance() {
     final Bucket bucket = newBucket(Map.of(a, 100.0, bA, 200.0));
     assertThat(bucket.add(Bucket.empty())).isSameAs(bucket);
-  }
-
-  @Test
-  void missingSpeciesRemainsEmptyAfterAddition() {
-    final Bucket bucket1 = newBucket(Map.of(a, 100.0, bA, 200.0));
-    final Bucket bucket2 = newBucket(Map.of(bA, 200.0, bJ, 300.0));
-    final Bucket bucket3 = bucket1.add(bucket2);
-    assertThat(bucket3.getContent(d)).isEmpty();
-    assertThat(bucket3.getKg(d)).isEqualTo(0.0);
   }
 
   @Test

@@ -53,17 +53,6 @@ class EpsilonGreedyPickerTest {
   }
 
   @Test
-  void epsilonOfZeroAlwaysExploits() {
-    assertThat(picker().pick()).contains(EXPLOITED);
-  }
-
-  @Test
-  void epsilonOfOneAlwaysExplores() {
-    epsilon.set(1.0);
-    assertThat(picker().pick()).contains(EXPLORED);
-  }
-
-  @Test
   void epsilonIsReadOnEachChoice() {
     final EpsilonGreedyPicker<String> picker = picker();
     assertThat(picker.pick()).contains(EXPLOITED);
