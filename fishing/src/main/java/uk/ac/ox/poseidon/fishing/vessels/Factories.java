@@ -152,7 +152,7 @@ public final class Factories {
    * row whose event code is in none of the lists, is rejected, naming it.
    * There is no default format.
    *
-   * @param data                the vessel register table
+   * @param table               the vessel register table
    * @param vesselSpecification what the vessels are made of
    * @param vesselIdColumn      the column giving each row's vessel id
    * @param eventCodeColumn     the column giving each row's event code
@@ -171,7 +171,7 @@ public final class Factories {
    * @see VesselRegisterFactory
    */
   public static VesselRegisterFactory vesselRegister(
-    final Factory<? super SimulationScope, ? extends Table> data,
+    final Factory<? super SimulationScope, ? extends Table> table,
     final Factory<
       ? super SimulationScope,
       ? extends VesselSpecification
@@ -186,7 +186,7 @@ public final class Factories {
     final List<String> exitCodes
   ) {
     return VesselRegisterFactory.builder()
-      .data(data)
+      .table(table)
       .vesselSpecification(vesselSpecification)
       .startingDateTime(startingDateTime())
       .vesselIdColumn(vesselIdColumn)

@@ -92,7 +92,7 @@ public class VesselRegisterFactory
 {
 
   /** The vessel register table. */
-  private final Factory<? super SimulationScope, ? extends Table> data;
+  private final Factory<? super SimulationScope, ? extends Table> table;
   /** Creates the vessels; its fleet receives the other statements. */
   private final Factory<
     ? super SimulationScope,
@@ -138,7 +138,7 @@ public class VesselRegisterFactory
    */
   protected VesselRegisterFactory(final VesselRegisterFactoryBuilder<?, ?> b) {
     super(b);
-    data = b.data;
+    table = b.table;
     vesselSpecification = b.vesselSpecification;
     startingDateTime = b.startingDateTime;
     vesselIdColumn = requireNonNull(b.vesselIdColumn, "vesselIdColumn");
@@ -196,14 +196,14 @@ public class VesselRegisterFactory
     ).get();
     final Fleet fleet = specification.getFleet();
     final LocalDateTime start = resolve(startingDateTime, scope).get();
-    final Table table = resolve(data, scope).get();
+    final Table registerTable = resolve(table, scope).get();
     ImmutableList.<String>builder()
       .add(vesselIdColumn, eventCodeColumn, eventDateColumn, homePortCodeColumn)
       .addAll(attributeColumns)
       .build()
       .forEach(column ->
         checkArgument(
-          table.containsColumn(column),
+          registerTable.containsColumn(column),
           "The vessel register table has no column %s",
           column
         )
@@ -213,8 +213,8 @@ public class VesselRegisterFactory
     final Map<String, LocalDateTime> exitDatesAtStart = new LinkedHashMap<>();
     final List<Entry<LocalDateTime, Steppable>> laterStatements =
       new ArrayList<>();
-    IntStream.range(0, table.rowCount())
-      .mapToObj(table::row)
+    IntStream.range(0, registerTable.rowCount())
+      .mapToObj(registerTable::row)
       .sorted(comparing(row -> row.getDate(eventDateColumn)))
       .forEach(row -> {
         final String vesselId = row.getString(vesselIdColumn);

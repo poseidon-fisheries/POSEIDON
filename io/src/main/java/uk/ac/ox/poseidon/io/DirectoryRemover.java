@@ -30,7 +30,7 @@ import sim.engine.SimState;
 import sim.engine.Steppable;
 
 /**
- * A {@link Steppable} that recursively deletes a target directory when stepped.
+ * A {@link Steppable} that recursively deletes a directory when stepped.
  * It is the run's: each run removes its directory itself. Built via
  * {@link Factories#directoryRemover(uk.ac.ox.poseidon.core.Factory, boolean)}
  * in this package.
@@ -42,32 +42,32 @@ public class DirectoryRemover implements Steppable {
     DirectoryRemover.class.getName()
   );
 
-  private final Path target;
+  private final Path directory;
   private final boolean ignoreIfAbsent;
 
   /**
-   * @throws IllegalStateException if {@code target} doesn't exist and
+   * @throws IllegalStateException if {@code directory} doesn't exist and
    *                               {@code ignoreIfAbsent} is {@code false}, or
    *                               if it exists but isn't a directory
    */
   @Override
   public void step(final SimState simState) {
-    if (target.toFile().exists()) {
-      if (!target.toFile().isDirectory()) {
-        throw new IllegalStateException(target + " is not a directory");
+    if (directory.toFile().exists()) {
+      if (!directory.toFile().isDirectory()) {
+        throw new IllegalStateException(directory + " is not a directory");
       }
       try {
-        FileUtils.deleteDirectory(target.toFile());
+        FileUtils.deleteDirectory(directory.toFile());
         logger.log(
           System.Logger.Level.INFO,
           "Deleted {0}",
-          target.toAbsolutePath()
+          directory.toAbsolutePath()
         );
       } catch (final IOException e) {
         throw new RuntimeException(e);
       }
     } else if (!ignoreIfAbsent) {
-      throw new IllegalStateException(target + " does not exist");
+      throw new IllegalStateException(directory + " does not exist");
     }
   }
 }

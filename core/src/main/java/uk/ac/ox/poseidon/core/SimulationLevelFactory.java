@@ -53,15 +53,15 @@ public abstract class SimulationLevelFactory<P> extends ComponentFactory<
 > {
 
   /**
-   * @param scope the simulation's build scope
-   * @param input the reporter to resolve and contextualise
+   * @param scope           the simulation's build scope
+   * @param reporterFactory the reporter to resolve and contextualise
    * @return a function that applies the reporter with the void context
    */
   protected static <T, R> Function<T, R> contextualised(
     final SimulationScope scope,
-    final ReporterFactory<? super Void, ? super T, ? extends R> input
+    final ReporterFactory<? super Void, ? super T, ? extends R> reporterFactory
   ) {
-    final var reporter = resolve(input, scope).get();
+    final var reporter = resolve(reporterFactory, scope).get();
     return argument -> reporter.apply(null, argument);
   }
 

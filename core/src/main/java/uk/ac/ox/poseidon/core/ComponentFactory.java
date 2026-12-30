@@ -102,16 +102,16 @@ public abstract class ComponentFactory<
       level.getSimpleName(),
       scope.getClass().getSimpleName()
     );
-    final Scope widened = scope.widenedTo(level);
+    final Scope widenedScope = scope.widenedTo(level);
     final C product;
     if (level == Scope.class) {
       synchronized (this) {
-        product = getFrom(globalComponents, widened);
+        product = getFrom(globalComponents, widenedScope);
       }
     } else {
       product = getFrom(
-        ((SimulationScope) widened).getFactoryComponents(),
-        widened
+        ((SimulationScope) widenedScope).getFactoryComponents(),
+        widenedScope
       );
     }
     return product;

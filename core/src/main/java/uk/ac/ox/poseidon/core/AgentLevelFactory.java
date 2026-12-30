@@ -67,18 +67,18 @@ public abstract class AgentLevelFactory<
 > extends ComponentFactory<AgentScope<? extends A>, AgentScope<A>, C> {
 
   /**
-   * @param scope the agent's build scope
-   * @param input the reporter to resolve and contextualise
-   * @param <A>   the type of the agent
-   * @param <T>   the type of the reporter's input
-   * @param <R>   the type of the reporter's result
+   * @param scope           the agent's build scope
+   * @param reporterFactory the reporter to resolve and contextualise
+   * @param <A>             the type of the agent
+   * @param <T>             the type of the reporter's input
+   * @param <R>             the type of the reporter's result
    * @return a function that applies the reporter with the agent as context
    */
   protected static <A, T, R> Function<T, R> contextualised(
     final AgentScope<A> scope,
-    final ReporterFactory<? super A, ? super T, ? extends R> input
+    final ReporterFactory<? super A, ? super T, ? extends R> reporterFactory
   ) {
-    return scope.contextualised(input);
+    return scope.contextualised(reporterFactory);
   }
 
   /**

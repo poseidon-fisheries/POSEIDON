@@ -28,24 +28,24 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 
 /**
  * Factories for filesystem side-effects performed during a simulation run, such
- * as clearing out a target directory.
+ * as clearing out a directory.
  */
 public final class Factories {
 
   private Factories() {}
 
   /**
-   * @param target         factory for the directory to delete
-   * @param ignoreIfAbsent whether a missing target is silently ignored rather
-   *                       than an error
+   * @param directory      factory for the directory to delete
+   * @param ignoreIfAbsent whether a missing directory is silently ignored
+   *                       rather than an error
    * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
-   *         {@link DirectoryRemover} over the resolved target
+   *         {@link DirectoryRemover} over the resolved directory
    * @see DirectoryRemover
    */
   public static DirectoryRemoverFactory directoryRemover(
-    final Factory<? super SimulationScope, ? extends Path> target,
+    final Factory<? super SimulationScope, ? extends Path> directory,
     final boolean ignoreIfAbsent
   ) {
-    return new DirectoryRemoverFactory(target, ignoreIfAbsent);
+    return new DirectoryRemoverFactory(directory, ignoreIfAbsent);
   }
 }
