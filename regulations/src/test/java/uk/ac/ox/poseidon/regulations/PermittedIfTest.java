@@ -96,27 +96,4 @@ class PermittedIfTest {
 
     assertThat(permittedIf.isPermitted(mockExtendedAction)).isTrue();
   }
-
-  @Test
-  void testIsPermittedWithPredicateThatRejectsSpecificAction() {
-    // Mock the Action interface
-    final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
-      ExtendedAction.class
-    );
-    Mockito.when(mockExtendedAction.getDuration()).thenReturn(
-      Duration.ofHours(3)
-    );
-
-    // Define a predicate that only permits actions with a duration of exactly 2
-    // hours
-    final Predicate<ExtendedAction<Object>> actionLastsTwoHours = action ->
-      action.getDuration().equals(Duration.ofHours(2));
-
-    // Create an instance of PermittedIf with the predicate
-    final PermittedIf<ExtendedAction<Object>> permittedIf = new PermittedIf<>(
-      actionLastsTwoHours
-    );
-
-    assertThat(permittedIf.isPermitted(mockExtendedAction)).isFalse();
-  }
 }

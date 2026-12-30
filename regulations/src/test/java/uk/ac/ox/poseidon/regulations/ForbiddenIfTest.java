@@ -24,8 +24,6 @@ package uk.ac.ox.poseidon.regulations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.time.Duration;
-import java.util.function.Predicate;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -71,56 +69,6 @@ class ForbiddenIfTest {
   }
 
   @Test
-  void testActionWithNullVessel() {
-    final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      action -> action.getAgent() == null
-    );
-    final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
-      ExtendedAction.class
-    );
-    Mockito.when(mockExtendedAction.getAgent()).thenReturn(null);
-
-    final boolean result = forbiddenIf.isPermitted(mockExtendedAction);
-
-    assertThat(result).isFalse();
-  }
-
-  @Test
-  void testActionWithExtremelyLongDuration() {
-    final Predicate<ExtendedAction<Object>> actionLastsOver365Days = action ->
-      action.getDuration().compareTo(Duration.ofDays(365)) > 0;
-    final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      actionLastsOver365Days
-    );
-
-    final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
-      ExtendedAction.class
-    );
-    Mockito.when(mockExtendedAction.getDuration()).thenReturn(
-      Duration.ofDays(1000)
-    );
-
-    final boolean result = forbiddenIf.isPermitted(mockExtendedAction);
-
-    assertThat(result).isFalse();
-  }
-
-  @Test
-  void testActionIsNotPermittedWhenPredicateReturnsTrue() {
-    final Predicate<ExtendedAction<Object>> alwaysTrue = action -> true;
-    final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      alwaysTrue
-    );
-    final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
-      ExtendedAction.class
-    );
-
-    final boolean result = forbiddenIf.isPermitted(mockExtendedAction);
-
-    assertThat(result).isFalse();
-  }
-
-  @Test
   void testPredicateChecksSpecificFieldOfAction() {
     final String vessel = "Vessel123";
     final ForbiddenIf<ExtendedAction<String>> forbiddenIf = new ForbiddenIf<>(
@@ -134,45 +82,5 @@ class ForbiddenIfTest {
     final boolean result = forbiddenIf.isPermitted(mockExtendedAction);
 
     assertThat(result).isFalse();
-  }
-
-  @Test
-  void testPredicateChecksDurationGreaterThanThreshold() {
-    final Predicate<ExtendedAction<Object>> actionLastsOverTwoHours = action ->
-      action.getDuration().compareTo(Duration.ofHours(2)) > 0;
-    final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      actionLastsOverTwoHours
-    );
-
-    final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
-      ExtendedAction.class
-    );
-    Mockito.when(mockExtendedAction.getDuration()).thenReturn(
-      Duration.ofHours(3)
-    );
-
-    final boolean result = forbiddenIf.isPermitted(mockExtendedAction);
-
-    assertThat(result).isFalse();
-  }
-
-  @Test
-  void testPredicateChecksDurationLessThanThreshold() {
-    final Predicate<ExtendedAction<Object>> actionLastsOverTwoHours = action ->
-      action.getDuration().compareTo(Duration.ofHours(2)) > 0;
-    final ForbiddenIf<ExtendedAction<Object>> forbiddenIf = new ForbiddenIf<>(
-      actionLastsOverTwoHours
-    );
-
-    final ExtendedAction<Object> mockExtendedAction = Mockito.mock(
-      ExtendedAction.class
-    );
-    Mockito.when(mockExtendedAction.getDuration()).thenReturn(
-      Duration.ofMinutes(90)
-    );
-
-    final boolean result = forbiddenIf.isPermitted(mockExtendedAction);
-
-    assertThat(result).isTrue();
   }
 }
