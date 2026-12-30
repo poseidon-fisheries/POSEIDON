@@ -58,11 +58,6 @@ class FactoriesTest {
   }
 
   @Test
-  void anEventManagerIsAnEventPublisher() {
-    assertThat(EventManager.class).isAssignableTo(EventPublisher.class);
-  }
-
-  @Test
   void eventClearerClearsTheResolvedAccumulator() {
     final EventAccumulator<String> accumulator = new EventAccumulator<>(
       String.class

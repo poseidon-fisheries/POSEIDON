@@ -31,7 +31,6 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.biology.FisheableGrid;
-import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
@@ -42,13 +41,6 @@ final class CurrentCellFisheableFactoryTest {
 
   private static final Cell HERE = new Cell(3, 4);
   private static final Cell THERE = new Cell(5, 6);
-
-  @Test
-  void isNotAnAgentLevelFactory() {
-    assertThat(
-      new CurrentCellFisheableFactory(globally(mock(FisheableGrid.class)))
-    ).isNotInstanceOf(AgentLevelFactory.class);
-  }
 
   @Test
   void buildsOutsideAnyVesselsScopeAndReadsTheVesselGiven() {

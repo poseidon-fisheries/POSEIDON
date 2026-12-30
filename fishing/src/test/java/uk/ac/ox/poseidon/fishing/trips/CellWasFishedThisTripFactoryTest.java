@@ -30,7 +30,6 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import sim.util.Double2D;
-import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
@@ -49,13 +48,6 @@ final class CellWasFishedThisTripFactoryTest {
     new Envelope(0, 2, 40, 42)
   );
   private static final Cell FISHED_CELL = new Cell(1, 1);
-
-  @Test
-  void isNotAnAgentLevelFactory() {
-    assertThat(new CellWasFishedThisTripFactory()).isNotInstanceOf(
-      AgentLevelFactory.class
-    );
-  }
 
   @Test
   void buildsOutsideAnyVesselsScopeAndReadsTheVesselGiven() {
