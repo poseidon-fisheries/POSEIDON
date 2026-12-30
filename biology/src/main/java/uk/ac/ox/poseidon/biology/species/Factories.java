@@ -47,7 +47,7 @@ public final class Factories {
    *         {@link Species}
    */
   public static SpeciesFactory species(final String code) {
-    return new SpeciesFactory(code);
+    return new SpeciesFactory(code, "Species " + code, null);
   }
 
   /**

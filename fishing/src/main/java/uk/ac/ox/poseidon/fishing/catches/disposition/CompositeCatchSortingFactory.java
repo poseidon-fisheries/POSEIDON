@@ -57,15 +57,6 @@ public class CompositeCatchSortingFactory
     Factory<? super AgentScope<Vessel>, ? extends CatchSorting>
   > steps;
 
-  /** @param steps the steps to chain, in order */
-  @SafeVarargs
-  @SuppressWarnings("varargs")
-  CompositeCatchSortingFactory(
-    final Factory<? super AgentScope<Vessel>, ? extends CatchSorting>... steps
-  ) {
-    this(ImmutableList.copyOf(steps));
-  }
-
   /**
    * @return a {@link CompositeCatchSorting} chaining every resolved step,
    *         in order

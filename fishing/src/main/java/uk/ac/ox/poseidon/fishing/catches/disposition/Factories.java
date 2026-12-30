@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.fishing.catches.disposition;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
+import com.google.common.collect.ImmutableList;
 import java.util.Collection;
 import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -103,7 +104,7 @@ public final class Factories {
   public static CompositeCatchSortingFactory compositeCatchSorting(
     final Factory<? super AgentScope<Vessel>, ? extends CatchSorting>... steps
   ) {
-    return new CompositeCatchSortingFactory(steps);
+    return new CompositeCatchSortingFactory(ImmutableList.copyOf(steps));
   }
 
   /**

@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.io.sources;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import java.nio.file.Path;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Scope;
@@ -54,7 +56,7 @@ public final class Factories {
   public static <S extends Scope> FileDataSourceFactory<S> fileDataSource(
     final Factory<S, ? extends Path> pathFactory
   ) {
-    return new FileDataSourceFactory<>(pathFactory);
+    return new FileDataSourceFactory<>(pathFactory, UTF_8.name());
   }
 
   /**
@@ -83,7 +85,7 @@ public final class Factories {
     final Factory<S, ? extends Path> pathFactory,
     final String entry
   ) {
-    return new ZipEntryDataSourceFactory<>(pathFactory, entry);
+    return new ZipEntryDataSourceFactory<>(pathFactory, entry, UTF_8.name());
   }
 
   /**

@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.io.sources;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static lombok.AccessLevel.PACKAGE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
@@ -57,25 +56,9 @@ public class ZipEntryDataSourceFactory<S extends Scope> extends DerivedLevelFact
   ZipEntryDataSource
 > {
 
-  private static final String DEFAULT_ENCODING = UTF_8.name();
-
   private final Factory<S, ? extends Path> path;
   private final String entry;
   private final String encoding;
-
-  /**
-   * @param path  factory for the zip archive to read
-   * @param entry the name of the entry to read within the archive, using the
-   *              default UTF-8 encoding
-   */
-  ZipEntryDataSourceFactory(
-    final Factory<S, ? extends Path> path,
-    final String entry
-  ) {
-    this.path = path;
-    this.entry = entry;
-    this.encoding = DEFAULT_ENCODING;
-  }
 
   @Override
   protected ZipEntryDataSource newInstance(final S scope) {

@@ -45,7 +45,7 @@ class MonthDayFactoryTest {
   @Test
   void buildsFromAMonthAndADayOfMonth() {
     assertThat(
-      resolve(new MonthDayFactory(Month.DECEMBER, 3), GLOBAL_SCOPE).get()
+      resolve(Factories.monthDay(Month.DECEMBER, 3), GLOBAL_SCOPE).get()
     ).isEqualTo(MonthDay.of(Month.DECEMBER, 3));
   }
 }

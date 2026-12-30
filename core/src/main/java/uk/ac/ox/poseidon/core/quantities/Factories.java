@@ -184,7 +184,7 @@ public final class Factories {
     final double value,
     final Unit<VolumetricFlowRate> unit
   ) {
-    return new VolumetricFlowRateOfFactory(value, unit);
+    return new VolumetricFlowRateOfFactory(value, unit.toString());
   }
 
   /**

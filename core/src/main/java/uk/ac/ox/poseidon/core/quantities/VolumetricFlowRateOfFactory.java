@@ -59,17 +59,6 @@ public class VolumetricFlowRateOfFactory
     super(value, unitString);
   }
 
-  /**
-   * @param value the numeric flow rate value
-   * @param unit  the unit the value is expressed in
-   */
-  VolumetricFlowRateOfFactory(
-    final double value,
-    final Unit<VolumetricFlowRate> unit
-  ) {
-    super(value, unit.toString());
-  }
-
   @Override
   protected Class<VolumetricFlowRate> quantityClass() {
     return VolumetricFlowRate.class;

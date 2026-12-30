@@ -22,7 +22,6 @@
 
 package uk.ac.ox.poseidon.core.quantities;
 
-import javax.measure.Unit;
 import javax.measure.quantity.Speed;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -46,14 +45,6 @@ public class SpeedOfFactory extends AbstractQuantityFactory<Speed> {
    */
   SpeedOfFactory(final double value, final String unitString) {
     super(value, unitString);
-  }
-
-  /**
-   * @param value the numeric speed value
-   * @param unit  the unit the value is expressed in
-   */
-  SpeedOfFactory(final double value, final Unit<Speed> unit) {
-    super(value, unit.toString());
   }
 
   @Override

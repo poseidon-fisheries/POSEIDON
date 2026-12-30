@@ -55,14 +55,6 @@ public class SpeciesFactory extends GlobalLevelFactory<Species> {
   private final String name;
   private final String lifeStage;
 
-  /**
-   * @param code the species' code; {@code name} defaults to
-   *             {@code "Species <code>"}
-   */
-  SpeciesFactory(final String code) {
-    this(code, PREFIX + " " + code, null);
-  }
-
   @Override
   protected Species newInstance(final Scope scope) {
     return new Species(

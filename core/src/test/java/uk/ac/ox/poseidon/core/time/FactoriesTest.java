@@ -127,18 +127,12 @@ class FactoriesTest {
   }
 
   @Test
-  void aDurationWithAFractionalSecondIsRefusedFromADurationOrAString() {
-    assertThatThrownBy(() -> new DurationFactory("PT0.5S"))
-      .isInstanceOf(IllegalArgumentException.class)
-      .hasMessageContaining("fractional");
-    assertThatThrownBy(() -> new DurationFactory(Duration.ofNanos(1)))
+  void aDurationWithAFractionalSecondIsRefused() {
+    assertThatThrownBy(() -> Factories.duration("PT0.5S"))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("fractional");
     assertThat(
-      resolve(new DurationFactory("PT1M30S"), GLOBAL_SCOPE).get()
-    ).isEqualTo(Duration.ofSeconds(90));
-    assertThat(
-      resolve(new DurationFactory(Duration.ofSeconds(90)), GLOBAL_SCOPE).get()
+      resolve(Factories.duration("PT1M30S"), GLOBAL_SCOPE).get()
     ).isEqualTo(Duration.ofSeconds(90));
   }
 

@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.core.time;
 
 import static lombok.AccessLevel.PACKAGE;
 
-import java.time.Month;
 import java.time.MonthDay;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -47,14 +46,6 @@ public class MonthDayFactory extends GlobalLevelFactory<MonthDay> {
 
   private final int month;
   private final int dayOfMonth;
-
-  /**
-   * @param month      the month
-   * @param dayOfMonth the day of the month
-   */
-  MonthDayFactory(final Month month, final int dayOfMonth) {
-    this(month.getValue(), dayOfMonth);
-  }
 
   @Override
   protected MonthDay newInstance(final Scope scope) {

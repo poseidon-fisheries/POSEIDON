@@ -65,7 +65,14 @@ public final class Factories {
    * @see DurationFactory
    */
   public static DurationFactory duration(final String iso8601Duration) {
-    return new DurationFactory(iso8601Duration);
+    final var duration = Duration.parse(iso8601Duration);
+    checkWholeSeconds(duration);
+    return new DurationFactory(
+      duration.toDaysPart(),
+      duration.toHoursPart(),
+      duration.toMinutesPart(),
+      duration.toSecondsPart()
+    );
   }
 
   /**
@@ -106,7 +113,7 @@ public final class Factories {
    * @see PeriodFactory
    */
   public static PeriodFactory period(final String iso8601Period) {
-    return new PeriodFactory(iso8601Period);
+    return period(Period.parse(iso8601Period));
   }
 
   /**
@@ -114,7 +121,11 @@ public final class Factories {
    * @see PeriodFactory
    */
   public static PeriodFactory period(final Period period) {
-    return new PeriodFactory(period);
+    return new PeriodFactory(
+      period.getYears(),
+      period.getMonths(),
+      period.getDays()
+    );
   }
 
   /**
@@ -189,7 +200,7 @@ public final class Factories {
     final Month month,
     final int dayOfMonth
   ) {
-    return new MonthDayFactory(month, dayOfMonth);
+    return new MonthDayFactory(month.getValue(), dayOfMonth);
   }
 
   /**
