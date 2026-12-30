@@ -280,19 +280,25 @@ ports, or a missing one, leaves the vessel absent.
 
 ## Registration
 
-A build registers through its scope, never directly. In an agent's scope,
-`register(registry, item)` registers in an `AgentRegistry` (the fishing event
-sharer), which takes the agent from the scope and returns its own teardown; the
-scope gives each teardown to its `Components`. Listeners and final processes
-register only through the protected statics of the level class whose build scope
-fixes where they register; the scopes' own methods are package-private. An
-`AgentLevelFactory` has `addListener`, on its agent's event manager, and
-`addSimulationListener`, on the simulation's, each with the teardown in the
-agent's `Components`. A `SimulationLevelFactory` has `addListener`, on the
-simulation's event manager with no teardown, since the simulation's `Components`
-end only at the finish, which takes nothing back, and `addFinalProcess`, run
-once at the finish. No other factory, a `DerivedLevelFactory` included, can
-register a listener. The global scope offers no way to register.
+A build registers through its scope, with one exception, given below. In an
+agent's scope, `register(registry, item)` registers in an `AgentRegistry` (the
+fishing event sharer), which takes the agent from the scope and returns its own
+teardown; the scope gives each teardown to its `Components`. Listeners and final
+processes register only through the protected statics of the level class whose
+build scope fixes where they register; the scopes' own methods are
+package-private. An `AgentLevelFactory` has `addListener`, on its agent's event
+manager, and `addSimulationListener`, on the simulation's, each with the
+teardown in the agent's `Components`. A `SimulationLevelFactory` has
+`addListener`, on the simulation's event manager with no teardown, since the
+simulation's `Components` end only at the finish, which takes nothing back, and
+`addFinalProcess`, run once at the finish. No other factory, a
+`DerivedLevelFactory` included, can register a listener. The global scope offers
+no way to register.
+
+The fleet's exit listeners are the one exception: a build adds one directly,
+with `Fleet.addExitListener`. Nothing removes it, so only the build of something
+that lasts the whole run may add one, as the social network's does to drop the
+ties of a vessel that exits.
 
 ## Simulation services
 
