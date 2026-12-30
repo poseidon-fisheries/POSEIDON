@@ -92,15 +92,15 @@ public class VesselRegisterFactory
 {
 
   /** The vessel register table. */
-  private final Factory<? super SimulationScope<Void>, ? extends Table> data;
+  private final Factory<? super SimulationScope, ? extends Table> data;
   /** Creates the vessels; its fleet receives the other statements. */
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends VesselSpecification
   > vesselSpecification;
   /** The date-time the simulation starts at. */
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends LocalDateTime
   > startingDateTime;
   /** The column giving each row's vessel id. */
@@ -188,7 +188,7 @@ public class VesselRegisterFactory
    */
   @Override
   protected List<Entry<LocalDateTime, Steppable>> newInstance(
-    final SimulationScope<Void> scope
+    final SimulationScope scope
   ) {
     final VesselSpecification specification = resolve(
       vesselSpecification,

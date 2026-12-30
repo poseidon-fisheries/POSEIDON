@@ -50,13 +50,10 @@ public class VesselPositionsFactory
   extends SimulationLevelFactory<Positions<Vessel>>
 {
 
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends ModelGrid
-  > modelGrid;
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
 
   @Override
-  protected Positions<Vessel> newInstance(final SimulationScope<Void> scope) {
+  protected Positions<Vessel> newInstance(final SimulationScope scope) {
     return new Positions<>(
       resolve(clock(), scope).get(),
       resolve(modelGrid, scope).get()

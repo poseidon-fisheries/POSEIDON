@@ -52,7 +52,7 @@ public class CellIsActiveWaterFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends BathymetricGrid
   > bathymetricGrid;
 

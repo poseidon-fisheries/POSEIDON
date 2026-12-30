@@ -72,7 +72,7 @@ public final class Factories {
    * @see DestinationAtCoordinate
    */
   public static <C> DestinationAtCoordinateFactory<C> destinationAtCoordinate(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final ReporterFactory<? super C, ? super Void, ? extends Double> longitude,
     final ReporterFactory<? super C, ? super Void, ? extends Double> latitude
   ) {
@@ -89,7 +89,7 @@ public final class Factories {
    * @see DestinationAtCoordinate
    */
   public static DestinationAtCoordinateFactory<Object> destinationAtCoordinate(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final double longitude,
     final double latitude
   ) {

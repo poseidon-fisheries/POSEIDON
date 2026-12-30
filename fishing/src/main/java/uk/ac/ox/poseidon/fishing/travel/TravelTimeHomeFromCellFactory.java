@@ -62,7 +62,7 @@ public class TravelTimeHomeFromCellFactory
     ? extends Engine
   > engine;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends RouteFinder
   > routeFinder;
 

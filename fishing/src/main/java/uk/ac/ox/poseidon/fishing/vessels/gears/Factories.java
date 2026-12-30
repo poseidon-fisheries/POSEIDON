@@ -198,7 +198,7 @@ public final class Factories {
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Duration
     > fishingEventDuration,
     final Factory<
@@ -234,7 +234,7 @@ public final class Factories {
       ? extends Quantity<Mass>
     > minimumCatchThreshold,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Duration
     > fishingEventDuration,
     final Factory<
@@ -265,7 +265,7 @@ public final class Factories {
    */
   public static IndexedBiomassCatchabilityGearFactory indexedBiomassCatchabilityGear(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Duration
     > fishingEventDuration,
     final Factory<

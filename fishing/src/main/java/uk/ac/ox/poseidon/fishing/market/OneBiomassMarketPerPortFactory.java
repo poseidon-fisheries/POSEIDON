@@ -55,15 +55,15 @@ public class OneBiomassMarketPerPortFactory
   extends SimulationLevelFactory<Markets>
 {
 
-  private final Factory<? super SimulationScope<?>, ? extends Ports> ports;
+  private final Factory<? super SimulationScope, ? extends Ports> ports;
   private final String currencyCode;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends EventPublisher
   > eventPublisher;
 
   @Override
-  protected Markets newInstance(final SimulationScope<Void> scope) {
+  protected Markets newInstance(final SimulationScope scope) {
     checkNotNull(currencyCode, "currencyCode must not be null");
     final CurrencyUnit currencyUnit = CurrencyUnit.of(currencyCode);
     final EventPublisher eventPublisher = resolve(

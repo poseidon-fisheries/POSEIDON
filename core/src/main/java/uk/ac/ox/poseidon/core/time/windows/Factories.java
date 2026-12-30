@@ -111,7 +111,7 @@ public final class Factories {
    */
   public static <C> WithinTimeWindowFactory<C> withinTimeWindow(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends TimeWindow<? super C>
     > timeWindow
   ) {
@@ -136,7 +136,7 @@ public final class Factories {
       ? extends LocalDateTime
     > dateTime,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends TimeWindow<? super C>
     > timeWindow
   ) {

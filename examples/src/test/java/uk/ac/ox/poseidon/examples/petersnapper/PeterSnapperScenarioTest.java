@@ -339,9 +339,7 @@ class PeterSnapperScenarioTest {
 
     final Simulation simulation = scenario.startNewSimulation(0);
     try {
-      final SimulationScope<Void> simulationScope = SimulationScope.of(
-        simulation
-      );
+      final SimulationScope simulationScope = SimulationScope.of(simulation);
       final BathymetricGrid bathymetricGrid = simulation.getComponent(
         BathymetricGrid.class
       );

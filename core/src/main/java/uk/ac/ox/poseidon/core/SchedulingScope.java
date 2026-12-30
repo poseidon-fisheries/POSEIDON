@@ -32,14 +32,14 @@ import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
  * outlives the build that schedules it; the steps a scheduling factory
  * schedules belong to the simulation, which drops them all when it is dropped.
  */
-public final class SchedulingScope extends SimulationScope<Void> {
+public final class SchedulingScope extends SimulationScope {
 
   /**
    * @param simulationScope the scope of the simulation whose schedule this
    *                        scope offers
    */
-  SchedulingScope(final SimulationScope<?> simulationScope) {
-    super(simulationScope, () -> null);
+  SchedulingScope(final SimulationScope simulationScope) {
+    super(simulationScope);
   }
 
   /**

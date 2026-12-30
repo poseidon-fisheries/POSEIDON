@@ -41,10 +41,7 @@ public final class Factories {
    * @see GridReading
    */
   public static GridReadingFactory gridReading(
-    @NonNull final Factory<
-      ? super SimulationScope<?>,
-      ? extends DoubleGrid
-    > grid
+    @NonNull final Factory<? super SimulationScope, ? extends DoubleGrid> grid
   ) {
     return new GridReadingFactory(grid);
   }

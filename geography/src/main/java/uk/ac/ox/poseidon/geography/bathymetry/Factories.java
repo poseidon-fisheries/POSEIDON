@@ -131,7 +131,7 @@ public final class Factories {
    * @see RoughCoastalBathymetricGridFactory
    */
   public static RoughCoastalBathymetricGridFactory roughCoastalBathymetricGrid(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final int coastalRoughness,
     final int smoothingIterations,
     final double smoothingStrength,
@@ -175,7 +175,7 @@ public final class Factories {
    */
   public static WaterCellsFactory waterCells(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends BathymetricGrid
     > bathymetricGrid
   ) {

@@ -79,7 +79,7 @@ class TripPlanningTest {
     .startingDateTime(dateTime(FIRST_DEPARTURE.plusDays(1)))
     .build()
     .startNewSimulation(42);
-  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+  private final SimulationScope simulationScope = SimulationScope.of(
     simulation
   );
   private final Vessel vessel = mock(Vessel.class);

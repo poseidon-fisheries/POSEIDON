@@ -51,7 +51,7 @@ public final class Factories {
    * @see Constant
    */
   public static <R> ConstantFactory<R> constant(
-    final Factory<? super SimulationScope<?>, ? extends R> value
+    final Factory<? super SimulationScope, ? extends R> value
   ) {
     return new ConstantFactory<>(value);
   }

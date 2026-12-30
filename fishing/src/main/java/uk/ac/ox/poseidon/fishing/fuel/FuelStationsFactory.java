@@ -47,12 +47,12 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 public class FuelStationsFactory extends SimulationLevelFactory<FuelStations> {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends List<? extends FuelStation>
   > fuelStations;
 
   @Override
-  protected FuelStations newInstance(final SimulationScope<Void> scope) {
+  protected FuelStations newInstance(final SimulationScope scope) {
     return new FuelStations(resolve(fuelStations, scope).get());
   }
 }

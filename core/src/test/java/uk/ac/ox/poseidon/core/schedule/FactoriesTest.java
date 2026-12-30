@@ -54,7 +54,7 @@ class FactoriesTest {
     .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation();
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
   private final TemporalSchedule schedule = simulation.getTemporalSchedule();
   private final List<LocalDateTime> firings = new ArrayList<>();
   private final Steppable recordFiring = _ -> firings.add(schedule.now());

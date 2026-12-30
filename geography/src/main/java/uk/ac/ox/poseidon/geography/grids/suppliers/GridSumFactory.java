@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 public class GridSumFactory extends ReporterFactory<Object, Object, Double> {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends DoubleGrid
   > doubleGrid;
 

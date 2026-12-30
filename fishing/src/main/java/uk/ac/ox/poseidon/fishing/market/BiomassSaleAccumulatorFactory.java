@@ -48,9 +48,7 @@ public class BiomassSaleAccumulatorFactory
 {
 
   @Override
-  protected BiomassSaleAccumulator newListener(
-    final SimulationScope<Void> scope
-  ) {
+  protected BiomassSaleAccumulator newListener(final SimulationScope scope) {
     return new BiomassSaleAccumulator();
   }
 }

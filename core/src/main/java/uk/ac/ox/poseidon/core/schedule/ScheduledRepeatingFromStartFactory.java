@@ -53,10 +53,10 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 public class ScheduledRepeatingFromStartFactory<P extends Steppable> extends SchedulingFactory<P> {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends TemporalAmount
   > interval;
-  private final Factory<? super SimulationScope<Void>, ? extends P> steppable;
+  private final Factory<? super SimulationScope, ? extends P> steppable;
   private final int ordering;
 
   @Override

@@ -52,17 +52,14 @@ public class DateTimeAfterStartingFactory
   extends SimulationLevelFactory<LocalDateTime>
 {
 
-  final Factory<
-    ? super SimulationScope<?>,
-    ? extends TemporalAmount
-  > amountToAdd;
+  final Factory<? super SimulationScope, ? extends TemporalAmount> amountToAdd;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends LocalDateTime
   > startingDateTime;
 
   @Override
-  protected LocalDateTime newInstance(final SimulationScope<Void> scope) {
+  protected LocalDateTime newInstance(final SimulationScope scope) {
     return resolve(startingDateTime, scope)
       .get()
       .plus(resolve(amountToAdd, scope).get());

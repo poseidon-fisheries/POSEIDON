@@ -64,7 +64,7 @@ public class NextOccurrenceAfterFactory<C> extends ReporterFactory<
 
   @Singular
   private final ImmutableList<
-    Factory<? super SimulationScope<?>, ? extends LocalTime>
+    Factory<? super SimulationScope, ? extends LocalTime>
   > times;
 
   @Override

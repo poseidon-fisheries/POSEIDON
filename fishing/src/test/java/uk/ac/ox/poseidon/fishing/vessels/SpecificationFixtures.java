@@ -169,7 +169,7 @@ public final class SpecificationFixtures {
   }
 
   @SuppressWarnings("unchecked")
-  private static <T> Factory<SimulationScope<?>, T> literalStandIn() {
-    return (Factory<SimulationScope<?>, T>) (Factory<?, ?>) object("unused");
+  private static <T> Factory<SimulationScope, T> literalStandIn() {
+    return (Factory<SimulationScope, T>) (Factory<?, ?>) object("unused");
   }
 }

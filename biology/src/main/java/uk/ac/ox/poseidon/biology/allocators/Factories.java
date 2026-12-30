@@ -48,7 +48,7 @@ public final class Factories {
    */
   public static ProportionOfCarryingCapacityAllocatorFactory proportionOfCarryingCapacityAllocator(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
     final ReporterFactory<? super Void, ? super Void, Double> proportionSupplier
@@ -69,7 +69,7 @@ public final class Factories {
    */
   public static ProportionOfCarryingCapacityAllocatorFactory proportionOfCarryingCapacityAllocator(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
     final double proportion
@@ -89,7 +89,7 @@ public final class Factories {
    */
   public static ProportionOfCarryingCapacityAllocatorFactory fullCarryingCapacityAllocator(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid
   ) {

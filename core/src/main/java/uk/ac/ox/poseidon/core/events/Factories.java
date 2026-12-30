@@ -40,7 +40,7 @@ public final class Factories {
    */
   public static EventClearerFactory eventClearer(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends EventAccumulator<?>
     > eventAccumulator
   ) {

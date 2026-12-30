@@ -47,12 +47,12 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 public class MarketsFactory extends SimulationLevelFactory<Markets> {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends List<? extends Market>
   > markets;
 
   @Override
-  protected Markets newInstance(final SimulationScope<Void> scope) {
+  protected Markets newInstance(final SimulationScope scope) {
     return new Markets(resolve(markets, scope).get());
   }
 }

@@ -43,7 +43,7 @@ public class TotalLandingsPerYearAccumulatorFactory
 
   @Override
   protected TotalLandingsPerYearAccumulator newListener(
-    final SimulationScope<Void> scope
+    final SimulationScope scope
   ) {
     return new TotalLandingsPerYearAccumulator();
   }

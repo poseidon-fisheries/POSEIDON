@@ -78,7 +78,7 @@ public abstract class AgentLevelFactory<
     final AgentScope<A> scope,
     final ReporterFactory<? super A, ? super T, ? extends R> input
   ) {
-    return SimulationScope.contextualised(scope, input);
+    return scope.contextualised(input);
   }
 
   /**

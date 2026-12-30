@@ -40,16 +40,16 @@ import org.junit.jupiter.api.Test;
 
 /**
  * A factory's level is declared by its base class, or derived by a relative
- * factory from the inputs typed in its scope variable, ignoring the children
- * it holds. A product is asked for with a scope at least as narrow as its
- * factory's level, and its build receives a scope of exactly that level.
+ * factory from its inputs. A product is asked for with a scope at least as
+ * narrow as its factory's level, and its build receives a scope of exactly
+ * that level.
  */
 class LevelsTest {
 
   private final Simulation first = newSimulation();
   private final Simulation second = newSimulation();
-  private final SimulationScope<Void> firstScope = SimulationScope.of(first);
-  private final SimulationScope<Void> secondScope = SimulationScope.of(second);
+  private final SimulationScope firstScope = SimulationScope.of(first);
+  private final SimulationScope secondScope = SimulationScope.of(second);
   // Kept in fields: a scope holds its agent weakly
   private final Agent firstAgent = newAgent();
   private final Agent secondAgent = newAgent();
@@ -149,7 +149,6 @@ class LevelsTest {
   @Test
   void aDerivedFactoryWithNoInputIsGlobal() {
     final DerivedProductFactory<Scope> factory = new DerivedProductFactory<>(
-      null,
       null
     );
 
@@ -160,10 +159,9 @@ class LevelsTest {
 
   @Test
   void aDerivedFactoryTakesTheLevelOfItsNarrowestInput() {
-    final DerivedProductFactory<SimulationScope<?>> factory =
+    final DerivedProductFactory<SimulationScope> factory =
       new DerivedProductFactory<>(
-        new DerivedProductFactory<>(new SimulationProductFactory(), null),
-        null
+        new DerivedProductFactory<>(new SimulationProductFactory())
       );
 
     assertThat(resolve(factory, firstScope).get())
@@ -173,24 +171,9 @@ class LevelsTest {
   }
 
   @Test
-  void aDerivedFactoryIgnoresTheLevelOfAChildItHolds() {
-    final DerivedProductFactory<Scope> factory = new DerivedProductFactory<>(
-      new GlobalProductFactory(),
-      new SimulationProductFactory()
-    );
-
-    assertThat(resolve(factory, firstScope).get()).isSameAs(
-      resolve(factory, secondScope).get()
-    );
-  }
-
-  @Test
   void aDerivedFactoryWithAnInputThatIsNotAComponentFactoryIsRefused() {
-    final DerivedProductFactory<SimulationScope<?>> factory =
-      new DerivedProductFactory<>(
-        new Factory<SimulationScope<?>, Object>() {},
-        null
-      );
+    final DerivedProductFactory<SimulationScope> factory =
+      new DerivedProductFactory<>(new Factory<SimulationScope, Object>() {});
 
     assertThatThrownBy(() -> resolve(factory, firstScope))
       .isInstanceOf(IllegalStateException.class)
@@ -231,7 +214,7 @@ class LevelsTest {
   {
 
     @Override
-    protected Product newInstance(final SimulationScope<Void> scope) {
+    protected Product newInstance(final SimulationScope scope) {
       return new Product(scope.getClass());
     }
   }
@@ -252,7 +235,7 @@ class LevelsTest {
 
     @Override
     protected Function<Integer, String> newInstance(
-      final SimulationScope<Void> scope
+      final SimulationScope scope
     ) {
       return contextualised(
         scope,
@@ -263,29 +246,20 @@ class LevelsTest {
     }
   }
 
-  /** Builds its input, if any, and never its held child. */
+  /** Builds its input, if any. */
   static final class DerivedProductFactory<S extends Scope> extends DerivedLevelFactory<
     S,
     Product
   > {
 
     private final Factory<? super S, ?> input;
-    private final Factory<? super SchedulingScope, ?> childFactory;
 
-    DerivedProductFactory(
-      final Factory<? super S, ?> input,
-      final Factory<? super SchedulingScope, ?> childFactory
-    ) {
+    DerivedProductFactory(final Factory<? super S, ?> input) {
       this.input = input;
-      this.childFactory = childFactory;
     }
 
     public Factory<? super S, ?> getInput() {
       return input;
-    }
-
-    public Factory<? super SchedulingScope, ?> getChildFactory() {
-      return childFactory;
     }
 
     @Override
@@ -297,7 +271,7 @@ class LevelsTest {
     }
   }
 
-  /** Holds a child whose type cannot tell an input from a held child. */
+  /** Holds a child whose type has no scope argument. */
   static final class UntypedChildFactory
     extends DerivedLevelFactory<Scope, Product>
   {

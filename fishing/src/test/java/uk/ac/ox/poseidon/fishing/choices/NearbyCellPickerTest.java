@@ -421,7 +421,7 @@ class NearbyCellPickerTest {
         null,
         globally(rng)
       );
-    final SimulationScope<?> simulationScope = mock(SimulationScope.class);
+    final SimulationScope simulationScope = mock(SimulationScope.class);
 
     assertThat(
       resolve(factory, AgentScope.of(simulationScope, vessel)).get().pick()

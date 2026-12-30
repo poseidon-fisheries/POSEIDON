@@ -68,7 +68,7 @@ class FactoriesTest {
     .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation(42);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
 
   @Test
   void aDurationIsTheSumOfItsParts() {

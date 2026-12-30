@@ -43,7 +43,7 @@ public final class Factories {
    * @see DirectoryRemover
    */
   public static DirectoryRemoverFactory directoryRemover(
-    final Factory<? super SimulationScope<Void>, ? extends Path> target,
+    final Factory<? super SimulationScope, ? extends Path> target,
     final boolean ignoreIfAbsent
   ) {
     return new DirectoryRemoverFactory(target, ignoreIfAbsent);

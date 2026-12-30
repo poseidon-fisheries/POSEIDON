@@ -55,21 +55,18 @@ public class BiomassGridsFactory
   extends SimulationLevelFactory<List<BiomassGrid>>
 {
 
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
   private final Factory<
-    ? super SimulationScope<?>,
-    ? extends ModelGrid
-  > modelGrid;
-  private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends List<? extends Species>
   > species;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends List<? extends Allocator>
   > biomassAllocators;
 
   @Override
-  protected List<BiomassGrid> newInstance(final SimulationScope<Void> scope) {
+  protected List<BiomassGrid> newInstance(final SimulationScope scope) {
     final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
     final List<? extends Species> species = resolve(this.species, scope).get();
     final List<? extends Allocator> biomassAllocators = resolve(

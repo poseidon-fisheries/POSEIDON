@@ -121,9 +121,9 @@ class VesselRegisterFactoryTest {
   }
 
   private static VesselRegisterFactory register(
-    final Factory<? super SimulationScope<?>, ? extends Table> table,
+    final Factory<? super SimulationScope, ? extends Table> table,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends VesselSpecification
     > vesselSpecification,
     final String eventDateColumn,
@@ -147,9 +147,9 @@ class VesselRegisterFactoryTest {
   }
 
   private static VesselRegisterFactory register(
-    final Factory<? super SimulationScope<?>, ? extends Table> table,
+    final Factory<? super SimulationScope, ? extends Table> table,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends VesselSpecification
     > vesselSpecification,
     final List<String> attributeColumns

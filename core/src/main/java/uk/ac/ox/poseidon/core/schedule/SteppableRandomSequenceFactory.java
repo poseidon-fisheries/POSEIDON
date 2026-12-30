@@ -55,11 +55,11 @@ public class SteppableRandomSequenceFactory
 
   @Singular
   private final ImmutableList<
-    Factory<? super SimulationScope<Void>, ? extends Steppable>
+    Factory<? super SimulationScope, ? extends Steppable>
   > steppables;
 
   @Override
-  protected RandomSequence newInstance(final SimulationScope<Void> scope) {
+  protected RandomSequence newInstance(final SimulationScope scope) {
     return new RandomSequence(
       steppables
         .stream()

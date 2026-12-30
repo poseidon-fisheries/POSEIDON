@@ -125,7 +125,7 @@ class InitialPricesFactoryTest {
     );
   }
 
-  private SimulationScope<?> scope() {
+  private SimulationScope scope() {
     return SimulationScope.of(simulation);
   }
 }

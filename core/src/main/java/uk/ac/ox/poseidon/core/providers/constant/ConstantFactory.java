@@ -47,7 +47,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class ConstantFactory<R> extends ReporterFactory<Object, Object, R> {
 
-  final Factory<? super SimulationScope<?>, ? extends R> object;
+  final Factory<? super SimulationScope, ? extends R> object;
 
   @Override
   protected Reporter<Object, Object, R> newInstance(final Scope scope) {

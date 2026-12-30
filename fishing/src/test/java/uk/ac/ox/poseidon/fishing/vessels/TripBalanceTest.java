@@ -357,7 +357,7 @@ class TripBalanceTest {
     final Vessel vessel,
     final Factory<? super AgentScope<Vessel>, Engine> engine,
     final Factory<? super AgentScope<Vessel>, SimpleFuelTank> tank,
-    final SimulationScope<Void> scope
+    final SimulationScope scope
   ) {
     final RouteFinder routeFinder = new RouteFinder() {
       @Override

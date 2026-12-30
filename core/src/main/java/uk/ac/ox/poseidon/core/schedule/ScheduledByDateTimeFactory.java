@@ -59,7 +59,7 @@ public class ScheduledByDateTimeFactory<P extends Steppable> extends SchedulingF
 > {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends List<Entry<LocalDateTime, P>>
   > steppablesByDateTime;
 

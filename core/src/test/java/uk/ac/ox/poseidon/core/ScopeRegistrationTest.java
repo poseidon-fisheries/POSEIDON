@@ -32,15 +32,14 @@ import uk.ac.ox.poseidon.core.events.Listener;
 
 /**
  * A build registers a listener or a final process only through the protected
- * statics of the level class whose build scope fixes where it registers, so
- * the scopes' own registration methods are not public.
+ * statics of the level class that fixes where it registers, so the scopes' own
+ * registration methods are not public.
  */
 class ScopeRegistrationTest {
 
   @Test
   void theScopesRegistrationMethodsAreNotPublic() throws NoSuchMethodException {
     for (final Method method : new Method[] {
-      SimulationScope.class.getDeclaredMethod("addListener", Listener.class),
       SimulationScope.class.getDeclaredMethod(
         "addFinalProcess",
         Steppable.class

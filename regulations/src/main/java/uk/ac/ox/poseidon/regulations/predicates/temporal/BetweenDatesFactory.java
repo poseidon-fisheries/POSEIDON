@@ -51,14 +51,8 @@ public class BetweenDatesFactory
   extends ReporterFactory<Object, TemporalAction<?>, Boolean>
 {
 
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends LocalDate
-  > startDate;
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends LocalDate
-  > endDate;
+  private final Factory<? super SimulationScope, ? extends LocalDate> startDate;
+  private final Factory<? super SimulationScope, ? extends LocalDate> endDate;
 
   @Override
   protected Reporter<Object, TemporalAction<?>, Boolean> newInstance(

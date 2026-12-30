@@ -49,10 +49,10 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class FinalProcessFactory<P extends Steppable> extends SimulationLevelFactory<P> {
 
-  private final Factory<? super SimulationScope<?>, P> process;
+  private final Factory<? super SimulationScope, P> process;
 
   @Override
-  protected P newInstance(final SimulationScope<Void> scope) {
+  protected P newInstance(final SimulationScope scope) {
     final P process = resolve(this.process, scope).get();
     addFinalProcess(scope, process);
     return process;

@@ -53,7 +53,7 @@ public class SteppableTableFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     TableDefinition
   > tableDefinition;
 
@@ -63,7 +63,7 @@ public class SteppableTableFactory
   > columns;
 
   @Override
-  protected SteppableTable newInstance(final SimulationScope<Void> scope) {
+  protected SteppableTable newInstance(final SimulationScope scope) {
     return new SteppableTable(
       resolve(tableDefinition, scope).get(),
       columns

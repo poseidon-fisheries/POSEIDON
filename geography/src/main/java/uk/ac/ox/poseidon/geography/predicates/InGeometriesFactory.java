@@ -53,7 +53,7 @@ public class InGeometriesFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends Collection<? extends Geometry>
   > geometries;
 

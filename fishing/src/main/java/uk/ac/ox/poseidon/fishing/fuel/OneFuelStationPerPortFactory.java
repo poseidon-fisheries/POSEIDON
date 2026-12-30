@@ -55,7 +55,7 @@ public class OneFuelStationPerPortFactory
   extends SimulationLevelFactory<FuelStations>
 {
 
-  private final Factory<? super SimulationScope<Void>, ? extends Ports> ports;
+  private final Factory<? super SimulationScope, ? extends Ports> ports;
   private final ReporterFactory<
     ? super Void,
     ? super FuelStation,
@@ -63,12 +63,12 @@ public class OneFuelStationPerPortFactory
   > pricePerLitre;
   private final double pumpRateInLitresPerMinute;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends EventPublisher
   > eventPublisher;
 
   @Override
-  protected FuelStations newInstance(final SimulationScope<Void> scope) {
+  protected FuelStations newInstance(final SimulationScope scope) {
     final EventPublisher eventPublisher = resolve(
       this.eventPublisher,
       scope

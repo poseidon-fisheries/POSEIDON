@@ -69,7 +69,7 @@ class ReporterFactoryTest {
     .build();
   private final Simulation simulation = scenario.startNewSimulation();
   private final Simulation otherSimulation = scenario.startNewSimulation();
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
   private final TestAgent agent = new TestAgent("agent A", "small");
   private final TestAgent otherAgent = new TestAgent("agent B", "large");
   private final SizeFactory size = new SizeFactory();
@@ -182,7 +182,7 @@ class ReporterFactoryTest {
     return Stream.of(
       globally("global"),
       new RunFactory(),
-      new DerivedFactory<SimulationScope<?>>(List.of(new RunFactory()))
+      new DerivedFactory<SimulationScope>(List.of(new RunFactory()))
     );
   }
 
@@ -284,9 +284,7 @@ class ReporterFactoryTest {
     final Simulation laterSimulation = scenario
       .withStartingDateTime(LocalDateTime.of(2001, 1, 1, 0, 0))
       .startNewSimulation();
-    final SimulationScope<Void> laterScope = SimulationScope.of(
-      laterSimulation
-    );
+    final SimulationScope laterScope = SimulationScope.of(laterSimulation);
     final var now = now();
     final var isNotBefore2001 = not(
       condition(
@@ -451,7 +449,7 @@ class ReporterFactoryTest {
     extends ReporterFactory<Object, Object, Boolean>
   {
 
-    private final Factory<? super SimulationScope<?>, ?> input;
+    private final Factory<? super SimulationScope, ?> input;
 
     @Override
     protected Reporter<Object, Object, Boolean> newInstance(final Scope scope) {
@@ -485,7 +483,7 @@ class ReporterFactoryTest {
   static final class RunFactory extends SimulationLevelFactory<String> {
 
     @Override
-    protected String newInstance(final SimulationScope<Void> scope) {
+    protected String newInstance(final SimulationScope scope) {
       return "the run's";
     }
   }

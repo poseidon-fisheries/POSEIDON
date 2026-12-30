@@ -98,10 +98,8 @@ class FriendshipDynamicsFactoryTest {
 
   @Test
   void givesOneDynamicsPerSimulation() {
-    final SimulationScope<Void> scope = SimulationScope.of(simulation);
-    final SimulationScope<Void> otherScope = SimulationScope.of(
-      otherSimulation
-    );
+    final SimulationScope scope = SimulationScope.of(simulation);
+    final SimulationScope otherScope = SimulationScope.of(otherSimulation);
 
     assertThat(resolve(factory, scope).get())
       .isNotNull()
@@ -113,7 +111,7 @@ class FriendshipDynamicsFactoryTest {
 
   @Test
   void aTripStartBroadcastOnAVesselsEventManagerRecruitsItsFriendsThroughForwarding() {
-    final SimulationScope<Void> scope = SimulationScope.of(simulation);
+    final SimulationScope scope = SimulationScope.of(simulation);
     resolve(factory, scope).get();
 
     startTrip(a);
@@ -124,7 +122,7 @@ class FriendshipDynamicsFactoryTest {
 
   @Test
   void aTargetGivenAsAValueOfTheVesselIsUsed() {
-    final SimulationScope<Void> scope = SimulationScope.of(simulation);
+    final SimulationScope scope = SimulationScope.of(simulation);
     resolve(
       friendshipDynamics(network, constant(0), constant(true)),
       scope

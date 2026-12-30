@@ -55,7 +55,7 @@ public class FriendshipDynamicsFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends SocialNetwork
   > network;
   private final ReporterFactory<
@@ -69,12 +69,12 @@ public class FriendshipDynamicsFactory
     Boolean
   > friendshipCondition;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
-  protected FriendshipDynamics newListener(final SimulationScope<Void> scope) {
+  protected FriendshipDynamics newListener(final SimulationScope scope) {
     checkNotNull(network, "network must not be null");
     checkNotNull(
       targetNumberOfFriends,

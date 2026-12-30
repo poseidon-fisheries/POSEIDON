@@ -169,8 +169,8 @@ public final class Factories {
    * @see MutableDoubleGridFromAllocatorFactory
    */
   public static MutableDoubleGridFromAllocatorFactory mutableDoubleGridFromAllocator(
-    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
-    final Factory<? super SimulationScope<Void>, ? extends Allocator> allocator
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope, ? extends Allocator> allocator
   ) {
     return new MutableDoubleGridFromAllocatorFactory(modelGrid, allocator);
   }
@@ -185,9 +185,9 @@ public final class Factories {
    * @see NormalisedMutableDoubleGridFromAllocatorFactory
    */
   public static NormalisedMutableDoubleGridFromAllocatorFactory normalisedMutableDoubleGridFromAllocator(
-    final Factory<? super SimulationScope<Void>, ? extends ModelGrid> modelGrid,
-    final Factory<? super SimulationScope<Void>, ? extends Allocator> allocator,
-    final Factory<? super SimulationScope<Void>, ? extends Number> totalValue
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope, ? extends Allocator> allocator,
+    final Factory<? super SimulationScope, ? extends Number> totalValue
   ) {
     return new NormalisedMutableDoubleGridFromAllocatorFactory(
       modelGrid,

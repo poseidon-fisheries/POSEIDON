@@ -109,10 +109,10 @@ public final class Factories {
    */
   public static CsvTableWriterFactory csvTableWriter(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends Supplier<Table>
     > tableSupplier,
-    final Factory<? super SimulationScope<Void>, ? extends Path> path,
+    final Factory<? super SimulationScope, ? extends Path> path,
     final boolean append,
     final boolean clearAfterWriting
   ) {
@@ -153,10 +153,7 @@ public final class Factories {
    */
   @SafeVarargs
   public static SteppableTableFactory steppableTable(
-    final Factory<
-      ? super SimulationScope<Void>,
-      TableDefinition
-    > tableDefinition,
+    final Factory<? super SimulationScope, TableDefinition> tableDefinition,
     final ReporterFactory<? super Void, ? super Void, ?>... columns
   ) {
     return new SteppableTableFactory(
@@ -394,13 +391,13 @@ public final class Factories {
    */
   public static <C, T, K, V> MapLookupFactory<C, T, K, V> tableLookup(
     final ReporterFactory<? super C, ? super T, ? extends K> key,
-    final Factory<? super SimulationScope<?>, Table> table,
+    final Factory<? super SimulationScope, Table> table,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Function<? super Row, ? extends K>
     > rowKeyBuilder,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Function<? super Row, ? extends V>
     > rowValueBuilder
   ) {
@@ -424,13 +421,13 @@ public final class Factories {
    */
   public static <C, T, K, V> MapLookupFactory<C, T, K, V> tableLookup(
     final ReporterFactory<? super C, ? super T, ? extends K> key,
-    final Factory<? super SimulationScope<?>, Table> table,
+    final Factory<? super SimulationScope, Table> table,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Function<? super Row, ? extends K>
     > rowKeyBuilder,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Function<? super Row, ? extends V>
     > rowValueBuilder,
     final V defaultValue

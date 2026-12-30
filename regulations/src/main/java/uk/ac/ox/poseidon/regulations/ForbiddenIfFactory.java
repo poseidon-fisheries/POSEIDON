@@ -53,7 +53,7 @@ public class ForbiddenIfFactory<A extends Action<?>> extends SimulationLevelFact
   > actionPredicate;
 
   @Override
-  protected ForbiddenIf<A> newInstance(final SimulationScope<Void> scope) {
+  protected ForbiddenIf<A> newInstance(final SimulationScope scope) {
     return new ForbiddenIf<>(contextualised(scope, actionPredicate)::apply);
   }
 }

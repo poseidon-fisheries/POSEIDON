@@ -65,19 +65,14 @@ public class NumberGridPortrayalFactory
   private final String paletteName;
   private final String valueName;
   private final boolean immutableField;
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends DoubleGrid
-  > grid;
+  private final Factory<? super SimulationScope, ? extends DoubleGrid> grid;
 
   /**
    * @return a raster portrayal of {@link #grid}, coloured by
    *         {@link #newColorMap}
    */
   @Override
-  protected FastValueGridPortrayal2D newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected FastValueGridPortrayal2D newInstance(final SimulationScope scope) {
     final DoubleGrid doubleGrid = resolve(grid, scope).get();
     final FastValueGridPortrayal2D portrayal = numberGridPortrayal(
       valueName,
@@ -115,7 +110,7 @@ public class NumberGridPortrayalFactory
    * @return a {@link PaletteColorMap} for {@link #paletteName}, ranged
    *         {@code [0, grid's max value]}
    */
-  protected ColorMap newColorMap(final SimulationScope<Void> scope) {
+  protected ColorMap newColorMap(final SimulationScope scope) {
     return new PaletteColorMap(
       paletteName,
       0,

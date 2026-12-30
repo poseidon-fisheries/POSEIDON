@@ -71,7 +71,7 @@ class PrefixedIdTest {
   @Test
   void consumersOfOneFactoryShareASequenceWithinASimulation() {
     final PrefixedIdFactory factory = prefixedId("V");
-    final SimulationScope<Void> scope = SimulationScope.of(first);
+    final SimulationScope scope = SimulationScope.of(first);
 
     final Reporter<Object, Object, String> one = resolve(factory, scope).get();
     final Reporter<Object, Object, String> other = resolve(
@@ -86,7 +86,7 @@ class PrefixedIdTest {
   @Test
   void theSequenceDoesNotStartAgainForEachAgent() {
     final PrefixedIdFactory factory = prefixedId("id");
-    final SimulationScope<Void> scope = SimulationScope.of(first);
+    final SimulationScope scope = SimulationScope.of(first);
 
     final var ids = Stream.of(agent, otherAgent)
       .map(askingAgent ->

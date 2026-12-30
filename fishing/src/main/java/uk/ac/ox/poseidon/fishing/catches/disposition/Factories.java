@@ -86,7 +86,7 @@ public final class Factories {
    */
   public static IndexedDiscardMortalityFactory indexedDiscardMortality(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends Collection<? extends Species>
     > species,
     final ReporterFactory<? super Void, ? super Species, Double> rateBySpecies

@@ -50,14 +50,12 @@ public class FisheableBiomassGridsFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends List<? extends BiomassGrid>
   > biomassGrids;
 
   @Override
-  protected FisheableBiomassGrids newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected FisheableBiomassGrids newInstance(final SimulationScope scope) {
     return new FisheableBiomassGrids(resolve(biomassGrids, scope).get());
   }
 }

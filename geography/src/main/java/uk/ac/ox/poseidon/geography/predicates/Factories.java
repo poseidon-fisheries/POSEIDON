@@ -51,7 +51,7 @@ public final class Factories {
    */
   public static CellIsActiveWaterFactory cellIsActiveWater(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends BathymetricGrid
     > bathymetricGrid
   ) {
@@ -69,7 +69,7 @@ public final class Factories {
    */
   public static ConditionFactory<Object, Cell, Double> inDepthRange(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends BathymetricGrid
     > bathymetricGrid,
     final double minimumDepth,
@@ -88,7 +88,7 @@ public final class Factories {
    * @see InRectangularArea
    */
   public static InRectangularAreaFactory inRectangularArea(
-    final Factory<? super SimulationScope<?>, ? extends Envelope> envelope
+    final Factory<? super SimulationScope, ? extends Envelope> envelope
   ) {
     return new InRectangularAreaFactory(envelope);
   }
@@ -101,7 +101,7 @@ public final class Factories {
    */
   public static InGeometriesFactory inGeometries(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Collection<? extends Geometry>
     > geometries
   ) {

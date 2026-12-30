@@ -49,18 +49,15 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @SuperBuilder(toBuilder = true)
 public class BiomassGridFactory extends SimulationLevelFactory<BiomassGrid> {
 
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
+  private final Factory<? super SimulationScope, ? extends Species> species;
   private final Factory<
-    ? super SimulationScope<?>,
-    ? extends ModelGrid
-  > modelGrid;
-  private final Factory<? super SimulationScope<?>, ? extends Species> species;
-  private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends Allocator
   > biomassAllocator;
 
   @Override
-  protected BiomassGrid newInstance(final SimulationScope<Void> scope) {
+  protected BiomassGrid newInstance(final SimulationScope scope) {
     final Allocator biomassAllocator = resolve(
       this.biomassAllocator,
       scope

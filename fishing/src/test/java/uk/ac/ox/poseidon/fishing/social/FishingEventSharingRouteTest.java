@@ -141,7 +141,7 @@ class FishingEventSharingRouteTest {
     fishingActionSharer(network);
 
   private Simulation simulation;
-  private SimulationScope<?> simulationScope;
+  private SimulationScope simulationScope;
   private Fleet fleet;
 
   @BeforeEach

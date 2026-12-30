@@ -64,7 +64,7 @@ public class FishingAtCellIsPermittedFactory
   > gear;
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends Regulations<? super ExtendedFishingAction>
   > regulations;
 

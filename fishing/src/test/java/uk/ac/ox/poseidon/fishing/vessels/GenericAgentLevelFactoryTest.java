@@ -49,7 +49,7 @@ class GenericAgentLevelFactoryTest {
   private final Vessel firstVessel = newVessel();
   private final Vessel secondVessel = newVessel();
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+  private final SimulationScope simulationScope = SimulationScope.of(
     simulation
   );
   private final AgentScope<Vessel> firstScope = AgentScope.of(

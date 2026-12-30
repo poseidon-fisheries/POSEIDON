@@ -51,7 +51,7 @@ public class RandomIntFactory extends ReporterFactory<Object, Object, Integer> {
   private final int minimum;
   private final int maximum;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 

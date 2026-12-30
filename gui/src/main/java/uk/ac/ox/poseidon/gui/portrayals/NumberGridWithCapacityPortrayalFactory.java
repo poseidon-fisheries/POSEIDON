@@ -49,7 +49,7 @@ public class NumberGridWithCapacityPortrayalFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends DoubleGrid
   > capacityGrid;
 
@@ -65,11 +65,8 @@ public class NumberGridWithCapacityPortrayalFactory
     final String paletteName,
     final String valueName,
     final boolean immutableField,
-    final Factory<? super SimulationScope<Void>, ? extends DoubleGrid> grid,
-    final Factory<
-      ? super SimulationScope<Void>,
-      ? extends DoubleGrid
-    > capacityGrid
+    final Factory<? super SimulationScope, ? extends DoubleGrid> grid,
+    final Factory<? super SimulationScope, ? extends DoubleGrid> capacityGrid
   ) {
     super(paletteName, valueName, immutableField, grid);
     this.capacityGrid = capacityGrid;
@@ -80,7 +77,7 @@ public class NumberGridWithCapacityPortrayalFactory
    *         {@code [0, capacityGrid's max value]}
    */
   @Override
-  protected ColorMap newColorMap(final SimulationScope<Void> scope) {
+  protected ColorMap newColorMap(final SimulationScope scope) {
     return capacityColorMap(
       getPaletteName(),
       resolve(capacityGrid, scope).get()

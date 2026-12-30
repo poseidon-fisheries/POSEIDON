@@ -51,7 +51,7 @@ public final class Factories {
   @SuppressWarnings("varargs")
   public static FuelStationsFactory fuelStations(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends FuelStation
     >... fuelStations
   ) {
@@ -69,7 +69,7 @@ public final class Factories {
    * @see OneFuelStationPerPortFactory
    */
   public static OneFuelStationPerPortFactory oneFuelStationPerPort(
-    final Factory<? super SimulationScope<?>, ? extends Ports> ports,
+    final Factory<? super SimulationScope, ? extends Ports> ports,
     final ReporterFactory<
       ? super Void,
       ? super FuelStation,
@@ -95,7 +95,7 @@ public final class Factories {
    * @see OneFuelStationPerPortFactory
    */
   public static OneFuelStationPerPortFactory oneFuelStationPerPort(
-    final Factory<? super SimulationScope<?>, ? extends Ports> ports,
+    final Factory<? super SimulationScope, ? extends Ports> ports,
     final MoneyFactory pricePerLitre,
     final double pumpRateInLitresPerMinute
   ) {

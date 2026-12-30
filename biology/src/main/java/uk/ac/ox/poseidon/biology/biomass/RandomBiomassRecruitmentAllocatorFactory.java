@@ -50,13 +50,13 @@ public class RandomBiomassRecruitmentAllocatorFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
   protected BiomassRecruitmentAllocator newInstance(
-    final SimulationScope<Void> scope
+    final SimulationScope scope
   ) {
     return new RandomBiomassRecruitmentAllocator(resolve(rng, scope).get());
   }

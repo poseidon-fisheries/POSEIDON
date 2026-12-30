@@ -69,7 +69,7 @@ class PriceUpdatesFromTableFactoryTest {
   @Test
   void setsPricesOnExistingMarket() {
     final BiomassMarket market = market("M1");
-    final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
+    final PriceUpdatesFromTableFactory<SimulationScope> factory = factory(
       priceTable("M1", "HKE"),
       markets(market),
       List.of(new Species("HKE", null, "Hake"))
@@ -87,7 +87,7 @@ class PriceUpdatesFromTableFactoryTest {
   @Test
   void stagedConfiguredSpeciesUseSingleGenericPriceEntry() {
     final BiomassMarket market = market("M1");
-    final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
+    final PriceUpdatesFromTableFactory<SimulationScope> factory = factory(
       priceTable("M1", "HKE"),
       markets(market),
       List.of(
@@ -108,7 +108,7 @@ class PriceUpdatesFromTableFactoryTest {
 
   @Test
   void rejectsUnknownPriceTableSpecies() {
-    final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
+    final PriceUpdatesFromTableFactory<SimulationScope> factory = factory(
       priceTable("M1", "XYZ"),
       markets(market("M1")),
       List.of(new Species("HKE", "adult", "Hake"))
@@ -121,7 +121,7 @@ class PriceUpdatesFromTableFactoryTest {
 
   @Test
   void rejectsUnknownMarket() {
-    final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
+    final PriceUpdatesFromTableFactory<SimulationScope> factory = factory(
       priceTable("M2", "HKE"),
       markets(market("M1")),
       List.of(new Species("HKE", null, "Hake"))
@@ -137,7 +137,7 @@ class PriceUpdatesFromTableFactoryTest {
     final Table priceTable = priceTable("M1", "HKE");
     priceTable.replaceColumn(StringColumn.create("currency", "USD"));
     final BiomassMarket market = market("M1");
-    final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
+    final PriceUpdatesFromTableFactory<SimulationScope> factory = factory(
       priceTable,
       markets(market),
       List.of(new Species("HKE", null, "Hake"))
@@ -148,7 +148,7 @@ class PriceUpdatesFromTableFactoryTest {
       .hasMessage("Market M1 trades in EUR, not USD.");
   }
 
-  private static PriceUpdatesFromTableFactory<SimulationScope<?>> factory(
+  private static PriceUpdatesFromTableFactory<SimulationScope> factory(
     final Table priceTable,
     final Markets markets,
     final List<? extends Species> species
@@ -198,7 +198,7 @@ class PriceUpdatesFromTableFactoryTest {
 
   @Test
   void datesEachUpdateAtItsRowDate() {
-    final PriceUpdatesFromTableFactory<SimulationScope<?>> factory = factory(
+    final PriceUpdatesFromTableFactory<SimulationScope> factory = factory(
       priceTable("M1", "HKE"),
       markets(market("M1")),
       List.of(new Species("HKE", null, "Hake"))
@@ -210,14 +210,14 @@ class PriceUpdatesFromTableFactoryTest {
   }
 
   private void applyAll(
-    final PriceUpdatesFromTableFactory<SimulationScope<?>> factory
+    final PriceUpdatesFromTableFactory<SimulationScope> factory
   ) {
     resolve(factory, scope())
       .get()
       .forEach(update -> update.getValue().step(simulation));
   }
 
-  private SimulationScope<?> scope() {
+  private SimulationScope scope() {
     return SimulationScope.of(simulation);
   }
 }

@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class NowFactory extends ReporterFactory<Object, Object, LocalDateTime> {
 
-  private final Factory<? super SimulationScope<?>, ? extends Clock> clock;
+  private final Factory<? super SimulationScope, ? extends Clock> clock;
 
   @Override
   protected Reporter<Object, Object, LocalDateTime> newInstance(

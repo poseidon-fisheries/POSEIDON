@@ -94,10 +94,8 @@ class CliqueDynamicsFactoryTest {
 
   @Test
   void givesOneDynamicsPerSimulation() {
-    final SimulationScope<Void> scope = SimulationScope.of(simulation);
-    final SimulationScope<Void> otherScope = SimulationScope.of(
-      otherSimulation
-    );
+    final SimulationScope scope = SimulationScope.of(simulation);
+    final SimulationScope otherScope = SimulationScope.of(otherSimulation);
 
     assertThat(resolve(factory, scope).get())
       .isNotNull()
@@ -109,7 +107,7 @@ class CliqueDynamicsFactoryTest {
 
   @Test
   void aTripStartBroadcastOnAVesselsEventManagerFormsACliqueThroughForwarding() {
-    final SimulationScope<Void> scope = SimulationScope.of(simulation);
+    final SimulationScope scope = SimulationScope.of(simulation);
     resolve(factory, scope).get();
     a.getEventManager().broadcast(
       new FishingTripStartEvent(a, mock(Port.class), LocalDateTime.MIN)

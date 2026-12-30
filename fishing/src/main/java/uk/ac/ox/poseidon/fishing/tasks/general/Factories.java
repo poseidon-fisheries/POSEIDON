@@ -86,7 +86,7 @@ public final class Factories {
    *         {@code duration}
    */
   public static WaitForFactory waitFor(
-    final Factory<? super SimulationScope<?>, ? extends Duration> duration
+    final Factory<? super SimulationScope, ? extends Duration> duration
   ) {
     return waitFor(constant(duration));
   }

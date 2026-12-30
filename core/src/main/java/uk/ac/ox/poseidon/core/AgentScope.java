@@ -22,9 +22,12 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import uk.ac.ox.poseidon.core.events.EventManager;
@@ -58,7 +61,7 @@ import uk.ac.ox.poseidon.core.events.Listener;
  */
 @ToString(callSuper = true, onlyExplicitlyIncluded = true)
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
-public final class AgentScope<A> extends SimulationScope<A> {
+public final class AgentScope<A> extends SimulationScope {
 
   // Typed as A for the teardowns and registries that take it; of() requires
   // it to be an Agent, which supplies the event manager, components and attributes.
@@ -67,10 +70,10 @@ public final class AgentScope<A> extends SimulationScope<A> {
   private final WeakReference<A> agent;
 
   private AgentScope(
-    final SimulationScope<?> simulationScope,
+    final SimulationScope simulationScope,
     final WeakReference<A> agent
   ) {
-    super(simulationScope, agent::get);
+    super(simulationScope);
     this.agent = agent;
   }
 
@@ -82,10 +85,17 @@ public final class AgentScope<A> extends SimulationScope<A> {
    *         {@code simulationScope}
    */
   public static <A extends Agent> AgentScope<A> of(
-    final SimulationScope<?> simulationScope,
+    final SimulationScope simulationScope,
     final A agent
   ) {
     return new AgentScope<>(simulationScope, new WeakReference<>(agent));
+  }
+
+  <T, R> Function<T, R> contextualised(
+    final ReporterFactory<? super A, ? super T, ? extends R> reporterFactory
+  ) {
+    final var reporter = resolve(reporterFactory, this).get();
+    return argument -> reporter.apply(agent.get(), argument);
   }
 
   private Agent getAgent() {
@@ -120,7 +130,6 @@ public final class AgentScope<A> extends SimulationScope<A> {
    *
    * @param listener the listener to register
    */
-  @Override
   void addListener(final Listener<?> listener) {
     final EventManager eventManager = getAgent().getEventManager();
     eventManager.addListener(listener);

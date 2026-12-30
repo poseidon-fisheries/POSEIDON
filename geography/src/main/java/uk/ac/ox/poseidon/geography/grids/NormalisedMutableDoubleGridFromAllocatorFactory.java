@@ -53,18 +53,9 @@ public class NormalisedMutableDoubleGridFromAllocatorFactory
   extends SimulationLevelFactory<MutableDoubleGrid>
 {
 
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends ModelGrid
-  > modelGrid;
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends Allocator
-  > allocator;
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends Number
-  > totalValue;
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
+  private final Factory<? super SimulationScope, ? extends Allocator> allocator;
+  private final Factory<? super SimulationScope, ? extends Number> totalValue;
 
   /**
    * @throws IllegalArgumentException if the allocator returns a negative,
@@ -73,7 +64,7 @@ public class NormalisedMutableDoubleGridFromAllocatorFactory
    *                                  positive
    */
   @Override
-  protected MutableDoubleGrid newInstance(final SimulationScope<Void> scope) {
+  protected MutableDoubleGrid newInstance(final SimulationScope scope) {
     final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
     final Allocator allocator = resolve(this.allocator, scope).get();
     final double[][] values = valuesFromAllocator(modelGrid, allocator);

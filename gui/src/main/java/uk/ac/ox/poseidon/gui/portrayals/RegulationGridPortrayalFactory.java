@@ -77,14 +77,14 @@ public class RegulationGridPortrayalFactory
     ? super Cell,
     Boolean
   > legalityCriterion;
-  private final Factory<? super SimulationScope<Void>, ? extends Fleet> fleet;
+  private final Factory<? super SimulationScope, ? extends Fleet> fleet;
   private final ReporterFactory<
     ? super Vessel,
     ? super Void,
     Boolean
   > vesselFilter;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends BathymetricGrid
   > bathymetric;
   private final int displayWidth;
@@ -95,9 +95,7 @@ public class RegulationGridPortrayalFactory
    *         forbidden to fish
    */
   @Override
-  protected ObjectGridPortrayal2D newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected ObjectGridPortrayal2D newInstance(final SimulationScope scope) {
     return new Portrayal(
       resolve(legalityCriterion, scope).get(),
       resolve(clock(), scope).get(),

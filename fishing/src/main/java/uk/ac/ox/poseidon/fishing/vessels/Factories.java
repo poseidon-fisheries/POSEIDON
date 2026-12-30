@@ -62,7 +62,7 @@ public final class Factories {
    * @see Positions
    */
   public static VesselPositionsFactory vesselPositions(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid
   ) {
     return new VesselPositionsFactory(modelGrid);
   }
@@ -75,10 +75,10 @@ public final class Factories {
    */
   public static FleetFactory fleet(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Positions<Vessel>
     > vesselPositions,
-    final Factory<? super SimulationScope<?>, ? extends Ports> ports
+    final Factory<? super SimulationScope, ? extends Ports> ports
   ) {
     return new FleetFactory(vesselPositions, ports, eventPublisher());
   }
@@ -93,7 +93,7 @@ public final class Factories {
    */
   @SafeVarargs
   public static VesselSpecificationFactory vesselSpecification(
-    final Factory<? super SimulationScope<?>, ? extends Fleet> fleet,
+    final Factory<? super SimulationScope, ? extends Fleet> fleet,
     final ComponentSource<
       ? super AgentScope<Vessel>,
       ? extends Task<Vessel>
@@ -120,7 +120,7 @@ public final class Factories {
    */
   public static CreateVesselsAtPortFactory createVesselsAtPort(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends VesselSpecification
     > vesselSpecification,
     final ReporterFactory<
@@ -128,7 +128,7 @@ public final class Factories {
       ? super Port,
       ? extends String
     > vesselIdGenerator,
-    final Factory<? super SimulationScope<Void>, ? extends Port> port,
+    final Factory<? super SimulationScope, ? extends Port> port,
     final int numberOfVessels
   ) {
     return new CreateVesselsAtPortFactory(
@@ -171,9 +171,9 @@ public final class Factories {
    * @see VesselRegisterFactory
    */
   public static VesselRegisterFactory vesselRegister(
-    final Factory<? super SimulationScope<Void>, ? extends Table> data,
+    final Factory<? super SimulationScope, ? extends Table> data,
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends VesselSpecification
     > vesselSpecification,
     final String vesselIdColumn,

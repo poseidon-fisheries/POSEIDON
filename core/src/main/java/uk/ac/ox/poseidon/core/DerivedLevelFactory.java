@@ -53,12 +53,11 @@ import uk.ac.ox.poseidon.core.utils.Literals;
  * run's declares that level, even when it is stateless.
  * <p>
  * Inputs are readable bean properties typed as component sources in the
- * factory's own scope parameter or a parameterised scope, and every
- * {@link ReporterFactory}, including those in collections and map values. A
- * source typed on a different, non-parameterised scope class is a held child. A
- * source typed on an {@link AgentScope} in a {@link ReporterFactory} is not an
- * input either: the reporter looks its component up on the agent it is asked
- * about.
+ * factory's own scope parameter or on any scope class, with or without a type
+ * argument, and every {@link ReporterFactory}, including those in collections
+ * and map values. A source typed on an {@link AgentScope} in a
+ * {@link ReporterFactory} is not an input: the reporter looks its component up
+ * on the agent it is asked about.
  * Construction rejects property types that can hide sources, such as raw
  * collections, factory map keys and wrappers other than collections or maps.
  * Resolving the factory fails if an input is neither a
@@ -214,7 +213,7 @@ public abstract class DerivedLevelFactory<
           .getType();
         return switch (kindOf(type, scopeVariable, factoryClass)) {
           case INPUT -> true;
-          case LOOKED_UP, HELD, NOT_A_FACTORY -> false;
+          case LOOKED_UP, NOT_A_FACTORY -> false;
           case UNTRAVERSABLE -> throw new IllegalStateException(
             "Property " +
               property.getName() +
@@ -254,7 +253,6 @@ public abstract class DerivedLevelFactory<
   private enum Kind {
     INPUT,
     LOOKED_UP,
-    HELD,
     UNTRAVERSABLE,
     NOT_A_FACTORY
   }
@@ -342,14 +340,11 @@ public abstract class DerivedLevelFactory<
       scopeVariable.equals(scope) ||
       (scope instanceof final ParameterizedType parameterized &&
         parameterized.getRawType() instanceof final Class<?> rawScopeClass &&
-        Scope.class.isAssignableFrom(rawScopeClass))
+        Scope.class.isAssignableFrom(rawScopeClass)) ||
+      (scope instanceof final Class<?> scopeClass &&
+        Scope.class.isAssignableFrom(scopeClass))
     ) {
       kind = Kind.INPUT;
-    } else if (
-      scope instanceof final Class<?> scopeClass &&
-      Scope.class.isAssignableFrom(scopeClass)
-    ) {
-      kind = Kind.HELD;
     } else {
       kind = Kind.UNTRAVERSABLE;
     }

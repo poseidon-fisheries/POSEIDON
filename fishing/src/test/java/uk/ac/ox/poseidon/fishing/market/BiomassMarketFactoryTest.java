@@ -53,7 +53,7 @@ final class BiomassMarketFactoryTest {
   );
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
   private final Port port = mock(Port.class);
   private final EventManager eventManager = mock(EventManager.class);
   private final Vessel vessel = mock(Vessel.class);

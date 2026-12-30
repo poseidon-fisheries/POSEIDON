@@ -258,7 +258,7 @@ public final class Factories {
    *         {@code hourlyRate}
    */
   public static TimeCostFactory<Trip> timeAtSeaCost(
-    final Factory<? super SimulationScope<?>, ? extends BigMoney> hourlyRate
+    final Factory<? super SimulationScope, ? extends BigMoney> hourlyRate
   ) {
     return timeAtSeaCost(constant(hourlyRate));
   }
@@ -284,7 +284,7 @@ public final class Factories {
    *         constant {@code hourlyRate}
    */
   public static TimeCostFactory<FishingTrip> timeFishedCost(
-    final Factory<? super SimulationScope<?>, ? extends BigMoney> hourlyRate
+    final Factory<? super SimulationScope, ? extends BigMoney> hourlyRate
   ) {
     return timeFishedCost(constant(hourlyRate));
   }

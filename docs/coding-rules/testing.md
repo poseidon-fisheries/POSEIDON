@@ -22,6 +22,6 @@ testing), and AssertJ for every assertion: never JUnit's `Assertions`.
 - `SimulationScope` and `AgentScope` hold their simulation and agent through
   `WeakReference`s. In tests, keep the mocked `Simulation` or `Vessel` in a
   field: one that only the scope references
-  (`new SimulationScope(mock(Simulation.class))`, or a local variable not used
+  (`SimulationScope.of(mock(Simulation.class))`, or a local variable not used
   afterwards) can be garbage-collected mid-test, and the test then fails at
   random with a `NullPointerException`.

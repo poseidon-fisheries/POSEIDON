@@ -49,7 +49,7 @@ final class ProportionOfCarryingCapacityAllocatorTest {
     .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation();
-  private final SimulationScope<Void> simulationScope = SimulationScope.of(
+  private final SimulationScope simulationScope = SimulationScope.of(
     simulation
   );
 

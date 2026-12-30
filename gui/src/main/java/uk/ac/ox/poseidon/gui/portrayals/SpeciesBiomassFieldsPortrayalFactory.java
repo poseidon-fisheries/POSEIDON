@@ -57,11 +57,11 @@ public class SpeciesBiomassFieldsPortrayalFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends List<? extends BiomassGrid>
   > biomassGrids;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends List<? extends CarryingCapacityGrid>
   > carryingCapacityGrids;
   private final boolean visible;
@@ -72,9 +72,7 @@ public class SpeciesBiomassFieldsPortrayalFactory
    * @throws IllegalStateException if the two lists' sizes are incompatible
    */
   @Override
-  protected List<NamedPortrayal> newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected List<NamedPortrayal> newInstance(final SimulationScope scope) {
     final List<? extends BiomassGrid> biomassGrids = resolve(
       this.biomassGrids,
       scope

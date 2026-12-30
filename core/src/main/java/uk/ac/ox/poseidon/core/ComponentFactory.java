@@ -110,7 +110,7 @@ public abstract class ComponentFactory<
       }
     } else {
       product = getFrom(
-        ((SimulationScope<?>) widened).getFactoryComponents(),
+        ((SimulationScope) widened).getFactoryComponents(),
         widened
       );
     }

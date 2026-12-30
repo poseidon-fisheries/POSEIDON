@@ -49,24 +49,24 @@ public class BiomassDiffuserFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends BiomassGrid
   > biomassGrid;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends BiomassDiffusionRule
   > biomassDiffusionRule;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
-  protected BiomassDiffuser newInstance(final SimulationScope<Void> scope) {
+  protected BiomassDiffuser newInstance(final SimulationScope scope) {
     return new BiomassDiffuser(
       resolve(biomassGrid, scope).get(),
       resolve(carryingCapacityGrid, scope).get(),

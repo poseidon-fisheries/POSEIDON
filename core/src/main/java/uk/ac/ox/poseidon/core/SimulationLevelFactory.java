@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.core;
 
+import static uk.ac.ox.poseidon.core.Scope.resolve;
+
 import java.util.function.Function;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -45,8 +47,8 @@ import uk.ac.ox.poseidon.core.events.Listener;
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
 public abstract class SimulationLevelFactory<P> extends ComponentFactory<
-  SimulationScope<?>,
-  SimulationScope<Void>,
+  SimulationScope,
+  SimulationScope,
   P
 > {
 
@@ -56,10 +58,11 @@ public abstract class SimulationLevelFactory<P> extends ComponentFactory<
    * @return a function that applies the reporter with the void context
    */
   protected static <T, R> Function<T, R> contextualised(
-    final SimulationScope<Void> scope,
+    final SimulationScope scope,
     final ReporterFactory<? super Void, ? super T, ? extends R> input
   ) {
-    return SimulationScope.contextualised(scope, input);
+    final var reporter = resolve(input, scope).get();
+    return argument -> reporter.apply(null, argument);
   }
 
   /**
@@ -70,10 +73,10 @@ public abstract class SimulationLevelFactory<P> extends ComponentFactory<
    * @param listener the listener to register
    */
   protected static void addListener(
-    final SimulationScope<Void> scope,
+    final SimulationScope scope,
     final Listener<?> listener
   ) {
-    scope.addListener(listener);
+    scope.getSimulation().getEventManager().addListener(listener);
   }
 
   /**
@@ -83,7 +86,7 @@ public abstract class SimulationLevelFactory<P> extends ComponentFactory<
    * @param process the process to run
    */
   protected static void addFinalProcess(
-    final SimulationScope<Void> scope,
+    final SimulationScope scope,
     final Steppable process
   ) {
     scope.addFinalProcess(process);

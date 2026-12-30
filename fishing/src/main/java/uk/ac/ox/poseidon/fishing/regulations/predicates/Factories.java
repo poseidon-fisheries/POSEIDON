@@ -58,7 +58,7 @@ public final class Factories {
   public static FishingAtCellIsPermittedFactory fishingAtCellIsPermitted(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Gear> gear,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Regulations<? super ExtendedFishingAction>
     > regulations,
     final ReporterFactory<

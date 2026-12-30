@@ -69,7 +69,7 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
     // must not force updates to midnight via atStartOfDay().
     final LocalDateTime midnight = LocalDate.of(2020, 1, 1).atStartOfDay();
     final LocalDateTime noon = LocalDateTime.of(2026, 3, 1, 12, 0);
-    final TimeIndexedBiomassGridUpdatesFactory<SimulationScope<?>> factory =
+    final TimeIndexedBiomassGridUpdatesFactory<SimulationScope> factory =
       new TimeIndexedBiomassGridUpdatesFactory<>(
         globally(
           new FisheableBiomassGrids(
@@ -98,7 +98,7 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
       HKE,
       0.0
     );
-    final TimeIndexedBiomassGridUpdatesFactory<SimulationScope<?>> factory =
+    final TimeIndexedBiomassGridUpdatesFactory<SimulationScope> factory =
       new TimeIndexedBiomassGridUpdatesFactory<>(
         globally(new FisheableBiomassGrids(List.of(target))),
         globally(
@@ -131,7 +131,7 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
       ANE,
       0.0
     );
-    final TimeIndexedBiomassGridUpdatesFactory<SimulationScope<?>> factory =
+    final TimeIndexedBiomassGridUpdatesFactory<SimulationScope> factory =
       new TimeIndexedBiomassGridUpdatesFactory<>(
         globally(new FisheableBiomassGrids(List.of(hkeGrid, aneGrid))),
         globally(
@@ -218,7 +218,7 @@ class TimeIndexedBiomassGridUpdatesFactoryTest {
     });
   }
 
-  private SimulationScope<?> scope() {
+  private SimulationScope scope() {
     return SimulationScope.of(simulation);
   }
 }

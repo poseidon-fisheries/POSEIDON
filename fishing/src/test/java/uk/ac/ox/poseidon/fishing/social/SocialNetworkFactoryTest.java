@@ -67,10 +67,8 @@ class SocialNetworkFactoryTest {
 
   @Test
   void givesOneNetworkPerSimulation() {
-    final SimulationScope<Void> scope = SimulationScope.of(simulation);
-    final SimulationScope<Void> otherScope = SimulationScope.of(
-      otherSimulation
-    );
+    final SimulationScope scope = SimulationScope.of(simulation);
+    final SimulationScope otherScope = SimulationScope.of(otherSimulation);
 
     assertThat(resolve(factory, scope).get())
       .isNotNull()

@@ -54,7 +54,7 @@ public class CurrentCellFisheableFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends FisheableGrid
   > fisheableGrid;
 

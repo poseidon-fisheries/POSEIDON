@@ -53,7 +53,7 @@ public class ProportionOfCarryingCapacityAllocatorFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final ReporterFactory<
@@ -64,7 +64,7 @@ public class ProportionOfCarryingCapacityAllocatorFactory
 
   @Override
   protected ProportionOfCarryingCapacityAllocator newInstance(
-    final SimulationScope<Void> scope
+    final SimulationScope scope
   ) {
     return new ProportionOfCarryingCapacityAllocator(
       resolve(carryingCapacityGrid, scope).get(),

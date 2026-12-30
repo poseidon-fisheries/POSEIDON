@@ -59,7 +59,7 @@ public class DurationUntilTimeWindowOpensFactory<
     ? extends LocalDateTime
   > dateTime;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends TimeWindow<? super C>
   > timeWindow;
 

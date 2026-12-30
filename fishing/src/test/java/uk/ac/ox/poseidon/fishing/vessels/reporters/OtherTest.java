@@ -49,7 +49,7 @@ class OtherTest {
   private final Port elsewhere = mock(Port.class);
   // Held here: the scope keeps only a weak reference to its simulation.
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
 
   @BeforeEach
   void giveTheSimulationItsComponents() {

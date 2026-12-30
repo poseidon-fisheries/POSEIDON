@@ -57,7 +57,7 @@ public final class Factories {
   public static <T extends Comparable<? super T>> LessThanFactory<
     Object,
     T
-  > lessThan(final Factory<? super SimulationScope<?>, ? extends T> threshold) {
+  > lessThan(final Factory<? super SimulationScope, ? extends T> threshold) {
     return lessThan(constant(threshold));
   }
 
@@ -93,9 +93,7 @@ public final class Factories {
   public static <T extends Comparable<? super T>> GreaterThanFactory<
     Object,
     T
-  > greaterThan(
-    final Factory<? super SimulationScope<?>, ? extends T> threshold
-  ) {
+  > greaterThan(final Factory<? super SimulationScope, ? extends T> threshold) {
     return greaterThan(constant(threshold));
   }
 

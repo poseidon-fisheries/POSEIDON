@@ -49,7 +49,7 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
 @SuperBuilder(toBuilder = true)
 public class GridReadingFactory extends ReporterFactory<Object, Cell, Double> {
 
-  private final Factory<? super SimulationScope<?>, ? extends DoubleGrid> grid;
+  private final Factory<? super SimulationScope, ? extends DoubleGrid> grid;
 
   @Override
   protected Reporter<Object, Cell, Double> newInstance(final Scope scope) {

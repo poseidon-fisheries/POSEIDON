@@ -55,7 +55,7 @@ public final class Factories {
    *         {@code referenceTime}
    */
   public static GreaterThanFactory<Object, LocalTime> afterTime(
-    final Factory<? super SimulationScope<?>, ? extends LocalTime> referenceTime
+    final Factory<? super SimulationScope, ? extends LocalTime> referenceTime
   ) {
     return afterTime(constant(referenceTime));
   }
@@ -84,7 +84,7 @@ public final class Factories {
    *         {@code referenceDate}
    */
   public static AfterDateFactory<Object> afterDate(
-    final Factory<? super SimulationScope<?>, ? extends LocalDate> referenceDate
+    final Factory<? super SimulationScope, ? extends LocalDate> referenceDate
   ) {
     return afterDate(constant(referenceDate));
   }
@@ -113,7 +113,7 @@ public final class Factories {
    */
   public static AfterDateTimeFactory<Object> afterDateTime(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends LocalDateTime
     > referenceDateTime
   ) {
@@ -144,7 +144,7 @@ public final class Factories {
    *         {@code referenceTime}
    */
   public static LessThanFactory<Object, LocalTime> timeIsBefore(
-    final Factory<? super SimulationScope<?>, ? extends LocalTime> referenceTime
+    final Factory<? super SimulationScope, ? extends LocalTime> referenceTime
   ) {
     return timeIsBefore(constant(referenceTime));
   }
@@ -173,7 +173,7 @@ public final class Factories {
    *         {@code referenceDate}
    */
   public static DateIsBeforeFactory<Object> dateIsBefore(
-    final Factory<? super SimulationScope<?>, ? extends LocalDate> referenceDate
+    final Factory<? super SimulationScope, ? extends LocalDate> referenceDate
   ) {
     return dateIsBefore(constant(referenceDate));
   }
@@ -202,7 +202,7 @@ public final class Factories {
    */
   public static DateTimeIsBeforeFactory<Object> dateTimeIsBefore(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends LocalDateTime
     > referenceDateTime
   ) {

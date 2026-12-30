@@ -48,9 +48,7 @@ public class FishingEventListenerTableFactory
 {
 
   @Override
-  protected FishingEventListenerTable newListener(
-    final SimulationScope<Void> scope
-  ) {
+  protected FishingEventListenerTable newListener(final SimulationScope scope) {
     return new FishingEventListenerTable();
   }
 }

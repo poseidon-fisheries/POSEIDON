@@ -48,7 +48,7 @@ public class IdSequenceFactory extends SimulationLevelFactory<IdSequence> {
   private final String prefix;
 
   @Override
-  protected IdSequence newInstance(final SimulationScope<Void> scope) {
+  protected IdSequence newInstance(final SimulationScope scope) {
     return new IdSequence(prefix);
   }
 }

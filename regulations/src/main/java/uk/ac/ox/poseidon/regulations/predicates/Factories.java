@@ -46,7 +46,7 @@ public final class Factories {
   public static <G, A extends Action<G>> IsPermittedFactory<G, A> isPermitted(
     final ReporterFactory<? super G, ? super Void, ? extends A> action,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Regulations<? super A>
     > regulations
   ) {

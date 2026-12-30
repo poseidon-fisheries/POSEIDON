@@ -48,24 +48,24 @@ public class CommonBiomassGrowerFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends BiomassGrid
   > biomassGrid;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends BiomassGrowthRule
   > biomassGrowthRule;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends BiomassRecruitmentAllocator
   > biomassRecruitmentAllocator;
 
   @Override
-  protected CommonBiomassGrower newInstance(final SimulationScope<Void> scope) {
+  protected CommonBiomassGrower newInstance(final SimulationScope scope) {
     return new CommonBiomassGrower(
       resolve(biomassGrid, scope).get(),
       resolve(carryingCapacityGrid, scope).get(),

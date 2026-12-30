@@ -143,7 +143,7 @@ class ComponentsTest {
   static final class ProductFactory extends SimulationLevelFactory<Product> {
 
     @Override
-    protected Product newInstance(final SimulationScope<Void> scope) {
+    protected Product newInstance(final SimulationScope scope) {
       return new Product(scope.getSimulation());
     }
   }

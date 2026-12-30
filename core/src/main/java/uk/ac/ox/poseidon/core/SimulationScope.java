@@ -22,77 +22,46 @@
 
 package uk.ac.ox.poseidon.core;
 
-import static uk.ac.ox.poseidon.core.Scope.resolve;
-
 import java.lang.ref.WeakReference;
-import java.util.function.Function;
-import java.util.function.Supplier;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import sim.engine.Steppable;
-import uk.ac.ox.poseidon.core.events.Listener;
 
 /**
  * A {@link Scope} tied to a single {@link Simulation} run, used by factories
  * whose output must not be shared across simulations (see
- * {@code SimulationLevelFactory}). It offers a build the registrations it
- * may make, and not the simulation itself. Holds the simulation via a
- * {@link WeakReference} so a scope kept alive elsewhere doesn't itself keep a
- * finished simulation from being garbage-collected. In tests, keep the
- * simulation in a field: one that only the scope references, such as a local
- * variable not used afterwards, can be collected mid-test, and the test then
- * fails at random.
- * <p>
- * The context type is used only in argument positions: contextualising
- * supplies it to a reporter. Nothing on the scope returns its context.
- * This lets a factory that accepts a wider context build in this scope.
- *
- * @param <X> the context of components built in this scope
+ * {@code SimulationLevelFactory}). It does not offer the simulation itself.
+ * Holds the simulation via a {@link WeakReference} so a scope kept alive
+ * elsewhere doesn't itself keep a finished simulation from being
+ * garbage-collected. In tests, keep the simulation in a field: one that only
+ * the scope references, such as a local variable not used afterwards, can be
+ * collected mid-test, and the test then fails at random.
  */
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @ToString(onlyExplicitlyIncluded = true)
-public class SimulationScope<X> extends Scope {
+public class SimulationScope extends Scope {
 
   @EqualsAndHashCode.Include
   @ToString.Include
   private final WeakReference<Simulation> simulation;
 
-  private final Supplier<? extends X> context;
-
-  private SimulationScope(
-    final WeakReference<Simulation> simulation,
-    final Supplier<? extends X> context
-  ) {
+  private SimulationScope(final WeakReference<Simulation> simulation) {
     this.simulation = simulation;
-    this.context = context;
   }
 
   /**
    * @param simulation the simulation whose scope is created
-   * @return a scope over the simulation, with a void context
+   * @return a scope over the simulation
    */
-  public static SimulationScope<Void> of(final Simulation simulation) {
-    return new SimulationScope<>(new WeakReference<>(simulation), () -> null);
+  public static SimulationScope of(final Simulation simulation) {
+    return new SimulationScope(new WeakReference<>(simulation));
   }
 
   /**
-   * @param scope   the scope whose simulation reference this scope shares
-   * @param context supplies the context when a reporter is called
+   * @param scope the scope whose simulation reference this scope shares
    */
-  protected SimulationScope(
-    final SimulationScope<?> scope,
-    final Supplier<? extends X> context
-  ) {
-    this(scope.simulation, context);
-  }
-
-  static <X, T, R> Function<T, R> contextualised(
-    final SimulationScope<X> scope,
-    final ReporterFactory<? super X, ? super T, ? extends R> input
-  ) {
-    final var reporter = resolve(input, scope).get();
-    final Supplier<? extends X> context = scope.context;
-    return argument -> reporter.apply(context.get(), argument);
+  protected SimulationScope(final SimulationScope scope) {
+    this(scope.simulation);
   }
 
   /**
@@ -116,20 +85,8 @@ public class SimulationScope<X> extends Scope {
   @Override
   protected Scope at(final Class<? extends Scope> level) {
     return level == SimulationScope.class
-      ? new SimulationScope<Void>(this, () -> null)
+      ? new SimulationScope(this)
       : super.at(level);
-  }
-
-  /**
-   * Registers a listener on the simulation's event manager, so that it
-   * receives the events the simulation's products broadcast from now on.
-   * Package-private: a build registers through the protected statics of the
-   * level class whose build scope fixes where the listener registers.
-   *
-   * @param listener the listener to register
-   */
-  void addListener(final Listener<?> listener) {
-    getSimulation().getEventManager().addListener(listener);
   }
 
   /**

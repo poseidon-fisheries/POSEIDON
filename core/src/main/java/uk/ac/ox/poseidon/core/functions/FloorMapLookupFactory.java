@@ -56,7 +56,7 @@ public class FloorMapLookupFactory<
 
   private final ReporterFactory<? super C, ? super T, ? extends K> key;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends NavigableMap<? super K, ? extends V>
   > map;
 

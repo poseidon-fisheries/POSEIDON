@@ -45,7 +45,7 @@ class FactoriesTest {
     .startingDateTime(startOf(LocalDate.of(2000, 1, 1)))
     .build()
     .startNewSimulation();
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
 
   @Test
   void listOfFactoriesResolvesEachInOrder() {
@@ -56,7 +56,7 @@ class FactoriesTest {
 
   @Test
   void listOfMixesFactoriesOfDifferentLevels() {
-    final ListOfFactory<SimulationScope<?>, Object> factory = listOf(
+    final ListOfFactory<SimulationScope, Object> factory = listOf(
       object(1),
       runId()
     );
@@ -69,7 +69,7 @@ class FactoriesTest {
 
   @Test
   void listOfMixesFactoriesOfDifferentLevelsGivenAsAList() {
-    final ListOfFactory<SimulationScope<?>, Object> factory = listOf(
+    final ListOfFactory<SimulationScope, Object> factory = listOf(
       List.of(object(1), runId())
     );
 

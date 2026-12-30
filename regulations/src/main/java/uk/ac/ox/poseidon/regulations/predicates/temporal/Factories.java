@@ -45,8 +45,8 @@ public final class Factories {
    * @see BetweenDatesFactory
    */
   public static BetweenDatesFactory betweenDates(
-    final Factory<? super SimulationScope<?>, ? extends LocalDate> startDate,
-    final Factory<? super SimulationScope<?>, ? extends LocalDate> endDate
+    final Factory<? super SimulationScope, ? extends LocalDate> startDate,
+    final Factory<? super SimulationScope, ? extends LocalDate> endDate
   ) {
     return new BetweenDatesFactory(startDate, endDate);
   }
@@ -57,8 +57,8 @@ public final class Factories {
    * @see BetweenYearlyDatesFactory
    */
   public static BetweenYearlyDatesFactory betweenYearlyDates(
-    final Factory<? super SimulationScope<?>, ? extends MonthDay> start,
-    final Factory<? super SimulationScope<?>, ? extends MonthDay> end
+    final Factory<? super SimulationScope, ? extends MonthDay> start,
+    final Factory<? super SimulationScope, ? extends MonthDay> end
   ) {
     return new BetweenYearlyDatesFactory(start, end);
   }

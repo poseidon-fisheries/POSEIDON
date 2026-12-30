@@ -51,7 +51,7 @@ public class DisplayWrapper2D extends DisplayWrapper<Display2D> {
   );
 
   private final List<
-    Factory<? super SimulationScope<Void>, ?>
+    Factory<? super SimulationScope, ?>
   > fieldPortrayalFactories;
   private final double width;
   private final double height;
@@ -70,9 +70,7 @@ public class DisplayWrapper2D extends DisplayWrapper<Display2D> {
    */
   public DisplayWrapper2D(
     final String title,
-    final List<
-      Factory<? super SimulationScope<Void>, ?>
-    > fieldPortrayalFactories,
+    final List<Factory<? super SimulationScope, ?>> fieldPortrayalFactories,
     final double width,
     final double height,
     final Paint backDrop
@@ -105,7 +103,7 @@ public class DisplayWrapper2D extends DisplayWrapper<Display2D> {
 
   @Override
   void setupPortrayals(final Simulation simulation) {
-    final SimulationScope<Void> scope = SimulationScope.of(simulation);
+    final SimulationScope scope = SimulationScope.of(simulation);
     display.detachAll();
     fieldPortrayalFactories
       .stream()

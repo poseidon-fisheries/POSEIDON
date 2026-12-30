@@ -40,7 +40,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 class FactoriesTest {
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
 
   @BeforeEach
   void giveTheSimulationItsFactoryComponents() {
@@ -88,9 +88,7 @@ class FactoriesTest {
   {
 
     @Override
-    protected SimpleListener<String> newListener(
-      final SimulationScope<Void> scope
-    ) {
+    protected SimpleListener<String> newListener(final SimulationScope scope) {
       return new SimpleListener<>(String.class, _ -> {});
     }
   }

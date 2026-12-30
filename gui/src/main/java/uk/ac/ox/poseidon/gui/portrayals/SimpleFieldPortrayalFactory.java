@@ -49,7 +49,7 @@ public class SimpleFieldPortrayalFactory
 
   private final String name;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends FieldPortrayal2D
   > portrayal;
   private final boolean visible;
@@ -59,7 +59,7 @@ public class SimpleFieldPortrayalFactory
    *         {@link #visible}, wrapped as a {@link NamedPortrayal}
    */
   @Override
-  protected NamedPortrayal newInstance(final SimulationScope<Void> scope) {
+  protected NamedPortrayal newInstance(final SimulationScope scope) {
     return new NamedPortrayal(name, resolve(portrayal, scope).get(), visible);
   }
 }

@@ -52,7 +52,7 @@ public class WaterCellsFactory
 {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends BathymetricGrid
   > bathymetricGrid;
 

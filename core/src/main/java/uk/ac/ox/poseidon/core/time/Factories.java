@@ -231,10 +231,7 @@ public final class Factories {
    * @see DateTimeAfterStartingFactory
    */
   public static DateTimeAfterStartingFactory dateTimeAfterStarting(
-    final Factory<
-      ? super SimulationScope<?>,
-      ? extends TemporalAmount
-    > amountToAdd
+    final Factory<? super SimulationScope, ? extends TemporalAmount> amountToAdd
   ) {
     return new DateTimeAfterStartingFactory(amountToAdd, startingDateTime());
   }
@@ -246,7 +243,7 @@ public final class Factories {
    * @see ExponentiallyDistributedDuration
    */
   public static ExponentiallyDistributedDurationSupplierFactory exponentiallyDistributedDuration(
-    final Factory<? super SimulationScope<?>, ? extends Duration> meanDuration
+    final Factory<? super SimulationScope, ? extends Duration> meanDuration
   ) {
     return new ExponentiallyDistributedDurationSupplierFactory(
       meanDuration,

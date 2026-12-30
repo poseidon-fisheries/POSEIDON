@@ -54,7 +54,7 @@ public class UniformAllocatorFactory
   > weightSupplier;
 
   @Override
-  protected UniformAllocator newInstance(final SimulationScope<Void> scope) {
+  protected UniformAllocator newInstance(final SimulationScope scope) {
     return new UniformAllocator(
       toSupplier(contextualised(scope, weightSupplier))
     );

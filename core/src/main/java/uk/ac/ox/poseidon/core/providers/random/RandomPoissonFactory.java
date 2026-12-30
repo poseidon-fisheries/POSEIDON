@@ -56,7 +56,7 @@ public class RandomPoissonFactory<C> extends ReporterFactory<
 
   private final ReporterFactory<? super C, ? super Void, Double> mean;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 

@@ -100,7 +100,7 @@ class ComponentsOfAskedVesselTest {
   private static final Cell OTHER_CELL = new Cell(2, 0);
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
   private final Vessel vessel = vessel("V1", "OTB");
   private final Vessel otherVessel = vessel("V2", "PS");
   private final GivenComponent<Gear> gear = componentGiving(

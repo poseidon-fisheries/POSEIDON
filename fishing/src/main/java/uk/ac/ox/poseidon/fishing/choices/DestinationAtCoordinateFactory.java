@@ -53,10 +53,7 @@ public class DestinationAtCoordinateFactory<C> extends ReporterFactory<
   Cell
 > {
 
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends ModelGrid
-  > modelGrid;
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
   private final ReporterFactory<
     ? super C,
     ? super Void,

@@ -51,15 +51,15 @@ public class CsvTableWriterFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends Supplier<Table>
   > tableSupplier;
-  private final Factory<? super SimulationScope<Void>, ? extends Path> path;
+  private final Factory<? super SimulationScope, ? extends Path> path;
   private final boolean append;
   private final boolean clearAfterWriting;
 
   @Override
-  protected CsvTableWriter newInstance(final SimulationScope<Void> scope) {
+  protected CsvTableWriter newInstance(final SimulationScope scope) {
     return new CsvTableWriter(
       resolve(tableSupplier, scope).get(),
       resolve(path, scope).get(),

@@ -68,7 +68,7 @@ public final class Factories {
    */
   public static LandCatchesFactory landCatches(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
-    final Factory<? super SimulationScope<?>, ? extends Duration> duration,
+    final Factory<? super SimulationScope, ? extends Duration> duration,
     final Factory<? super AgentScope<Vessel>, ? extends Markets> markets
   ) {
     return landCatches(hold, constant(duration), markets);

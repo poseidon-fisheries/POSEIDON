@@ -53,7 +53,7 @@ public class WithinTimeWindowFactory<C> extends ReporterFactory<
 > {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends TimeWindow<? super C>
   > timeWindow;
 

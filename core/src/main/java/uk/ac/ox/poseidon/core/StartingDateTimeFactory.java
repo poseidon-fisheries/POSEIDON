@@ -44,7 +44,7 @@ public class StartingDateTimeFactory
 {
 
   @Override
-  protected LocalDateTime newInstance(final SimulationScope<Void> scope) {
+  protected LocalDateTime newInstance(final SimulationScope scope) {
     return scope.getSimulation().getTemporalSchedule().getStartingDateTime();
   }
 }

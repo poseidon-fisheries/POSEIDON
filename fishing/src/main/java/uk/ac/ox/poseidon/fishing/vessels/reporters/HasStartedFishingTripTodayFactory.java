@@ -60,7 +60,7 @@ public class HasStartedFishingTripTodayFactory
     ? extends LastFishingTripStart
   > lastFishingTripStart;
 
-  private final Factory<? super SimulationScope<?>, ? extends Clock> clock;
+  private final Factory<? super SimulationScope, ? extends Clock> clock;
 
   @Override
   protected Reporter<Vessel, Object, Boolean> newInstance(final Scope scope) {

@@ -48,11 +48,11 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @SuperBuilder(toBuilder = true)
 public class DirectoryRemoverFactory extends SimulationLevelFactory<Steppable> {
 
-  private final Factory<? super SimulationScope<Void>, ? extends Path> target;
+  private final Factory<? super SimulationScope, ? extends Path> target;
   private final boolean ignoreIfAbsent;
 
   @Override
-  protected Steppable newInstance(final SimulationScope<Void> scope) {
+  protected Steppable newInstance(final SimulationScope scope) {
     return new DirectoryRemover(resolve(target, scope).get(), ignoreIfAbsent);
   }
 }

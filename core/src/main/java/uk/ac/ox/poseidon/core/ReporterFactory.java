@@ -90,7 +90,7 @@ public abstract class ReporterFactory<
    */
   @SuppressWarnings("unchecked")
   protected static <P> Supplier<P> resolve(
-    final Factory<? super SimulationScope<?>, ? extends P> input,
+    final Factory<? super SimulationScope, ? extends P> input,
     final Scope scope
   ) {
     checkIsNotAgentLevel((ComponentFactory<?, ?, ?>) input);

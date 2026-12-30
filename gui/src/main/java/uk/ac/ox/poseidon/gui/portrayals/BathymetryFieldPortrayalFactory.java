@@ -49,7 +49,7 @@ public class BathymetryFieldPortrayalFactory
 
   private final String name;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends FieldPortrayal2D
   > portrayal;
   private final boolean visible;
@@ -57,7 +57,7 @@ public class BathymetryFieldPortrayalFactory
   /** @param bathymetricGrid the grid to portray; starts visible */
   public BathymetryFieldPortrayalFactory(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends BathymetricGrid
     > bathymetricGrid
   ) {
@@ -70,7 +70,7 @@ public class BathymetryFieldPortrayalFactory
    */
   public BathymetryFieldPortrayalFactory(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends BathymetricGrid
     > bathymetricGrid,
     final boolean visible
@@ -86,7 +86,7 @@ public class BathymetryFieldPortrayalFactory
   }
 
   @Override
-  protected NamedPortrayal newInstance(final SimulationScope<Void> scope) {
+  protected NamedPortrayal newInstance(final SimulationScope scope) {
     return new NamedPortrayal(name, resolve(portrayal, scope).get(), visible);
   }
 }

@@ -51,7 +51,7 @@ public class FixedCostCollectorFactory
   extends SimulationLevelFactory<FixedCostCollector>
 {
 
-  private final Factory<? super SimulationScope<?>, ? extends Fleet> fleet;
+  private final Factory<? super SimulationScope, ? extends Fleet> fleet;
   private final ReporterFactory<
     ? super Vessel,
     ? super Void,
@@ -59,7 +59,7 @@ public class FixedCostCollectorFactory
   > cost;
 
   @Override
-  protected FixedCostCollector newInstance(final SimulationScope<Void> scope) {
+  protected FixedCostCollector newInstance(final SimulationScope scope) {
     return new FixedCostCollector(
       resolve(fleet, scope).get(),
       resolve(cost, scope).get()

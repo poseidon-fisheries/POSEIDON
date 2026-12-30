@@ -75,7 +75,7 @@ class FishingHoursTripLimitTest {
   private static final Cell CANDIDATE = new Cell(2, 0);
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
   private final Port homePort = mock(Port.class);
   private final Vessel vessel = mock(Vessel.class);
   private final Factory<? super AgentScope<Vessel>, Engine> engine =

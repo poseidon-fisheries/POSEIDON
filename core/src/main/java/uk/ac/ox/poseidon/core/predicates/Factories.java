@@ -121,7 +121,7 @@ public final class Factories {
    */
   public static <T> InFactory<Object, T> in(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Collection<? extends T>
     > members
   ) {

@@ -39,7 +39,7 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 class EventClearerTest {
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
 
   @BeforeEach
   void setUp() {

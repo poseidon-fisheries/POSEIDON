@@ -48,9 +48,7 @@ public class FishingEventAccumulatorFactory
 {
 
   @Override
-  protected FishingEventAccumulator newListener(
-    final SimulationScope<Void> scope
-  ) {
+  protected FishingEventAccumulator newListener(final SimulationScope scope) {
     return new FishingEventAccumulator();
   }
 }

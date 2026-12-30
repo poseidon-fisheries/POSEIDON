@@ -66,10 +66,7 @@ public class RoughCoastalBathymetricGridFactory
 {
 
   @NonNull
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends ModelGrid
-  > modelGrid;
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
 
   private final int coastalRoughness;
   private final int smoothingIterations;
@@ -79,7 +76,7 @@ public class RoughCoastalBathymetricGridFactory
   private final double maximumElevation;
   private final double probabilityOfFlippingLandToWater;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 
@@ -88,7 +85,7 @@ public class RoughCoastalBathymetricGridFactory
    *                               {@code maximumElevation <= 0}
    */
   @Override
-  protected BathymetricGrid newInstance(final SimulationScope<Void> scope) {
+  protected BathymetricGrid newInstance(final SimulationScope scope) {
     checkState(minimumElevation < 0);
     checkState(maximumElevation > 0);
 

@@ -62,9 +62,7 @@ class TimeCostTest {
   // Kept in fields: a scope holds its vessel weakly
   private final Vessel vessel = mock(Vessel.class);
   private final Vessel otherVessel = mock(Vessel.class);
-  private final SimulationScope<?> simulationScope = mock(
-    SimulationScope.class
-  );
+  private final SimulationScope simulationScope = mock(SimulationScope.class);
 
   @Test
   void multipliesTheHourlyCostByTheHoursTaken() {

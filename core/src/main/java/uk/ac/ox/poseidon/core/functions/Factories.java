@@ -51,7 +51,7 @@ public final class Factories {
   public static <C, T, K, V> MapLookupFactory<C, T, K, V> mapLookup(
     final ReporterFactory<? super C, ? super T, ? extends K> key,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Map<? super K, ? extends V>
     > map
   ) {
@@ -71,7 +71,7 @@ public final class Factories {
   public static <C, T, K, V> MapLookupFactory<C, T, K, V> mapLookup(
     final ReporterFactory<? super C, ? super T, ? extends K> key,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Map<? super K, ? extends V>
     > map,
     final V defaultValue
@@ -94,7 +94,7 @@ public final class Factories {
   public static <C, T, K, V> FloorMapLookupFactory<C, T, K, V> floorMapLookup(
     final ReporterFactory<? super C, ? super T, ? extends K> key,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends NavigableMap<? super K, ? extends V>
     > map
   ) {

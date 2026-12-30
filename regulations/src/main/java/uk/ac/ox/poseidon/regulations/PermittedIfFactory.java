@@ -52,7 +52,7 @@ public class PermittedIfFactory<A extends Action<?>> extends SimulationLevelFact
   > actionPredicate;
 
   @Override
-  protected PermittedIf<A> newInstance(final SimulationScope<Void> scope) {
+  protected PermittedIf<A> newInstance(final SimulationScope scope) {
     return new PermittedIf<>(contextualised(scope, actionPredicate)::apply);
   }
 }

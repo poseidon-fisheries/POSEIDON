@@ -51,7 +51,7 @@ public class CreateVesselsAtPortFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends VesselSpecification
   > vesselSpecification;
   private final ReporterFactory<
@@ -59,11 +59,11 @@ public class CreateVesselsAtPortFactory
     ? super Port,
     ? extends String
   > vesselIdGenerator;
-  private final Factory<? super SimulationScope<Void>, ? extends Port> port;
+  private final Factory<? super SimulationScope, ? extends Port> port;
   private final int numberOfVessels;
 
   @Override
-  protected CreateVesselsAtPort newInstance(final SimulationScope<Void> scope) {
+  protected CreateVesselsAtPort newInstance(final SimulationScope scope) {
     return new CreateVesselsAtPort(
       resolve(vesselSpecification, scope).get(),
       contextualised(scope, vesselIdGenerator),

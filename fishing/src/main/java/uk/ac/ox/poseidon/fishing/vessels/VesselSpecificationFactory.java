@@ -54,7 +54,7 @@ public class VesselSpecificationFactory
   extends SimulationLevelFactory<VesselSpecification>
 {
 
-  private final Factory<? super SimulationScope<?>, ? extends Fleet> fleet;
+  private final Factory<? super SimulationScope, ? extends Fleet> fleet;
   private final ComponentSource<
     ? super AgentScope<Vessel>,
     ? extends Task<Vessel>
@@ -66,7 +66,7 @@ public class VesselSpecificationFactory
   > additionalComponents;
 
   @Override
-  protected VesselSpecification newInstance(final SimulationScope<Void> scope) {
+  protected VesselSpecification newInstance(final SimulationScope scope) {
     return new VesselSpecification(
       scope,
       resolve(fleet, scope).get(),

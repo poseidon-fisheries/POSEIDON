@@ -77,8 +77,7 @@ class FactoryChildrenTest {
 
   @Test
   @SuppressWarnings("unchecked")
-  void everyDerivedFactoryTellsItsInputsFromItsHeldChildren()
-    throws IOException {
+  void everyDerivedFactoryCanTellItsInputs() throws IOException {
     final List<String> untypedProperties = new ArrayList<>();
     for (final Class<?> factoryClass : factoryClasses("uk.ac.ox.poseidon")) {
       if (DerivedLevelFactory.class.isAssignableFrom(factoryClass)) {

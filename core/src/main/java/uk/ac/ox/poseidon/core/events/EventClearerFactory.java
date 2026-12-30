@@ -46,12 +46,12 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 public class EventClearerFactory extends SimulationLevelFactory<EventClearer> {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends EventAccumulator<?>
   > eventAccumulator;
 
   @Override
-  protected EventClearer newInstance(final SimulationScope<Void> scope) {
+  protected EventClearer newInstance(final SimulationScope scope) {
     return new EventClearer(resolve(eventAccumulator, scope).get());
   }
 }

@@ -251,6 +251,23 @@ enum — stays a plain field, exactly like `separator` on
 a layer of indirection nothing resolves differently through, and every call site
 has to write `scope -> "value"` for no gain.
 
+Type each input that a build resolves, and each reporter lookup, on the scope of
+its level class:
+
+| Level class                 | Inputs are typed on                                                           |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `GlobalLevelFactory<P>`     | none: it takes no factory inputs                                              |
+| `SimulationLevelFactory<P>` | `? super SimulationScope`                                                     |
+| `SchedulingFactory<P>`      | `? super SimulationScope`                                                     |
+| `AgentLevelFactory<A, C>`   | `? super AgentScope<A>`, or `? super SimulationScope` for an input of the run |
+| `DerivedLevelFactory<S, P>` | `? super S`                                                                   |
+| `ReporterFactory<C, T, R>`  | `? super SimulationScope` for an input; `? super AgentScope<A>` for a lookup  |
+
+A source that a build only hands on is typed on the scope it is later resolved
+in, such as `VesselSpecificationFactory`'s behaviour and additional components,
+typed `? super AgentScope<Vessel>`. A reporter input is a `ReporterFactory`,
+typed by whom the reporter is asked about, not by a scope.
+
 ## Live parameters, with a plain-value overload
 
 A building block reads its model parameters (a threshold, a duration, an amount

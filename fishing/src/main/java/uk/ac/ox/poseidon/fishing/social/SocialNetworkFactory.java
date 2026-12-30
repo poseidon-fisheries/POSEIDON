@@ -51,10 +51,10 @@ public class SocialNetworkFactory
   extends SimulationLevelFactory<SocialNetwork>
 {
 
-  private final Factory<? super SimulationScope<?>, ? extends Fleet> fleet;
+  private final Factory<? super SimulationScope, ? extends Fleet> fleet;
 
   @Override
-  protected SocialNetwork newInstance(final SimulationScope<Void> scope) {
+  protected SocialNetwork newInstance(final SimulationScope scope) {
     checkNotNull(fleet, "fleet must not be null");
     final Fleet fleet = resolve(this.fleet, scope).get();
     final SocialNetwork network = new SocialNetwork(fleet);

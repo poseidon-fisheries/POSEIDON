@@ -48,22 +48,20 @@ public class IndependentBiomassGrowerFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends BiomassGrid
   > biomassGrid;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends CarryingCapacityGrid
   > carryingCapacityGrid;
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends BiomassGrowthRule
   > biomassGrowthRule;
 
   @Override
-  protected IndependentBiomassGrower newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected IndependentBiomassGrower newInstance(final SimulationScope scope) {
     return new IndependentBiomassGrower(
       resolve(biomassGrid, scope).get(),
       resolve(carryingCapacityGrid, scope).get(),

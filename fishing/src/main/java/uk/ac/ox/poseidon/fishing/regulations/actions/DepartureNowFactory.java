@@ -59,7 +59,7 @@ public class DepartureNowFactory
     ? extends Gear
   > gear;
 
-  private final Factory<? super SimulationScope<?>, ? extends Clock> clock;
+  private final Factory<? super SimulationScope, ? extends Clock> clock;
 
   @Override
   protected Reporter<Vessel, Object, DepartureAction> newInstance(

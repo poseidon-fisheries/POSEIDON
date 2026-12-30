@@ -50,12 +50,12 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
 public class FleetFactory extends SchedulingFactory<Fleet> {
 
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends Positions<Vessel>
   > vesselPositions;
-  private final Factory<? super SimulationScope<?>, ? extends Ports> ports;
+  private final Factory<? super SimulationScope, ? extends Ports> ports;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends EventPublisher
   > eventPublisher;
 

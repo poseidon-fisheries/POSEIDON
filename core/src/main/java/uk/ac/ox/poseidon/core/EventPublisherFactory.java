@@ -44,7 +44,7 @@ public class EventPublisherFactory
 {
 
   @Override
-  protected EventPublisher newInstance(final SimulationScope<Void> scope) {
+  protected EventPublisher newInstance(final SimulationScope scope) {
     return scope.getSimulation().getEventManager();
   }
 }

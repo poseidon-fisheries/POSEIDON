@@ -41,7 +41,7 @@ public final class Factories {
    */
   public static CurrentCellFisheableFactory currentCellFisheable(
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends FisheableGrid
     > fisheableGrid
   ) {

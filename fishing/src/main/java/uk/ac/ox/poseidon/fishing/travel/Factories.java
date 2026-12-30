@@ -53,7 +53,7 @@ public final class Factories {
    */
   public static TravelTimeToCellFactory travelTimeToCell(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
-    final Factory<? super SimulationScope<?>, ? extends RouteFinder> routeFinder
+    final Factory<? super SimulationScope, ? extends RouteFinder> routeFinder
   ) {
     return new TravelTimeToCellFactory(engine, routeFinder);
   }
@@ -68,7 +68,7 @@ public final class Factories {
    */
   public static TravelTimeHomeFromCellFactory travelTimeHomeFromCell(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Engine> engine,
-    final Factory<? super SimulationScope<?>, ? extends RouteFinder> routeFinder
+    final Factory<? super SimulationScope, ? extends RouteFinder> routeFinder
   ) {
     return new TravelTimeHomeFromCellFactory(engine, routeFinder);
   }
@@ -103,7 +103,7 @@ public final class Factories {
    */
   public static <A, T> TimeCostFactory<A, T> timeCost(
     final ReporterFactory<? super A, ? super T, ? extends Duration> travelTime,
-    final Factory<? super SimulationScope<?>, ? extends BigMoney> hourlyCost
+    final Factory<? super SimulationScope, ? extends BigMoney> hourlyCost
   ) {
     return timeCost(travelTime, constant(hourlyCost));
   }

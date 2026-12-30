@@ -40,7 +40,7 @@ public final class Factories {
    * @see GridSum
    */
   public static GridSumFactory gridSum(
-    final Factory<? super SimulationScope<?>, ? extends DoubleGrid> doubleGrid
+    final Factory<? super SimulationScope, ? extends DoubleGrid> doubleGrid
   ) {
     return new GridSumFactory(doubleGrid);
   }

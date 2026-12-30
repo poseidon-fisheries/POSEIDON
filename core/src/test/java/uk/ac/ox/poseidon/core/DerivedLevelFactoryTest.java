@@ -35,9 +35,9 @@ import org.junit.jupiter.api.Test;
 
 /**
  * A derived factory reads its inputs from the bean properties typed in its
- * own scope variable, whether held directly, in a collection or in a map, and
- * refuses factory-typed properties whose scope argument says neither input
- * nor held child.
+ * own scope variable or on a scope class, whether held directly, in a
+ * collection or in a map, and refuses factory-typed properties whose scope
+ * argument cannot be determined.
  */
 class DerivedLevelFactoryTest {
 
@@ -56,7 +56,7 @@ class DerivedLevelFactoryTest {
   }
 
   @Test
-  void aCollectionOfFactoriesWithAParameterisedScopeIsAnInput() {
+  void aCollectionOfFactoriesInTheSimulationsScopeIsAnInput() {
     assertThat(
       inputReadMethodNamesOf(CollectionScopedFactory.class)
     ).containsExactly("getChildFactories");
@@ -72,11 +72,6 @@ class DerivedLevelFactoryTest {
     assertThat(
       inputReadMethodNamesOf(DirectInputFactory.class)
     ).containsExactly("getInput");
-  }
-
-  @Test
-  void aDirectFactoryWithAConcreteScopeIsHeld() {
-    assertThat(inputReadMethodNamesOf(DirectHeldFactory.class)).isEmpty();
   }
 
   @Test
@@ -126,7 +121,7 @@ class DerivedLevelFactoryTest {
 
   @Test
   void aNarrowerScopeIsRefusedAtConstruction() {
-    assertThatThrownBy(NarrowScopeFactory<SimulationScope<Void>>::new)
+    assertThatThrownBy(NarrowScopeFactory<SimulationScope>::new)
       .isInstanceOf(IllegalStateException.class)
       .hasMessageContaining(NarrowScopeFactory.class.getName())
       .hasMessageContaining("SimulationLevelFactory");
@@ -188,10 +183,10 @@ class DerivedLevelFactoryTest {
     extends DerivedLevelFactory<Scope, Object>
   {
 
-    private final List<Factory<? super SimulationScope<?>, ?>> childFactories =
+    private final List<Factory<? super SimulationScope, ?>> childFactories =
       List.of();
 
-    public List<Factory<? super SimulationScope<?>, ?>> getChildFactories() {
+    public List<Factory<? super SimulationScope, ?>> getChildFactories() {
       return childFactories;
     }
 
@@ -227,25 +222,6 @@ class DerivedLevelFactoryTest {
 
     public ComponentSource<? super Scope, ?> getInput() {
       return input;
-    }
-
-    @Override
-    protected Object newInstance(final Scope scope) {
-      return new Object();
-    }
-  }
-
-  @SuppressWarnings("unused")
-  static final class DirectHeldFactory
-    extends DerivedLevelFactory<Scope, Object>
-  {
-
-    private final Factory<? super SchedulingScope, ?> childFactory = globally(
-      new Object()
-    );
-
-    public Factory<? super SchedulingScope, ?> getChildFactory() {
-      return childFactory;
     }
 
     @Override
@@ -316,7 +292,7 @@ class DerivedLevelFactoryTest {
 
   @NoArgsConstructor
   @SuperBuilder(toBuilder = true, builderMethodName = "")
-  static class NarrowScopeFactory<S extends SimulationScope<?>> extends DerivedLevelFactory<
+  static class NarrowScopeFactory<S extends SimulationScope> extends DerivedLevelFactory<
     S,
     Object
   > {
@@ -329,7 +305,7 @@ class DerivedLevelFactoryTest {
 
   @SuperBuilder(toBuilder = true)
   static final class InheritedNarrowScopeFactory
-    extends NarrowScopeFactory<SimulationScope<Void>> {}
+    extends NarrowScopeFactory<SimulationScope> {}
 
   private abstract static class LeftScope extends Scope {}
 

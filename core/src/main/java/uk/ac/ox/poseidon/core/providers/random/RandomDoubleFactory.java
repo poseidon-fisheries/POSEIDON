@@ -53,7 +53,7 @@ public class RandomDoubleFactory
   private final double minimum;
   private final double maximum;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 

@@ -54,21 +54,15 @@ public class MutableDoubleGridFromAllocatorFactory
   extends SimulationLevelFactory<MutableDoubleGrid>
 {
 
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends ModelGrid
-  > modelGrid;
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends Allocator
-  > allocator;
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
+  private final Factory<? super SimulationScope, ? extends Allocator> allocator;
 
   /**
    * @throws IllegalArgumentException if the allocator returns a negative,
    *                                  non-NaN value
    */
   @Override
-  protected MutableDoubleGrid newInstance(final SimulationScope<Void> scope) {
+  protected MutableDoubleGrid newInstance(final SimulationScope scope) {
     final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
     final Allocator allocator = resolve(this.allocator, scope).get();
     return new MutableDoubleGrid(

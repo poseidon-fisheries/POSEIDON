@@ -73,7 +73,7 @@ public final class VesselsPortrayalFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends Positions<Vessel>
   > vesselPositions;
 
@@ -82,9 +82,7 @@ public final class VesselsPortrayalFactory
    *         own {@link Continuous2D} whenever a frame is drawn
    */
   @Override
-  protected ContinuousPortrayal2D newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected ContinuousPortrayal2D newInstance(final SimulationScope scope) {
     return new VesselsPortrayal(resolve(vesselPositions, scope).get());
   }
 

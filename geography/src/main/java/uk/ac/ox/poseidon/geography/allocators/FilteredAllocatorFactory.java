@@ -50,7 +50,7 @@ public class FilteredAllocatorFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends Allocator
   > delegateAllocator;
   private final ReporterFactory<
@@ -60,7 +60,7 @@ public class FilteredAllocatorFactory
   > cellPredicate;
 
   @Override
-  protected FilteredAllocator newInstance(final SimulationScope<Void> scope) {
+  protected FilteredAllocator newInstance(final SimulationScope scope) {
     return new FilteredAllocator(
       resolve(delegateAllocator, scope).get(),
       contextualised(scope, cellPredicate)::apply

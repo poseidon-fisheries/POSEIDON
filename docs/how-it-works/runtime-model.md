@@ -28,23 +28,22 @@ a simulation (`SimulationScope`) or an agent such as a vessel
 declares it, and binds the two scope types a factory has: the scope that may
 resolve it (S) and the scope its build receives (B), which `newInstance` takes.
 
-| Level class                 | Resolvable from           | Build receives          | Component held                          |
-| --------------------------- | ------------------------- | ----------------------- | --------------------------------------- |
-| `GlobalLevelFactory<C>`     | `Scope`                   | `Scope`                 | once, in the factory's own `Components` |
-| `SimulationLevelFactory<C>` | `SimulationScope<?>`      | `SimulationScope<Void>` | once per simulation                     |
-| `SchedulingFactory<C>`      | `SimulationScope<?>`      | `SchedulingScope`       | once per simulation                     |
-| `AgentLevelFactory<A, C>`   | `AgentScope<? extends A>` | `AgentScope<A>`         | once per agent                          |
-| `DerivedLevelFactory<S, C>` | `S`                       | `S`                     | at the narrowest of its inputs' levels  |
-| `ReporterFactory<C, T, R>`  | `Scope`                   | `Scope`                 | once per simulation, or as global       |
+| Level class                 | Resolvable from           | Build receives    | Component held                          |
+| --------------------------- | ------------------------- | ----------------- | --------------------------------------- |
+| `GlobalLevelFactory<P>`     | `Scope`                   | `Scope`           | once, in the factory's own `Components` |
+| `SimulationLevelFactory<P>` | `SimulationScope`         | `SimulationScope` | once per simulation                     |
+| `SchedulingFactory<P>`      | `SimulationScope`         | `SchedulingScope` | once per simulation                     |
+| `AgentLevelFactory<A, C>`   | `AgentScope<? extends A>` | `AgentScope<A>`   | once per agent                          |
+| `DerivedLevelFactory<S, P>` | `S`                       | `S`               | at the narrowest of its inputs' levels  |
+| `ReporterFactory<C, T, R>`  | `Scope`                   | `Scope`           | once per simulation, or as global       |
 
 In the last row, `C` is the type of the context the reporter is asked about, not
-of the component, which is a `Reporter<C, T, R>`.
+of the component, which is a `Reporter<C, T, R>`. The scope each level class's
+inputs are typed on is in `../coding-rules/factories-and-scenarios.md`.
 
-`SimulationScope<X>` takes the context type of the components built in it: the
-simulation's own scope, and `SchedulingScope`, have `Void`, and an
-`AgentScope<A>` has its agent. Both take that type in argument positions alone,
-which is why a generic factory's build can receive a vessel's
-`AgentScope<Vessel>` as an `AgentScope<A>`; their Javadoc states the rule.
+`AgentScope<A>` takes its agent type in argument positions alone, which is why a
+generic factory's build can receive a vessel's `AgentScope<Vessel>` as an
+`AgentScope<A>`; its Javadoc states the rule.
 
 A level class declares its factory's level, and a `DerivedLevelFactory` takes
 the narrowest of its inputs'. A `ComponentSelector` is not a factory and has no
@@ -284,16 +283,15 @@ A build registers through its scope, with one exception, given below. In an
 agent's scope, `register(registry, item)` registers in an `AgentRegistry` (the
 fishing event sharer), which takes the agent from the scope and returns its own
 teardown; the scope gives each teardown to its `Components`. Listeners and final
-processes register only through the protected statics of the level class whose
-build scope fixes where they register; the scopes' own methods are
-package-private. An `AgentLevelFactory` has `addListener`, on its agent's event
-manager, and `addSimulationListener`, on the simulation's, each with the
-teardown in the agent's `Components`. A `SimulationLevelFactory` has
-`addListener`, on the simulation's event manager with no teardown, since the
-simulation's `Components` end only at the finish, which takes nothing back, and
-`addFinalProcess`, run once at the finish. No other factory, a
-`DerivedLevelFactory` included, can register a listener. The global scope offers
-no way to register.
+processes register only through the protected statics of the level class that
+fixes where they register; the scopes' own methods are package-private. An
+`AgentLevelFactory` has `addListener`, on its agent's event manager, and
+`addSimulationListener`, on the simulation's, each with the teardown in the
+agent's `Components`. A `SimulationLevelFactory` has `addListener`, on the
+simulation's event manager with no teardown, since the simulation's `Components`
+end only at the finish, which takes nothing back, and `addFinalProcess`, run
+once at the finish. No other factory, a `DerivedLevelFactory` included, can
+register a listener. The global scope offers no way to register.
 
 The fleet's exit listeners are the one exception: a build adds one directly,
 with `Fleet.addExitListener`. Nothing removes it, so only the build of something
@@ -309,10 +307,10 @@ only) and the run's id (`runId()`). A scope does not offer the simulation to a
 build: `SimulationScope`'s accessor is package-private, and the only readers,
 all in `core`, are the services' own factories, the routing to the owner's
 `Components` (`SimulationScope.getFactoryComponents`), the scope's registration
-methods, `AgentLevelFactory`'s registration of an agent's listener on the
-simulation's event manager, and the `SchedulingScope`. A service is
-simulation-level, so a derived factory that takes one is at least
-simulation-level.
+of a final process, `SimulationLevelFactory`'s registration of a listener,
+`AgentLevelFactory`'s registration of an agent's listener on the simulation's
+event manager, and the `SchedulingScope`. A service is simulation-level, so a
+derived factory that takes one is at least simulation-level.
 
 ## Scheduling
 

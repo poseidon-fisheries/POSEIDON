@@ -51,10 +51,7 @@ public class InRectangularAreaFactory
 {
 
   @NonNull
-  private final Factory<
-    ? super SimulationScope<?>,
-    ? extends Envelope
-  > envelope;
+  private final Factory<? super SimulationScope, ? extends Envelope> envelope;
 
   @Override
   protected Reporter<Object, Coordinate, Boolean> newInstance(

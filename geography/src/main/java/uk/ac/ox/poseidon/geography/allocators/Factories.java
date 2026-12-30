@@ -49,7 +49,7 @@ public final class Factories {
    */
   public static FilteredAllocatorFactory filteredAllocator(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends Allocator
     > delegateAllocator,
     final ReporterFactory<? super Void, ? super Cell, Boolean> cellPredicate

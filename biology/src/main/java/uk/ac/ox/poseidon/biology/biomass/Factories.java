@@ -63,12 +63,9 @@ public final class Factories {
    * @see BiomassGridFactory
    */
   public static BiomassGridFactory biomassGrid(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
-    final Factory<? super SimulationScope<?>, ? extends Species> species,
-    final Factory<
-      ? super SimulationScope<?>,
-      ? extends Allocator
-    > biomassAllocator
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope, ? extends Species> species,
+    final Factory<? super SimulationScope, ? extends Allocator> biomassAllocator
   ) {
     return new BiomassGridFactory(modelGrid, species, biomassAllocator);
   }
@@ -79,13 +76,13 @@ public final class Factories {
    * @see BiomassGridsFactory
    */
   public static BiomassGridsFactory biomassGrids(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends List<? extends Species>
     > species,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends List<? extends Allocator>
     > biomassAllocators
   ) {
@@ -99,7 +96,7 @@ public final class Factories {
    */
   public static FisheableBiomassGridsFactory fisheableBiomassGrids(
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends List<? extends BiomassGrid>
     > biomassGrids
   ) {
@@ -112,16 +109,13 @@ public final class Factories {
    * @see BiomassDiffuserFactory
    */
   public static BiomassDiffuserFactory biomassDiffuser(
+    final Factory<? super SimulationScope, ? extends BiomassGrid> biomassGrid,
     final Factory<
-      ? super SimulationScope<?>,
-      ? extends BiomassGrid
-    > biomassGrid,
-    final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends BiomassDiffusionRule
     > biomassDiffusionRule
   ) {
@@ -151,16 +145,14 @@ public final class Factories {
    *         same carrying capacity
    * @see CarryingCapacityGridFactory
    */
-  public static CarryingCapacityGridFactory<
-    SimulationScope<?>
-  > uniformCarryingCapacityGrid(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+  public static CarryingCapacityGridFactory<SimulationScope> uniformCarryingCapacityGrid(
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends BathymetricGrid
     > bathymetricGrid,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Quantity<Mass>
     > carryingCapacity
   ) {
@@ -181,16 +173,14 @@ public final class Factories {
    *         {@code totalCarryingCapacity} evenly across active water cells
    * @see CarryingCapacityGridFactory
    */
-  public static CarryingCapacityGridFactory<
-    SimulationScope<?>
-  > totalCarryingCapacityGrid(
-    final Factory<? super SimulationScope<?>, ? extends ModelGrid> modelGrid,
+  public static CarryingCapacityGridFactory<SimulationScope> totalCarryingCapacityGrid(
+    final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends BathymetricGrid
     > bathymetricGrid,
     final Factory<
-      ? super SimulationScope<?>,
+      ? super SimulationScope,
       ? extends Quantity<Mass>
     > totalCarryingCapacity
   ) {
@@ -238,20 +228,17 @@ public final class Factories {
    * @see CommonBiomassGrowerFactory
    */
   public static CommonBiomassGrowerFactory commonBiomassGrower(
+    final Factory<? super SimulationScope, ? extends BiomassGrid> biomassGrid,
     final Factory<
-      ? super SimulationScope<Void>,
-      ? extends BiomassGrid
-    > biomassGrid,
-    final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends BiomassGrowthRule
     > biomassGrowthRule,
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends BiomassRecruitmentAllocator
     > biomassRecruitmentAllocator
   ) {
@@ -269,16 +256,13 @@ public final class Factories {
    * @see IndependentBiomassGrowerFactory
    */
   public static IndependentBiomassGrowerFactory independentBiomassGrower(
+    final Factory<? super SimulationScope, ? extends BiomassGrid> biomassGrid,
     final Factory<
-      ? super SimulationScope<Void>,
-      ? extends BiomassGrid
-    > biomassGrid,
-    final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends CarryingCapacityGrid
     > carryingCapacityGrid,
     final Factory<
-      ? super SimulationScope<Void>,
+      ? super SimulationScope,
       ? extends BiomassGrowthRule
     > biomassGrowthRule
   ) {

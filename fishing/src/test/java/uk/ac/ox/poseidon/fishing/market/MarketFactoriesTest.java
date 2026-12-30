@@ -48,7 +48,7 @@ import uk.ac.ox.poseidon.geography.ports.Ports;
 final class MarketFactoriesTest {
 
   private final Simulation simulation = mock(Simulation.class);
-  private final SimulationScope<Void> scope = SimulationScope.of(simulation);
+  private final SimulationScope scope = SimulationScope.of(simulation);
   private final EventManager eventManager = mock(EventManager.class);
   private final Ports ports = mock(Ports.class);
   private final Port portA = port("A");

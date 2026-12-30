@@ -44,7 +44,7 @@ public class RandomNumberGeneratorFactory
 {
 
   @Override
-  protected MersenneTwisterFast newInstance(final SimulationScope<Void> scope) {
+  protected MersenneTwisterFast newInstance(final SimulationScope scope) {
     return scope.getSimulation().random;
   }
 }

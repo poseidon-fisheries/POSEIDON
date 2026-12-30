@@ -52,7 +52,7 @@ public class RandomBooleanFactory
 
   private final double probability;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 

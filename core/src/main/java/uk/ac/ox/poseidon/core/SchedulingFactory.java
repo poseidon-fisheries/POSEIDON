@@ -36,14 +36,14 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 @NoArgsConstructor
 public abstract class SchedulingFactory<P> extends ComponentFactory<
-  SimulationScope<?>,
+  SimulationScope,
   SchedulingScope,
   P
 > {
 
   @Override
   SchedulingScope buildScope(final Scope scope) {
-    return new SchedulingScope((SimulationScope<?>) scope);
+    return new SchedulingScope((SimulationScope) scope);
   }
 
   @Override

@@ -50,7 +50,7 @@ public class PrefixedIdFactory extends ReporterFactory<Object, Object, String> {
 
   @NonNull
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends IdSequence
   > idSequence;
 

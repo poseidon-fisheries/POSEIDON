@@ -54,10 +54,7 @@ public class CoordinatesPortrayalFactory
   extends SimulationLevelFactory<ObjectGridPortrayal2D>
 {
 
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends ModelGrid
-  > modelGrid;
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
   /** How many decimal places to format each coordinate to. */
   private final int decimalPlaces;
 
@@ -66,9 +63,7 @@ public class CoordinatesPortrayalFactory
    *         cell's coordinate
    */
   @Override
-  protected ObjectGridPortrayal2D newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected ObjectGridPortrayal2D newInstance(final SimulationScope scope) {
     final DecimalFormat decimalFormat = new DecimalFormat();
     decimalFormat.setMaximumFractionDigits(decimalPlaces);
     decimalFormat.setMinimumFractionDigits(decimalPlaces);

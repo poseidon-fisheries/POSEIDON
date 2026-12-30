@@ -53,7 +53,7 @@ public class IndexedDiscardMortalityFactory
 {
 
   private final Factory<
-    ? super SimulationScope<Void>,
+    ? super SimulationScope,
     ? extends Collection<? extends Species>
   > species;
 
@@ -64,9 +64,7 @@ public class IndexedDiscardMortalityFactory
   > rateBySpecies;
 
   @Override
-  protected IndexedDiscardMortality newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected IndexedDiscardMortality newInstance(final SimulationScope scope) {
     return new IndexedDiscardMortality(
       SpeciesIndex.of(resolve(species, scope).get()).mapToDoubleArray(
         contextualised(scope, rateBySpecies)

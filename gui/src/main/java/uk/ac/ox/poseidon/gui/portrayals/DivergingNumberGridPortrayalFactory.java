@@ -61,7 +61,7 @@ public class DivergingNumberGridPortrayalFactory
     final String paletteName,
     final String valueName,
     final boolean immutableField,
-    final Factory<? super SimulationScope<Void>, ? extends DoubleGrid> grid
+    final Factory<? super SimulationScope, ? extends DoubleGrid> grid
   ) {
     super(paletteName, valueName, immutableField, grid);
   }
@@ -71,7 +71,7 @@ public class DivergingNumberGridPortrayalFactory
    *         spanning the grid's actual extremes
    */
   @Override
-  protected ColorMap newColorMap(final SimulationScope<Void> scope) {
+  protected ColorMap newColorMap(final SimulationScope scope) {
     final DoubleGrid grid = resolve(getGrid(), scope).get();
     final DoubleSummaryStatistics stats = grid
       .getModelGrid()

@@ -48,7 +48,7 @@ public class MapLookupFactory<C, T, K, V> extends ReporterFactory<C, T, V> {
 
   private final ReporterFactory<? super C, ? super T, ? extends K> key;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends Map<? super K, ? extends V>
   > map;
 

@@ -54,7 +54,7 @@ public class IsPermittedFactory<
 
   private final ReporterFactory<? super G, ? super Void, ? extends A> action;
   private final Factory<
-    ? super SimulationScope<?>,
+    ? super SimulationScope,
     ? extends Regulations<? super A>
   > regulations;
 

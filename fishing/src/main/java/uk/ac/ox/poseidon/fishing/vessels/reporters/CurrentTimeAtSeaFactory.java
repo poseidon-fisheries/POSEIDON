@@ -52,7 +52,7 @@ public class CurrentTimeAtSeaFactory
   extends ReporterFactory<Vessel, Object, Duration>
 {
 
-  private final Factory<? super SimulationScope<?>, ? extends Clock> clock;
+  private final Factory<? super SimulationScope, ? extends Clock> clock;
 
   @Override
   protected Reporter<Vessel, Object, Duration> newInstance(final Scope scope) {

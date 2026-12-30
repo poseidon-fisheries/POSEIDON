@@ -134,7 +134,7 @@ public final class Factories {
       ? super Void,
       LocalDateTime
     > referenceDateTime,
-    final Factory<? super SimulationScope<?>, ? extends LocalTime>... times
+    final Factory<? super SimulationScope, ? extends LocalTime>... times
   ) {
     return new NextOccurrenceAfterFactory<>(
       referenceDateTime,

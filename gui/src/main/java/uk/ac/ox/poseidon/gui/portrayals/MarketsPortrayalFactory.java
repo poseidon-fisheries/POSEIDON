@@ -50,20 +50,12 @@ public final class MarketsPortrayalFactory
   extends SimulationLevelFactory<ContinuousPortrayal2D>
 {
 
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends Markets
-  > markets;
+  private final Factory<? super SimulationScope, ? extends Markets> markets;
 
-  private final Factory<
-    ? super SimulationScope<Void>,
-    ? extends ModelGrid
-  > modelGrid;
+  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
 
   @Override
-  protected ContinuousPortrayal2D newInstance(
-    final SimulationScope<Void> scope
-  ) {
+  protected ContinuousPortrayal2D newInstance(final SimulationScope scope) {
     final ModelGrid modelGrid = resolve(this.modelGrid, scope).get();
     final Continuous2D field = new Continuous2D(
       1,
