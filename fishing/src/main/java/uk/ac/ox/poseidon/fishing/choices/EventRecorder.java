@@ -33,6 +33,9 @@ import uk.ac.ox.poseidon.core.events.HasDateTime;
  * Records an event's observation under its extracted key, in the memory's
  * partition for the event, with its rule and the event's own time. An absent
  * key skips the event without extracting an observation or selecting memory.
+ * The key and the observation are worked out for the agent the recorder belongs
+ * to, so an event shared by another vessel is recorded as its recipient sees
+ * it; the event itself says which vessel it came from.
  * Registration is the caller's responsibility and decides whose events it
  * hears; constructing a recorder does not register it.
  * @param <E> the event type

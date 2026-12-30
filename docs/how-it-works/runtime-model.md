@@ -231,21 +231,21 @@ the whereabouts; the last fails unless docked.
 A vessel is present when its home-port code names one of the model's ports and
 its behaviour component has a factory for its attributes (asked without building
 it), and absent otherwise: modelled elsewhere, if at all. So a scenario states
-which attribute values it covers once, in its behaviour's listing, with "no
-component" for the rest. A vessel is created absent, and placed docked at its
-home port, silently, if it is present. Becoming absent and becoming present
-follow from the statements: a vessel whose code matches no port, whose home port
-is cleared, or whose behaviour no longer resolves becomes absent; one that
-resolves again becomes present, docked at its home port. A move between modelled
-home ports leaves the vessel where it is and announces nothing: whether and when
-it travels to its new home port is up to the scenario's behaviour. The vessel
-compares its whereabouts before and after its whole queue, announces at most one
-net change after component selection, and checks the at-sea error on the net
-result. Both events carry the vessel, the date and the port, go on the vessel's
-own event manager (which forwards to the fleet's), and are distinct from docking
-events, so trip and effort listeners never read them as departures or arrivals.
-The date is the step's, which `StepScheduler` passes to the vessel; the vessel
-holds no clock.
+which attribute values it covers once, in its behaviour's listing, and leaves
+out the rest. A vessel is created absent, and placed docked at its home port,
+silently, if it is present. Becoming absent and becoming present follow from the
+statements: a vessel whose code matches no port, whose home port is cleared, or
+whose behaviour no longer resolves becomes absent; one that resolves again
+becomes present, docked at its home port. A move between modelled home ports
+leaves the vessel where it is and announces nothing: whether and when it travels
+to its new home port is up to the scenario's behaviour. The vessel compares its
+whereabouts before and after its whole queue, announces at most one net change
+after component selection, and checks the at-sea error on the net result. Both
+events carry the vessel, the date and the port, go on the vessel's own event
+manager (which forwards to the fleet's), and are distinct from docking events,
+so trip and effort listeners never read them as departures or arrivals. The date
+is the step's, which `StepScheduler` passes to the vessel; the vessel holds no
+clock.
 
 A stay at port starts when the vessel docks, at the docking's date, when it
 becomes present, at the step's date, or, for a vessel placed docked at creation,

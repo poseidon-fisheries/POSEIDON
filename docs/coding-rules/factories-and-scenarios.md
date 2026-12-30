@@ -1,10 +1,10 @@
 # Factories and scenarios
 
 This document holds the rules for writing factories and scenarios, reading
-mutable state and input tables, model time precision, sharing data across
-simulations, and determinism. How the framework runs factories and scenarios
-(component ownership, levels and scopes, vessel components, vessel creation and
-statements, registration, services, scheduling) is in
+mutable state and input tables, tasks and events, model time precision, sharing
+data across simulations, and determinism. How the framework runs factories and
+scenarios (component ownership, levels and scopes, vessel components, vessel
+creation and statements, registration, services, scheduling) is in
 `../how-it-works/runtime-model.md`.
 
 The model is built around a declarative configuration → runtime object pattern:
@@ -129,7 +129,9 @@ The model is built around a declarative configuration → runtime object pattern
   queries that only some models need (a chosen destination, the current fishing
   trip, whether a fishing trip started today) live in components of their own,
   or in other objects built for the models that need them, never as fields or
-  methods of the vessel.
+  methods of the vessel. Nor does anything keep a vessel's history: a model that
+  needs a past fact has a component that listens for it and keeps that alone, as
+  `LastFishingTripStart` does.
 - A factory that draws random numbers, publishes events or needs the run's id
   takes the simulation service's factory (`rng()`, `eventPublisher()`,
   `runId()`) as an input, which its helper passes, so scenario code never names
@@ -415,6 +417,28 @@ component is built, or corrected later in the object's life
 (`Vessel.getHomePort()` is empty until a later `HomePortUpdate` sets it), would
 otherwise be cached too early, and the bug surfaces far from where the value was
 captured. Failing loudly and early is no reason to resolve early.
+
+## Tasks and events
+
+A vessel keeps the same task objects until it exits, even while it follows
+another behaviour. A task's fields therefore hold only the state of its current
+run: set them in `start()`, or clear them when the run ends. A count or a date
+that must last longer goes in a component of its own, which the task takes as an
+input.
+
+A task broadcasts on its vessel's event manager and adds no listener to it.
+Nothing would remove the listener while the vessel lasts, and each run of the
+task would add another. What listens to a vessel's events is a component, which
+its `AgentLevelFactory` registers with `addListener`. A trip's own event manager
+does take listeners during the trip, since they end with it.
+
+An event reports what has happened, as values that are final when it is
+broadcast, and is immutable: it copies any collection it is given. It may refer
+to something that goes on changing, such as the vessel or the market, but a
+reader that needs the state of one at that moment gets it as a value of the
+event, like the vessel's attributes in a `Sale`. What is still under way stays
+out of it: `TripEndEvent` gives the trip's destinations and profit, not the
+`Trip`.
 
 ## Reading input tables
 

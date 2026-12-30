@@ -28,9 +28,10 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
  * Broadcast when a {@link Vessel} that was absent enters the simulated area,
- * docking at its home port, which became a modelled port. It goes on the
- * vessel's own event manager, which forwards it to its fleet's. It is not a
- * {@link DockingEvent} or an {@link UndockingEvent}, so trip and effort
+ * docking at its home port: after a change of its home port or its attributes,
+ * it has a modelled home port and its behaviour covers its attributes. It goes
+ * on the vessel's own event manager, which forwards it to its fleet's. It is
+ * not a {@link DockingEvent} or an {@link UndockingEvent}, so trip and effort
  * listeners never read it as an arrival or a departure.
  */
 @Value

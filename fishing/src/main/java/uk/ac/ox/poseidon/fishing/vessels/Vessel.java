@@ -85,11 +85,10 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
  * behaviour cycle or inside the call that made the statement. A vessel doesn't
  * exit at sea, and a change takes effect in port. A statement queued on a
  * vessel with no step pending schedules one at once. Once the queue is applied,
- * every varying component follows the vessel's new attributes, whether the
- * vessel is present or absent. The first selection of a factory builds its
- * component.
- * Subsequent selections reuse it. An exit ends the queue and releases the
- * vessel's components before it leaves the fleet. Its current
+ * every {@link ComponentSelector} follows the vessel's new attributes, whether
+ * the vessel is present or absent. The first selection of a factory builds its
+ * component. Subsequent selections reuse it. An exit ends the queue and
+ * releases the vessel's components before it leaves the fleet. Its current
  * state (whereabouts, trips) is changed by the behaviour itself, at once.
  * <p>
  * A vessel's {@link Whereabouts} are exactly one of absent, docked at a port or

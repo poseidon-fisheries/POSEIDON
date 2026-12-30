@@ -28,10 +28,11 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
  * Broadcast when a {@link Vessel} that was docked at a port leaves the
- * simulated area: its home port stopped being a modelled port, or it exits. It
- * goes on the vessel's own event manager, which forwards it to its fleet's. It
- * is not a {@link DockingEvent} or an {@link UndockingEvent}, so trip and
- * effort listeners never read it as an arrival or a departure.
+ * simulated area: it no longer has a modelled home port, its behaviour no
+ * longer covers its attributes, or it exits. It goes on the vessel's own event
+ * manager, which forwards it to its fleet's. It is not a {@link DockingEvent}
+ * or an {@link UndockingEvent}, so trip and effort listeners never read it as
+ * an arrival or a departure.
  */
 @Value
 public class BecameAbsentEvent implements HasVessel {
