@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.examples;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static uk.ac.ox.poseidon.examples.FactoryChildrenTest.factoryClasses;
+import static uk.ac.ox.poseidon.core.testing.PackageClasses.factoryClasses;
 
 import java.io.IOException;
 import java.lang.reflect.Field;

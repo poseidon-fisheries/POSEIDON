@@ -155,8 +155,7 @@ The model is built around a declarative configuration → runtime object pattern
   checked-in file, by hand or by script, even when the result would be
   identical.
 - **When building a `Scenario`, use the static helper methods of each package's
-  `Factories` class, not `new SomeFactory(...)` or a factory's constructor
-  directly.**
+  `Factories` class, never a factory's builder.**
 - **In scenario-building code, write a factory inline where it is used, and give
   it a local variable only when:**
   - **it is used more than once.** This is about identity, not tidiness:
@@ -181,15 +180,19 @@ class for programmatic construction.
 ## Factory class shape
 
 `*Factory` classes are immutable: their fields are final and they have no
-setters. Each has one constructor and a Lombok builder:
+setters. Each has a Lombok builder and at most one constructor apart from the
+builder's.
 
-- an all-args constructor, used by the package's static `Factories` helper
-  method;
+- A package-private constructor that takes all the fields, called by a helper in
+  the factory's own `Factories` class. A helper that only composes other helpers
+  can live in another package. The portrayal factories in `gui` have public
+  constructors for now because they have no helpers.
 - `@SuperBuilder(toBuilder = true)`: `ScenarioLoader` builds factories through
   it, and `toBuilder()` makes a changed copy.
 
-Don't add other constructors to a factory class, except the hand-written builder
-constructor some factories need.
+Don't add a public static method that builds the factory either. A helper that
+takes something else, such as a string to parse, converts it and calls the
+constructor.
 
 Validate in the constructor, including that hand-written builder constructor:
 the builder calls it, so construction and YAML loading reject the same inputs.

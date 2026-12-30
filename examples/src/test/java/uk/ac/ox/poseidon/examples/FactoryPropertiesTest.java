@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.examples;
 
 import static java.beans.Introspector.getBeanInfo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.testing.PackageClasses.factoryClasses;
 
 import java.beans.IntrospectionException;
 import java.beans.PropertyDescriptor;
@@ -55,9 +56,7 @@ class FactoryPropertiesTest {
   @Test
   void everyBuilderPropertyOfAFactoryIsASourceOrALiteral() throws IOException {
     final List<String> offenders = new ArrayList<>();
-    for (final Class<?> factoryClass : FactoryChildrenTest.factoryClasses(
-      "uk.ac.ox.poseidon"
-    )) {
+    for (final Class<?> factoryClass : factoryClasses("uk.ac.ox.poseidon")) {
       offenders.addAll(offendingProperties(factoryClass));
     }
     assertThat(offenders).isEmpty();
