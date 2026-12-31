@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.fishing.market;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
@@ -47,6 +48,7 @@ import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.io.ScenarioLoader;
 
 class InitialPricesFactoryTest {
 
@@ -96,6 +98,18 @@ class InitialPricesFactoryTest {
     assertThat(applied).hasSize(2);
     assertThat(amount(m1)).isEqualTo(3.0);
     assertThat(amount(m2)).isEqualTo(3.0);
+  }
+
+  @Test
+  void rejectsAMissingClockWhenLoadingTheScenario() {
+    final String yaml = """
+    components:
+      initialPrices: !!uk.ac.ox.poseidon.fishing.market.InitialPricesFactory {}
+    """;
+
+    assertThatThrownBy(() ->
+      new ScenarioLoader().load(yaml)
+    ).hasRootCauseMessage("clock is marked non-null but is null");
   }
 
   private static PriceEntry entry(final double amount) {

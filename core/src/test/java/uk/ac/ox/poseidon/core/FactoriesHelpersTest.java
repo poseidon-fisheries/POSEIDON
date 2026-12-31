@@ -46,7 +46,6 @@ final class FactoriesHelpersTest {
 
   /** Names of helpers that are still open, or whose factories' names are. */
   private static final Set<String> UNSETTLED_HELPER_NAMES = Set.of(
-    "rng",
     "exponentiallyDistributedDuration"
   );
 

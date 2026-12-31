@@ -23,19 +23,21 @@
 package uk.ac.ox.poseidon.fishing.tasks.fishing;
 
 import static lombok.AccessLevel.PACKAGE;
-import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.catches.disposition.CatchSorting;
 import uk.ac.ox.poseidon.fishing.catches.disposition.DiscardMortality;
 import uk.ac.ox.poseidon.fishing.tasks.TaskFactory;
@@ -81,6 +83,11 @@ public class FishingFactory extends TaskFactory<Fishing> {
     ? extends DiscardMortality
   > discardMortality;
 
+  private final @NonNull Factory<
+    ? super SimulationScope,
+    ? extends Clock
+  > clock;
+
   @Override
   protected Fishing newInstance(final AgentScope<Vessel> scope) {
     return new Fishing(
@@ -90,7 +97,7 @@ public class FishingFactory extends TaskFactory<Fishing> {
       resolve(fisheable, scope).get(),
       resolve(catchSorting, scope).get(),
       resolve(discardMortality, scope).get(),
-      resolve(clock(), scope).get()
+      resolve(clock, scope).get()
     );
   }
 }

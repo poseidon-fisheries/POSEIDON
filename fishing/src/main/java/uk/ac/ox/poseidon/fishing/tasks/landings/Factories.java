@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.landings;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import java.time.Duration;
@@ -55,7 +56,7 @@ public final class Factories {
     final ReporterFactory<? super Vessel, ? super Void, Duration> duration,
     final Factory<? super AgentScope<Vessel>, ? extends Markets> markets
   ) {
-    return new LandCatchesFactory(hold, duration, markets);
+    return new LandCatchesFactory(hold, duration, markets, clock());
   }
 
   /**

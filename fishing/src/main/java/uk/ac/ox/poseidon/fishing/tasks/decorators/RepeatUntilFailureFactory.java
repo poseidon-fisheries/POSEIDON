@@ -22,17 +22,19 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
-import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.badlogic.gdx.ai.btree.Task;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 
 /**
@@ -47,17 +49,27 @@ public class RepeatUntilFailureFactory
   extends DecoratorTaskFactory<RepeatUntilFailure<Vessel>>
 {
 
-  /** @param child factory for the child task to repeat */
+  private final @NonNull Factory<
+    ? super SimulationScope,
+    ? extends Clock
+  > clock;
+
+  /**
+   * @param child factory for the child task to repeat
+   * @param clock the simulation clock's factory
+   */
   RepeatUntilFailureFactory(
-    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
+    final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child,
+    @NonNull final Factory<? super SimulationScope, ? extends Clock> clock
   ) {
     super(child);
+    this.clock = clock;
   }
 
   @Override
   protected RepeatUntilFailure<Vessel> newTask(final AgentScope<Vessel> scope) {
     return new RepeatUntilFailure<>(
-      resolve(clock(), scope).get(),
+      resolve(clock, scope).get(),
       scope.getAgentLabel()
     );
   }

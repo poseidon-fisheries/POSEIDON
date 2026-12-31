@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.social;
 
-import static uk.ac.ox.poseidon.core.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.randomNumberGenerator;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import com.google.common.collect.ImmutableList;
@@ -88,7 +88,7 @@ public final class Factories {
       network,
       targetNumberOfFriends,
       friendshipCondition,
-      rng()
+      randomNumberGenerator()
     );
   }
 
@@ -141,7 +141,7 @@ public final class Factories {
       network,
       ImmutableList.copyOf(groupingKeys),
       maximumCliqueSize,
-      rng()
+      randomNumberGenerator()
     );
   }
 

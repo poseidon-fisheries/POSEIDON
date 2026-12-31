@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.fishing;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
+
 import uk.ac.ox.poseidon.biology.Fisheable;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
@@ -100,7 +102,8 @@ public final class Factories {
       fuelTank,
       fisheable,
       catchSorting,
-      discardMortality
+      discardMortality,
+      clock()
     );
   }
 }

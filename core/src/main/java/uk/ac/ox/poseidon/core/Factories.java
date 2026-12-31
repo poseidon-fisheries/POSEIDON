@@ -62,7 +62,7 @@ public final class Factories {
    *         {@link MersenneTwisterFast} random number generator
    * @see MersenneTwisterFast
    */
-  public static RandomNumberGeneratorFactory rng() {
+  public static RandomNumberGeneratorFactory randomNumberGenerator() {
     return new RandomNumberGeneratorFactory();
   }
 

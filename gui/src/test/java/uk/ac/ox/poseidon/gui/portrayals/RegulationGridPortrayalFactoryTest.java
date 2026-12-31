@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.gui.portrayals;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.Factories.condition;
 import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
@@ -155,26 +156,21 @@ class RegulationGridPortrayalFactoryTest {
     final Regulations<ExtendedFishingAction> regulations
   ) {
     final var portrayal = resolve(
-      RegulationGridPortrayalFactory.builder()
-        .legalityCriterion(
-          fishingAtCellIsPermitted(gear, globally(regulations), now())
-        )
-        .fleet(globally(fleet))
-        .vesselFilter(
-          condition(stringAttribute("main_fishing_gear"), equal("PS"))
-        )
-        .bathymetric(
-          globally(
-            new DefaultBathymetricGrid(modelGrid, new double[][] {
-              { -1 },
-              { -1 },
-              { -1 }
-            })
-          )
-        )
-        .displayWidth(30)
-        .displayHeight(10)
-        .build(),
+      new RegulationGridPortrayalFactory(
+        fishingAtCellIsPermitted(gear, globally(regulations), now()),
+        globally(fleet),
+        condition(stringAttribute("main_fishing_gear"), equal("PS")),
+        globally(
+          new DefaultBathymetricGrid(modelGrid, new double[][] {
+            { -1 },
+            { -1 },
+            { -1 }
+          })
+        ),
+        30,
+        10,
+        clock()
+      ),
       scope
     ).get();
     final var image = new BufferedImage(30, 10, BufferedImage.TYPE_INT_ARGB);

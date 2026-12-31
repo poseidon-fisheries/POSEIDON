@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.market;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static lombok.AccessLevel.PACKAGE;
-import static uk.ac.ox.poseidon.core.Factories.startingDateTime;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.google.common.collect.ImmutableList;
@@ -33,9 +32,11 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -64,13 +65,18 @@ public class InitialPricesFactory
     Factory<? super SimulationScope, ? extends List<MarketPrice>>
   > marketPrices;
 
+  private final @NonNull Factory<
+    ? super SimulationScope,
+    ? extends Clock
+  > clock;
+
   @Override
   protected List<MarketPrice> newInstance(final SimulationScope scope) {
     final List<MarketPrice> resolved = marketPrices
       .stream()
       .flatMap(factory -> resolve(factory, scope).get().stream())
       .collect(toImmutableList());
-    final LocalDateTime dateTime = resolve(startingDateTime(), scope).get();
+    final LocalDateTime dateTime = resolve(clock, scope).get().now();
     resolved.forEach(marketPrice -> marketPrice.apply(dateTime));
     return resolved;
   }

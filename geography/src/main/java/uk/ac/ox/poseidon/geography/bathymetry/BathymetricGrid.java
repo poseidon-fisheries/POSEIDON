@@ -31,6 +31,8 @@ import uk.ac.ox.poseidon.geography.grids.DoubleGrid;
  * depth), non-negative for land. Built via
  * {@link uk.ac.ox.poseidon.geography.bathymetry.Factories}; implemented by
  * {@link DefaultBathymetricGrid}.
+ * It is nobody's: a description of the seabed and the coast that a run
+ * leaves alone, whether it is read from data or drawn at random.
  */
 public interface BathymetricGrid extends DoubleGrid {
   /**

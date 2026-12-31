@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.geography.bathymetry;
 
-import static uk.ac.ox.poseidon.core.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.randomNumberGenerator;
 
 import com.google.common.collect.ImmutableList;
 import java.nio.file.Path;
@@ -126,11 +126,11 @@ public final class Factories {
    * @param probabilityOfFlippingLandToWater the per-cell, per-pass probability
    *                                         a land cell adjacent to water flips
    *                                         to water
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         synthetic {@link DefaultBathymetricGrid}
    * @see RoughCoastalBathymetricGridFactory
    */
-  public static RoughCoastalBathymetricGridFactory roughCoastalBathymetricGrid(
+  public static RoughCoastalBathymetricGridFactory<SimulationScope> roughCoastalBathymetricGrid(
     final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final int coastalRoughness,
     final int smoothingIterations,
@@ -140,7 +140,7 @@ public final class Factories {
     final double maximumElevation,
     final double probabilityOfFlippingLandToWater
   ) {
-    return new RoughCoastalBathymetricGridFactory(
+    return new RoughCoastalBathymetricGridFactory<>(
       modelGrid,
       coastalRoughness,
       smoothingIterations,
@@ -149,7 +149,7 @@ public final class Factories {
       minimumElevation,
       maximumElevation,
       probabilityOfFlippingLandToWater,
-      rng()
+      randomNumberGenerator()
     );
   }
 

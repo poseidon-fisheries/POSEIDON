@@ -36,15 +36,14 @@ import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import sim.field.grid.DoubleGrid2D;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.Scope;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A {@link SimulationLevelFactory} for a synthetic
- * {@link DefaultBathymetricGrid}, generated (using the simulation's own random
- * stream, so it varies run to run but not on repeated calls within a run)
+ * A {@link DerivedLevelFactory} for a synthetic
+ * {@link DefaultBathymetricGrid}, generated from the supplied random stream
  * rather than read from real data: a randomly-elevated ocean/land split along
  * the grid's x axis (land confined to a strip of at most
  * {@code maximumLandWidth} columns), then roughened by randomly flipping land
@@ -61,12 +60,13 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class RoughCoastalBathymetricGridFactory
-  extends SimulationLevelFactory<BathymetricGrid>
-{
+public class RoughCoastalBathymetricGridFactory<S extends Scope> extends DerivedLevelFactory<
+  S,
+  BathymetricGrid
+> {
 
   @NonNull
-  private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
+  private final Factory<? super S, ? extends ModelGrid> modelGrid;
 
   private final int coastalRoughness;
   private final int smoothingIterations;
@@ -75,17 +75,14 @@ public class RoughCoastalBathymetricGridFactory
   private final double minimumElevation;
   private final double maximumElevation;
   private final double probabilityOfFlippingLandToWater;
-  private final Factory<
-    ? super SimulationScope,
-    ? extends MersenneTwisterFast
-  > rng;
+  private final Factory<? super S, ? extends MersenneTwisterFast> rng;
 
   /**
    * @throws IllegalStateException if {@code minimumElevation >= 0} or
    *                               {@code maximumElevation <= 0}
    */
   @Override
-  protected BathymetricGrid newInstance(final SimulationScope scope) {
+  protected BathymetricGrid newInstance(final S scope) {
     checkState(minimumElevation < 0);
     checkState(maximumElevation > 0);
 

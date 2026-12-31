@@ -23,14 +23,15 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import static lombok.AccessLevel.PACKAGE;
-import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
 import uk.ac.ox.poseidon.core.SimulationScope;
@@ -52,10 +53,15 @@ public class VesselPositionsFactory
 
   private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
 
+  private final @NonNull Factory<
+    ? super SimulationScope,
+    ? extends Clock
+  > clock;
+
   @Override
   protected Positions<Vessel> newInstance(final SimulationScope scope) {
     return new Positions<>(
-      resolve(clock(), scope).get(),
+      resolve(clock, scope).get(),
       resolve(modelGrid, scope).get()
     );
   }

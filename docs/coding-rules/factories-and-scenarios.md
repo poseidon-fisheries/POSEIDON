@@ -121,15 +121,18 @@ The model is built around a declarative configuration → runtime object pattern
   methods of the vessel. Nor does anything keep a vessel's history: a model that
   needs a past fact has a component that listens for it and keeps that alone, as
   `LastFishingTripStart` does.
-- A factory that draws random numbers, publishes events or needs the run's id
-  takes the simulation service's factory (`rng()`, `eventPublisher()`,
-  `runId()`) as an input, which its helper passes, so scenario code never names
-  it. A service with only one meaningful value is not a parameter: a factory
-  that needs the present builds the simulation's `Clock` itself, through
-  `clock()`, and its product asks `clock.now()` whenever it acts. A reporter's
-  factory takes the clock as an input instead, which its helper passes, because
-  its level comes from its inputs. Scenario code composes the present as a
-  reporter with `now()`.
+- **A factory takes each simulation service it uses as an input**: the random
+  number generator, the clock, the starting date-time, the event publisher or
+  the run's id. Its helper passes the service's factory
+  (`randomNumberGenerator()`, `clock()`, `startingDateTime()`,
+  `eventPublisher()`, `runId()`), so scenario code never names it. The portrayal
+  factories in `gui` have no helpers, so the GUI class passes the service. A
+  product that needs the present holds the `Clock` and asks `clock.now()`
+  whenever it acts. Scenario code composes the present as a reporter with
+  `now()`. Two kinds of factory take no such input: a scheduling factory reads
+  the date and the start off the schedule its scope offers, and
+  `SteppableRandomSequenceFactory` takes no generator, because MASON's
+  `RandomSequence` draws from the simulation's own.
 - What runs when is said in the scenario, by wrapping a steppable in one of
   core's scheduling wrappers (`scheduledOnce`, `scheduledRepeating`,
   `scheduledByDateTime` and the rest); see "Scheduling" in

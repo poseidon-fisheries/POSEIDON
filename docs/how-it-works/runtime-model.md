@@ -299,22 +299,20 @@ ties of a vessel that exits.
 
 ## Simulation services
 
-The simulation's services are its random number generator (`rng()`), its clock
-(`clock()`, `startingDateTime()`), its event publisher (`eventPublisher()`, the
-simulation's event manager as something to broadcast on only) and the run's id
-(`runId()`). Factories take `rng()`, `eventPublisher()` and `runId()` as inputs
-(and `startingDateTime()` where needed, though a non-reporter factory may
-resolve it directly); `clock()` is taken as an input only by reporter factories
-(so their derived level reflects it) and resolved directly with
-`resolve(clock(), scope).get()` by other factories. A scope does not offer the
-simulation to a build: `SimulationScope`'s accessor is package-private, and the
-only readers, all in `core`, are the services' own factories, the routing to the
-owner's `Components` (`SimulationScope.getFactoryComponents`), the scope's
-registration of a final process, `SimulationLevelFactory`'s registration of a
-listener, `AgentLevelFactory`'s registration of an agent's listener on the
-simulation's event manager, and the `SchedulingScope`. A service is
-simulation-level, so a derived factory that takes one is at least
-simulation-level.
+The simulation's services are its random number generator
+(`randomNumberGenerator()`), its clock (`clock()`, `startingDateTime()`), its
+event publisher (`eventPublisher()`, the simulation's event manager as something
+to broadcast on only) and the run's id (`runId()`). A factory takes each service
+it uses as an input, which its helper passes;
+`../coding-rules/factories-and-scenarios.md` gives the rule and its exceptions.
+A scope does not offer the simulation to a build: `SimulationScope`'s accessor
+is package-private, and the only readers, all in `core`, are the services' own
+factories, the routing to the owner's `Components`
+(`SimulationScope.getFactoryComponents`), the scope's registration of a final
+process, `SimulationLevelFactory`'s registration of a listener,
+`AgentLevelFactory`'s registration of an agent's listener on the simulation's
+event manager, and the `SchedulingScope`. A service is simulation-level, so a
+derived factory that takes one is at least simulation-level.
 
 ## Scheduling
 

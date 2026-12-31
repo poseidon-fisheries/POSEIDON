@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.vessels;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Factories.eventPublisher;
 import static uk.ac.ox.poseidon.core.Factories.startingDateTime;
 
@@ -64,7 +65,7 @@ public final class Factories {
   public static VesselPositionsFactory vesselPositions(
     final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid
   ) {
-    return new VesselPositionsFactory(modelGrid);
+    return new VesselPositionsFactory(modelGrid, clock());
   }
 
   /**
@@ -103,7 +104,8 @@ public final class Factories {
     return new VesselSpecificationFactory(
       fleet,
       behaviour,
-      ImmutableList.copyOf(additionalComponents)
+      ImmutableList.copyOf(additionalComponents),
+      clock()
     );
   }
 
@@ -294,6 +296,7 @@ public final class Factories {
     >... otherTasks
   ) {
     return MakeTripFactory.builder()
+      .clock(clock())
       .initialDestinationSupplier(initialDestinationSupplier)
       .tripCosts(tripCosts)
       .children(Lists.asList(firstTask, otherTasks))
@@ -399,6 +402,7 @@ public final class Factories {
     >... otherTasks
   ) {
     return MakeFishingTripFactory.builder()
+      .clock(clock())
       .initialDestinationSupplier(initialDestinationSupplier)
       .tripCosts(tripCosts)
       .children(Lists.asList(firstTask, otherTasks))

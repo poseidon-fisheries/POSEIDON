@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.fishing.vessels;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
-import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.functions.VoidInputFunctions.toSupplier;
 
@@ -33,12 +32,16 @@ import com.google.common.collect.ImmutableList;
 import java.util.function.Function;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import org.joda.money.Money;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Clock;
+import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.ReporterFactory;
+import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.tasks.branches.BranchTaskFactory;
 import uk.ac.ox.poseidon.geography.Destination;
 
@@ -67,6 +70,11 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends BranchTas
     ? extends ReporterFactory<? super Vessel, ? super T, ? extends Money>
   > tripCosts;
 
+  private final @NonNull Factory<
+    ? super SimulationScope,
+    ? extends Clock
+  > clock;
+
   @Override
   protected TripBlock<T> newTask(
     final AgentScope<Vessel> scope,
@@ -74,7 +82,7 @@ public abstract class AbstractTripBlockFactory<T extends Trip> extends BranchTas
   ) {
     return new TripBlock<>(
       toSupplier(contextualised(scope, initialDestinationSupplier)),
-      resolve(clock(), scope).get(),
+      resolve(clock, scope).get(),
       tripConstructor(),
       tripCosts
         .stream()

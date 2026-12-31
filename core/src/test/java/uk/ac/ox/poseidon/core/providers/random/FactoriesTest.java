@@ -23,7 +23,7 @@
 package uk.ac.ox.poseidon.core.providers.random;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static uk.ac.ox.poseidon.core.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.randomNumberGenerator;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.providers.random.Factories.randomDouble;
@@ -49,7 +49,9 @@ class FactoriesTest {
 
   @Test
   void providesTheSimulationsOwnRandomNumberGenerator() {
-    assertThat(resolve(rng(), scope).get()).isSameAs(simulation.random);
+    assertThat(resolve(randomNumberGenerator(), scope).get()).isSameAs(
+      simulation.random
+    );
   }
 
   @Test

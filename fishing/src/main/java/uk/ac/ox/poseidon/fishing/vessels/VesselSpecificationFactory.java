@@ -24,7 +24,6 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static lombok.AccessLevel.PACKAGE;
-import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 
 import com.badlogic.gdx.ai.btree.Task;
@@ -32,10 +31,12 @@ import com.google.common.collect.ImmutableList;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.Singular;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 import uk.ac.ox.poseidon.core.AgentScope;
+import uk.ac.ox.poseidon.core.Clock;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.SimulationLevelFactory;
@@ -65,12 +66,17 @@ public class VesselSpecificationFactory
     ComponentSource<? super AgentScope<Vessel>, ?>
   > additionalComponents;
 
+  private final @NonNull Factory<
+    ? super SimulationScope,
+    ? extends Clock
+  > clock;
+
   @Override
   protected VesselSpecification newInstance(final SimulationScope scope) {
     return new VesselSpecification(
       scope,
       resolve(fleet, scope).get(),
-      resolve(clock(), scope).get(),
+      resolve(clock, scope).get(),
       checkNotNull(behaviour),
       additionalComponents
     );

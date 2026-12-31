@@ -118,7 +118,7 @@ holds: `Positions` (`vesselPositions`) for where each vessel is.
 Name a field after its full domain type in lower camel case (`OptionValues` →
 `optionValues`, `CatchCategoriser` → `catchCategoriser`), with a role qualifier
 when two fields of a class have the same type. A random number generator is
-`rng` everywhere: fields, parameters, local variables and factory helpers.
+`rng` in fields, parameters and local variables.
 
 ## Reporter and function names
 

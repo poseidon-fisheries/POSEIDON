@@ -23,7 +23,6 @@
 package uk.ac.ox.poseidon.gui.portrayals;
 
 import static java.time.temporal.ChronoField.*;
-import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.gui.portrayals.RegulationGridPortrayalFactory.UpdateFrequency.EVERY_DAY;
 
@@ -89,6 +88,10 @@ public class RegulationGridPortrayalFactory
   > bathymetric;
   private final int displayWidth;
   private final int displayHeight;
+  private final @NonNull Factory<
+    ? super SimulationScope,
+    ? extends Clock
+  > clock;
 
   /**
    * @return a portrayal overlaying a checkered texture on cells currently
@@ -98,7 +101,7 @@ public class RegulationGridPortrayalFactory
   protected ObjectGridPortrayal2D newInstance(final SimulationScope scope) {
     return new Portrayal(
       resolve(legalityCriterion, scope).get(),
-      resolve(clock(), scope).get(),
+      resolve(clock, scope).get(),
       resolve(fleet, scope).get(),
       resolve(vesselFilter, scope).get(),
       resolve(bathymetric, scope).get(),

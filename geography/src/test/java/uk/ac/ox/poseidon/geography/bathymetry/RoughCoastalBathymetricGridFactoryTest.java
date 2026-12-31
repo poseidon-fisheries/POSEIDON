@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.core.Factories.randomNumberGenerator;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 
@@ -51,6 +52,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
 
   @BeforeEach
   void setUp() {
+    simulation.random = rng;
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(rng.nextDouble()).thenReturn(0.5);
     when(rng.nextBoolean(0.25)).thenReturn(true);
@@ -277,10 +279,10 @@ final class RoughCoastalBathymetricGridFactoryTest {
     assertThat(bathymetricGrid.getElevation(new Cell(3, 0))).isEqualTo(2);
   }
 
-  private RoughCoastalBathymetricGridFactory factory(
+  private RoughCoastalBathymetricGridFactory<SimulationScope> factory(
     final ModelGrid modelGrid
   ) {
-    return new RoughCoastalBathymetricGridFactory(
+    return new RoughCoastalBathymetricGridFactory<>(
       globally(modelGrid),
       0,
       0,
@@ -289,7 +291,7 @@ final class RoughCoastalBathymetricGridFactoryTest {
       -8,
       4,
       0.25,
-      globally(rng)
+      randomNumberGenerator()
     );
   }
 

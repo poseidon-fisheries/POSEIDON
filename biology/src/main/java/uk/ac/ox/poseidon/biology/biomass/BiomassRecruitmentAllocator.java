@@ -26,6 +26,8 @@ package uk.ac.ox.poseidon.biology.biomass;
  * Spreads a newly-recruited total biomass across a grid's habitable cells. Used
  * by {@link CommonBiomassGrower}, whose growth rule works on grid-wide totals
  * and so needs a separate step to turn that total back into per-cell biomass.
+ * It is nobody's: a rule for sharing recruits out among the cells, whether
+ * or not it draws at random.
  */
 public interface BiomassRecruitmentAllocator {
   /**

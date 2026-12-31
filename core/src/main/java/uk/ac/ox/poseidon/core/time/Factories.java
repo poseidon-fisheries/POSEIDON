@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.core.time;
 
-import static uk.ac.ox.poseidon.core.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.randomNumberGenerator;
 import static uk.ac.ox.poseidon.core.Factories.startingDateTime;
 import static uk.ac.ox.poseidon.core.utils.Preconditions.checkWholeSeconds;
 
@@ -247,7 +247,7 @@ public final class Factories {
   ) {
     return new ExponentiallyDistributedDurationSupplierFactory(
       meanDuration,
-      rng()
+      randomNumberGenerator()
     );
   }
 }

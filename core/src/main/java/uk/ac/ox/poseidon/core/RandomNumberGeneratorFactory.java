@@ -33,7 +33,7 @@ import lombok.experimental.SuperBuilder;
 /**
  * A {@link SimulationLevelFactory} for the simulation's
  * {@link MersenneTwisterFast} random number generator,
- * built via {@link Factories#rng()}.
+ * built via {@link Factories#randomNumberGenerator()}.
  */
 @ToString
 @NoArgsConstructor(access = PACKAGE)

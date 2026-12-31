@@ -22,6 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.market;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
 import static uk.ac.ox.poseidon.core.Factories.eventPublisher;
 import static uk.ac.ox.poseidon.core.utils.Factories.listOf;
 
@@ -110,7 +111,10 @@ public final class Factories {
       ? extends List<MarketPrice>
     >... marketPrices
   ) {
-    return new InitialPricesFactory(ImmutableList.copyOf(marketPrices));
+    return new InitialPricesFactory(
+      ImmutableList.copyOf(marketPrices),
+      clock()
+    );
   }
 
   /**

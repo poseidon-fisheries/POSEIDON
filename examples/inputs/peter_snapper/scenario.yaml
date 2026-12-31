@@ -143,6 +143,8 @@ components:
       }
     ports: *id006
   initialPrices: !!uk.ac.ox.poseidon.fishing.market.InitialPricesFactory
+    clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+      }
     marketPrices:
     - !!uk.ac.ox.poseidon.fishing.market.UniformMarketPricesFactory
       markets: *id007
@@ -161,6 +163,8 @@ components:
     value: 6.41964E-4
   }
   vesselPositions: &id009 !!uk.ac.ox.poseidon.fishing.vessels.VesselPositionsFactory
+    clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+      }
     modelGrid: *id002
   friendshipDynamics: !!uk.ac.ox.poseidon.fishing.social.FriendshipDynamicsFactory
     friendshipCondition: !!uk.ac.ox.poseidon.core.predicates.logical.AllOfFactory
@@ -290,6 +294,8 @@ components:
         - !!uk.ac.ox.poseidon.fishing.vessels.MakeFishingTripFactory
           children:
           - &id024 !!uk.ac.ox.poseidon.fishing.tasks.travel.TravelToFactory
+            clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+              }
             destination: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTripDestinationFactory {
               }
             engine: !!uk.ac.ox.poseidon.fishing.vessels.engines.SimpleEngineFactory
@@ -315,6 +321,8 @@ components:
               children:
               - !!uk.ac.ox.poseidon.fishing.tasks.fishing.FishingFactory
                 catchSorting: !!uk.ac.ox.poseidon.fishing.catches.disposition.ProportionallyLimitingBiomassToHoldFactory {
+                  }
+                clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                   }
                 discardMortality: !!uk.ac.ox.poseidon.fishing.catches.disposition.UniformDiscardMortalityFactory {
                   mortalityRate: 1.0
@@ -371,12 +379,17 @@ components:
                     subject: !!uk.ac.ox.poseidon.fishing.vessels.reporters.CurrentTimeAtSeaFactory
                       clock: !!uk.ac.ox.poseidon.core.ClockFactory {
                         }
+            clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+              }
           - !!uk.ac.ox.poseidon.fishing.tasks.travel.SetDestinationToOriginFactory {
             }
           - *id024
-          - !!uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestinationFactory {
-            }
+          - !!uk.ac.ox.poseidon.fishing.tasks.travel.DockAtDestinationFactory
+            clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+              }
           - !!uk.ac.ox.poseidon.fishing.tasks.landings.LandCatchesFactory
+            clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+              }
             duration: !!uk.ac.ox.poseidon.core.providers.constant.ConstantFactory
               object: !!uk.ac.ox.poseidon.core.time.DurationFactory {
                 days: 0,
@@ -398,6 +411,8 @@ components:
                 }
               pumpRateInLitresPerMinute: 200.0
             fuelTank: *id019
+          clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+            }
           initialDestinationSupplier: !!uk.ac.ox.poseidon.fishing.trips.PlannedInitialDestinationFactory
             tripPlanner: *id025
           tripCosts: [
@@ -410,6 +425,8 @@ components:
             minutes: 0,
             seconds: 0
           }
+    clock: !!uk.ac.ox.poseidon.core.ClockFactory {
+      }
     fleet: *id026
   vesselCreation: !!uk.ac.ox.poseidon.core.schedule.ScheduledOnceAtStartFactory
     ordering: 0

@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.core.providers.random;
 
-import static uk.ac.ox.poseidon.core.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.randomNumberGenerator;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import uk.ac.ox.poseidon.core.ReporterFactory;
@@ -42,7 +42,7 @@ public final class Factories {
    * @see RandomBoolean
    */
   public static RandomBooleanFactory randomBoolean() {
-    return new RandomBooleanFactory(0.5, rng());
+    return new RandomBooleanFactory(0.5, randomNumberGenerator());
   }
 
   /**
@@ -53,7 +53,7 @@ public final class Factories {
    * @see RandomBoolean
    */
   public static RandomBooleanFactory randomBoolean(final double probability) {
-    return new RandomBooleanFactory(probability, rng());
+    return new RandomBooleanFactory(probability, randomNumberGenerator());
   }
 
   /**
@@ -67,7 +67,7 @@ public final class Factories {
     final double minimum,
     final double maximum
   ) {
-    return new RandomDoubleFactory(minimum, maximum, rng());
+    return new RandomDoubleFactory(minimum, maximum, randomNumberGenerator());
   }
 
   /**
@@ -81,7 +81,7 @@ public final class Factories {
     final int minimum,
     final int maximum
   ) {
-    return new RandomIntFactory(minimum, maximum, rng());
+    return new RandomIntFactory(minimum, maximum, randomNumberGenerator());
   }
 
   /**
@@ -95,7 +95,7 @@ public final class Factories {
   public static <C> RandomPoissonFactory<C> randomPoisson(
     final ReporterFactory<? super C, ? super Void, Double> mean
   ) {
-    return new RandomPoissonFactory<>(mean, rng());
+    return new RandomPoissonFactory<>(mean, randomNumberGenerator());
   }
 
   /**

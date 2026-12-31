@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.biology.biomass;
 
-import static uk.ac.ox.poseidon.core.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.randomNumberGenerator;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.quantities.Factories.kilograms;
 import static uk.ac.ox.poseidon.geography.allocators.Factories.filteredAllocator;
@@ -123,7 +123,7 @@ public final class Factories {
       biomassGrid,
       carryingCapacityGrid,
       biomassDiffusionRule,
-      rng()
+      randomNumberGenerator()
     );
   }
 
@@ -274,12 +274,14 @@ public final class Factories {
   }
 
   /**
-   * @return a {@link uk.ac.ox.poseidon.core.SimulationLevelFactory} for a
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link RandomBiomassRecruitmentAllocator}
    * @see RandomBiomassRecruitmentAllocatorFactory
    */
-  public static RandomBiomassRecruitmentAllocatorFactory randomBiomassRecruitmentAllocator() {
-    return new RandomBiomassRecruitmentAllocatorFactory(rng());
+  public static RandomBiomassRecruitmentAllocatorFactory<SimulationScope> randomBiomassRecruitmentAllocator() {
+    return new RandomBiomassRecruitmentAllocatorFactory<>(
+      randomNumberGenerator()
+    );
   }
 
   /**

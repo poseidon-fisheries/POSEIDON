@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.travel;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
+
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSource;
 import uk.ac.ox.poseidon.core.Factory;
@@ -101,7 +103,8 @@ public final class Factories {
       engine,
       fuelTank,
       routeFinder,
-      eventPublisher
+      eventPublisher,
+      clock()
     );
   }
 
@@ -120,7 +123,7 @@ public final class Factories {
    * @see DockAtDestination
    */
   public static DockAtDestinationFactory dockAtDestination() {
-    return new DockAtDestinationFactory();
+    return new DockAtDestinationFactory(clock());
   }
 
   /**
@@ -129,6 +132,6 @@ public final class Factories {
    * @see Undock
    */
   public static UndockFactory undock() {
-    return new UndockFactory();
+    return new UndockFactory(clock());
   }
 }

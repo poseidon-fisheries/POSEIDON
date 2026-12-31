@@ -22,6 +22,8 @@
 
 package uk.ac.ox.poseidon.fishing.tasks.decorators;
 
+import static uk.ac.ox.poseidon.core.Factories.clock;
+
 import com.badlogic.gdx.ai.btree.Task;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -42,7 +44,7 @@ public final class Factories {
   public static RepeatUntilFailureFactory repeatUntilFailure(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new RepeatUntilFailureFactory(child);
+    return new RepeatUntilFailureFactory(child, clock());
   }
 
   /**
@@ -54,7 +56,7 @@ public final class Factories {
   public static RepeatUntilSuccessFactory repeatUntilSuccess(
     final Factory<? super AgentScope<Vessel>, ? extends Task<Vessel>> child
   ) {
-    return new RepeatUntilSuccessFactory(child);
+    return new RepeatUntilSuccessFactory(child, clock());
   }
 
   /**

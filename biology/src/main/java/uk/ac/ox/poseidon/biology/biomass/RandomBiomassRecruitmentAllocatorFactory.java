@@ -31,33 +31,29 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
 import lombok.experimental.SuperBuilder;
+import uk.ac.ox.poseidon.core.DerivedLevelFactory;
 import uk.ac.ox.poseidon.core.Factory;
-import uk.ac.ox.poseidon.core.SimulationLevelFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.Scope;
 
 /**
- * A {@link SimulationLevelFactory} for a
- * {@link RandomBiomassRecruitmentAllocator}, seeded from the simulation's own
- * random stream. Built via {@link Factories#randomBiomassRecruitmentAllocator}.
+ * A {@link DerivedLevelFactory} counterpart of
+ * {@link RandomBiomassRecruitmentAllocator}, built via
+ * {@link Factories#randomBiomassRecruitmentAllocator}.
  */
 @Getter
 @ToString
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class RandomBiomassRecruitmentAllocatorFactory
-  extends SimulationLevelFactory<BiomassRecruitmentAllocator>
-{
+public class RandomBiomassRecruitmentAllocatorFactory<S extends Scope> extends DerivedLevelFactory<
+  S,
+  BiomassRecruitmentAllocator
+> {
 
-  private final Factory<
-    ? super SimulationScope,
-    ? extends MersenneTwisterFast
-  > rng;
+  private final Factory<? super S, ? extends MersenneTwisterFast> rng;
 
   @Override
-  protected BiomassRecruitmentAllocator newInstance(
-    final SimulationScope scope
-  ) {
+  protected BiomassRecruitmentAllocator newInstance(final S scope) {
     return new RandomBiomassRecruitmentAllocator(resolve(rng, scope).get());
   }
 }

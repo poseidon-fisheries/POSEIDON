@@ -22,7 +22,7 @@
 
 package uk.ac.ox.poseidon.fishing.choices;
 
-import static uk.ac.ox.poseidon.core.Factories.rng;
+import static uk.ac.ox.poseidon.core.Factories.randomNumberGenerator;
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
 import com.google.common.collect.ImmutableList;
@@ -320,7 +320,7 @@ public final class Factories {
     return new GreedyPickerFactory<>(
       optionValues,
       optionEligibilityCriterion,
-      rng()
+      randomNumberGenerator()
     );
   }
 
@@ -418,7 +418,7 @@ public final class Factories {
     return new RandomPickerFactory<>(
       candidates,
       optionEligibilityCriterion,
-      rng()
+      randomNumberGenerator()
     );
   }
 
@@ -479,7 +479,7 @@ public final class Factories {
       searchRadiusSupplier,
       maximumWidening,
       searchCentrePicker,
-      rng()
+      randomNumberGenerator()
     );
   }
 
@@ -694,7 +694,7 @@ public final class Factories {
       epsilon,
       explorer,
       exploiter,
-      rng()
+      randomNumberGenerator()
     );
   }
 
