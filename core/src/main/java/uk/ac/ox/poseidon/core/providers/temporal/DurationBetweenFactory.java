@@ -45,25 +45,24 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DurationBetweenFactory<C> extends ReporterFactory<
+public class DurationBetweenFactory<
   C,
-  Object,
-  Duration
-> {
+  T
+> extends ReporterFactory<C, T, Duration> {
 
   private final ReporterFactory<
     ? super C,
-    ? super Void,
+    ? super T,
     LocalDateTime
   > startDateTime;
   private final ReporterFactory<
     ? super C,
-    ? super Void,
+    ? super T,
     LocalDateTime
   > endDateTime;
 
   @Override
-  protected Reporter<C, Object, Duration> newInstance(final Scope scope) {
+  protected Reporter<C, T, Duration> newInstance(final Scope scope) {
     return new DurationBetween<>(
       resolve(startDateTime, scope).get(),
       resolve(endDateTime, scope).get()

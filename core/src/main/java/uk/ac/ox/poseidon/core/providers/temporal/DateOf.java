@@ -29,21 +29,22 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter of the date of a date-time, read from it anew on every call. Built
+ * A reporter of the date of a date-time. It asks
+ * for the date-time with the same context and input on every call. Built
  * via {@link Factories#dateOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */
 @RequiredArgsConstructor
-public class DateOf<C> implements Reporter<C, Object, LocalDate> {
+public class DateOf<C, T> implements Reporter<C, T, LocalDate> {
 
   private final @NonNull Reporter<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends LocalDateTime
   > dateTime;
 
   @Override
-  public LocalDate apply(final C context, final Object argument) {
-    return dateTime.apply(context, null).toLocalDate();
+  public LocalDate apply(final C context, final T argument) {
+    return dateTime.apply(context, argument).toLocalDate();
   }
 }

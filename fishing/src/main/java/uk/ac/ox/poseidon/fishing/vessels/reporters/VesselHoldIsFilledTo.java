@@ -30,21 +30,21 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 
 /**
- * Whether a vessel's hold is filled to a proportion of its capacity, read on
- * every call: the proportion is a live parameter of the vessel.
+ * Whether a vessel's hold is filled to a proportion of its capacity. The
+ * proportion is asked with the same vessel and input on every call.
  * <p>
  * The vessel must have the hold this was built with. Where its behaviour may
  * not have built it, list it among the additional components of the vessel's
  * specification.
  */
 @RequiredArgsConstructor
-public class VesselHoldIsFilledTo implements Reporter<Vessel, Object, Boolean> {
+public class VesselHoldIsFilledTo<T> implements Reporter<Vessel, T, Boolean> {
 
   @NonNull
   private final Function<? super Vessel, ? extends Hold> hold;
 
   @NonNull
-  private final Reporter<? super Vessel, ? super Void, Double> proportion;
+  private final Reporter<? super Vessel, ? super T, Double> proportion;
 
   /**
    * @throws IllegalStateException    if the vessel has no such hold
@@ -52,7 +52,7 @@ public class VesselHoldIsFilledTo implements Reporter<Vessel, Object, Boolean> {
    * @see Hold#isFilledTo(double)
    */
   @Override
-  public Boolean apply(final Vessel vessel, final Object argument) {
-    return hold.apply(vessel).isFilledTo(proportion.apply(vessel, null));
+  public Boolean apply(final Vessel vessel, final T argument) {
+    return hold.apply(vessel).isFilledTo(proportion.apply(vessel, argument));
   }
 }

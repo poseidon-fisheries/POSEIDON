@@ -38,108 +38,124 @@ public final class Factories {
   private Factories() {}
 
   /**
+   * Asks its reporters with the same context and input.
+   *
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MaxDouble}
    * @see MaxDouble
    */
-  public static <C> MaxDoubleFactory<C> maxDouble(
-    final ReporterFactory<? super C, ? super Void, Double> a,
-    final ReporterFactory<? super C, ? super Void, Double> b
+  public static <C, T> MaxDoubleFactory<C, T> maxDouble(
+    final ReporterFactory<? super C, ? super T, Double> a,
+    final ReporterFactory<? super C, ? super T, Double> b
   ) {
     return new MaxDoubleFactory<>(a, b);
   }
 
   /**
+   * Asks for the first value with the same context and input.
+   *
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
    * @return the same as {@link #maxDouble(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
-  public static <C> MaxDoubleFactory<C> maxDouble(
-    final ReporterFactory<? super C, ? super Void, Double> a,
+  public static <C, T> MaxDoubleFactory<C, T> maxDouble(
+    final ReporterFactory<? super C, ? super T, Double> a,
     final double b
   ) {
     return maxDouble(a, constant(b));
   }
 
   /**
+   * Asks its reporters with the same context and input.
+   *
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MaxInt}
    * @see MaxInt
    */
-  public static <C> MaxIntFactory<C> maxInt(
-    final ReporterFactory<? super C, ? super Void, Integer> a,
-    final ReporterFactory<? super C, ? super Void, Integer> b
+  public static <C, T> MaxIntFactory<C, T> maxInt(
+    final ReporterFactory<? super C, ? super T, Integer> a,
+    final ReporterFactory<? super C, ? super T, Integer> b
   ) {
     return new MaxIntFactory<>(a, b);
   }
 
   /**
+   * Asks its reporters with the same context and input.
+   *
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MinDouble}
    * @see MinDouble
    */
-  public static <C> MinDoubleFactory<C> minDouble(
-    final ReporterFactory<? super C, ? super Void, Double> a,
-    final ReporterFactory<? super C, ? super Void, Double> b
+  public static <C, T> MinDoubleFactory<C, T> minDouble(
+    final ReporterFactory<? super C, ? super T, Double> a,
+    final ReporterFactory<? super C, ? super T, Double> b
   ) {
     return new MinDoubleFactory<>(a, b);
   }
 
   /**
+   * Asks for the first value with the same context and input.
+   *
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
    * @return the same as {@link #minDouble(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
-  public static <C> MinDoubleFactory<C> minDouble(
-    final ReporterFactory<? super C, ? super Void, Double> a,
+  public static <C, T> MinDoubleFactory<C, T> minDouble(
+    final ReporterFactory<? super C, ? super T, Double> a,
     final double b
   ) {
     return minDouble(a, constant(b));
   }
 
   /**
+   * Asks its reporters with the same context and input.
+   *
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link MinInt}
    * @see MinInt
    */
-  public static <C> MinIntFactory<C> minInt(
-    final ReporterFactory<? super C, ? super Void, Integer> a,
-    final ReporterFactory<? super C, ? super Void, Integer> b
+  public static <C, T> MinIntFactory<C, T> minInt(
+    final ReporterFactory<? super C, ? super T, Integer> a,
+    final ReporterFactory<? super C, ? super T, Integer> b
   ) {
     return new MinIntFactory<>(a, b);
   }
 
   /**
+   * Asks for the first value with the same context and input.
+   *
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
    * @return the same as {@link #maxInt(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
-  public static <C> MaxIntFactory<C> maxInt(
-    final ReporterFactory<? super C, ? super Void, Integer> a,
+  public static <C, T> MaxIntFactory<C, T> maxInt(
+    final ReporterFactory<? super C, ? super T, Integer> a,
     final int b
   ) {
     return maxInt(a, constant(b));
   }
 
   /**
+   * Asks for the first value with the same context and input.
+   *
    * @param a the reporter of one of the two numbers to compare
    * @param b the reporter of the other number to compare
    * @return the same as {@link #minInt(ReporterFactory, ReporterFactory)}, with a
    *         constant {@code b}
    */
-  public static <C> MinIntFactory<C> minInt(
-    final ReporterFactory<? super C, ? super Void, Integer> a,
+  public static <C, T> MinIntFactory<C, T> minInt(
+    final ReporterFactory<? super C, ? super T, Integer> a,
     final int b
   ) {
     return minInt(a, constant(b));

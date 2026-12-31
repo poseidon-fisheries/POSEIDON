@@ -37,14 +37,20 @@ public final class Factories {
   private Factories() {}
 
   /**
+   * Asks for the action with the same context and input.
+   *
    * @param action      supplies the action to judge for the agent
    * @param regulations the rule judging it
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for an
    *         {@link IsPermitted}
    * @see IsPermitted
    */
-  public static <G, A extends Action<G>> IsPermittedFactory<G, A> isPermitted(
-    final ReporterFactory<? super G, ? super Void, ? extends A> action,
+  public static <G, T, A extends Action<G>> IsPermittedFactory<
+    G,
+    T,
+    A
+  > isPermitted(
+    final ReporterFactory<? super G, ? super T, ? extends A> action,
     final Factory<
       ? super SimulationScope,
       ? extends Regulations<? super A>

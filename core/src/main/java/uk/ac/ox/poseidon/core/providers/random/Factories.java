@@ -85,15 +85,18 @@ public final class Factories {
   }
 
   /**
+   * Asks for the mean with the same context and input.
+   *
    * @param mean the live mean of each draw
    * @param <C>  the context the mean is read for
+   * @param <T>  the type of the input
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link RandomPoisson} drawing from the simulation's random number
    *         generator at the mean reported on each draw
    * @see RandomPoisson
    */
-  public static <C> RandomPoissonFactory<C> randomPoisson(
-    final ReporterFactory<? super C, ? super Void, Double> mean
+  public static <C, T> RandomPoissonFactory<C, T> randomPoisson(
+    final ReporterFactory<? super C, ? super T, Double> mean
   ) {
     return new RandomPoissonFactory<>(mean, randomNumberGenerator());
   }
@@ -105,7 +108,9 @@ public final class Factories {
    *         {@link RandomPoisson} with the given mean
    * @see RandomPoisson
    */
-  public static RandomPoissonFactory<Object> randomPoisson(final double mean) {
+  public static RandomPoissonFactory<Object, Object> randomPoisson(
+    final double mean
+  ) {
     return randomPoisson(constant(mean));
   }
 }

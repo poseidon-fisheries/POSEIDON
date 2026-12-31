@@ -29,30 +29,31 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter of the time from a start date-time to an end date-time, both read
- * anew on every call: negative once the end is before the start. Built via
+ * A reporter of the time from a start date-time to an end date-time, both asked
+ * with the same context and input on every call. The result is negative if
+ * the end is before the start. Built via
  * {@link Factories#durationBetween(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  */
 @RequiredArgsConstructor
-public class DurationBetween<C> implements Reporter<C, Object, Duration> {
+public class DurationBetween<C, T> implements Reporter<C, T, Duration> {
 
   private final @NonNull Reporter<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends LocalDateTime
   > startDateTime;
   private final @NonNull Reporter<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends LocalDateTime
   > endDateTime;
 
   @Override
-  public Duration apply(final C context, final Object argument) {
+  public Duration apply(final C context, final T argument) {
     return Duration.between(
-      startDateTime.apply(context, null),
-      endDateTime.apply(context, null)
+      startDateTime.apply(context, argument),
+      endDateTime.apply(context, argument)
     );
   }
 }

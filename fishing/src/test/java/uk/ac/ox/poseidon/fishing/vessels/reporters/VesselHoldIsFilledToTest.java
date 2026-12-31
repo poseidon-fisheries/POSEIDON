@@ -46,11 +46,21 @@ class VesselHoldIsFilledToTest {
   );
 
   @Test
+  void testsTheProportionReadFromTheInput() {
+    when(hold.isFilledTo(0.5)).thenReturn(true);
+    final VesselHoldIsFilledTo<Double> holdMeetsInputFillThreshold =
+      new VesselHoldIsFilledTo<>(_ -> hold, (_, proportion) -> proportion);
+
+    assertThat(holdMeetsInputFillThreshold.apply(vessel, 0.5)).isTrue();
+    assertThat(holdMeetsInputFillThreshold.apply(vessel, 1.0)).isFalse();
+  }
+
+  @Test
   void holdsWhenTheVesselsHoldIsFilledToTheThreshold() {
     when(hold.isFilledTo(0.9)).thenReturn(true);
 
     assertThat(
-      new VesselHoldIsFilledTo(_ -> hold, (v, _) -> 0.9).apply(vessel, null)
+      new VesselHoldIsFilledTo<>(_ -> hold, (v, _) -> 0.9).apply(vessel, null)
     ).isTrue();
   }
 
@@ -59,7 +69,7 @@ class VesselHoldIsFilledToTest {
     when(hold.isFilledTo(0.9)).thenReturn(false);
 
     assertThat(
-      new VesselHoldIsFilledTo(_ -> hold, (v, _) -> 0.9).apply(vessel, null)
+      new VesselHoldIsFilledTo<>(_ -> hold, (v, _) -> 0.9).apply(vessel, null)
     ).isFalse();
   }
 
@@ -70,7 +80,7 @@ class VesselHoldIsFilledToTest {
     );
     when(hold.isFilledTo(0.5)).thenReturn(true);
     when(hold.isFilledTo(1.0)).thenReturn(false);
-    final var filled = new VesselHoldIsFilledTo(
+    final var filled = new VesselHoldIsFilledTo<>(
       _ -> hold,
       (_, _) -> threshold.get()
     );

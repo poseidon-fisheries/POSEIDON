@@ -23,6 +23,7 @@
 package uk.ac.ox.poseidon.examples;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static uk.ac.ox.poseidon.core.testing.ReporterFields.memberNamesHoldingReportersTakingNoInput;
 import static uk.ac.ox.poseidon.core.testing.ReporterFields.reassignableFieldNames;
 import static uk.ac.ox.poseidon.core.testing.ReporterFields.reporterClasses;
 
@@ -44,6 +45,14 @@ class ReporterFieldsTest {
   @Test
   void everyFieldOfAReporterIsFinal() throws IOException {
     assertThat(reassignableFieldNames("uk.ac.ox.poseidon")).isEmpty();
+  }
+
+  @Test
+  void reportersWithObjectInputHoldNoReporterAskedWithoutInput()
+    throws IOException {
+    assertThat(
+      memberNamesHoldingReportersTakingNoInput("uk.ac.ox.poseidon")
+    ).isEmpty();
   }
 
   @Test

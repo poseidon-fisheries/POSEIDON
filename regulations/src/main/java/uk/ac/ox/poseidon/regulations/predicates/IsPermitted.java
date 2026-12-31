@@ -30,22 +30,23 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 /**
  * Turns a {@link Regulations} rule back into a yes/no reporter of the agent,
  * the context it is asked for, by first building the {@link Action} the rule
- * judges via {@code action}. This is what lets a rule be composed with
- * ordinary yes/no logic (see {@link uk.ac.ox.poseidon.core.predicates.logical})
- * alongside other reporters of the agent, rather than composing
- * {@code Regulations} instances directly.
+ * judges by asking {@code action} with the same context and input. The
+ * resulting predicate can be composed with other reporters of the agent
+ * through the combinators in
+ * {@link uk.ac.ox.poseidon.core.predicates.logical}.
  */
 @RequiredArgsConstructor
 public class IsPermitted<
   G,
+  T,
   A extends Action<G>
-> implements Reporter<G, Object, Boolean> {
+> implements Reporter<G, T, Boolean> {
 
-  private final Reporter<? super G, ? super Void, ? extends A> action;
+  private final Reporter<? super G, ? super T, ? extends A> action;
   private final Regulations<? super A> regulations;
 
   @Override
-  public Boolean apply(final G context, final Object argument) {
-    return regulations.isPermitted(action.apply(context, null));
+  public Boolean apply(final G context, final T argument) {
+    return regulations.isPermitted(action.apply(context, argument));
   }
 }

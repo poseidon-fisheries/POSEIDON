@@ -47,6 +47,19 @@ class NextOccurrenceAfterTest {
   }
 
   @Test
+  void findsTheNextOccurrenceAfterAReferenceFromTheInput() {
+    final NextOccurrenceAfter<Object, LocalDateTime> nextOccurrence =
+      new NextOccurrenceAfter<>(
+        (_, referenceDateTime) -> referenceDateTime,
+        new LocalTime[] { LocalTime.of(8, 0) }
+      );
+
+    assertThat(
+      nextOccurrence.apply(null, LocalDateTime.of(2026, 7, 1, 9, 0))
+    ).isEqualTo(LocalDateTime.of(2026, 7, 2, 8, 0));
+  }
+
+  @Test
   void refusesNoTimesOfDay() {
     assertThatThrownBy(() ->
       new NextOccurrenceAfter<>((context, _) -> null, new LocalTime[0])
@@ -112,7 +125,7 @@ class NextOccurrenceAfterTest {
   @Test
   void readsTheReferenceAnewOnEachCall() {
     final LocalDateTime[] reference = { LocalDateTime.of(2025, 6, 1, 22, 30) };
-    final NextOccurrenceAfter<Object> nextOccurrence =
+    final NextOccurrenceAfter<Object, Object> nextOccurrence =
       new NextOccurrenceAfter<>(
         (context, _) -> reference[0],
         new LocalTime[] { LocalTime.of(6, 30) }

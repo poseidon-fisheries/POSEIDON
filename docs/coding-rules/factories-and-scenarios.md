@@ -296,7 +296,25 @@ The context and input types a reporter declares say what it reads:
 - a type parameter, when it only passes its context or input on to something it
   holds, such as another reporter or a time window, or reads nothing of the
   agent but the component it looks up (`C extends Agent`);
-- `Object`, when it ignores it, so that it fits wherever any is given.
+- `Object`, when it neither reads it nor passes it on, so that it fits wherever
+  any is given.
+
+A reporter passes its input on, unchanged, to every reporter it holds, whether
+or not it also reads it, so that reporters compose:
+`dayOfWeekOf(dateTimeAfter(now(), travelTimeToCell(engine, routeFinder)))` is
+the weekday of arrival at a cell because each reporter hands the cell to the
+next. Decide for each held reporter separately. It gets something else in three
+cases only:
+
+- The input is tested against its answer: ask it with no input, as
+  `lessThan(threshold)` does.
+- It is asked about the input itself: the input becomes its context, and it gets
+  no input, as in `other(reporter)`.
+- It reads a value that the reporter holding it has worked out: that value is
+  its input, as `condition(subject, predicate)` gives `predicate` the subject it
+  has read.
+
+When a held reporter seems to need a fourth case, stop and ask.
 
 The context is the agent the code runs for (a vessel today), that agent's state
 captured with an action or event (`HasAttributes`, which `Vessel`,

@@ -36,16 +36,19 @@ import uk.ac.ox.poseidon.core.Reporter;
  * A reporter of the next occurrence of one of the given times of day strictly
  * after a reference date-time, read anew on every call: the same day if one of
  * the times is still to come, else the earliest of them on the following day.
- * The reference is usually the current date-time, but can be any other, such as
- * when a vessel departed; the occurrence can then already be in the past. Built
- * via {@link Factories#nextOccurrenceAfter}.
+ * The reference is asked with the same context and input. It is usually the
+ * current date-time, but can be any other, such as when a vessel departed.
+ * The occurrence can then already be in the past. Built via
+ * {@link Factories#nextOccurrenceAfter}.
  */
-public class NextOccurrenceAfter<C> implements
-  Reporter<C, Object, LocalDateTime> {
+public class NextOccurrenceAfter<
+  C,
+  T
+> implements Reporter<C, T, LocalDateTime> {
 
   private final Reporter<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends LocalDateTime
   > referenceDateTime;
   private final LocalTime[] times;
@@ -59,7 +62,7 @@ public class NextOccurrenceAfter<C> implements
   public NextOccurrenceAfter(
     final Reporter<
       ? super C,
-      ? super Void,
+      ? super T,
       ? extends LocalDateTime
     > referenceDateTime,
     final LocalTime[] times
@@ -74,8 +77,8 @@ public class NextOccurrenceAfter<C> implements
   // A loop, not a stream: the stream's overhead showed in profiles.
   @Override
   @SuppressWarnings("checkstyle:ReturnCount")
-  public LocalDateTime apply(final C context, final Object argument) {
-    final LocalDateTime reference = referenceDateTime.apply(context, null);
+  public LocalDateTime apply(final C context, final T argument) {
+    final LocalDateTime reference = referenceDateTime.apply(context, argument);
     final LocalDate day = reference.toLocalDate();
     final LocalTime timeOfDay = reference.toLocalTime();
     for (final LocalTime time : times) {

@@ -125,16 +125,18 @@ public class NearbyCellPickerFactory<A extends Located> extends AgentLevelFactor
   @EqualsAndHashCode(callSuper = true)
   @SuperBuilder(toBuilder = true)
   static final class LocatedPointFactory
-    extends ReporterFactory<Located, Void, Double2D>
+    extends ReporterFactory<Located, Object, Double2D>
   {
 
-    private static final Reporter<Located, Void, Double2D> LOCATED_POINT = (
+    private static final Reporter<Located, Object, Double2D> LOCATED_POINT = (
       thing,
       _
     ) -> thing.getPoint();
 
     @Override
-    protected Reporter<Located, Void, Double2D> newInstance(final Scope scope) {
+    protected Reporter<Located, Object, Double2D> newInstance(
+      final Scope scope
+    ) {
       return LOCATED_POINT;
     }
   }

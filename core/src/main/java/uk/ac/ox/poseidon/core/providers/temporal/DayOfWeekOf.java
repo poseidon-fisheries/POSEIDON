@@ -29,22 +29,22 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter of the day of the week of a date-time, read from it anew on every
- * call. Built via
+ * A reporter of the day of the week of a date-time. It asks
+ * for the date-time with the same context and input on every call. Built via
  * {@link Factories#dayOfWeekOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */
 @RequiredArgsConstructor
-public class DayOfWeekOf<C> implements Reporter<C, Object, DayOfWeek> {
+public class DayOfWeekOf<C, T> implements Reporter<C, T, DayOfWeek> {
 
   private final @NonNull Reporter<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends LocalDateTime
   > dateTime;
 
   @Override
-  public DayOfWeek apply(final C context, final Object argument) {
-    return dateTime.apply(context, null).getDayOfWeek();
+  public DayOfWeek apply(final C context, final T argument) {
+    return dateTime.apply(context, argument).getDayOfWeek();
   }
 }

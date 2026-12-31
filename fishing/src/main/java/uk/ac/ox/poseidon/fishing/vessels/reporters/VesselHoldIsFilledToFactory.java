@@ -48,23 +48,21 @@ import uk.ac.ox.poseidon.fishing.vessels.holds.Hold;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class VesselHoldIsFilledToFactory
-  extends ReporterFactory<Vessel, Object, Boolean>
-{
+public class VesselHoldIsFilledToFactory<T> extends ReporterFactory<
+  Vessel,
+  T,
+  Boolean
+> {
 
   private final ComponentSource<
     ? super AgentScope<Vessel>,
     ? extends Hold
   > hold;
-  private final ReporterFactory<
-    ? super Vessel,
-    ? super Void,
-    Double
-  > proportion;
+  private final ReporterFactory<? super Vessel, ? super T, Double> proportion;
 
   @Override
-  protected Reporter<Vessel, Object, Boolean> newInstance(final Scope scope) {
-    return new VesselHoldIsFilledTo(
+  protected Reporter<Vessel, T, Boolean> newInstance(final Scope scope) {
+    return new VesselHoldIsFilledTo<>(
       componentFromContext(hold),
       resolve(proportion, scope).get()
     );

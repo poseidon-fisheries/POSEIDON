@@ -43,13 +43,13 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class MinDoubleFactory<C> extends ReporterFactory<C, Object, Double> {
+public class MinDoubleFactory<C, T> extends ReporterFactory<C, T, Double> {
 
-  private final ReporterFactory<? super C, ? super Void, Double> a;
-  private final ReporterFactory<? super C, ? super Void, Double> b;
+  private final ReporterFactory<? super C, ? super T, Double> a;
+  private final ReporterFactory<? super C, ? super T, Double> b;
 
   @Override
-  protected Reporter<C, Object, Double> newInstance(final Scope scope) {
+  protected Reporter<C, T, Double> newInstance(final Scope scope) {
     return new MinDouble<>(resolve(a, scope).get(), resolve(b, scope).get());
   }
 }

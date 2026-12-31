@@ -23,21 +23,30 @@
 package uk.ac.ox.poseidon.core.testing;
 
 import com.google.common.reflect.ClassPath;
+import com.google.common.reflect.TypeToken;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
+import java.lang.reflect.WildcardType;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * Finds the fields of reporter classes that are not {@code final}. A reporter
- * is shared by vessels and may be shared by runs, so whatever it remembered in
- * such a field would pass from one to the other.
+ * Checks for reporter fields that can be reassigned or hold reporters
+ * asked with no input. A reporter is shared by vessels and may be shared
+ * by runs, so whatever it remembered in a reassignable field would pass
+ * from one to the other.
  */
 public final class ReporterFields {
+
+  private static final TypeVariable<?> REPORTER_INPUT_TYPE_PARAMETER =
+    Reporter.class.getTypeParameters()[1];
+  private static final TypeVariable<?> LIST_ELEMENT_TYPE_PARAMETER =
+    List.class.getTypeParameters()[0];
 
   private ReporterFields() {}
 
@@ -79,16 +88,113 @@ public final class ReporterFields {
   public static List<String> reassignableFieldNames(
     final Class<?> reporterClass
   ) {
-    return Stream.<Class<?>>iterate(
-      reporterClass,
-      Objects::nonNull,
-      Class::getSuperclass
-    )
-      .flatMap(clazz -> Arrays.stream(clazz.getDeclaredFields()))
-      .filter(field -> !field.isSynthetic())
+    return memberVariablesInTypeHierarchy(TypeToken.of(reporterClass))
       .filter(field -> !Modifier.isFinal(field.getModifiers()))
       .map(ReporterFields::nameOf)
       .toList();
+  }
+
+  /**
+   * Finds fields holding reporters asked with no input in the classes that
+   * declare {@code Object} as their own input type. See
+   * {@link #memberNamesHoldingReportersTakingNoInput(Class)} for the scope.
+   *
+   * @param packagePrefix the package and subpackages to check
+   * @return each offending reporter class and field
+   */
+  public static List<String> memberNamesHoldingReportersTakingNoInput(
+    final String packagePrefix
+  ) throws IOException {
+    return reporterClasses(packagePrefix)
+      .stream()
+      .flatMap(reporterClass ->
+        memberNamesHoldingReportersTakingNoInput(reporterClass).stream()
+      )
+      .toList();
+  }
+
+  /**
+   * For a reporter declaring {@code Object} as its input type, checks its
+   * own and inherited fields for reporters accepting {@code Void} or
+   * {@code ? super Void}, directly or in a list or array. The enclosing
+   * reporter's input is needed in either case where a held reporter is
+   * asked with no input: to test it against the answer or to use it as
+   * that reporter's context.
+   * <p>
+   * The check misses reporters written as lambdas, reporters that pass
+   * input to only some operands, and calls that give {@code null} to a
+   * held reporter whose declared type accepts an input.
+   *
+   * @param reporterClass a reporter class
+   * @return each offending reporter class and field
+   */
+  public static List<String> memberNamesHoldingReportersTakingNoInput(
+    final Class<?> reporterClass
+  ) {
+    final TypeToken<?> reporterType = TypeToken.of(reporterClass);
+    final boolean declaresObjectInput = reporterType
+      .resolveType(REPORTER_INPUT_TYPE_PARAMETER)
+      .getType()
+      .equals(Object.class);
+    return declaresObjectInput
+      ? memberVariablesInTypeHierarchy(reporterType)
+          .filter(memberVariable ->
+            holdsReporterTakingNoInput(
+              reporterType.resolveType(memberVariable.getGenericType())
+            )
+          )
+          .map(
+            memberVariable ->
+              reporterClass.getName() + ": " + nameOf(memberVariable)
+          )
+          .toList()
+      : List.of();
+  }
+
+  private static boolean holdsReporterTakingNoInput(
+    final TypeToken<?> memberVariableType
+  ) {
+    final TypeToken<?> arrayComponentType =
+      memberVariableType.getComponentType();
+    final TypeToken<?> candidateReporterType;
+    if (arrayComponentType != null) {
+      candidateReporterType = arrayComponentType;
+    } else if (memberVariableType.isSubtypeOf(List.class)) {
+      candidateReporterType = memberVariableType.resolveType(
+        LIST_ELEMENT_TYPE_PARAMETER
+      );
+    } else {
+      candidateReporterType = memberVariableType;
+    }
+    return (
+      candidateReporterType.isSubtypeOf(Reporter.class) &&
+      isNoInputType(
+        candidateReporterType
+          .resolveType(REPORTER_INPUT_TYPE_PARAMETER)
+          .getType()
+      )
+    );
+  }
+
+  private static boolean isNoInputType(final Type inputType) {
+    return (
+      inputType.equals(Void.class) ||
+      (inputType instanceof final WildcardType wildcard &&
+        Arrays.asList(wildcard.getLowerBounds()).contains(Void.class))
+    );
+  }
+
+  private static Stream<Field> memberVariablesInTypeHierarchy(
+    final TypeToken<?> reporterType
+  ) {
+    return reporterType
+      .getTypes()
+      .rawTypes()
+      .stream()
+      .flatMap(declaringType ->
+        Arrays.stream(declaringType.getDeclaredFields())
+      )
+      .filter(field -> !field.isSynthetic());
   }
 
   private static String nameOf(final Field field) {

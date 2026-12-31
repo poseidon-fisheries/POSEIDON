@@ -14,9 +14,9 @@ packages:
 `docs/coding-rules/` holds the rules for writing its code:
 
 - `docs/coding-rules/factories-and-scenarios.md` — before writing or changing a
-  factory, a `Factories` helper, scenario code, or code run in a simulation
-  (reading mutable state, tasks and events, model time, sharing data across
-  simulations, and determinism).
+  factory, a reporter, a `Factories` helper, scenario code, or code run in a
+  simulation (reading mutable state, tasks and events, model time, sharing data
+  across simulations, and determinism).
 - `docs/coding-rules/javadoc.md` — before writing or editing Javadoc.
 - `docs/coding-rules/lombok.md` — before writing a class or changing its Lombok
   annotations.

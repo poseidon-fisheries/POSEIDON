@@ -34,13 +34,15 @@ public final class Factories {
   private Factories() {}
 
   /**
+   * Asks the delegate with the same context and input.
+   *
    * @param delegate factory for the reporter of the integer to shift
    * @param shift    the amount to add to the delegate's result
    * @return a {@link DerivedLevelFactory} for the shifted integer
    * @see ShiftedIntFactory
    */
-  public static <C> ShiftedIntFactory<C> shiftedInt(
-    final ReporterFactory<? super C, ? super Void, Integer> delegate,
+  public static <C, T> ShiftedIntFactory<C, T> shiftedInt(
+    final ReporterFactory<? super C, ? super T, Integer> delegate,
     final int shift
   ) {
     return new ShiftedIntFactory<>(delegate, shift);

@@ -45,20 +45,12 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DayOfWeekOfFactory<C> extends ReporterFactory<
-  C,
-  Object,
-  DayOfWeek
-> {
+public class DayOfWeekOfFactory<C, T> extends ReporterFactory<C, T, DayOfWeek> {
 
-  private final ReporterFactory<
-    ? super C,
-    ? super Void,
-    LocalDateTime
-  > dateTime;
+  private final ReporterFactory<? super C, ? super T, LocalDateTime> dateTime;
 
   @Override
-  protected Reporter<C, Object, DayOfWeek> newInstance(final Scope scope) {
+  protected Reporter<C, T, DayOfWeek> newInstance(final Scope scope) {
     return new DayOfWeekOf<>(resolve(dateTime, scope).get());
   }
 }

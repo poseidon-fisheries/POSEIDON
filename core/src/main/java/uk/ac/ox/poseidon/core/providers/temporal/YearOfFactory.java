@@ -44,16 +44,12 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class YearOfFactory<C> extends ReporterFactory<C, Object, Integer> {
+public class YearOfFactory<C, T> extends ReporterFactory<C, T, Integer> {
 
-  private final ReporterFactory<
-    ? super C,
-    ? super Void,
-    LocalDateTime
-  > dateTime;
+  private final ReporterFactory<? super C, ? super T, LocalDateTime> dateTime;
 
   @Override
-  protected Reporter<C, Object, Integer> newInstance(final Scope scope) {
+  protected Reporter<C, T, Integer> newInstance(final Scope scope) {
     return new YearOf<>(resolve(dateTime, scope).get());
   }
 }

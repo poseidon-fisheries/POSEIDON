@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.Reporter;
+import uk.ac.ox.poseidon.geography.Coordinate;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
@@ -49,6 +50,21 @@ class DestinationAtCoordinateTest {
     vessel,
     _
   ) -> vessel.get("lat");
+
+  @Test
+  void readsLongitudeAndLatitudeFromTheSameInput() {
+    final ModelGrid grid = ModelGrid.create(3, 2, new Envelope(0, 3, 0, 2));
+    final DestinationAtCoordinate<Object, Coordinate> destination =
+      new DestinationAtCoordinate<>(
+        grid,
+        (_, coordinate) -> coordinate.getLon(),
+        (_, coordinate) -> coordinate.getLat()
+      );
+
+    assertThat(destination.apply(null, new Coordinate(2.5, 0.5))).isEqualTo(
+      new Cell(2, 1)
+    );
+  }
 
   @Test
   void eachVesselGetsTheCellOfItsOwnCoordinate() {

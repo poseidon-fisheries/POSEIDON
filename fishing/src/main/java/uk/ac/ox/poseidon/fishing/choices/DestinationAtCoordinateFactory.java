@@ -47,26 +47,25 @@ import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DestinationAtCoordinateFactory<C> extends ReporterFactory<
+public class DestinationAtCoordinateFactory<
   C,
-  Object,
-  Cell
-> {
+  T
+> extends ReporterFactory<C, T, Cell> {
 
   private final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid;
   private final ReporterFactory<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends Double
   > longitude;
   private final ReporterFactory<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends Double
   > latitude;
 
   @Override
-  protected Reporter<C, Object, Cell> newInstance(final Scope scope) {
+  protected Reporter<C, T, Cell> newInstance(final Scope scope) {
     return new DestinationAtCoordinate<>(
       resolve(modelGrid, scope).get(),
       resolve(longitude, scope).get(),

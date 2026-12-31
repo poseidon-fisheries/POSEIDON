@@ -45,20 +45,12 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class TimeOfDayOfFactory<C> extends ReporterFactory<
-  C,
-  Object,
-  LocalTime
-> {
+public class TimeOfDayOfFactory<C, T> extends ReporterFactory<C, T, LocalTime> {
 
-  private final ReporterFactory<
-    ? super C,
-    ? super Void,
-    LocalDateTime
-  > dateTime;
+  private final ReporterFactory<? super C, ? super T, LocalDateTime> dateTime;
 
   @Override
-  protected Reporter<C, Object, LocalTime> newInstance(final Scope scope) {
+  protected Reporter<C, T, LocalTime> newInstance(final Scope scope) {
     return new TimeOfDayOf<>(resolve(dateTime, scope).get());
   }
 }

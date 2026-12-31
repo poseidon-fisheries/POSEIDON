@@ -32,13 +32,32 @@ import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A random Poisson draws from the distribution whose mean its reporter gives
- * on each draw, asked for the context of the draw.
+ * on each draw, asked with the context and input of the draw.
  */
 class RandomPoissonTest {
 
   @Test
+  void passesTheDrawsInputToTheMeanReporter() {
+    final RandomPoisson<Object, Double> poissonSampler = new RandomPoisson<>(
+      (_, argument) -> argument,
+      new MersenneTwisterFast(42)
+    );
+    final Poisson referenceSampler = new Poisson(
+      20,
+      new MersenneTwisterFast(42)
+    );
+
+    assertThat(poissonSampler.apply(null, 20.0)).isEqualTo(
+      referenceSampler.nextInt()
+    );
+    assertThat(poissonSampler.apply(null, 50.0)).isEqualTo(
+      referenceSampler.nextInt(50.0)
+    );
+  }
+
+  @Test
   void returnsTheNextDrawAtTheMeanReported() {
-    final RandomPoisson<Object> random = new RandomPoisson<>(
+    final RandomPoisson<Object, Object> random = new RandomPoisson<>(
       (context, argument) -> 20.0,
       new MersenneTwisterFast(42)
     );
@@ -52,9 +71,9 @@ class RandomPoissonTest {
   @Test
   void readsTheMeanAgainOnEachDraw() {
     final AtomicReference<Double> mean = new AtomicReference<>(1.0);
-    final Reporter<Object, Void, Double> liveMean = (context, argument) ->
+    final Reporter<Object, Object, Double> liveMean = (context, argument) ->
       mean.get();
-    final RandomPoisson<Object> random = new RandomPoisson<>(
+    final RandomPoisson<Object, Object> random = new RandomPoisson<>(
       liveMean,
       new MersenneTwisterFast(7)
     );
@@ -70,7 +89,7 @@ class RandomPoissonTest {
 
   @Test
   void asksTheMeanForTheContextOfTheDraw() {
-    final RandomPoisson<Double> random = new RandomPoisson<>(
+    final RandomPoisson<Double, Object> random = new RandomPoisson<>(
       (context, argument) -> context,
       new MersenneTwisterFast(1)
     );

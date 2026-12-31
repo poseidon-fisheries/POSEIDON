@@ -45,14 +45,16 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class VesselIsDockedAtFactory
-  extends ReporterFactory<Vessel, Object, Boolean>
-{
+public class VesselIsDockedAtFactory<T> extends ReporterFactory<
+  Vessel,
+  T,
+  Boolean
+> {
 
-  private final ReporterFactory<? super Vessel, ? super Void, Port> port;
+  private final ReporterFactory<? super Vessel, ? super T, Port> port;
 
   @Override
-  protected Reporter<Vessel, Object, Boolean> newInstance(final Scope scope) {
-    return new VesselIsDockedAt(resolve(port, scope).get());
+  protected Reporter<Vessel, T, Boolean> newInstance(final Scope scope) {
+    return new VesselIsDockedAt<>(resolve(port, scope).get());
   }
 }

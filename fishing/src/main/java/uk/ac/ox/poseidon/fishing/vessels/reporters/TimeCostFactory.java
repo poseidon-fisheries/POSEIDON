@@ -58,7 +58,7 @@ public class TimeCostFactory<T extends Trip> extends ReporterFactory<
 
   private final ReporterFactory<
     ? super Vessel,
-    ? super Void,
+    ? super T,
     ? extends BigMoney
   > hourlyRate;
 

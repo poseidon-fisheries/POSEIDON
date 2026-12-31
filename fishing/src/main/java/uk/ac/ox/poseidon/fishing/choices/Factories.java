@@ -64,17 +64,22 @@ public final class Factories {
   }
 
   /**
+   * Asks for longitude and latitude with the same context and input.
+   *
    * @param modelGrid the grid the coordinate is placed in
-   * @param longitude the longitude of the destination, a reporter of the vessel
-   * @param latitude  the latitude of the destination, a reporter of the vessel
+   * @param longitude the reporter of the destination's longitude
+   * @param latitude  the reporter of the destination's latitude
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link DestinationAtCoordinate}
    * @see DestinationAtCoordinate
    */
-  public static <C> DestinationAtCoordinateFactory<C> destinationAtCoordinate(
+  public static <C, T> DestinationAtCoordinateFactory<
+    C,
+    T
+  > destinationAtCoordinate(
     final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
-    final ReporterFactory<? super C, ? super Void, ? extends Double> longitude,
-    final ReporterFactory<? super C, ? super Void, ? extends Double> latitude
+    final ReporterFactory<? super C, ? super T, ? extends Double> longitude,
+    final ReporterFactory<? super C, ? super T, ? extends Double> latitude
   ) {
     return new DestinationAtCoordinateFactory<>(modelGrid, longitude, latitude);
   }
@@ -88,7 +93,10 @@ public final class Factories {
    *         vessel
    * @see DestinationAtCoordinate
    */
-  public static DestinationAtCoordinateFactory<Object> destinationAtCoordinate(
+  public static DestinationAtCoordinateFactory<
+    Object,
+    Object
+  > destinationAtCoordinate(
     final Factory<? super SimulationScope, ? extends ModelGrid> modelGrid,
     final double longitude,
     final double latitude

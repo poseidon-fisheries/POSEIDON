@@ -49,6 +49,16 @@ class ShiftedIntTest {
   }
 
   @Test
+  void shiftsTheValueReadFromTheInput() {
+    final ShiftedInt<Object, Integer> shiftedValue = new ShiftedInt<>(
+      (_, argument) -> argument,
+      3
+    );
+
+    assertThat(shiftedValue.apply(null, 5)).isEqualTo(8);
+  }
+
+  @Test
   void appliesTheShiftOnEveryCall() {
     final var shifted = resolve(
       shiftedInt(constant(10), 1),

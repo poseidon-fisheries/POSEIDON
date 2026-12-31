@@ -40,6 +40,23 @@ class TimeCostTest {
   private static final CurrencyUnit EUR = CurrencyUnit.of("EUR");
 
   @Test
+  void chargesTheHourlyRateForTheTripBeingPriced() {
+    final Vessel vessel = mock(Vessel.class);
+    final Trip trip = mock(Trip.class);
+    when(trip.getTotalTimeAtSea()).thenReturn(Duration.ofHours(14));
+    final TimeCost<Trip> timeCost = new TimeCost<>(
+      (_, pricedTrip) ->
+        BigMoney.of(
+          EUR,
+          pricedTrip.getTotalTimeAtSea().toHours() >= 12 ? 10.0 : 5.0
+        ),
+      new TotalTimeAtSea()
+    );
+
+    assertThat(timeCost.apply(vessel, trip)).isEqualTo(Money.of(EUR, 140.0));
+  }
+
+  @Test
   void appliesTheContextVesselsRateToTheHoursOfTheTripsTime() {
     final Vessel vessel = mock(Vessel.class);
     when(vessel.getId()).thenReturn("context vessel");

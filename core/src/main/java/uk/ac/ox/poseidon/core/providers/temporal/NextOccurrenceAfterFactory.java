@@ -50,15 +50,14 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class NextOccurrenceAfterFactory<C> extends ReporterFactory<
+public class NextOccurrenceAfterFactory<
   C,
-  Object,
-  LocalDateTime
-> {
+  T
+> extends ReporterFactory<C, T, LocalDateTime> {
 
   private final ReporterFactory<
     ? super C,
-    ? super Void,
+    ? super T,
     LocalDateTime
   > referenceDateTime;
 
@@ -68,7 +67,7 @@ public class NextOccurrenceAfterFactory<C> extends ReporterFactory<
   > times;
 
   @Override
-  protected Reporter<C, Object, LocalDateTime> newInstance(final Scope scope) {
+  protected Reporter<C, T, LocalDateTime> newInstance(final Scope scope) {
     return new NextOccurrenceAfter<>(
       resolve(referenceDateTime, scope).get(),
       times

@@ -27,24 +27,25 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter of the greater of two double values, both asked under the same
- * context, recomputed on every call, as by {@link Math#max}. Built via
+ * A reporter of the greater of two double values, both asked with the same
+ * context and input on every call, as by {@link Math#max}. Built via
  * {@link Factories#maxDouble(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  *
  * @param <C> the type of the context
+ * @param <T> the type of the input
  */
 @RequiredArgsConstructor
-public class MaxDouble<C> implements Reporter<C, Object, Double> {
+public class MaxDouble<C, T> implements Reporter<C, T, Double> {
 
   @NonNull
-  private final Reporter<? super C, ? super Void, Double> a;
+  private final Reporter<? super C, ? super T, Double> a;
 
   @NonNull
-  private final Reporter<? super C, ? super Void, Double> b;
+  private final Reporter<? super C, ? super T, Double> b;
 
   @Override
-  public Double apply(final C context, final Object argument) {
-    return Math.max(a.apply(context, null), b.apply(context, null));
+  public Double apply(final C context, final T argument) {
+    return Math.max(a.apply(context, argument), b.apply(context, argument));
   }
 }

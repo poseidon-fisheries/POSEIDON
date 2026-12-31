@@ -30,21 +30,22 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.geography.ports.Port;
 
 /**
- * Holds for a vessel docked at the port {@code port} returns for it, read
- * fresh on each call; does not hold for a vessel at sea or absent.
+ * Holds for a vessel docked at the port returned by {@code port}, asked
+ * with the same vessel and input on each call. A vessel at sea or absent
+ * fails the test.
  */
 @RequiredArgsConstructor
-public class VesselIsDockedAt implements Reporter<Vessel, Object, Boolean> {
+public class VesselIsDockedAt<T> implements Reporter<Vessel, T, Boolean> {
 
-  private final Reporter<? super Vessel, ? super Void, Port> port;
+  private final Reporter<? super Vessel, ? super T, Port> port;
 
   /**
    * @throws NullPointerException if {@code port} returns {@code null}
    */
   @Override
-  public Boolean apply(final Vessel vessel, final Object argument) {
+  public Boolean apply(final Vessel vessel, final T argument) {
     final Port port = checkNotNull(
-      this.port.apply(vessel, null),
+      this.port.apply(vessel, argument),
       "No port to test vessel %s against.",
       vessel.getId()
     );

@@ -30,33 +30,33 @@ import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
 
 /**
- * A destination at the cell of a coordinate read off the vessel: its longitude
- * and latitude come from reporters of the vessel, so that each vessel can have
- * a spot of its own.
+ * A destination at the cell of a coordinate. Its longitude and latitude are
+ * both asked with the same context and input.
  *
- * @param <C> the type of the vessel the coordinate is read off
+ * @param <C> the type of the context
+ * @param <T> the type of the input
  */
 @RequiredArgsConstructor
-public class DestinationAtCoordinate<C> implements Reporter<C, Object, Cell> {
+public class DestinationAtCoordinate<C, T> implements Reporter<C, T, Cell> {
 
   @NonNull
   private final ModelGrid modelGrid;
 
   @NonNull
-  private final Reporter<? super C, ? super Void, ? extends Double> longitude;
+  private final Reporter<? super C, ? super T, ? extends Double> longitude;
 
   @NonNull
-  private final Reporter<? super C, ? super Void, ? extends Double> latitude;
+  private final Reporter<? super C, ? super T, ? extends Double> latitude;
 
   /**
-   * @throws IllegalArgumentException if the vessel's coordinate falls outside
+   * @throws IllegalArgumentException if the coordinate falls outside
    *                                  the grid
    */
   @Override
-  public Cell apply(final C context, final Object argument) {
+  public Cell apply(final C context, final T argument) {
     final Coordinate coordinate = new Coordinate(
-      longitude.apply(context, null),
-      latitude.apply(context, null)
+      longitude.apply(context, argument),
+      latitude.apply(context, argument)
     );
     modelGrid.checkIsInGrid(coordinate);
     return modelGrid.toCell(coordinate);

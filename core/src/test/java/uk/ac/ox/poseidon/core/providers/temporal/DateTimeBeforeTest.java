@@ -27,11 +27,40 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicReference;
+import lombok.Value;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.core.Reporter;
 
 class DateTimeBeforeTest {
 
   private static final LocalDateTime NOW = LocalDateTime.of(2025, 6, 1, 7, 0);
+
+  @Value
+  private static final class SailingLeg {
+
+    LocalDateTime arrivalDateTime;
+    Duration travelTime;
+  }
+
+  @Test
+  void derivesDepartureDateTimeFromTheLeg() {
+    final SailingLeg leg = new SailingLeg(
+      LocalDateTime.of(2026, 7, 1, 11, 0),
+      Duration.ofHours(2)
+    );
+    final Reporter<Object, SailingLeg, LocalDateTime> arrivalDateTime = (
+      _,
+      sailingLeg
+    ) -> sailingLeg.getArrivalDateTime();
+    final var departureDateTime = new DateTimeBefore<>(
+      arrivalDateTime,
+      (_, sailingLeg) -> sailingLeg.getTravelTime()
+    );
+
+    assertThat(departureDateTime.apply(null, leg)).isEqualTo(
+      LocalDateTime.of(2026, 7, 1, 9, 0)
+    );
+  }
 
   @Test
   void subtractsTheAmountFromTheReference() {
@@ -47,7 +76,7 @@ class DateTimeBeforeTest {
   void readsTheReferenceAnewOnEveryCall() {
     final AtomicReference<LocalDateTime> referenceDateTime =
       new AtomicReference<>(NOW);
-    final DateTimeBefore<Object> dateTimeBefore = new DateTimeBefore<>(
+    final DateTimeBefore<Object, Object> dateTimeBefore = new DateTimeBefore<>(
       (context, _) -> referenceDateTime.get(),
       (context, _) -> Duration.ofHours(3)
     );

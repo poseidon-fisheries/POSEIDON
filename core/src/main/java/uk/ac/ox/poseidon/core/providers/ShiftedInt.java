@@ -27,18 +27,19 @@ import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A reporter that adds a fixed integer shift to a delegate's result, asked
- * under the same context, on every call.
+ * with the same context and input on every call.
  *
  * @param <C> the type of the context
+ * @param <T> the type of the input
  */
 @RequiredArgsConstructor
-public class ShiftedInt<C> implements Reporter<C, Object, Integer> {
+public class ShiftedInt<C, T> implements Reporter<C, T, Integer> {
 
-  private final Reporter<? super C, ? super Void, Integer> delegate;
+  private final Reporter<? super C, ? super T, Integer> delegate;
   private final int shift;
 
   @Override
-  public Integer apply(final C context, final Object argument) {
-    return delegate.apply(context, null) + shift;
+  public Integer apply(final C context, final T argument) {
+    return delegate.apply(context, argument) + shift;
   }
 }

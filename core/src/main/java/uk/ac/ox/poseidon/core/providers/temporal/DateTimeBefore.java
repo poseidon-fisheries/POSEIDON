@@ -29,29 +29,29 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter of a reference date-time minus an amount of time, both read anew
- * on every call. Built via
+ * A reporter of a reference date-time minus an amount of time, both asked
+ * with the same context and input on every call. Built via
  * {@link Factories#dateTimeBefore(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  */
 @RequiredArgsConstructor
-public class DateTimeBefore<C> implements Reporter<C, Object, LocalDateTime> {
+public class DateTimeBefore<C, T> implements Reporter<C, T, LocalDateTime> {
 
   private final @NonNull Reporter<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends LocalDateTime
   > referenceDateTime;
   private final @NonNull Reporter<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends TemporalAmount
   > amountToSubtract;
 
   @Override
-  public LocalDateTime apply(final C context, final Object argument) {
+  public LocalDateTime apply(final C context, final T argument) {
     return referenceDateTime
-      .apply(context, null)
-      .minus(amountToSubtract.apply(context, null));
+      .apply(context, argument)
+      .minus(amountToSubtract.apply(context, argument));
   }
 }

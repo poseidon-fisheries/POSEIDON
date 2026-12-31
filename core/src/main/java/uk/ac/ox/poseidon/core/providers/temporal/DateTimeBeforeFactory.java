@@ -45,25 +45,24 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class DateTimeBeforeFactory<C> extends ReporterFactory<
+public class DateTimeBeforeFactory<
   C,
-  Object,
-  LocalDateTime
-> {
+  T
+> extends ReporterFactory<C, T, LocalDateTime> {
 
   private final ReporterFactory<
     ? super C,
-    ? super Void,
+    ? super T,
     LocalDateTime
   > referenceDateTime;
   private final ReporterFactory<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends TemporalAmount
   > amountToSubtract;
 
   @Override
-  protected Reporter<C, Object, LocalDateTime> newInstance(final Scope scope) {
+  protected Reporter<C, T, LocalDateTime> newInstance(final Scope scope) {
     return new DateTimeBefore<>(
       resolve(referenceDateTime, scope).get(),
       resolve(amountToSubtract, scope).get()

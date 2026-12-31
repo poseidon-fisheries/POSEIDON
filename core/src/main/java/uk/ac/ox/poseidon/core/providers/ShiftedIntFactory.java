@@ -43,13 +43,13 @@ import uk.ac.ox.poseidon.core.Scope;
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class ShiftedIntFactory<C> extends ReporterFactory<C, Object, Integer> {
+public class ShiftedIntFactory<C, T> extends ReporterFactory<C, T, Integer> {
 
-  private final ReporterFactory<? super C, ? super Void, Integer> delegate;
+  private final ReporterFactory<? super C, ? super T, Integer> delegate;
   private final int shift;
 
   @Override
-  protected Reporter<C, Object, Integer> newInstance(final Scope scope) {
+  protected Reporter<C, T, Integer> newInstance(final Scope scope) {
     return new ShiftedInt<>(resolve(delegate, scope).get(), shift);
   }
 }

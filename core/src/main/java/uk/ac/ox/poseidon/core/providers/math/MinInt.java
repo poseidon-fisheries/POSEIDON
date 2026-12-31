@@ -27,24 +27,25 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter of the smaller of two integer values, both asked under the same
- * context, recomputed on every call, as by {@link Math#min}. Built via
+ * A reporter of the smaller of two integer values, both asked with the same
+ * context and input on every call, as by {@link Math#min}. Built via
  * {@link Factories#minInt(uk.ac.ox.poseidon.core.ReporterFactory, uk.ac.ox.poseidon.core.ReporterFactory)}
  * in this package.
  *
  * @param <C> the type of the context
+ * @param <T> the type of the input
  */
 @RequiredArgsConstructor
-public class MinInt<C> implements Reporter<C, Object, Integer> {
+public class MinInt<C, T> implements Reporter<C, T, Integer> {
 
   @NonNull
-  private final Reporter<? super C, ? super Void, Integer> a;
+  private final Reporter<? super C, ? super T, Integer> a;
 
   @NonNull
-  private final Reporter<? super C, ? super Void, Integer> b;
+  private final Reporter<? super C, ? super T, Integer> b;
 
   @Override
-  public Integer apply(final C context, final Object argument) {
-    return Math.min(a.apply(context, null), b.apply(context, null));
+  public Integer apply(final C context, final T argument) {
+    return Math.min(a.apply(context, argument), b.apply(context, argument));
   }
 }

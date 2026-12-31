@@ -42,26 +42,23 @@ import uk.ac.ox.poseidon.core.SimulationScope;
  * via {@link Factories#randomPoisson}.
  *
  * @param <C> the context type of the draw
+ * @param <T> the type of the input
  */
 @Getter
 @ToString
 @AllArgsConstructor(access = PACKAGE)
 @EqualsAndHashCode(callSuper = true)
 @SuperBuilder(toBuilder = true)
-public class RandomPoissonFactory<C> extends ReporterFactory<
-  C,
-  Object,
-  Integer
-> {
+public class RandomPoissonFactory<C, T> extends ReporterFactory<C, T, Integer> {
 
-  private final ReporterFactory<? super C, ? super Void, Double> mean;
+  private final ReporterFactory<? super C, ? super T, Double> mean;
   private final Factory<
     ? super SimulationScope,
     ? extends MersenneTwisterFast
   > rng;
 
   @Override
-  protected Reporter<C, Object, Integer> newInstance(final Scope scope) {
+  protected Reporter<C, T, Integer> newInstance(final Scope scope) {
     return new RandomPoisson<>(
       resolve(mean, scope).get(),
       resolve(rng, scope).get()

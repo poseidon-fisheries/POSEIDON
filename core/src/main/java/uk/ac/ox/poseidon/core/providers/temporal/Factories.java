@@ -55,70 +55,80 @@ public final class Factories {
   }
 
   /**
+   * Asks for the date-time with the same context and input.
+   *
    * @param dateTime the date-time to take the date of
    * @return a {@link DerivedLevelFactory} for a {@link DateOf}
    * @see DateOf
    */
-  public static <C> DateOfFactory<C> dateOf(
-    final ReporterFactory<? super C, ? super Void, LocalDateTime> dateTime
+  public static <C, T> DateOfFactory<C, T> dateOf(
+    final ReporterFactory<? super C, ? super T, LocalDateTime> dateTime
   ) {
     return new DateOfFactory<>(dateTime);
   }
 
   /**
+   * Asks for the date-time with the same context and input.
+   *
    * @param dateTime the date-time to take the year of
    * @return a {@link DerivedLevelFactory} for a {@link YearOf}
    * @see YearOf
    */
-  public static <C> YearOfFactory<C> yearOf(
-    final ReporterFactory<? super C, ? super Void, LocalDateTime> dateTime
+  public static <C, T> YearOfFactory<C, T> yearOf(
+    final ReporterFactory<? super C, ? super T, LocalDateTime> dateTime
   ) {
     return new YearOfFactory<>(dateTime);
   }
 
   /**
+   * Asks for the date-time with the same context and input.
+   *
    * @param dateTime the date-time to take the time of day of
    * @return a {@link DerivedLevelFactory} for a {@link TimeOfDayOf}
    * @see TimeOfDayOf
    */
-  public static <C> TimeOfDayOfFactory<C> timeOfDayOf(
-    final ReporterFactory<? super C, ? super Void, LocalDateTime> dateTime
+  public static <C, T> TimeOfDayOfFactory<C, T> timeOfDayOf(
+    final ReporterFactory<? super C, ? super T, LocalDateTime> dateTime
   ) {
     return new TimeOfDayOfFactory<>(dateTime);
   }
 
   /**
+   * Asks for the date-time with the same context and input.
+   *
    * @param dateTime the date-time to take the day of the week of
    * @return a {@link DerivedLevelFactory} for a {@link DayOfWeekOf}
    * @see DayOfWeekOf
    */
-  public static <C> DayOfWeekOfFactory<C> dayOfWeekOf(
-    final ReporterFactory<? super C, ? super Void, LocalDateTime> dateTime
+  public static <C, T> DayOfWeekOfFactory<C, T> dayOfWeekOf(
+    final ReporterFactory<? super C, ? super T, LocalDateTime> dateTime
   ) {
     return new DayOfWeekOfFactory<>(dateTime);
   }
 
   /** @return the date of {@link #now()} */
-  public static <C> DateOfFactory<C> today() {
+  public static DateOfFactory<Object, Object> today() {
     return dateOf(now());
   }
 
   /** @return the year of {@link #now()} */
-  public static <C> YearOfFactory<C> thisYear() {
+  public static YearOfFactory<Object, Object> thisYear() {
     return yearOf(now());
   }
 
   /** @return the time of day of {@link #now()} */
-  public static <C> TimeOfDayOfFactory<C> timeOfDay() {
+  public static TimeOfDayOfFactory<Object, Object> timeOfDay() {
     return timeOfDayOf(now());
   }
 
   /** @return the day of the week of {@link #now()} */
-  public static <C> DayOfWeekOfFactory<C> dayOfWeek() {
+  public static DayOfWeekOfFactory<Object, Object> dayOfWeek() {
     return dayOfWeekOf(now());
   }
 
   /**
+   * Asks for the reference date-time with the same context and input.
+   *
    * @param referenceDateTime the date-time the occurrence must be
    *                          strictly after
    * @param times             the times of day
@@ -128,10 +138,10 @@ public final class Factories {
    * @see NextOccurrenceAfter
    */
   @SafeVarargs
-  public static <C> NextOccurrenceAfterFactory<C> nextOccurrenceAfter(
+  public static <C, T> NextOccurrenceAfterFactory<C, T> nextOccurrenceAfter(
     final ReporterFactory<
       ? super C,
-      ? super Void,
+      ? super T,
       LocalDateTime
     > referenceDateTime,
     final Factory<? super SimulationScope, ? extends LocalTime>... times
@@ -143,6 +153,8 @@ public final class Factories {
   }
 
   /**
+   * Asks for each date-time with the same context and input.
+   *
    * @param startDateTime the date-time to count from
    * @param endDateTime   the date-time to count to; the result is negative once
    *                      it is before the start
@@ -150,9 +162,9 @@ public final class Factories {
    *         {@link DurationBetween}
    * @see DurationBetween
    */
-  public static <C> DurationBetweenFactory<C> durationBetween(
-    final ReporterFactory<? super C, ? super Void, LocalDateTime> startDateTime,
-    final ReporterFactory<? super C, ? super Void, LocalDateTime> endDateTime
+  public static <C, T> DurationBetweenFactory<C, T> durationBetween(
+    final ReporterFactory<? super C, ? super T, LocalDateTime> startDateTime,
+    final ReporterFactory<? super C, ? super T, LocalDateTime> endDateTime
   ) {
     return new DurationBetweenFactory<>(startDateTime, endDateTime);
   }
@@ -213,21 +225,23 @@ public final class Factories {
   }
 
   /**
+   * Asks its reporters with the same context and input.
+   *
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
    * @return a {@link DerivedLevelFactory} for a
    *         {@link DateTimeBefore}
    * @see DateTimeBefore
    */
-  public static <C> DateTimeBeforeFactory<C> dateTimeBefore(
+  public static <C, T> DateTimeBeforeFactory<C, T> dateTimeBefore(
     final ReporterFactory<
       ? super C,
-      ? super Void,
+      ? super T,
       LocalDateTime
     > referenceDateTime,
     final ReporterFactory<
       ? super C,
-      ? super Void,
+      ? super T,
       ? extends TemporalAmount
     > amountToSubtract
   ) {
@@ -235,16 +249,18 @@ public final class Factories {
   }
 
   /**
+   * Asks for the reference date-time with the same context and input.
+   *
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
    * @return a {@link DerivedLevelFactory} for a
    *         {@link DateTimeBefore} over a constant amount
    * @see DateTimeBefore
    */
-  public static <C> DateTimeBeforeFactory<C> dateTimeBefore(
+  public static <C, T> DateTimeBeforeFactory<C, T> dateTimeBefore(
     final ReporterFactory<
       ? super C,
-      ? super Void,
+      ? super T,
       LocalDateTime
     > referenceDateTime,
     final DurationFactory amountToSubtract
@@ -253,16 +269,18 @@ public final class Factories {
   }
 
   /**
+   * Asks for the reference date-time with the same context and input.
+   *
    * @param referenceDateTime the date-time to subtract from
    * @param amountToSubtract  the amount to subtract
    * @return a {@link DerivedLevelFactory} for a
    *         {@link DateTimeBefore} over a constant amount
    * @see DateTimeBefore
    */
-  public static <C> DateTimeBeforeFactory<C> dateTimeBefore(
+  public static <C, T> DateTimeBeforeFactory<C, T> dateTimeBefore(
     final ReporterFactory<
       ? super C,
-      ? super Void,
+      ? super T,
       LocalDateTime
     > referenceDateTime,
     final PeriodFactory amountToSubtract

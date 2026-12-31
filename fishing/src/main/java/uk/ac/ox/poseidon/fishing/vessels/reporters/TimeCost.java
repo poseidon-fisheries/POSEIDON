@@ -37,6 +37,7 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
  * The cost of a time of a finished trip, such as its time at sea or its time
  * fished: the exact hourly rate for the vessel whose behaviour is charging it
  * times that time in hours, rounded half-even to the currency's minor unit.
+ * Both the time and the hourly rate are asked for the same vessel and trip.
  *
  * @param <T> the kind of trip whose time is priced
  */
@@ -46,7 +47,7 @@ public class TimeCost<T extends Trip> implements Reporter<Vessel, T, Money> {
   @NonNull
   private final Reporter<
     ? super Vessel,
-    ? super Void,
+    ? super T,
     ? extends BigMoney
   > hourlyRate;
 
@@ -55,15 +56,16 @@ public class TimeCost<T extends Trip> implements Reporter<Vessel, T, Money> {
   private final Reporter<? super Vessel, ? super T, ? extends Duration> time;
 
   /**
-   * @return the exact rate for {@code vessel}, read once, times the hours of
-   *         the trip's time, rounded half-even to the currency's minor unit
+   * @return the exact rate for {@code vessel} and {@code trip}, read once,
+   *         times the hours of the trip's time, rounded half-even to the
+   *         currency's minor unit
    * @throws IllegalStateException if the trip has not ended
    */
   @Override
   public Money apply(final Vessel vessel, final T trip) {
     final Duration duration = time.apply(vessel, trip);
     return hourlyRate
-      .apply(vessel, null)
+      .apply(vessel, trip)
       .multipliedBy(duration.toSeconds() / 3600.0)
       .toMoney(HALF_EVEN);
   }

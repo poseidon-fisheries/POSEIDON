@@ -36,9 +36,19 @@ class VesselIsDockedAtTest {
 
   private final Port port = testPort("P1");
   private final Vessel vessel = mock(Vessel.class);
-  private final VesselIsDockedAt vesselIsDockedAtPort = new VesselIsDockedAt(
-    (vessel, _) -> port
-  );
+  private final VesselIsDockedAt<Object> vesselIsDockedAtPort =
+    new VesselIsDockedAt<>((vessel, _) -> port);
+
+  @Test
+  void testsThePortReadFromTheInput() {
+    final Port otherPort = testPort("P2");
+    when(vessel.isDockedAt(port)).thenReturn(true);
+    final VesselIsDockedAt<Port> vesselIsDockedAtInputPort =
+      new VesselIsDockedAt<>((_, candidatePort) -> candidatePort);
+
+    assertThat(vesselIsDockedAtInputPort.apply(vessel, port)).isTrue();
+    assertThat(vesselIsDockedAtInputPort.apply(vessel, otherPort)).isFalse();
+  }
 
   @Test
   void holdsForAVesselDockedAtThePort() {
@@ -56,9 +66,8 @@ class VesselIsDockedAtTest {
 
   @Test
   void throwsWithoutAPortToTestAgainst() {
-    final VesselIsDockedAt vesselIsDockedAtNoPort = new VesselIsDockedAt(
-      (vessel, _) -> null
-    );
+    final VesselIsDockedAt<Object> vesselIsDockedAtNoPort =
+      new VesselIsDockedAt<>((vessel, _) -> null);
 
     assertThatNullPointerException().isThrownBy(() ->
       vesselIsDockedAtNoPort.apply(vessel, null)

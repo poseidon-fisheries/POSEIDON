@@ -110,9 +110,8 @@ class VoyageHomeTest {
 
   private static final class IsNotDockedAtHomePort extends VesselTask {
 
-    private final VesselIsDockedAt dockedAtHomePort = new VesselIsDockedAt(
-      new HomePort()
-    );
+    private final VesselIsDockedAt<Object> dockedAtHomePort =
+      new VesselIsDockedAt<>(new HomePort());
 
     @Override
     public Status execute() {

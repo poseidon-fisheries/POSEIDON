@@ -148,31 +148,34 @@ public final class Factories {
   }
 
   /**
-   * @param port the port, read for the vessel tested, to test its docking
-   *             against
+   * Asks for the port with the same vessel and input.
+   *
+   * @param port the port to test the vessel's docking against
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link VesselIsDockedAt}
    * @see VesselIsDockedAt
    */
-  public static VesselIsDockedAtFactory vesselIsDockedAt(
-    final ReporterFactory<? super Vessel, ? super Void, Port> port
+  public static <T> VesselIsDockedAtFactory<T> vesselIsDockedAt(
+    final ReporterFactory<? super Vessel, ? super T, Port> port
   ) {
-    return new VesselIsDockedAtFactory(port);
+    return new VesselIsDockedAtFactory<>(port);
   }
 
   /**
+   * Asks for the proportion with the same vessel and input.
+   *
    * @param hold       the hold to test, looked up on the vessel asked about
-   * @param proportion the proportion of its capacity, in (0, 1], read for the
-   *                   vessel tested, that the hold must have reached
+   * @param proportion the proportion of capacity, in (0, 1], that the vessel's
+   *                   hold must have reached
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link VesselHoldIsFilledTo}
    * @see VesselHoldIsFilledTo
    */
-  public static VesselHoldIsFilledToFactory vesselHoldIsFilledTo(
+  public static <T> VesselHoldIsFilledToFactory<T> vesselHoldIsFilledTo(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
-    final ReporterFactory<? super Vessel, ? super Void, Double> proportion
+    final ReporterFactory<? super Vessel, ? super T, Double> proportion
   ) {
-    return new VesselHoldIsFilledToFactory(hold, proportion);
+    return new VesselHoldIsFilledToFactory<>(hold, proportion);
   }
 
   /**
@@ -182,7 +185,7 @@ public final class Factories {
    * @return the same as {@link #vesselHoldIsFilledTo(ComponentSource,
    *         ReporterFactory)}, over a constant {@code proportion}
    */
-  public static VesselHoldIsFilledToFactory vesselHoldIsFilledTo(
+  public static VesselHoldIsFilledToFactory<Object> vesselHoldIsFilledTo(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold,
     final double proportion
   ) {
@@ -194,7 +197,7 @@ public final class Factories {
    * @return the same as {@link #vesselHoldIsFilledTo(ComponentSource, double)}
    *         at the whole capacity
    */
-  public static VesselHoldIsFilledToFactory vesselHoldIsFull(
+  public static VesselHoldIsFilledToFactory<Object> vesselHoldIsFull(
     final ComponentSource<? super AgentScope<Vessel>, ? extends Hold> hold
   ) {
     return vesselHoldIsFilledTo(hold, 1.0);
@@ -219,9 +222,9 @@ public final class Factories {
   }
 
   /**
-   * @param hourlyRate gives the vessel's cost of an hour of the time
-   * @param time       gives the time of a finished trip to price, such as
-   *                   {@link #totalTimeAtSea()}
+   * @param hourlyRate gives the cost of an hour for the vessel and trip
+   * @param time       gives the time to price for the same vessel and finished
+   *                   trip, such as {@link #totalTimeAtSea()}
    * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
    *         {@link TimeCost}, the cost of a finished trip's {@code time}
    * @see TimeCostFactory
@@ -229,7 +232,7 @@ public final class Factories {
   public static <T extends Trip> TimeCostFactory<T> timeCost(
     final ReporterFactory<
       ? super Vessel,
-      ? super Void,
+      ? super T,
       ? extends BigMoney
     > hourlyRate,
     final ReporterFactory<? super Vessel, ? super T, ? extends Duration> time
@@ -238,14 +241,14 @@ public final class Factories {
   }
 
   /**
-   * @param hourlyRate gives the hourly cost of a vessel at sea
+   * @param hourlyRate gives the hourly cost at sea for the vessel and trip
    * @return the cost of a finished trip's {@linkplain #totalTimeAtSea() time at
    *         sea}, by {@link #timeCost}
    */
   public static TimeCostFactory<Trip> timeAtSeaCost(
     final ReporterFactory<
       ? super Vessel,
-      ? super Void,
+      ? super Trip,
       ? extends BigMoney
     > hourlyRate
   ) {
@@ -264,14 +267,14 @@ public final class Factories {
   }
 
   /**
-   * @param hourlyRate gives the hourly cost of a vessel fishing
+   * @param hourlyRate gives the hourly cost of fishing for the vessel and trip
    * @return the cost of a finished fishing trip's
    *         {@linkplain #totalTimeFished() time fished}, by {@link #timeCost}
    */
   public static TimeCostFactory<FishingTrip> timeFishedCost(
     final ReporterFactory<
       ? super Vessel,
-      ? super Void,
+      ? super FishingTrip,
       ? extends BigMoney
     > hourlyRate
   ) {

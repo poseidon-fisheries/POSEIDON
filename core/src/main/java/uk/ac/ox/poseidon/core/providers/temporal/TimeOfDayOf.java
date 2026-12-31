@@ -29,22 +29,22 @@ import lombok.RequiredArgsConstructor;
 import uk.ac.ox.poseidon.core.Reporter;
 
 /**
- * A reporter of the time of day of a date-time, read from it anew on every
- * call. Built via
+ * A reporter of the time of day of a date-time. It asks
+ * for the date-time with the same context and input on every call. Built via
  * {@link Factories#timeOfDayOf(uk.ac.ox.poseidon.core.ReporterFactory)} in this
  * package.
  */
 @RequiredArgsConstructor
-public class TimeOfDayOf<C> implements Reporter<C, Object, LocalTime> {
+public class TimeOfDayOf<C, T> implements Reporter<C, T, LocalTime> {
 
   private final @NonNull Reporter<
     ? super C,
-    ? super Void,
+    ? super T,
     ? extends LocalDateTime
   > dateTime;
 
   @Override
-  public LocalTime apply(final C context, final Object argument) {
-    return dateTime.apply(context, null).toLocalTime();
+  public LocalTime apply(final C context, final T argument) {
+    return dateTime.apply(context, argument).toLocalTime();
   }
 }

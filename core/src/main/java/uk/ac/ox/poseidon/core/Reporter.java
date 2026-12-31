@@ -33,9 +33,10 @@ import java.util.function.BiFunction;
  * that the reporter takes as an input.
  *
  * <p>
- * A reporter that ignores its context or input declares {@code Object} there,
- * so that it fits wherever any is given. The context has no type bound, so it
- * can also be a void context or captured agent state.
+ * A reporter that neither reads its context or input nor passes it on
+ * declares {@code Object} there, so that it fits wherever any is given. The
+ * context has no type bound, so it can also be a void context or captured
+ * agent state.
  *
  * @param <C> the type of the context
  * @param <T> the type of the input

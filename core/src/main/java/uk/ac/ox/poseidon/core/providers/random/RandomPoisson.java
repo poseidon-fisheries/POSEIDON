@@ -28,15 +28,15 @@ import uk.ac.ox.poseidon.core.Reporter;
 
 /**
  * A reporter of a Poisson-distributed random integer on each call, drawn from
- * the simulation's shared RNG. Its mean is a reporter asked for the draw's
- * context on each call. Built via {@link Factories#randomPoisson} in this
- * package.
+ * the simulation's shared RNG. It asks for its mean with the same context
+ * and input on each draw. Built via {@link Factories#randomPoisson}.
  *
  * @param <C> the type of the context
+ * @param <T> the type of the input
  */
-public class RandomPoisson<C> implements Reporter<C, Object, Integer> {
+public class RandomPoisson<C, T> implements Reporter<C, T, Integer> {
 
-  private final Reporter<? super C, ? super Void, Double> mean;
+  private final Reporter<? super C, ? super T, Double> mean;
   private final Poisson poisson;
 
   /**
@@ -44,7 +44,7 @@ public class RandomPoisson<C> implements Reporter<C, Object, Integer> {
    * @param rng  the generator the draws come from
    */
   RandomPoisson(
-    final Reporter<? super C, ? super Void, Double> mean,
+    final Reporter<? super C, ? super T, Double> mean,
     final MersenneTwisterFast rng
   ) {
     this.mean = mean;
@@ -53,7 +53,7 @@ public class RandomPoisson<C> implements Reporter<C, Object, Integer> {
   }
 
   @Override
-  public Integer apply(final C context, final Object argument) {
-    return poisson.nextInt(mean.apply(context, null));
+  public Integer apply(final C context, final T argument) {
+    return poisson.nextInt(mean.apply(context, argument));
   }
 }

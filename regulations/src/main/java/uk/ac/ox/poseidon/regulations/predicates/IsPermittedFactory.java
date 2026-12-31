@@ -49,17 +49,18 @@ import uk.ac.ox.poseidon.regulations.Regulations;
 @SuperBuilder(toBuilder = true)
 public class IsPermittedFactory<
   G,
+  T,
   A extends Action<G>
-> extends ReporterFactory<G, Object, Boolean> {
+> extends ReporterFactory<G, T, Boolean> {
 
-  private final ReporterFactory<? super G, ? super Void, ? extends A> action;
+  private final ReporterFactory<? super G, ? super T, ? extends A> action;
   private final Factory<
     ? super SimulationScope,
     ? extends Regulations<? super A>
   > regulations;
 
   @Override
-  protected Reporter<G, Object, Boolean> newInstance(final Scope scope) {
+  protected Reporter<G, T, Boolean> newInstance(final Scope scope) {
     return new IsPermitted<>(
       resolve(action, scope).get(),
       resolve(regulations, scope).get()

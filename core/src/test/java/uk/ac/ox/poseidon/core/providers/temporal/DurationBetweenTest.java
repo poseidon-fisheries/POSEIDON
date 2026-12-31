@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import lombok.Value;
 import org.junit.jupiter.api.Test;
 
 class DurationBetweenTest {
@@ -37,6 +38,30 @@ class DurationBetweenTest {
       (context, _) -> NOW,
       (context, _) -> endDateTime
     ).apply(null, null);
+  }
+
+  @Test
+  void readsTheStartAndEndFromTheSameInput() {
+    final Schedule schedule = new Schedule(
+      LocalDateTime.of(2026, 7, 1, 11, 0),
+      LocalDateTime.of(2026, 7, 1, 15, 0)
+    );
+    final DurationBetween<Object, Schedule> durationBetween =
+      new DurationBetween<>(
+        (_, inputSchedule) -> inputSchedule.getStartDateTime(),
+        (_, inputSchedule) -> inputSchedule.getEndDateTime()
+      );
+
+    assertThat(durationBetween.apply(null, schedule)).isEqualTo(
+      Duration.ofHours(4)
+    );
+  }
+
+  @Value
+  private static final class Schedule {
+
+    LocalDateTime startDateTime;
+    LocalDateTime endDateTime;
   }
 
   @Test
