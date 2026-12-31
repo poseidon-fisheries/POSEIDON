@@ -46,6 +46,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.expectedFishingE
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.componentProperty;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.hasStartedFishingTripToday;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselHoldIsFilledTo;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 import static uk.ac.ox.poseidon.regulations.predicates.Factories.isPermitted;
 
 import java.time.Duration;
@@ -229,7 +230,7 @@ class ComponentsOfAskedVesselTest {
     buildForBoth(lastFishingTripStart);
     vessel
       .getEventManager()
-      .broadcast(new FishingTripStartEvent(vessel, mock(Port.class), NOW));
+      .broadcast(new FishingTripStartEvent(vessel, testPort("P1"), NOW));
 
     assertAnswers(
       hasStartedFishingTripToday(lastFishingTripStart),
@@ -245,7 +246,7 @@ class ComponentsOfAskedVesselTest {
     buildForBoth(lastFishingTripStart);
     vessel
       .getEventManager()
-      .broadcast(new TripStartEvent(vessel, mock(Port.class), NOW));
+      .broadcast(new TripStartEvent(vessel, testPort("P1"), NOW));
 
     assertAnswers(
       hasStartedFishingTripToday(lastFishingTripStart),
@@ -335,8 +336,7 @@ class ComponentsOfAskedVesselTest {
     when(vessel.getVesselPositions()).thenReturn(positions);
     when(vessel.getCell()).thenReturn(new Cell(0, 0));
     when(vessel.getPoint()).thenReturn(new Double2D(0.5, 0.5));
-    final Port homePort = mock(Port.class);
-    when(homePort.getPoint()).thenReturn(new Double2D(0.5, 0.5));
+    final Port homePort = testPort(id, new Double2D(0.5, 0.5));
     when(vessel.getHomePort()).thenReturn(Optional.of(homePort));
     return vessel;
   }

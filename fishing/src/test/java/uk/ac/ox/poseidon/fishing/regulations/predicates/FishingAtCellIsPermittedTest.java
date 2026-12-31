@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -47,7 +48,6 @@ import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.positions.Positions;
 import uk.ac.ox.poseidon.regulations.Regulations;
 import uk.ac.ox.poseidon.regulations.predicates.temporal.BetweenDates;
@@ -82,7 +82,7 @@ class FishingAtCellIsPermittedTest {
     @SuppressWarnings("unchecked")
     final Positions<Vessel> positions = mock(Positions.class);
     when(positions.getModelGrid()).thenReturn(MODEL_GRID);
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P1")));
     when(vessel.getVesselPositions()).thenReturn(positions);
     when(vessel.getAttributes()).thenReturn(Map.of("main_fishing_gear", "OTB"));
     when(gear.getExpectedFishingEventDuration()).thenReturn(EXPECTED_SET);
@@ -136,7 +136,7 @@ class FishingAtCellIsPermittedTest {
   @Test
   void readsTheStartAndTheGearForTheVesselAndCellGiven() {
     final Vessel otherVessel = mock(Vessel.class);
-    when(otherVessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(otherVessel.getHomePort()).thenReturn(Optional.of(testPort("P2")));
     when(otherVessel.getAttributes()).thenReturn(
       Map.of("main_fishing_gear", "PS")
     );

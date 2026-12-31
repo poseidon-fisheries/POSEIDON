@@ -28,11 +28,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,25 +50,17 @@ final class MarketFactoriesTest {
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope scope = SimulationScope.of(simulation);
   private final EventManager eventManager = mock(EventManager.class);
-  private final Ports ports = mock(Ports.class);
-  private final Port portA = port("A");
-  private final Port portB = port("B");
+  private final Port portA = testPort("A");
+  private final Port portB = testPort("B");
+  private final Ports ports = new Ports(List.of(portA, portB));
 
   @BeforeEach
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
   }
 
-  private Port port(final String code) {
-    final Port port = mock(Port.class);
-    when(port.getCode()).thenReturn(code);
-    return port;
-  }
-
   @Test
   void createsOneBiomassMarketPerPortInTheGivenCurrency() {
-    when(ports.stream()).thenReturn(Stream.of(portA, portB));
-
     final Markets markets = resolve(
       new OneBiomassMarketPerPortFactory(
         globally(ports),
@@ -89,7 +81,6 @@ final class MarketFactoriesTest {
 
   @Test
   void numbersEachMarketsSalesUnderItsPortsCodeWithItsOwnCounter() {
-    when(ports.stream()).thenReturn(Stream.of(portA, portB));
     final Markets markets = resolve(
       new OneBiomassMarketPerPortFactory(
         globally(ports),

@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentPortStayStartDateTime;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,6 @@ import uk.ac.ox.poseidon.core.Simulation;
 import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class CurrentPortStayStartDateTimeFactoryTest {
 
@@ -61,7 +61,7 @@ class CurrentPortStayStartDateTimeFactoryTest {
     final Vessel vessel = mock(Vessel.class);
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getWhereabouts()).thenReturn(
-      new Docked(mock(Port.class), stayStart)
+      new Docked(testPort("P1"), stayStart)
     );
     return vessel;
   }

@@ -29,9 +29,9 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.util.List;
-import java.util.stream.Stream;
 import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,24 +48,17 @@ final class FuelStationFactoriesTest {
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope scope = SimulationScope.of(simulation);
   private final EventManager eventManager = mock(EventManager.class);
-  private final Ports ports = mock(Ports.class);
-  private final Port portA = port("A");
-  private final Port portB = port("B");
+  private final Port portA = testPort("A");
+  private final Port portB = testPort("B");
+  private final Ports ports = new Ports(List.of(portA, portB));
 
   @BeforeEach
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
   }
 
-  private Port port(final String code) {
-    final Port port = mock(Port.class);
-    when(port.getCode()).thenReturn(code);
-    return port;
-  }
-
   @Test
   void createsOneStationPerPortWithTheGivenPriceAndPumpRate() {
-    when(ports.stream()).thenReturn(Stream.of(portA, portB));
     final BigMoney price = BigMoney.of(CurrencyUnit.EUR, 1.5);
 
     final FuelStations fuelStations = resolve(

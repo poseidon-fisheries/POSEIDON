@@ -30,7 +30,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.setTaskObject;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.vesselCruisingAtTenKph;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
+import java.util.List;
 import org.joda.money.BigMoney;
 import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.Test;
@@ -75,24 +77,31 @@ class RefuelTest {
 
   @Test
   void buysFromTheStationOfThePortItIsDockedAt() throws Exception {
-    final Port port = mock(Port.class);
+    final Port port = testPort("P1");
     final EventManager eventManager = mock(EventManager.class);
-    final FuelStations fuelStations = mock(FuelStations.class);
-    when(fuelStations.fuelStationAt(port)).thenReturn(
-      station(port, eventManager)
+    final EventManager otherStationEventManager = mock(EventManager.class);
+    final FuelStations fuelStations = new FuelStations(
+      List.of(
+        station(testPort("P2"), otherStationEventManager),
+        station(port, eventManager)
+      )
     );
 
     refuelAt(vesselDockedAt(port), fuelStations).start();
 
     verify(eventManager).broadcast(any(FuelStation.Purchase.class));
+    verify(otherStationEventManager, never()).broadcast(any());
   }
 
   @Test
   void aVesselNotDockedIsRejected() throws Exception {
-    final FuelStations fuelStations = mock(FuelStations.class);
-    final Refuel refuel = refuelAt(vesselCruisingAtTenKph(), fuelStations);
+    final FuelStations fuelStations = new FuelStations(List.of());
+    final Vessel vessel = vesselCruisingAtTenKph();
+    final Refuel refuel = refuelAt(vessel, fuelStations);
 
-    assertThatIllegalStateException().isThrownBy(refuel::start);
-    verify(fuelStations, never()).fuelStationAt(any());
+    assertThatIllegalStateException()
+      .isThrownBy(refuel::start)
+      .withMessageContaining("while not docked");
+    verify(vessel, never()).getPortDockedAt();
   }
 }

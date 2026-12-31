@@ -33,7 +33,7 @@ final class UniformCatchCategoriserTest {
 
   @Test
   void putsTheWholeBucketInItsOneCategory() {
-    final CatchCategory category = mock(CatchCategory.class);
+    final CatchCategory category = new CatchCategory("C");
     final Bucket bucket = mock(Bucket.class);
 
     final CategorisedCatch categorised = new UniformCatchCategoriser(

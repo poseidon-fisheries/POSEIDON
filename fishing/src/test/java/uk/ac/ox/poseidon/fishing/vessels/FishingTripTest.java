@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -34,9 +35,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import uk.ac.ox.poseidon.biology.buckets.Bucket;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.events.SimpleListener;
+import uk.ac.ox.poseidon.fishing.catches.disposition.Disposition;
 import uk.ac.ox.poseidon.fishing.regulations.actions.ExtendedFishingAction;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingActionEvent;
 import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingOutcome;
@@ -52,7 +55,11 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
 class FishingTripTest {
 
   private static final LocalDateTime START = LocalDateTime.of(2026, 1, 1, 6, 0);
-  private static final Port ORIGIN = mock(Port.class);
+  private static final Port ORIGIN = testPort("P1");
+  private static final FishingOutcome EMPTY_OUTCOME = new FishingOutcome(
+    Bucket.empty(),
+    Disposition.empty()
+  );
 
   private static Vessel newVessel(final Cell cell, final ModelGrid modelGrid) {
     return newVessel(cell, modelGrid, mock(EventManager.class));
@@ -194,13 +201,13 @@ class FishingTripTest {
   private static FishingActionEvent newFishingEvent(final Duration duration) {
     final ExtendedFishingAction action = mock(ExtendedFishingAction.class);
     when(action.getDuration()).thenReturn(duration);
-    return new FishingActionEvent(action, mock(FishingOutcome.class));
+    return new FishingActionEvent(action, EMPTY_OUTCOME);
   }
 
   private static FishingActionEvent newFishingEvent() {
     return new FishingActionEvent(
       mock(ExtendedFishingAction.class),
-      mock(FishingOutcome.class)
+      EMPTY_OUTCOME
     );
   }
 }

@@ -39,6 +39,7 @@ import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeHomeFromCell;
 import static uk.ac.ox.poseidon.fishing.travel.Factories.travelTimeToCell;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.build;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.componentGiving;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -76,7 +77,7 @@ class FishingHoursTripLimitTest {
 
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope scope = SimulationScope.of(simulation);
-  private final Port homePort = mock(Port.class);
+  private final Port homePort = testPort("P1", PORT_POINT);
   private final Vessel vessel = mock(Vessel.class);
   private final Factory<? super AgentScope<Vessel>, Engine> engine =
     componentGiving(vessel, engineGoing10Kph());
@@ -111,7 +112,6 @@ class FishingHoursTripLimitTest {
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getFactoryComponents()).thenReturn(new Components());
-    when(homePort.getPoint()).thenReturn(PORT_POINT);
     when(vessel.getPoint()).thenReturn(PORT_POINT);
     when(vessel.getHomePort()).thenReturn(Optional.of(homePort));
     build(vessel, engine);

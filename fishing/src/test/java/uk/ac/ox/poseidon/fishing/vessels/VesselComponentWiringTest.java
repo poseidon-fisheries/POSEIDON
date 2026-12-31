@@ -34,6 +34,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComp
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -61,7 +62,7 @@ class VesselComponentWiringTest {
           return vesselHold;
         }),
         constant(globally(Duration.ZERO)),
-        globally(mock(Markets.class))
+        globally(new Markets(List.of()))
       )
     );
     final var simulation = Scenario.builder()

@@ -24,6 +24,7 @@ package uk.ac.ox.poseidon.fishing.vessels.reporters;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,6 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.LastFishingTripStart;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class HasStartedFishingTripTodayTest {
 
@@ -57,34 +57,37 @@ class HasStartedFishingTripTodayTest {
 
   @Test
   void isTrueWhenTheLastFishingTripStartedToday() {
-    startFishingTrip(NOW.withHour(7));
+    startFishingTrip("P1", NOW.withHour(7));
     assertThat(hasStartedFishingTripToday.apply(vessel, null)).isTrue();
   }
 
   @Test
   void isFalseWhenTheLastFishingTripStartedYesterday() {
-    startFishingTrip(NOW.minusDays(1).withHour(23));
+    startFishingTrip("P1", NOW.minusDays(1).withHour(23));
     assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 
   @Test
   void readsTheLastFishingTripStarted() {
-    startFishingTrip(NOW.withHour(7));
-    startFishingTrip(NOW.plusDays(1).withHour(7));
+    startFishingTrip("P1", NOW.withHour(7));
+    startFishingTrip("P2", NOW.plusDays(1).withHour(7));
     assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 
   @Test
   void ignoresTripsOfOtherKinds() {
     eventManager.broadcast(
-      new TripStartEvent(vessel, mock(Port.class), NOW.withHour(7))
+      new TripStartEvent(vessel, testPort("P1"), NOW.withHour(7))
     );
     assertThat(hasStartedFishingTripToday.apply(vessel, null)).isFalse();
   }
 
-  private void startFishingTrip(final LocalDateTime startDateTime) {
+  private void startFishingTrip(
+    final String portCode,
+    final LocalDateTime startDateTime
+  ) {
     eventManager.broadcast(
-      new FishingTripStartEvent(vessel, mock(Port.class), startDateTime)
+      new FishingTripStartEvent(vessel, testPort(portCode), startDateTime)
     );
   }
 }

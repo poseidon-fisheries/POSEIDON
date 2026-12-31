@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -33,7 +34,7 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 
 class VesselIsDockedAtTest {
 
-  private final Port port = mock(Port.class);
+  private final Port port = testPort("P1");
   private final Vessel vessel = mock(Vessel.class);
   private final VesselIsDockedAt vesselIsDockedAtPort = new VesselIsDockedAt(
     (vessel, _) -> port

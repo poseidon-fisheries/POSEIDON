@@ -28,9 +28,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -55,7 +55,7 @@ import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.AttributeUpdate;
 import uk.ac.ox.poseidon.fishing.vessels.VesselStatement.Exit;
-import uk.ac.ox.poseidon.geography.ports.Port;
+import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 import uk.ac.ox.poseidon.geography.positions.Positions;
 
@@ -69,7 +69,9 @@ class FleetTest {
   private final Positions<Vessel> positions =
     SpecificationFixtures.mockPositions();
 
-  private final Ports ports = mock(Ports.class);
+  private final Ports ports = new Ports(
+    List.of(testPort("P1", new Cell(0, 0).getPoint()))
+  );
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
@@ -131,7 +133,6 @@ class FleetTest {
 
   @BeforeEach
   void setUp() {
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(mock(Port.class)));
     doAnswer(invocation -> events.add("removed from positions"))
       .when(positions)
       .remove(any());

@@ -37,6 +37,7 @@ import static uk.ac.ox.poseidon.fishing.tasks.decorators.Factories.repeatUntilSu
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.checkThat;
 import static uk.ac.ox.poseidon.fishing.tasks.general.Factories.waitFor;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import java.time.Duration;
@@ -60,7 +61,6 @@ import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 import uk.ac.ox.poseidon.geography.positions.Positions;
 
@@ -80,7 +80,9 @@ class FishingHoursTest {
     schedule,
     ModelGrid.create(3, 3, new Envelope(0, 3, 0, 3))
   );
-  private final Ports ports = mock(Ports.class);
+  private final Ports ports = new Ports(
+    List.of(testPort("P1", new Cell(1, 1).getPoint()))
+  );
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
@@ -153,10 +155,6 @@ class FishingHoursTest {
   void setUp() {
     when(simulation.getTemporalSchedule()).thenReturn(schedule);
     when(simulation.getFactoryComponents()).thenReturn(new Components());
-    final Port port = mock(Port.class);
-    when(port.getCode()).thenReturn("P1");
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
-    when(port.getPoint()).thenReturn(new Cell(1, 1).getPoint());
     // Keeps the schedule from running out of events, which would stop it.
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
   }

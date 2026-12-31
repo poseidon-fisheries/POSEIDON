@@ -26,13 +26,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.AtSea;
 import uk.ac.ox.poseidon.fishing.vessels.Whereabouts.Docked;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class CurrentPortStayStartDateTimeTest {
 
@@ -51,7 +51,7 @@ class CurrentPortStayStartDateTimeTest {
   @Test
   void isWhenTheDockedStayBegan() {
     when(vessel.getWhereabouts()).thenReturn(
-      new Docked(mock(Port.class), STAY_START)
+      new Docked(testPort("P1"), STAY_START)
     );
     assertThat(currentPortStayStartDateTime.apply(vessel, null)).isEqualTo(
       STAY_START

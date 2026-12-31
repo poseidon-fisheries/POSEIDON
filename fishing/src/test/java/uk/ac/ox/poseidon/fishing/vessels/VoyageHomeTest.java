@@ -26,10 +26,10 @@ import static java.time.Duration.ofHours;
 import static java.time.Duration.ofMinutes;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doFallback;
 import static uk.ac.ox.poseidon.fishing.tasks.branches.Factories.doSequence;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import java.time.Duration;
@@ -79,7 +79,13 @@ class VoyageHomeTest {
     schedule,
     modelGrid
   );
-  private final Ports ports = mock(Ports.class);
+  private final Ports ports = new Ports(
+    List.of(
+      testPort("P1", new Cell(1, 1).getPoint()),
+      testPort("P2", new Cell(2, 2).getPoint()),
+      testPort("P3", new Cell(3, 3).getPoint())
+    )
+  );
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
@@ -169,18 +175,8 @@ class VoyageHomeTest {
 
   @BeforeEach
   void setUp() {
-    port("P1", new Cell(1, 1));
-    port("P2", new Cell(2, 2));
-    port("P3", new Cell(3, 3));
     // Keeps the schedule from running out of events, which would stop it.
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
-  }
-
-  private void port(final String code, final Cell cell) {
-    final Port port = mock(Port.class);
-    when(port.getCode()).thenReturn(code);
-    when(ports.portWithCode(code)).thenReturn(Optional.of(port));
-    when(port.getPoint()).thenReturn(cell.getPoint());
   }
 
   private void stepFor(final Duration duration) {

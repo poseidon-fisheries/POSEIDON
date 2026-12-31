@@ -31,7 +31,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
@@ -39,6 +38,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.google.common.collect.ImmutableMap;
@@ -50,7 +50,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tech.tablesaw.api.Table;
 import uk.ac.ox.poseidon.core.Factory;
@@ -83,9 +82,9 @@ class VesselRegisterFactoryTest {
     org.mockito.Mockito.RETURNS_DEEP_STUBS
   );
 
-  private final Ports ports = mock(Ports.class);
-  private final Port p1 = mock(Port.class);
-  private final Port p2 = mock(Port.class);
+  private final Port p1 = testPort("P1", P1_CELL.getPoint());
+  private final Port p2 = testPort("P2", new Cell(2, 2).getPoint());
+  private final Ports ports = new Ports(List.of(p1, p2));
   /** The attributes each vessel had at each start of its behaviour. */
   private final Map<String, List<Map<String, Object>>> attributesSeen =
     new LinkedHashMap<>();
@@ -109,15 +108,6 @@ class VesselRegisterFactoryTest {
         .add(getVessel().getAttributes());
       return runFor(ofDays(1));
     }
-  }
-
-  @BeforeEach
-  void stubPorts() {
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(p1));
-    when(ports.portWithCode("P2")).thenReturn(Optional.of(p2));
-    when(ports.portWithCode("P3")).thenReturn(Optional.empty());
-    when(p1.getPoint()).thenReturn(P1_CELL.getPoint());
-    when(p2.getPoint()).thenReturn(new Cell(2, 2).getPoint());
   }
 
   private static VesselRegisterFactory register(

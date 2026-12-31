@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -42,7 +43,6 @@ import uk.ac.ox.poseidon.fishing.trips.FishingTripEndEvent;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.trips.TripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class FriendshipDynamicsTest {
 
@@ -81,11 +81,7 @@ class FriendshipDynamicsTest {
   }
 
   private static FishingTripStartEvent fishingTripStartOf(final Vessel vessel) {
-    return new FishingTripStartEvent(
-      vessel,
-      mock(Port.class),
-      LocalDateTime.MIN
-    );
+    return new FishingTripStartEvent(vessel, testPort("P1"), LocalDateTime.MIN);
   }
 
   private static void startTrip(
@@ -290,7 +286,7 @@ class FriendshipDynamicsTest {
     final SimpleEventManager eventManager = new SimpleEventManager();
     eventManager.addListener(dynamicsOfPresentFriends(2));
     eventManager.broadcast(
-      new TripStartEvent(self, mock(Port.class), LocalDateTime.MIN)
+      new TripStartEvent(self, testPort("P1"), LocalDateTime.MIN)
     );
 
     assertThat(network.getSources(self)).isEmpty();

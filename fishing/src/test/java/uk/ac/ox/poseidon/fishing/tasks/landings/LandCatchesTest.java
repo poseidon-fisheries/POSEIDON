@@ -30,12 +30,14 @@ import static tech.units.indriya.unit.Units.KILOGRAM;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.market.Factories.biomassMarket;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
 import java.lang.reflect.Field;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.joda.money.BigMoney;
@@ -79,24 +81,19 @@ class LandCatchesTest {
       new CategorisedCatch(Map.of(CatchCategory.UNCATEGORISED, bucket)),
     100
   );
-  private final Port homePort = mock(Port.class);
-  private final Port otherPort = mock(Port.class);
+  private final Port homePort = testPort("HOME");
+  private final Port otherPort = testPort("OTHER");
   private final Market homePortMarket = mock(Market.class);
   private final Market otherPortMarket = mock(Market.class);
-  private final Markets markets = mock(Markets.class);
   private final Vessel vessel = mock(Vessel.class);
   private final Trip trip = mock(Trip.class);
-  private final LandCatches landCatches = new LandCatches(
-    () -> hold,
-    (vessel, _) -> Duration.ZERO,
-    () -> DATE_TIME,
-    markets
-  );
 
   @BeforeEach
-  void setUp() throws Exception {
+  void setUp() {
     when(homePortMarket.getPort()).thenReturn(homePort);
+    when(homePortMarket.getCode()).thenReturn("HOME");
     when(otherPortMarket.getPort()).thenReturn(otherPort);
+    when(otherPortMarket.getCode()).thenReturn("OTHER");
     final Sale sale = mock(Sale.class);
     when(sale.summary()).thenReturn(
       Map.of(CurrencyUnit.EUR, Money.of(CurrencyUnit.EUR, 1))
@@ -106,17 +103,28 @@ class LandCatchesTest {
     when(vessel.getHomePort()).thenReturn(Optional.of(homePort));
     when(vessel.isDocked()).thenReturn(true);
     when(vessel.getPortDockedAt()).thenReturn(homePort);
+  }
+
+  private LandCatches landCatchesWithMarkets(final Market... markets)
+    throws Exception {
+    final LandCatches landCatches = new LandCatches(
+      () -> hold,
+      (vessel, _) -> Duration.ZERO,
+      () -> DATE_TIME,
+      new Markets(List.of(markets))
+    );
     setTaskObject(landCatches, vessel);
     final Field tripField = LandCatches.class
       .getSuperclass()
       .getDeclaredField("trip");
     tripField.setAccessible(true);
     tripField.set(landCatches, trip);
+    return landCatches;
   }
 
   @Test
-  void sellsAtTheMarketOfThePortItIsDockedAt() {
-    when(markets.marketAt(homePort)).thenReturn(homePortMarket);
+  void sellsAtTheMarketOfThePortItIsDockedAt() throws Exception {
+    final LandCatches landCatches = landCatchesWithMarkets(homePortMarket);
 
     landCatches.complete();
 
@@ -124,10 +132,12 @@ class LandCatchesTest {
   }
 
   @Test
-  void sellsAwayFromItsHomePortAtThePortItIsDockedAt() {
+  void sellsAwayFromItsHomePortAtThePortItIsDockedAt() throws Exception {
     when(vessel.getPortDockedAt()).thenReturn(otherPort);
-    when(markets.marketAt(homePort)).thenReturn(homePortMarket);
-    when(markets.marketAt(otherPort)).thenReturn(otherPortMarket);
+    final LandCatches landCatches = landCatchesWithMarkets(
+      homePortMarket,
+      otherPortMarket
+    );
 
     landCatches.complete();
 
@@ -136,9 +146,9 @@ class LandCatchesTest {
   }
 
   @Test
-  void throwsWhenTheVesselIsNotDocked() {
+  void throwsWhenTheVesselIsNotDocked() throws Exception {
     when(vessel.isDocked()).thenReturn(false);
-    when(markets.marketAt(homePort)).thenReturn(homePortMarket);
+    final LandCatches landCatches = landCatchesWithMarkets(homePortMarket);
 
     assertThatThrownBy(landCatches::complete).isInstanceOf(
       IllegalStateException.class
@@ -147,7 +157,7 @@ class LandCatchesTest {
   }
 
   @Test
-  void throwsWhenPartOfTheCatchHasNoPrice() {
+  void throwsWhenPartOfTheCatchHasNoPrice() throws Exception {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
     final EventManager eventManager = mock(EventManager.class);
     when(simulation.getEventManager()).thenReturn(eventManager);
@@ -155,7 +165,7 @@ class LandCatchesTest {
       biomassMarket(globally(homePort), "MARKET", "EUR"),
       SimulationScope.of(simulation)
     ).get();
-    when(markets.marketAt(homePort)).thenReturn(market);
+    final LandCatches landCatches = landCatchesWithMarkets(market);
     final CatchCategory category = new CatchCategory("C");
     final Species pricedSpecies = new Species("S1", null, null);
     final Species unpricedSpecies = new Species("S2", null, null);

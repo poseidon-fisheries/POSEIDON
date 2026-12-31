@@ -62,10 +62,10 @@ import uk.ac.ox.poseidon.core.Scope;
 
 /**
  * Checks that every concrete factory of a package builds a product rather than
- * null. It builds each factory through its Lombok builder, with a mock for each
- * input (a mocked factory resolves to a mock of what it produces), and resolves
- * it in a scope. An input typed on an agent's scope is given a source that is
- * an agent's, since a reporter that looks it up on its agent refuses any other.
+ * null. It builds each factory through its Lombok builder with test values
+ * for its inputs, and resolves it in a scope. A factory input resolves to a
+ * test value of the type it produces. An input typed on an agent's scope is
+ * given an agent-scoped source.
  */
 public final class FactoryProducts {
 
@@ -77,12 +77,15 @@ public final class FactoryProducts {
    * @param scope              the scope to resolve every factory in, which must
    *                           be at least as narrow as the narrowest factory
    * @param exclusionCriterion the factories to leave out
+   * @param standIns           real test values indexed by their input or
+   *                           factory product type
    * @return one test per factory with a builder
    */
   public static Stream<DynamicTest> everyFactoryBuildsItsProduct(
     final String packagePrefix,
     final Scope scope,
-    final Predicate<? super Class<?>> exclusionCriterion
+    final Predicate<? super Class<?>> exclusionCriterion,
+    final Map<Class<?>, ?> standIns
   ) throws IOException {
     final List<Class<?>> factories = ClassPath.from(
       FactoryProducts.class.getClassLoader()
@@ -99,7 +102,9 @@ public final class FactoryProducts {
     assertThat(factories).isNotEmpty();
     return factories
       .stream()
-      .map(clazz -> dynamicTest(clazz.getName(), () -> check(clazz, scope)));
+      .map(clazz ->
+        dynamicTest(clazz.getName(), () -> check(clazz, scope, standIns))
+      );
   }
 
   private static boolean hasBuilder(final Class<?> clazz) {
@@ -112,8 +117,11 @@ public final class FactoryProducts {
   }
 
   @SuppressWarnings("unchecked")
-  private static void check(final Class<?> clazz, final Scope scope)
-    throws Exception {
+  private static void check(
+    final Class<?> clazz,
+    final Scope scope,
+    final Map<Class<?>, ?> standIns
+  ) throws Exception {
     final Method newBuilder = clazz.getMethod("builder");
     newBuilder.setAccessible(true);
     final Object builder = newBuilder.invoke(null);
@@ -125,7 +133,7 @@ public final class FactoryProducts {
         method.setAccessible(true);
         method.invoke(
           builder,
-          argumentOf(method.getGenericParameterTypes()[0])
+          argumentOf(method.getGenericParameterTypes()[0], standIns)
         );
       }
     }
@@ -136,10 +144,15 @@ public final class FactoryProducts {
     assertThat(resolve(factory, scope).get()).isNotNull();
   }
 
-  private static Object argumentOf(final Type type) {
+  private static Object argumentOf(
+    final Type type,
+    final Map<Class<?>, ?> standIns
+  ) {
     final Class<?> raw = rawClass(type);
     final Object argument;
-    if (
+    if (standIns.containsKey(raw)) {
+      argument = standIns.get(raw);
+    } else if (
       raw.isPrimitive() ||
       Primitives.isWrapperType(raw) ||
       raw == String.class ||
@@ -151,15 +164,17 @@ public final class FactoryProducts {
         .resolveType(ComponentSource.class.getTypeParameters()[1])
         .getType();
       if (raw == ComponentSource.class && isAgentLevel(type)) {
-        argument = new PerAgentFactory<>(argumentOf(produced));
+        argument = new PerAgentFactory<>(argumentOf(produced, standIns));
       } else if (raw == ComponentSource.class || raw == Factory.class) {
-        argument = globally(argumentOf(produced));
+        argument = globally(argumentOf(produced, standIns));
       } else if (raw == ReporterFactory.class) {
-        argument = globalReporter((Reporter<?, ?, ?>) argumentOf(produced));
+        argument = globalReporter(
+          (Reporter<?, ?, ?>) argumentOf(produced, standIns)
+        );
       } else {
         argument = mock(mockable(raw), invocation ->
           invocation.getMethod().getName().equals("get")
-            ? argumentOf(produced)
+            ? argumentOf(produced, standIns)
             : null
         );
       }
@@ -172,7 +187,11 @@ public final class FactoryProducts {
     ) {
       argument = FactoriesHelpers.argumentOf(raw);
     } else {
-      argument = mock(mockable(raw), RETURNS_DEEP_STUBS);
+      final Object jdkTestValue = FactoriesHelpers.jdkTestValue(raw);
+      argument =
+        jdkTestValue != null
+          ? jdkTestValue
+          : mock(mockable(raw), RETURNS_DEEP_STUBS);
     }
     return argument;
   }

@@ -26,10 +26,9 @@ import static java.time.Duration.ofSeconds;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
@@ -76,8 +75,8 @@ class VesselSpecificationTest {
     schedule,
     modelGrid
   );
-  private final Ports ports = mock(Ports.class);
-  private final Port port = mock(Port.class);
+  private final Port port = testPort("P1", PORT_CELL.getPoint());
+  private final Ports ports = new Ports(List.of(port));
   private final Fleet fleet = new Fleet(
     schedule,
     new SimpleEventManager(),
@@ -125,9 +124,6 @@ class VesselSpecificationTest {
 
   @BeforeEach
   void setUp() {
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
-    when(port.getCode()).thenReturn("P1");
-    when(port.getPoint()).thenReturn(PORT_CELL.getPoint());
     // Keeps the schedule from running out of events, which would stop it.
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
   }
@@ -213,8 +209,6 @@ class VesselSpecificationTest {
 
   @Test
   void aHomePortCodeNamingNoPortGivesNoHomePortAndAnAbsentVessel() {
-    when(ports.portWithCode("P9")).thenReturn(Optional.empty());
-
     final Vessel vessel = specification.create(
       "V1",
       Optional.of("P9"),

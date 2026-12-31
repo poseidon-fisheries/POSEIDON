@@ -24,13 +24,13 @@ package uk.ac.ox.poseidon.fishing.tasks.travel;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.NOW;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.setTaskObject;
 import static uk.ac.ox.poseidon.fishing.tasks.travel.TravelTasks.vesselCruisingAtTenKph;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
@@ -41,7 +41,7 @@ class DockAtDestinationTest {
   @Test
   void docksAtTheDestinationPort() throws Exception {
     final Vessel vessel = vesselCruisingAtTenKph();
-    final Port port = mock(Port.class);
+    final Port port = testPort("P1");
     when(vessel.getCurrentTrip().getDestination()).thenReturn(port);
     final DockAtDestination dockAtDestination = new DockAtDestination(
       () -> NOW

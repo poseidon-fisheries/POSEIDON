@@ -32,9 +32,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -55,12 +57,14 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
 
 final class CreateVesselsAtPortTest {
 
+  private static final Cell PORT_CELL = new Cell(1, 2);
+
   private final VesselSpecification specification = mock(
     VesselSpecification.class
   );
   private final Fleet fleet = mock(Fleet.class);
-  private final Ports ports = mock(Ports.class);
-  private final Port port = mock(Port.class);
+  private final Port port = testPort("P1", PORT_CELL.getPoint());
+  private final Ports ports = new Ports(List.of(port));
   private final AtomicInteger counter = new AtomicInteger();
   private final Simulation simulation = mock(Simulation.class);
 
@@ -68,8 +72,6 @@ final class CreateVesselsAtPortTest {
   void setUp() {
     when(specification.getFleet()).thenReturn(fleet);
     when(fleet.getPorts()).thenReturn(ports);
-    when(port.getCode()).thenReturn("P1");
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
   }
 
   private CreateVesselsAtPort creating(final int numberOfVessels) {
@@ -92,9 +94,6 @@ final class CreateVesselsAtPortTest {
 
   @Test
   void createdVesselsAreDockedAtTheirHomePortWithNoAttributes() {
-    final Cell portCell = new Cell(1, 2);
-    when(port.getCode()).thenReturn("P1");
-    when(port.getPoint()).thenReturn(portCell.getPoint());
     final ModelGrid modelGrid = ModelGrid.create(
       3,
       3,
@@ -131,7 +130,7 @@ final class CreateVesselsAtPortTest {
       assertThat(vessel.isDockedAt(port)).isTrue();
       assertThat(vessel.getAttributes()).isEmpty();
       assertThat(positions.positionOf(vessel)).isEqualTo(
-        modelGrid.toPoint(portCell)
+        modelGrid.toPoint(PORT_CELL)
       );
     }
   }
@@ -145,7 +144,7 @@ final class CreateVesselsAtPortTest {
 
   @Test
   void rejectsAPortItsGridDoesNotHold() {
-    when(ports.portWithCode("P1")).thenReturn(Optional.empty());
+    when(fleet.getPorts()).thenReturn(new Ports(List.of()));
 
     assertThatThrownBy(() -> creating(1))
       .isInstanceOf(IllegalArgumentException.class)
@@ -154,7 +153,8 @@ final class CreateVesselsAtPortTest {
 
   @Test
   void rejectsAPortOfAnotherGridWithTheSameCode() {
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(mock(Port.class)));
+    final Port otherPort = testPort(port.getCode(), new Cell(2, 1).getPoint());
+    when(fleet.getPorts()).thenReturn(new Ports(List.of(otherPort)));
 
     assertThatThrownBy(() -> creating(1)).isInstanceOf(
       IllegalArgumentException.class

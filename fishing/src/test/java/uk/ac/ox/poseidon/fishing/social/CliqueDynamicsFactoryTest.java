@@ -30,6 +30,7 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
 import static uk.ac.ox.poseidon.fishing.social.Factories.cliqueDynamics;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableSet;
 import ec.util.MersenneTwisterFast;
@@ -46,7 +47,6 @@ import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class CliqueDynamicsFactoryTest {
 
@@ -110,7 +110,7 @@ class CliqueDynamicsFactoryTest {
     final SimulationScope scope = SimulationScope.of(simulation);
     resolve(factory, scope).get();
     a.getEventManager().broadcast(
-      new FishingTripStartEvent(a, mock(Port.class), LocalDateTime.MIN)
+      new FishingTripStartEvent(a, testPort("P1"), LocalDateTime.MIN)
     );
 
     assertThat(resolve(network, scope).get().getRecipients(a)).containsExactly(

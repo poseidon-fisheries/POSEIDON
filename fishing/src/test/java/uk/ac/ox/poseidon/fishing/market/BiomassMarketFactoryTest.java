@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -54,14 +55,13 @@ final class BiomassMarketFactoryTest {
 
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope scope = SimulationScope.of(simulation);
-  private final Port port = mock(Port.class);
+  private final Port port = testPort("PORT");
   private final EventManager eventManager = mock(EventManager.class);
   private final Vessel vessel = mock(Vessel.class);
 
   @BeforeEach
   void setUp() {
     when(simulation.getFactoryComponents()).thenReturn(new Components());
-    when(port.getCode()).thenReturn("PORT");
     when(vessel.getHomePort()).thenReturn(Optional.of(port));
   }
 

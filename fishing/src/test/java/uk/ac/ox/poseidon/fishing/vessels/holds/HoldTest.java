@@ -28,17 +28,22 @@ import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import uk.ac.ox.poseidon.biology.buckets.Bucket;
+import uk.ac.ox.poseidon.biology.species.Species;
+import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 
 class HoldTest {
 
+  private static final Species SPECIES = new Species("S", null, null);
+
   @Test
   void aHoldOverItsCapacityHasNoCapacityAvailable() {
-    final CategorisedCatch content = mock(CategorisedCatch.class);
-    when(content.getTotalBiomassInKg()).thenReturn(10.5);
+    final CategorisedCatch content = catchOf(10.5);
     final Hold hold = mock(Hold.class, CALLS_REAL_METHODS);
     when(hold.getTotalCapacityInKg()).thenReturn(10.0);
     when(hold.getContent()).thenReturn(content);
@@ -49,8 +54,7 @@ class HoldTest {
 
   @Test
   void aHoldWithRoomLeftIsNotFull() {
-    final CategorisedCatch content = mock(CategorisedCatch.class);
-    when(content.getTotalBiomassInKg()).thenReturn(4.0);
+    final CategorisedCatch content = catchOf(4.0);
     final Hold hold = mock(Hold.class, CALLS_REAL_METHODS);
     when(hold.getTotalCapacityInKg()).thenReturn(10.0);
     when(hold.getContent()).thenReturn(content);
@@ -61,8 +65,7 @@ class HoldTest {
 
   @Test
   void aHoldAtItsCapacityIsFull() {
-    final CategorisedCatch content = mock(CategorisedCatch.class);
-    when(content.getTotalBiomassInKg()).thenReturn(10.0);
+    final CategorisedCatch content = catchOf(10.0);
     final Hold hold = mock(Hold.class, CALLS_REAL_METHODS);
     when(hold.getTotalCapacityInKg()).thenReturn(10.0);
     when(hold.getContent()).thenReturn(content);
@@ -70,12 +73,17 @@ class HoldTest {
     assertThat(hold.isFull()).isTrue();
   }
 
+  private static CategorisedCatch catchOf(final double biomassInKg) {
+    return new CategorisedCatch(
+      Map.of(CatchCategory.UNCATEGORISED, Bucket.of(SPECIES, biomassInKg))
+    );
+  }
+
   private static Hold holdWith(
     final double contentKg,
     final double capacityKg
   ) {
-    final CategorisedCatch content = mock(CategorisedCatch.class);
-    when(content.getTotalBiomassInKg()).thenReturn(contentKg);
+    final CategorisedCatch content = catchOf(contentKg);
     final Hold hold = mock(Hold.class, CALLS_REAL_METHODS);
     when(hold.getTotalCapacityInKg()).thenReturn(capacityKg);
     when(hold.getContent()).thenReturn(content);

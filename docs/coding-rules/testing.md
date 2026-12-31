@@ -3,6 +3,8 @@
 Tests use JUnit 5 (`useJUnitPlatform()`), Mockito, Hegel (property-based
 testing), and AssertJ for every assertion: never JUnit's `Assertions`.
 
+- Mockito mocks use subclasses. Build real instances of final classes, including
+  Lombok `@Value` classes. For ports, use `PortFixtures.testPort`.
 - Pick the most specific AssertJ assertion for what the code promises. For a
   collection whose order the code does not promise, use
   `containsExactlyInAnyOrder`; `isEqualTo` against a `Set.of(...)` can end up

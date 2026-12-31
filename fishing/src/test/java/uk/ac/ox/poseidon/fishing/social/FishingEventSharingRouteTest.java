@@ -52,6 +52,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.TripFixtures.startFishingTrip;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.doubleAttribute;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import java.time.Duration;
@@ -114,8 +115,8 @@ class FishingEventSharingRouteTest {
   private final Species species = new Species("S", null, "S");
   private final Double2D point = new Double2D(3.5, 4.5);
   private final Cell cell = new Cell(3, 4);
-  private final Port port = mock(Port.class);
-  private final Ports ports = mock(Ports.class);
+  private final Port port = testPort("P1", point);
+  private final Ports ports = new Ports(List.of(port));
   private final ModelGrid modelGrid = mock(ModelGrid.class);
   private final Positions<Vessel> positions = new Positions<>(
     () -> LocalDateTime.of(2026, 1, 1, 0, 0),
@@ -146,11 +147,8 @@ class FishingEventSharingRouteTest {
 
   @BeforeEach
   void stubMocks() {
-    when(port.getCode()).thenReturn("P1");
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
     when(modelGrid.toPoint(cell)).thenReturn(point);
     when(modelGrid.toCell(point)).thenReturn(cell);
-    when(port.getPoint()).thenReturn(point);
   }
 
   private void startSimulation(

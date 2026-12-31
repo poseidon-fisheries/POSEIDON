@@ -31,6 +31,7 @@ import static uk.ac.ox.poseidon.fishing.choices.Factories.*;
 import static uk.ac.ox.poseidon.fishing.choices.MutableMemoryEntriesTest.contents;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.scenarioHolding;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -58,7 +59,6 @@ import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.positions.Positions;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 import uk.ac.ox.poseidon.io.ScenarioWriter;
@@ -108,7 +108,7 @@ class EventRecorderFactoryTest {
     final Vessel vessel = mock(Vessel.class);
     when(vessel.getFactoryComponents()).thenReturn(new Components());
     when(vessel.getAttributes()).thenReturn(Map.of("gear", "PS"));
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P1")));
     when(vessel.getEventManager()).thenReturn(new SimpleEventManager());
     @SuppressWarnings("unchecked")
     final Positions<Vessel> positions = mock(Positions.class);
@@ -187,7 +187,7 @@ class EventRecorderFactoryTest {
         .getKg(SPECIES)
     ).isEqualTo(4);
     when(vessel.getAttributes()).thenReturn(Map.of("gear", "PS"));
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P2")));
     assertThat(resolve(memory, scope).get().forCurrentPartition()).isSameAs(ps);
     assertThat(contents(ps).get(CELL).getKg(SPECIES)).isEqualTo(10);
   }

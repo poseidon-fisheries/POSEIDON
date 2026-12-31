@@ -26,15 +26,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
+import sim.util.Double2D;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
 import uk.ac.ox.poseidon.fishing.vessels.gears.Gear;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 final class DepartureNowTest {
 
@@ -44,7 +45,8 @@ final class DepartureNowTest {
   void buildsADepartureOfTheVesselNowWithItsCurrentGear() {
     final Vessel vessel = mock(Vessel.class, RETURNS_DEEP_STUBS);
     when(vessel.getAttributes()).thenReturn(Map.of());
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getPoint()).thenReturn(new Double2D(0.5, 0.5));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P1")));
     final Gear gear = mock(Gear.class);
     final Function<Vessel, Gear> gearComponent = _ -> gear;
 

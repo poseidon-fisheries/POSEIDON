@@ -32,6 +32,7 @@ import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.market.Factories.initialPrices;
 import static uk.ac.ox.poseidon.fishing.market.Factories.marketPrices;
 import static uk.ac.ox.poseidon.fishing.market.Factories.uniformMarketPrices;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -47,7 +48,6 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
-import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.io.ScenarioLoader;
 
 class InitialPricesFactoryTest {
@@ -131,7 +131,7 @@ class InitialPricesFactoryTest {
 
   private static BiomassMarket market(final String code) {
     return new BiomassMarket(
-      mock(Port.class),
+      testPort(code),
       code,
       CurrencyUnit.EUR,
       new IdSequence(code),

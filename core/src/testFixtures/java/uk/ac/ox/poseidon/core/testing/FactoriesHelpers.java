@@ -38,6 +38,8 @@ import java.lang.reflect.Array;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -59,7 +61,20 @@ import uk.ac.ox.poseidon.core.Factory;
  */
 public final class FactoriesHelpers {
 
+  private static final Map<Class<?>, Object> JDK_TEST_VALUES_BY_TYPE = Map.of(
+    LocalDate.class,
+    LocalDate.of(2026, 1, 1),
+    LocalDateTime.class,
+    LocalDateTime.of(2026, 1, 1, 0, 0),
+    Period.class,
+    Period.ofDays(1)
+  );
+
   private FactoriesHelpers() {}
+
+  static Object jdkTestValue(final Class<?> type) {
+    return JDK_TEST_VALUES_BY_TYPE.get(type);
+  }
 
   /**
    * @param packagePrefix the package, and its subpackages, whose
@@ -230,8 +245,8 @@ public final class FactoriesHelpers {
     } else if (type == String.class || type == Object.class) {
       // An argument typed by a type parameter must be a literal
       argument = "x";
-    } else if (type == LocalDate.class) {
-      argument = LocalDate.of(2026, 1, 1);
+    } else if (JDK_TEST_VALUES_BY_TYPE.containsKey(type)) {
+      argument = jdkTestValue(type);
     } else if (type.isArray()) {
       argument = Array.newInstance(type.getComponentType(), 0);
     } else if (type.isEnum()) {

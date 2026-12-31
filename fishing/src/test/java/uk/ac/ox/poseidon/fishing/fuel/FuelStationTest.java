@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.util.concurrent.atomic.AtomicReference;
 import org.joda.money.BigMoney;
@@ -37,7 +38,6 @@ import org.joda.money.Money;
 import org.junit.jupiter.api.Test;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.fishing.vessels.tanks.FuelTank;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class FuelStationTest {
 
@@ -49,7 +49,7 @@ class FuelStationTest {
 
   private FuelStation newStation(final EventManager eventManager) {
     return new FuelStation(
-      mock(Port.class),
+      testPort("P1"),
       "F1",
       eventManager,
       ignored -> price.get(),
@@ -61,7 +61,7 @@ class FuelStationTest {
   void constructorRejectsNonPositivePumpRate() {
     assertThatThrownBy(() ->
       new FuelStation(
-        mock(Port.class),
+        testPort("P1"),
         "F1",
         mock(EventManager.class),
         ignored -> BigMoney.of(EUR, 2.0),

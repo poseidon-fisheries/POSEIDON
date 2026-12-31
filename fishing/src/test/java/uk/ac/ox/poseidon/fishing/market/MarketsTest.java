@@ -29,6 +29,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.util.List;
 import java.util.Optional;
@@ -37,8 +38,8 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 
 class MarketsTest {
 
-  private final Port portA = mock(Port.class);
-  private final Port portB = mock(Port.class);
+  private final Port portA = testPort("A");
+  private final Port portB = testPort("B");
   private final Market marketA = market(portA, "A");
   private final Market marketB = market(portB, "B");
 

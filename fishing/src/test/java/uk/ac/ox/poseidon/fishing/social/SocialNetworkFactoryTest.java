@@ -32,6 +32,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 
 import com.badlogic.gdx.ai.btree.leaf.Success;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,7 +55,7 @@ class SocialNetworkFactoryTest {
     schedule,
     mock(EventManager.class),
     mock(),
-    mock(Ports.class)
+    new Ports(List.of())
   );
   private final SocialNetworkFactory factory = socialNetwork(globally(fleet));
 

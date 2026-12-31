@@ -28,6 +28,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -54,7 +55,7 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
 class TripTest {
 
   private static final LocalDateTime START = LocalDateTime.of(2026, 1, 1, 6, 0);
-  private static final Port ORIGIN = mock(Port.class);
+  private static final Port ORIGIN = testPort("P1", new Cell(0, 0).getPoint());
 
   private static Vessel newVessel(final Cell cell, final ModelGrid modelGrid) {
     return newVessel(cell, modelGrid, mock(EventManager.class));

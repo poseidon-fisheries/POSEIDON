@@ -34,6 +34,7 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.Task;
@@ -60,11 +61,11 @@ import uk.ac.ox.poseidon.geography.positions.Positions;
 
 class TripBlockTest {
 
-  private static final Cell PORT = new Cell(0, 0);
-  private static final Cell DESTINATION = new Cell(1, 0);
+  private static final Cell PORT_CELL = new Cell(0, 0);
+  private static final Cell DESTINATION_CELL = new Cell(1, 0);
   private static final LocalDateTime NOW = LocalDateTime.of(2026, 1, 1, 7, 0);
 
-  private final Port port = mock(Port.class);
+  private final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
   private Vessel vessel;
 
   /**
@@ -95,17 +96,14 @@ class TripBlockTest {
   @BeforeEach
   void setUp() {
     final Positions<Vessel> positions = SpecificationFixtures.mockPositions();
-    final Ports ports = mock(Ports.class);
+    final Ports ports = new Ports(List.of(port));
     vessel = newVessel(
       mock(TemporalSchedule.class),
       positions,
       ports,
       vesselComponentFactory(_ -> new ScriptedTask())
     );
-    when(positions.positionOf(vessel)).thenReturn(PORT.getPoint());
-    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(port.getCode()).thenReturn(HOME_PORT_CODE);
-    when(port.getPoint()).thenReturn(PORT.getPoint());
+    when(positions.positionOf(vessel)).thenReturn(PORT_CELL.getPoint());
     vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), NOW);
   }
 
@@ -132,7 +130,7 @@ class TripBlockTest {
   void opensATripForItsTasksAndClosesItWhenTheyAllSucceed() {
     final ScriptedTask fishing = new ScriptedTask(RUNNING, SUCCEEDED);
     final TripBlock<Trip> tripBlock = tripTo(
-      DESTINATION,
+      DESTINATION_CELL,
       fishing,
       new SetDestinationToOrigin(),
       new DockAtDestination(() -> NOW)
@@ -142,7 +140,7 @@ class TripBlockTest {
     tree.step();
     final Trip trip = vessel.getCurrentTrip();
     assertThat(trip).isNotNull();
-    assertThat(trip.getDestination()).isEqualTo(DESTINATION);
+    assertThat(trip.getDestination()).isEqualTo(DESTINATION_CELL);
     assertThat(trip.getOrigin()).isEqualTo(port);
     assertThat(vessel.isDocked()).isFalse();
 
@@ -161,7 +159,7 @@ class TripBlockTest {
 
     treeOver(
       tripTo(
-        DESTINATION,
+        DESTINATION_CELL,
         task,
         new SetDestinationToOrigin(),
         new DockAtDestination(() -> NOW)
@@ -179,7 +177,7 @@ class TripBlockTest {
 
     treeOver(
       new TripBlock<>(
-        () -> DESTINATION,
+        () -> DESTINATION_CELL,
         () -> NOW,
         FishingTrip::new,
         List.of(),
@@ -198,7 +196,7 @@ class TripBlockTest {
   void chargesItsTripCostsInOrderAsItClosesTheTrip() {
     final ScriptedTask task = new ScriptedTask(SUCCEEDED);
     final TripBlock<Trip> tripBlock = new TripBlock<>(
-      () -> DESTINATION,
+      () -> DESTINATION_CELL,
       () -> NOW,
       Trip::new,
       List.of(
@@ -221,7 +219,7 @@ class TripBlockTest {
 
   @Test
   void opensATripToAnotherPort() {
-    final Port otherPort = mock(Port.class);
+    final Port otherPort = testPort("P2", DESTINATION_CELL.getPoint());
     final TripBlock<Trip> tripBlock = new TripBlock<>(
       () -> otherPort,
       () -> NOW,
@@ -237,7 +235,7 @@ class TripBlockTest {
 
   @Test
   void rejectsHavingNoTasks() {
-    assertThatThrownBy(() -> tripTo(DESTINATION))
+    assertThatThrownBy(() -> tripTo(DESTINATION_CELL))
       .isInstanceOf(IllegalArgumentException.class)
       .hasMessageContaining("at least one task");
   }
@@ -245,7 +243,7 @@ class TripBlockTest {
   @Test
   void refusesToReadItsVesselOutsideAStep() {
     final TripBlock<Trip> tripBlock = tripTo(
-      DESTINATION,
+      DESTINATION_CELL,
       new ScriptedTask(SUCCEEDED)
     );
 
@@ -258,7 +256,7 @@ class TripBlockTest {
   void runsItsTasksFromTheStartAgainOnTheNextTrip() {
     final ScriptedTask fishing = new ScriptedTask(SUCCEEDED, SUCCEEDED);
     final TripBlock<Trip> tripBlock = tripTo(
-      DESTINATION,
+      DESTINATION_CELL,
       fishing,
       new SetDestinationToOrigin(),
       new DockAtDestination(() -> NOW)
@@ -276,7 +274,7 @@ class TripBlockTest {
   @Test
   void aTaskFailingWithTheTripOpenThrows() {
     final TripBlock<Trip> tripBlock = tripTo(
-      DESTINATION,
+      DESTINATION_CELL,
       new ScriptedTask(FAILED)
     );
 
@@ -288,7 +286,7 @@ class TripBlockTest {
   @Test
   void cancellingARunningTripBlockThrows() {
     final TripBlock<Trip> tripBlock = tripTo(
-      DESTINATION,
+      DESTINATION_CELL,
       new ScriptedTask(RUNNING)
     );
     final BehaviorTree<Vessel> tree = treeOver(tripBlock);
@@ -303,8 +301,8 @@ class TripBlockTest {
   @Test
   void aTripBlockInsideAnotherThrows() {
     final TripBlock<Trip> tripBlock = tripTo(
-      DESTINATION,
-      tripTo(DESTINATION, new DockAtDestination(() -> NOW))
+      DESTINATION_CELL,
+      tripTo(DESTINATION_CELL, new DockAtDestination(() -> NOW))
     );
 
     assertThatThrownBy(treeOver(tripBlock)::step)
@@ -318,7 +316,7 @@ class TripBlockTest {
     final TripBlock<Trip> block = new TripBlock<>(
       () -> {
         reads.incrementAndGet();
-        return DESTINATION;
+        return DESTINATION_CELL;
       },
       () -> NOW,
       Trip::new,

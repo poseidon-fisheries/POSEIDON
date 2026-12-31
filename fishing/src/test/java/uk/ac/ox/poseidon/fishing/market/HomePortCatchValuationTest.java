@@ -36,6 +36,7 @@ import static uk.ac.ox.poseidon.fishing.catches.Factories.uniformCatchCategorise
 import static uk.ac.ox.poseidon.fishing.market.Factories.homePortCatchValuation;
 import static uk.ac.ox.poseidon.fishing.market.MarketsTest.market;
 import static uk.ac.ox.poseidon.fishing.vessels.GivenComponents.scopeOf;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -68,7 +69,7 @@ class HomePortCatchValuationTest {
     catchesCategorised.incrementAndGet();
     return new CategorisedCatch(Map.of(category, bucket));
   };
-  private final Port homePort = mock(Port.class);
+  private final Port homePort = testPort("HOME");
   private final Vessel vessel = mock(Vessel.class);
   private final Vessel otherVessel = mock(Vessel.class);
   private LocalDateTime now = LocalDateTime.of(2026, 1, 1, 0, 0);
@@ -99,7 +100,7 @@ class HomePortCatchValuationTest {
 
   @Test
   void valuesTheCatchAtTheHomePortsMarketWhenAnotherPortIsPresent() {
-    final Market otherMarket = market(mock(Port.class), "OTHER");
+    final Market otherMarket = market(testPort("OTHER"), "OTHER");
     valuation = valuationOver(market, otherMarket);
     market.setPrice(category, pricedSpecies, eurosPerKg(2.0), now);
     assertThat(
@@ -170,7 +171,7 @@ class HomePortCatchValuationTest {
 
   @Test
   void aChangeOfHomePortShows() {
-    final Port otherPort = mock(Port.class);
+    final Port otherPort = testPort("OTHER");
     final BiomassMarket otherMarket = new BiomassMarket(
       otherPort,
       "N",
@@ -194,7 +195,7 @@ class HomePortCatchValuationTest {
 
   @Test
   void eachVesselsValuationValuesAtItsOwnHomePort() {
-    final Port otherPort = mock(Port.class);
+    final Port otherPort = testPort("OTHER");
     final BiomassMarket otherMarket = new BiomassMarket(
       otherPort,
       "N",
@@ -274,7 +275,7 @@ class HomePortCatchValuationTest {
 
   @Test
   void throwsWithoutAMarketForTheHomePort() {
-    valuation = valuationOver(market(mock(Port.class), "OTHER"));
+    valuation = valuationOver(market(testPort("OTHER"), "OTHER"));
     assertThatThrownBy(() ->
       valuation
         .forCurrentCircumstances()

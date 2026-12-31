@@ -40,6 +40,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.specificationOf;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.currentPortStayStartDateTime;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableMap;
@@ -104,9 +105,12 @@ class VesselWhereaboutsTest {
   @SuppressWarnings("unchecked")
   private final Positions<Vessel> positions = mock(Positions.class);
 
-  private final Ports ports = mock(Ports.class);
-  private final Port homePort = mock(Port.class);
-  private final Port otherPort = mock(Port.class);
+  private final Port homePort = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
+  private final Port otherPort = testPort(
+    OTHER_PORT_CODE,
+    new Cell(1, 0).getPoint()
+  );
+  private final Ports ports = new Ports(List.of(homePort, otherPort));
   private final SimpleEventManager fleetEvents = new SimpleEventManager();
   private final Fleet fleet = new Fleet(
     schedule,
@@ -132,15 +136,7 @@ class VesselWhereaboutsTest {
   @BeforeEach
   void setUp() {
     schedule.scheduleRepeating(_ -> {}, 0, 1.0);
-    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(homePort));
-    when(ports.portWithCode(OTHER_PORT_CODE)).thenReturn(
-      Optional.of(otherPort)
-    );
-    when(homePort.getCode()).thenReturn(HOME_PORT_CODE);
-    when(homePort.getPoint()).thenReturn(PORT_CELL.getPoint());
     when(positions.getModelGrid()).thenReturn(modelGrid);
-    when(otherPort.getCode()).thenReturn(OTHER_PORT_CODE);
-    when(otherPort.getPoint()).thenReturn(new Cell(1, 0).getPoint());
     fleetEvents.addListener(new SimpleListener<>(HasVessel.class, heard::add));
     fleet.addExitListener(_ -> heard.add("exit"));
   }

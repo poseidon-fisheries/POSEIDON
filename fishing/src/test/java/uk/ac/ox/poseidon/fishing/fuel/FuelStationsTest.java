@@ -29,6 +29,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -36,8 +37,8 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 
 class FuelStationsTest {
 
-  private final Port portA = mock(Port.class);
-  private final Port portB = mock(Port.class);
+  private final Port portA = testPort("A");
+  private final Port portB = testPort("B");
   private final FuelStation fuelStationA = fuelStation(portA);
   private final FuelStation fuelStationB = fuelStation(portB);
 

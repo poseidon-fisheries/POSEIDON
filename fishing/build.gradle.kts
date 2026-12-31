@@ -26,6 +26,7 @@ plugins {
 
 dependencies {
     testImplementation(testFixtures(project(":core")))
+    testImplementation(testFixtures(project(":geography")))
     api(project(":regulations"))
     api(project(":biology"))
     api(project(":geography"))

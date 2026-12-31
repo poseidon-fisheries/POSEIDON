@@ -24,11 +24,16 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static tech.units.indriya.unit.Units.KILOGRAM;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.joda.money.BigMoney;
+import org.joda.money.CurrencyUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -39,11 +44,15 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.core.testing.FactoryProducts;
+import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.choices.EventRecorderFactory;
+import uk.ac.ox.poseidon.fishing.fuel.FuelStations;
 import uk.ac.ox.poseidon.fishing.fuel.FuelStationsFactory;
 import uk.ac.ox.poseidon.fishing.market.BiomassMarketFactory;
+import uk.ac.ox.poseidon.fishing.market.Markets;
 import uk.ac.ox.poseidon.fishing.market.MarketsFactory;
 import uk.ac.ox.poseidon.fishing.market.OneBiomassMarketPerPortFactory;
+import uk.ac.ox.poseidon.fishing.market.Price;
 import uk.ac.ox.poseidon.fishing.market.PriceFactory;
 import uk.ac.ox.poseidon.fishing.market.PriceUpdatesFromTableFactory;
 import uk.ac.ox.poseidon.fishing.market.UniformMarketPricesFactory;
@@ -53,6 +62,7 @@ import uk.ac.ox.poseidon.fishing.tasks.fishing.FishingEventPropertyFactory;
 import uk.ac.ox.poseidon.fishing.vessels.gears.FixedBiomassProportionGearFactory;
 import uk.ac.ox.poseidon.fishing.vessels.gears.IndexedBiomassCatchabilityGearFactory;
 import uk.ac.ox.poseidon.fishing.vessels.reporters.VesselPropertyFactory;
+import uk.ac.ox.poseidon.geography.ports.Ports;
 
 // In this package, not the module's root, because the test builds a
 // AgentScope<Vessel>, whose constructor is package-private on purpose.
@@ -81,7 +91,7 @@ final class FactoryProductsTest {
     // null.
     FuelStationsFactory.class,
     MarketsFactory.class,
-    // The list is collected from a mocked Markets' stream, which returns null.
+    // Dedicated tests exercise price updates and initial prices with real markets.
     PriceUpdatesFromTableFactory.class,
     UniformMarketPricesFactory.class
   );
@@ -109,7 +119,19 @@ final class FactoryProductsTest {
     return FactoryProducts.everyFactoryBuildsItsProduct(
       "uk.ac.ox.poseidon.fishing",
       AgentScope.of(SimulationScope.of(simulation), vessel),
-      clazz -> EXCLUDED.contains(clazz)
+      clazz -> EXCLUDED.contains(clazz),
+      Map.of(
+        CatchCategory.class,
+        new CatchCategory("C"),
+        Price.class,
+        new Price(BigMoney.of(CurrencyUnit.EUR, 1), KILOGRAM),
+        Ports.class,
+        new Ports(List.of()),
+        Markets.class,
+        new Markets(List.of()),
+        FuelStations.class,
+        new FuelStations(List.of())
+      )
     );
   }
 }

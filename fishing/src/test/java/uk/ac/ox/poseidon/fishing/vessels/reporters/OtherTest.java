@@ -32,6 +32,7 @@ import static uk.ac.ox.poseidon.core.predicates.Factories.equal;
 import static uk.ac.ox.poseidon.core.predicates.logical.Factories.allOf;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.homePort;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.Factories.vesselIsPresent;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,8 +46,8 @@ import uk.ac.ox.poseidon.geography.ports.Port;
 
 class OtherTest {
 
-  private final Port home = mock(Port.class);
-  private final Port elsewhere = mock(Port.class);
+  private final Port home = testPort("HOME");
+  private final Port elsewhere = testPort("ELSEWHERE");
   // Held here: the scope keeps only a weak reference to its simulation.
   private final Simulation simulation = mock(Simulation.class);
   private final SimulationScope scope = SimulationScope.of(simulation);

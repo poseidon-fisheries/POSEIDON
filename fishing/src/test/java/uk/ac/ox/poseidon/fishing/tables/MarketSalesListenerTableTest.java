@@ -25,6 +25,7 @@ package uk.ac.ox.poseidon.fishing.tables;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -44,7 +45,6 @@ import uk.ac.ox.poseidon.fishing.market.Market;
 import uk.ac.ox.poseidon.fishing.market.Price;
 import uk.ac.ox.poseidon.fishing.market.Sale;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 final class MarketSalesListenerTableTest {
 
@@ -53,7 +53,7 @@ final class MarketSalesListenerTableTest {
   private static Sale sale() {
     final Vessel vessel = mock(Vessel.class);
     when(vessel.getId()).thenReturn("V1");
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P1")));
     final Market market = mock(Market.class);
     when(market.getCode()).thenReturn("M1");
     final Price price = new Price(

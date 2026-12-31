@@ -40,22 +40,6 @@ lombok {
     version = libs.versions.lombok
 }
 
-val mockitoAgent: Configuration = configurations.create("mockitoAgent")
-
-abstract class MockitoAgentArgumentProvider : CommandLineArgumentProvider {
-    @get:InputFile
-    @get:Classpath
-    abstract val agentJar: RegularFileProperty
-
-    override fun asArguments(): Iterable<String> {
-        return listOf("-javaagent:${agentJar.asFile.get().absolutePath}", "-Xshare:off")
-    }
-}
-
-val mockitoAgentArgs = objects.newInstance(MockitoAgentArgumentProvider::class).apply {
-    agentJar.set(layout.file(mockitoAgent.elements.map { it.single().asFile }))
-}
-
 dependencies {
     implementation(libs.caffeine)
     implementation(libs.guava)
@@ -64,7 +48,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockito)
     testCompileOnly("${libs.spotbugs.annotations.get()}:${spotbugs.toolVersion.get()}")
-    mockitoAgent(libs.mockito) { isTransitive = false }
+    testRuntimeOnly(files(rootProject.file("config/mockito")))
     testRuntimeOnly(libs.junit.platform.launcher)
     compileOnly("${libs.spotbugs.annotations.get()}:${spotbugs.toolVersion.get()}")
 }
@@ -95,7 +79,6 @@ tasks.named<Test>("test") {
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
-    jvmArgumentProviders.add(mockitoAgentArgs)
 }
 
 tasks.jacocoTestReport {
@@ -140,8 +123,4 @@ pitest {
     excludedMethods.set(setOf("toString", "equals", "hashCode"))
     jvmArgs.addAll(c2MergeBugArgs)
     jvmArgs.add("--enable-native-access=ALL-UNNAMED")
-    // PIT forks its own JVMs and doesn't inherit the test task's JVM argument providers, so the
-    // Mockito agent isn't on board; mirror the -Xshare:off it comes with so inline mock-making
-    // still works if the agent has to self-attach
-    jvmArgs.add("-Xshare:off")
 }

@@ -33,6 +33,7 @@ import static uk.ac.ox.poseidon.core.providers.temporal.Factories.now;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.regulations.predicates.Factories.fishingAtCellIsPermitted;
 import static uk.ac.ox.poseidon.fishing.vessels.reporters.attributes.Factories.stringAttribute;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -58,7 +59,6 @@ import uk.ac.ox.poseidon.geography.Envelope;
 import uk.ac.ox.poseidon.geography.bathymetry.DefaultBathymetricGrid;
 import uk.ac.ox.poseidon.geography.grids.Cell;
 import uk.ac.ox.poseidon.geography.grids.ModelGrid;
-import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.positions.Positions;
 import uk.ac.ox.poseidon.regulations.Regulations;
 
@@ -200,7 +200,7 @@ class RegulationGridPortrayalFactoryTest {
       Map.of("main_fishing_gear", gearCode)
     );
     when(vessel.getFactoryComponents()).thenReturn(new Components());
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort(label)));
     when(vessel.getVesselPositions()).thenReturn(positions);
     return vessel;
   }

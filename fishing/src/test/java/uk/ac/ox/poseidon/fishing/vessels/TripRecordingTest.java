@@ -33,6 +33,7 @@ import static uk.ac.ox.poseidon.core.Scope.GLOBAL_SCOPE;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.destinationCell;
 import static uk.ac.ox.poseidon.fishing.choices.Factories.profitPerHour;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -62,7 +63,7 @@ class TripRecordingTest {
   private static final Cell CELL = new Cell(1, 1);
   private final Vessel vessel = mock(Vessel.class);
   private final ModelGrid grid = mock(ModelGrid.class);
-  private final Port port = mock(Port.class);
+  private final Port port = testPort("P1", new Cell(0, 0).getPoint());
 
   private FishingTrip trip(final boolean cellDestination) {
     @SuppressWarnings("unchecked")

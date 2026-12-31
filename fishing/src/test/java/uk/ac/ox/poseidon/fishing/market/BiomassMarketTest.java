@@ -29,6 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -49,7 +50,6 @@ import uk.ac.ox.poseidon.fishing.catches.CatchCategoriser;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class BiomassMarketTest {
 
@@ -178,7 +178,7 @@ class BiomassMarketTest {
     final Species unpricedSpecies = new Species("S2", null, null);
     final EventManager eventManager = mock(EventManager.class);
     final BiomassMarket market = new BiomassMarket(
-      mock(Port.class),
+      testPort("P1"),
       "M4",
       CurrencyUnit.EUR,
       new IdSequence("M4"),
@@ -328,7 +328,7 @@ class BiomassMarketTest {
       KILOGRAM
     );
     final BiomassMarket market = new BiomassMarket(
-      mock(Port.class),
+      testPort("P1"),
       "M6",
       CurrencyUnit.EUR,
       new IdSequence("M6"),
@@ -372,7 +372,7 @@ class BiomassMarketTest {
 
   private static Vessel vesselWithAHomePort() {
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("HOME")));
     return vessel;
   }
 
@@ -391,7 +391,7 @@ class BiomassMarketTest {
     final Map<CatchCategory, Map<Species, Price>> prices
   ) {
     final BiomassMarket market = new BiomassMarket(
-      mock(Port.class),
+      testPort("P1"),
       code,
       CurrencyUnit.EUR,
       new IdSequence(code),
@@ -488,7 +488,7 @@ class BiomassMarketTest {
   @Test
   void aSaleTakesItsIdFromTheMarketsSaleIds() {
     final BiomassMarket market = new BiomassMarket(
-      mock(Port.class),
+      testPort("P1"),
       "M7",
       CurrencyUnit.EUR,
       new IdSequence("SALE-"),
@@ -526,7 +526,7 @@ class BiomassMarketTest {
 
   private static BiomassMarket newMarket(final EventManager eventManager) {
     return new BiomassMarket(
-      mock(Port.class),
+      testPort("P1"),
       "M5",
       CurrencyUnit.EUR,
       new IdSequence("M5"),

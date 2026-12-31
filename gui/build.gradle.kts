@@ -30,6 +30,7 @@ dependencies {
     implementation(project(":biology"))
     implementation(project(":fishing"))
     testImplementation(testFixtures(project(":core")))
+    testImplementation(testFixtures(project(":geography")))
 
     implementation(libs.flatlaf)
     implementation("com.formdev:flatlaf:${libs.versions.flatlaf.get()}:linux-x86_64@so")

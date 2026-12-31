@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class HomePortTest {
 
   @Test
   void givesTheVesselsHomePort() {
-    final Port port = mock(Port.class);
+    final Port port = testPort("P1");
     when(vessel.getHomePort()).thenReturn(Optional.of(port));
 
     assertThat(homePort.apply(vessel, null)).isSameAs(port);

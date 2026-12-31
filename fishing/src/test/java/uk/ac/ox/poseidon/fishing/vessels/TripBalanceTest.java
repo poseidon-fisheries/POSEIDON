@@ -47,6 +47,7 @@ import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
 import static uk.ac.ox.poseidon.fishing.vessels.gears.Factories.fixedBiomassProportionGear;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.badlogic.gdx.ai.btree.BehaviorTree;
 import com.badlogic.gdx.ai.btree.leaf.Success;
@@ -135,11 +136,8 @@ class TripBalanceTest {
     final var scope = SimulationScope.of(simulation);
     final ModelGrid grid = ModelGrid.create(2, 1, new Envelope(10, 12, 40, 41));
     final var positions = resolve(vesselPositions(globally(grid)), scope).get();
-    final Port port = mock(Port.class);
-    final Ports ports = mock(Ports.class);
-    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(port.getCode()).thenReturn(HOME_PORT_CODE);
-    when(port.getPoint()).thenReturn(PORT_CELL.getPoint());
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
+    final Ports ports = new Ports(List.of(port));
     final Engine engine = mock(Engine.class);
     when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
     when(engine.getLitresOfFuelConsumedPerKm()).thenReturn(2.0);
@@ -192,8 +190,7 @@ class TripBalanceTest {
       new Price(BigMoney.of(CurrencyUnit.EUR, 5), KILOGRAM),
       START
     );
-    final Markets markets = mock(Markets.class);
-    when(markets.marketAt(port)).thenReturn(market);
+    final Markets markets = new Markets(List.of(market));
     final var station = new FuelStation(
       port,
       "fuel",
@@ -201,8 +198,7 @@ class TripBalanceTest {
       _ -> BigMoney.of(CurrencyUnit.EUR, 2),
       46
     );
-    final FuelStations stations = mock(FuelStations.class);
-    when(stations.fuelStationAt(port)).thenReturn(station);
+    final FuelStations stations = new FuelStations(List.of(station));
     final List<Sale> sales = new ArrayList<>();
     final List<FuelStation.Purchase> purchases = new ArrayList<>();
     final List<FishingTripEndEvent> completed = new ArrayList<>();

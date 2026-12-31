@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -48,7 +49,6 @@ import uk.ac.ox.poseidon.core.events.EventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.core.utils.IdSequence;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class PriceUpdatesFromTableFactoryTest {
 
@@ -184,7 +184,7 @@ class PriceUpdatesFromTableFactoryTest {
 
   private static BiomassMarket market(final String code) {
     return new BiomassMarket(
-      mock(Port.class),
+      testPort("P1"),
       code,
       CurrencyUnit.EUR,
       new IdSequence(code),

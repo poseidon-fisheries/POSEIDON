@@ -55,9 +55,6 @@ one module with `./gradlew :core:test`, one class or method with
 - Checkstyle (`config/checkstyle/checkstyle.xml`) fails the build on any
   violation; the checks code most often trips are listed in
   `docs/coding-rules/code-style.md`.
-- Test tasks are auto-configured with a Mockito Java agent (`-javaagent`,
-  `-Xshare:off`): keep it when editing
-  `buildlogic.java-common-conventions.gradle.kts`.
 - jdtls (the LSP tool) can report type-inference errors that javac accepts;
   `./gradlew compileJava` is authoritative.
 - SpotBugs exclusions live in `spotbugs_exclude.xml` at the repo root; consult

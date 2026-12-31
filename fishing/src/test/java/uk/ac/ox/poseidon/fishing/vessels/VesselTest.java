@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.HOME_PORT_CODE;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.newVessel;
 import static uk.ac.ox.poseidon.fishing.vessels.SpecificationFixtures.vesselComponentFactory;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.badlogic.gdx.ai.btree.branch.Sequence;
@@ -124,8 +125,9 @@ class VesselTest {
       ? extends Task<Vessel>
     > behaviour
   ) {
-    final Ports ports = mock(Ports.class);
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(mock(Port.class)));
+    final Ports ports = new Ports(
+      List.of(testPort("P1", PORT_CELL.getPoint()))
+    );
     final Vessel vessel = newVessel(
       schedule,
       SpecificationFixtures.mockPositions(),
@@ -431,12 +433,15 @@ class VesselTest {
    *         {@link #PORT_CELL}, on no trip
    */
   private static Vessel vesselDockedAt(final Port port) {
+    return vesselDockedAt(port, new Ports(List.of(port)));
+  }
+
+  private static Vessel vesselDockedAt(final Port port, final Ports ports) {
     @SuppressWarnings("unchecked")
     final Positions<Vessel> positions = mock(
       Positions.class,
       RETURNS_DEEP_STUBS
     );
-    final Ports ports = mock(Ports.class);
     final Vessel vessel = newVessel(
       mock(TemporalSchedule.class),
       positions,
@@ -450,20 +455,14 @@ class VesselTest {
     );
     when(positions.getModelGrid()).thenReturn(modelGrid);
     when(positions.positionOf(vessel)).thenReturn(PORT_CELL.getPoint());
-    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(port.getCode()).thenReturn(HOME_PORT_CODE);
-    when(port.getPoint()).thenReturn(PORT_CELL.getPoint());
-    vessel.setStartingState(Optional.of(HOME_PORT_CODE), Map.of(), START);
+    vessel.setStartingState(Optional.of(port.getCode()), Map.of(), START);
     return vessel;
   }
 
   @Test
   void aVesselStartsDockedAtItsHomePort() {
-    final Port homePort = mock(Port.class);
-    final Ports ports = mock(Ports.class);
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(homePort));
-    when(homePort.getCode()).thenReturn("P1");
-    when(homePort.getPoint()).thenReturn(PORT_CELL.getPoint());
+    final Port homePort = testPort("P1", PORT_CELL.getPoint());
+    final Ports ports = new Ports(List.of(homePort));
     final Vessel vessel = newVessel(
       schedule,
       SpecificationFixtures.mockPositions(),
@@ -478,15 +477,13 @@ class VesselTest {
 
   @Test
   void aVesselDocksOnlyAtThePortsPoint() {
-    final Port port = mock(Port.class);
-    final Vessel vessel = vesselDockedAt(port);
-    vessel.undock(START);
-    final Port elsewhere = mock(Port.class);
-    when(elsewhere.getCode()).thenReturn("P2");
-    when(elsewhere.getPoint()).thenReturn(new Cell(1, 0).getPoint());
-    when(vessel.getPorts().portWithCode("P2")).thenReturn(
-      Optional.of(elsewhere)
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
+    final Port elsewhere = testPort("P2", new Cell(1, 0).getPoint());
+    final Vessel vessel = vesselDockedAt(
+      port,
+      new Ports(List.of(port, elsewhere))
     );
+    vessel.undock(START);
 
     assertThatThrownBy(() -> vessel.dockAt(elsewhere, START))
       .isInstanceOf(IllegalStateException.class)
@@ -496,7 +493,7 @@ class VesselTest {
 
   @Test
   void aDockedVesselHasNoCell() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
 
     assertThatThrownBy(vessel::getCell)
@@ -506,7 +503,7 @@ class VesselTest {
 
   @Test
   void aDockedVesselCannotDockAgain() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
 
     assertThatThrownBy(() -> vessel.dockAt(port, START))
@@ -516,7 +513,9 @@ class VesselTest {
 
   @Test
   void aVesselAtSeaCannotUndock() {
-    final Vessel vessel = vesselDockedAt(mock(Port.class));
+    final Vessel vessel = vesselDockedAt(
+      testPort(HOME_PORT_CODE, PORT_CELL.getPoint())
+    );
     vessel.undock(START);
 
     assertThatThrownBy(() -> vessel.undock(START))
@@ -526,7 +525,7 @@ class VesselTest {
 
   @Test
   void dockingAndUndockingAreBroadcastOnTheVesselsEventManager() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
     final List<Object> events = new ArrayList<>();
     vessel
@@ -547,7 +546,7 @@ class VesselTest {
 
   @Test
   void startingATripUndocksTheVesselFromTheTripsOrigin() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
 
     startTrip(vessel);
@@ -558,7 +557,9 @@ class VesselTest {
 
   @Test
   void aVesselAtSeaCannotStartATrip() {
-    final Vessel vessel = vesselDockedAt(mock(Port.class));
+    final Vessel vessel = vesselDockedAt(
+      testPort(HOME_PORT_CODE, PORT_CELL.getPoint())
+    );
     vessel.undock(START);
 
     assertThatThrownBy(() -> startTrip(vessel))
@@ -568,7 +569,7 @@ class VesselTest {
 
   @Test
   void aDockingDuringATripReachesTheTripsListeners() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
     startTrip(vessel);
     final List<DockingEvent> events = new ArrayList<>();
@@ -586,7 +587,7 @@ class VesselTest {
 
   @Test
   void aStopDuringATripBecomesOneOfItsPortCalls() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
     startTrip(vessel);
 
@@ -600,7 +601,7 @@ class VesselTest {
 
   @Test
   void endTripEndsTheCurrentTrip() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
     startTrip(vessel);
     final Trip trip = vessel.getCurrentTrip();
@@ -614,7 +615,7 @@ class VesselTest {
 
   @Test
   void endTripRefusesATripThatIsNotTheCurrentTrip() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
     startTrip(vessel);
     vessel.dockAt(port, START.plusHours(8));
@@ -629,7 +630,7 @@ class VesselTest {
 
   @Test
   void startTripStartsTheTripGivenForTheOriginWithItsKind() {
-    final Port port = mock(Port.class);
+    final Port port = testPort(HOME_PORT_CODE, PORT_CELL.getPoint());
     final Vessel vessel = vesselDockedAt(port);
 
     vessel.startTrip(origin ->
@@ -642,8 +643,12 @@ class VesselTest {
 
   @Test
   void aVesselCannotStartTheTripOfAnother() {
-    final Vessel vessel = vesselDockedAt(mock(Port.class));
-    final Vessel otherVessel = vesselDockedAt(mock(Port.class));
+    final Vessel vessel = vesselDockedAt(
+      testPort(HOME_PORT_CODE, PORT_CELL.getPoint())
+    );
+    final Vessel otherVessel = vesselDockedAt(
+      testPort("P2", PORT_CELL.getPoint())
+    );
 
     assertThatThrownBy(() ->
       vessel.startTrip(origin ->
@@ -660,13 +665,10 @@ class VesselTest {
   void aDepartureIsAtTheDockedVesselsPosition() {
     final ModelGrid grid = ModelGrid.create(2, 2, new Envelope(10, 12, 40, 42));
     final Positions<Vessel> positions = new Positions<>(schedule, grid);
-    final Ports ports = mock(Ports.class);
-    final Port port = mock(Port.class);
-    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
     final Cell portCell = new Cell(1, 0);
     final Double2D portPoint = new Double2D(1, 0.25);
-    when(port.getCode()).thenReturn(HOME_PORT_CODE);
-    when(port.getPoint()).thenReturn(portPoint);
+    final Port port = testPort(HOME_PORT_CODE, portPoint);
+    final Ports ports = new Ports(List.of(port));
     final Vessel vessel = newVessel(
       schedule,
       positions,
@@ -703,7 +705,7 @@ class VesselTest {
     when(vessel.getAttributes()).thenReturn(Map.of());
     when(vessel.getCell()).thenThrow(new IllegalStateException());
     when(vessel.getVesselPositions().getModelGrid()).thenReturn(grid);
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P1")));
 
     final var departure = new DepartureAction(vessel, START, mock(Gear.class));
 
@@ -712,11 +714,9 @@ class VesselTest {
 
   @Test
   void aRecordKeepsTheAttributesAndHomePortTheVesselHadWhenItWasMade() {
-    final Port firstPort = mock(Port.class);
-    final Port secondPort = mock(Port.class);
-    final Ports ports = mock(Ports.class);
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(firstPort));
-    when(ports.portWithCode("P2")).thenReturn(Optional.of(secondPort));
+    final Port firstPort = testPort("P1", PORT_CELL.getPoint());
+    final Port secondPort = testPort("P2", PORT_CELL.getPoint());
+    final Ports ports = new Ports(List.of(firstPort, secondPort));
     final Vessel vessel = newVessel(
       schedule,
       SpecificationFixtures.mockPositions(),
@@ -800,11 +800,8 @@ class VesselTest {
       Positions.class,
       RETURNS_DEEP_STUBS
     );
-    final Port homePort = mock(Port.class);
-    final Ports ports = mock(Ports.class);
-    when(ports.portWithCode("P1")).thenReturn(Optional.of(homePort));
-    when(homePort.getCode()).thenReturn("P1");
-    when(homePort.getPoint()).thenReturn(PORT_CELL.getPoint());
+    final Port homePort = testPort("P1", PORT_CELL.getPoint());
+    final Ports ports = new Ports(List.of(homePort));
     final Vessel vessel = newVessel(
       schedule,
       positions,

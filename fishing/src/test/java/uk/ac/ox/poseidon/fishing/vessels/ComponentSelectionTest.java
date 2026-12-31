@@ -26,7 +26,6 @@ import static java.time.Duration.ofDays;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
 import static uk.ac.ox.poseidon.core.Factories.selectedBy;
 import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.schedule.Factories.scheduledByDateTime;
@@ -35,17 +34,15 @@ import static uk.ac.ox.poseidon.core.time.Factories.dateTime;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.fleet;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselRegister;
 import static uk.ac.ox.poseidon.fishing.vessels.Factories.vesselSpecification;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 import static uk.ac.ox.poseidon.io.tables.Factories.tableFromCsvString;
 
 import com.badlogic.gdx.ai.btree.Task;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
 import uk.ac.ox.poseidon.core.ComponentSelector;
@@ -57,7 +54,6 @@ import uk.ac.ox.poseidon.fishing.choices.Factories;
 import uk.ac.ox.poseidon.fishing.choices.MemoryFactory;
 import uk.ac.ox.poseidon.fishing.tasks.VesselTask;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 
 /**
@@ -70,7 +66,9 @@ class ComponentSelectionTest {
   cfr,event,event_start_date,event_end_date,place_of_registration,gear,t1
   """;
 
-  private final Ports ports = mock(Ports.class);
+  private final Ports ports = new Ports(
+    List.of(testPort("P1", new Cell(1, 1).getPoint()))
+  );
   /** What the components did, in order: their builds and their ends. */
   private final List<String> events = new ArrayList<>();
   /** The memory each build of a behaviour found, in order. */
@@ -119,13 +117,6 @@ class ComponentSelectionTest {
         return new Object();
       }
     };
-  }
-
-  @BeforeEach
-  void stubPorts() {
-    final Port port = mock(Port.class);
-    Mockito.when(ports.portWithCode("P1")).thenReturn(Optional.of(port));
-    Mockito.when(port.getPoint()).thenReturn(new Cell(1, 1).getPoint());
   }
 
   private void startSimulation(

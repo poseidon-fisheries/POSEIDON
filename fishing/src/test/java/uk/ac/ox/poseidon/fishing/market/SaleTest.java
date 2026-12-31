@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static tech.units.indriya.unit.Units.KILOGRAM;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -42,7 +43,6 @@ import uk.ac.ox.poseidon.biology.species.Species;
 import uk.ac.ox.poseidon.fishing.catches.CatchCategory;
 import uk.ac.ox.poseidon.fishing.catches.CategorisedCatch;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class SaleTest {
 
@@ -62,7 +62,7 @@ class SaleTest {
     );
 
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P1")));
     final Sale sale = new Sale(
       LocalDateTime.now(),
       "sale-1",
@@ -92,7 +92,7 @@ class SaleTest {
     );
 
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P1")));
     final Sale sale = new Sale(
       LocalDateTime.now(),
       "sale-2",
@@ -116,7 +116,7 @@ class SaleTest {
     );
     final List<Sale.Item> items = new ArrayList<>(List.of(item));
     final Vessel vessel = mock(Vessel.class);
-    when(vessel.getHomePort()).thenReturn(Optional.of(mock(Port.class)));
+    when(vessel.getHomePort()).thenReturn(Optional.of(testPort("P1")));
     final Sale sale = new Sale(
       LocalDateTime.now(),
       "sale-3",

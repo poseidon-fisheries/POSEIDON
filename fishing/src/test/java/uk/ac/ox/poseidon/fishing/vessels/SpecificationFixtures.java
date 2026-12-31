@@ -24,12 +24,12 @@ package uk.ac.ox.poseidon.fishing.vessels;
 
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static uk.ac.ox.poseidon.core.utils.Factories.object;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.badlogic.gdx.ai.btree.Task;
 import com.google.common.collect.ImmutableList;
-import java.util.Optional;
+import java.util.List;
 import java.util.function.Function;
 import uk.ac.ox.poseidon.core.AgentLevelFactory;
 import uk.ac.ox.poseidon.core.AgentScope;
@@ -42,7 +42,6 @@ import uk.ac.ox.poseidon.core.SimulationScope;
 import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.core.schedule.TemporalSchedule;
 import uk.ac.ox.poseidon.geography.grids.Cell;
-import uk.ac.ox.poseidon.geography.ports.Port;
 import uk.ac.ox.poseidon.geography.ports.Ports;
 import uk.ac.ox.poseidon.geography.positions.Positions;
 
@@ -70,16 +69,13 @@ public final class SpecificationFixtures {
   }
 
   /**
-   * @return mocked ports holding one port, of code {@link #HOME_PORT_CODE},
+   * @return ports holding one port, of code {@link #HOME_PORT_CODE},
    *         on the cell (0, 0)
    */
   static Ports portsWithTheHomePort() {
-    final Ports ports = mock(Ports.class);
-    final Port port = mock(Port.class);
-    when(ports.portWithCode(HOME_PORT_CODE)).thenReturn(Optional.of(port));
-    when(port.getCode()).thenReturn(HOME_PORT_CODE);
-    when(port.getPoint()).thenReturn(new Cell(0, 0).getPoint());
-    return ports;
+    return new Ports(
+      List.of(testPort(HOME_PORT_CODE, new Cell(0, 0).getPoint()))
+    );
   }
 
   /**

@@ -30,6 +30,7 @@ import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.fishing.social.Factories.friendshipDynamics;
 import static uk.ac.ox.poseidon.fishing.social.Factories.socialNetwork;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import com.google.common.collect.ImmutableSet;
 import ec.util.MersenneTwisterFast;
@@ -44,7 +45,6 @@ import uk.ac.ox.poseidon.core.events.SimpleEventManager;
 import uk.ac.ox.poseidon.fishing.trips.FishingTripStartEvent;
 import uk.ac.ox.poseidon.fishing.vessels.Fleet;
 import uk.ac.ox.poseidon.fishing.vessels.Vessel;
-import uk.ac.ox.poseidon.geography.ports.Port;
 
 class FriendshipDynamicsFactoryTest {
 
@@ -92,7 +92,7 @@ class FriendshipDynamicsFactoryTest {
     vessel
       .getEventManager()
       .broadcast(
-        new FishingTripStartEvent(vessel, mock(Port.class), LocalDateTime.MIN)
+        new FishingTripStartEvent(vessel, testPort("P1"), LocalDateTime.MIN)
       );
   }
 

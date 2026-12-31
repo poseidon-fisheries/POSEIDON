@@ -26,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static uk.ac.ox.poseidon.geography.ports.PortFixtures.testPort;
 
 import java.time.Duration;
 import java.util.List;
@@ -53,7 +54,7 @@ class TravelTimeHomeFromCellTest {
   );
   private final Cell cell = new Cell(1, 1);
   private final Double2D portPoint = new Double2D(2.0, 2.5);
-  private final Port homePort = mock(Port.class);
+  private final Port homePort = testPort("P1", portPoint);
   private final Vessel vessel = mock(Vessel.class);
   private final Engine engine = mock(Engine.class);
   private final RouteFinder routeFinder = mock(RouteFinder.class);
@@ -65,7 +66,6 @@ class TravelTimeHomeFromCellTest {
   void setUp() {
     when(routeFinder.getModelGrid()).thenReturn(MODEL_GRID);
     when(engine.getCruisingSpeedInKph()).thenReturn(10.0);
-    when(homePort.getPoint()).thenReturn(portPoint);
     when(vessel.getHomePort()).thenReturn(Optional.of(homePort));
     when(routeFinder.findRoute(cell.getPoint(), portPoint)).thenReturn(
       Optional.of(
@@ -100,9 +100,8 @@ class TravelTimeHomeFromCellTest {
   @Test
   void readsTheVesselsHomePortAndSpeedAtEachCall() {
     final Duration before = travelTimeHomeFromCell.apply(vessel, cell);
-    final Port otherPort = mock(Port.class);
     final Double2D otherPoint = new Double2D(3.0, 3.5);
-    when(otherPort.getPoint()).thenReturn(otherPoint);
+    final Port otherPort = testPort("P2", otherPoint);
     when(vessel.getHomePort()).thenReturn(Optional.of(otherPort));
     when(engine.getCruisingSpeedInKph()).thenReturn(20.0);
     when(routeFinder.findRoute(cell.getPoint(), otherPoint)).thenReturn(
