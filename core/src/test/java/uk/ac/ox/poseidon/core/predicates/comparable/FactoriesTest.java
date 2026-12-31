@@ -28,18 +28,16 @@ import static uk.ac.ox.poseidon.core.Scope.resolve;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.between;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.greaterThan;
 import static uk.ac.ox.poseidon.core.predicates.comparable.Factories.lessThan;
-import static uk.ac.ox.poseidon.core.testing.GlobalFactory.globally;
 import static uk.ac.ox.poseidon.core.testing.GlobalReporterFactory.globalReporter;
+import static uk.ac.ox.poseidon.core.time.Factories.hours;
 
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
-import uk.ac.ox.poseidon.core.Factory;
 import uk.ac.ox.poseidon.core.Reporter;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.Scope;
 
 class FactoriesTest {
 
-  private final Factory<Scope, Double> thresholdFactory = globally(1.5);
   private final ReporterFactory<Object, Object, Double> thresholdValue =
     globalReporter((context, _) -> 1.5);
   private final ReporterFactory<Object, Object, Double> minimum =
@@ -53,8 +51,12 @@ class FactoriesTest {
   }
 
   @Test
-  void lessThanAConstantFactoryIsTrueBelowTheThreshold() {
-    assertLessThan(resolve(lessThan(thresholdFactory), GLOBAL_SCOPE).get());
+  void lessThanAConstantDurationIsTrueBelowTheThreshold() {
+    final var predicate = resolve(lessThan(hours(2)), GLOBAL_SCOPE).get();
+
+    assertThat(predicate.apply(null, Duration.ofHours(1))).isTrue();
+    assertThat(predicate.apply(null, Duration.ofHours(2))).isFalse();
+    assertThat(predicate.apply(null, Duration.ofHours(3))).isFalse();
   }
 
   @Test
@@ -68,10 +70,12 @@ class FactoriesTest {
   }
 
   @Test
-  void greaterThanAConstantFactoryIsTrueAboveTheThreshold() {
-    assertGreaterThan(
-      resolve(greaterThan(thresholdFactory), GLOBAL_SCOPE).get()
-    );
+  void greaterThanAConstantDurationIsTrueAboveTheThreshold() {
+    final var predicate = resolve(greaterThan(hours(2)), GLOBAL_SCOPE).get();
+
+    assertThat(predicate.apply(null, Duration.ofHours(1))).isFalse();
+    assertThat(predicate.apply(null, Duration.ofHours(2))).isFalse();
+    assertThat(predicate.apply(null, Duration.ofHours(3))).isTrue();
   }
 
   @Test

@@ -24,15 +24,14 @@ package uk.ac.ox.poseidon.core.predicates.comparable;
 
 import static uk.ac.ox.poseidon.core.providers.constant.Factories.constant;
 
-import uk.ac.ox.poseidon.core.Factory;
+import java.time.Duration;
 import uk.ac.ox.poseidon.core.ReporterFactory;
-import uk.ac.ox.poseidon.core.SimulationScope;
+import uk.ac.ox.poseidon.core.time.DurationFactory;
 
 /**
  * Factories for yes/no reporters that compare a tested value against one or two
  * thresholds read under the context.
  */
-@SuppressWarnings("overloads")
 public final class Factories {
 
   private Factories() {}
@@ -50,14 +49,14 @@ public final class Factories {
   }
 
   /**
-   * @param threshold factory for the threshold to test against
-   * @return the same as {@link #lessThan(ReporterFactory)}, over a constant
-   *         {@code threshold}
+   * @param threshold factory for the fixed duration to test against
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link LessThan} predicate over the resolved duration
+   * @see LessThan
    */
-  public static <T extends Comparable<? super T>> LessThanFactory<
-    Object,
-    T
-  > lessThan(final Factory<? super SimulationScope, ? extends T> threshold) {
+  public static LessThanFactory<Object, Duration> lessThan(
+    final DurationFactory threshold
+  ) {
     return lessThan(constant(threshold));
   }
 
@@ -86,14 +85,14 @@ public final class Factories {
   }
 
   /**
-   * @param threshold factory for the threshold to test against
-   * @return the same as {@link #greaterThan(ReporterFactory)}, over a constant
-   *         {@code threshold}
+   * @param threshold factory for the fixed duration to test against
+   * @return a {@link uk.ac.ox.poseidon.core.DerivedLevelFactory} for a
+   *         {@link GreaterThan} predicate over the resolved duration
+   * @see GreaterThan
    */
-  public static <T extends Comparable<? super T>> GreaterThanFactory<
-    Object,
-    T
-  > greaterThan(final Factory<? super SimulationScope, ? extends T> threshold) {
+  public static GreaterThanFactory<Object, Duration> greaterThan(
+    final DurationFactory threshold
+  ) {
     return greaterThan(constant(threshold));
   }
 
